@@ -124,3 +124,42 @@ def test_db_down_still_answers(config, registry):
     )
     assert r.status_code == 200
     assert r.json()["answer"] == "ok"
+
+
+def test_pii_is_masked_for_model_and_saved_trace(config, db_url):
+    small = config.tiers["small"]
+    reg = fake_registry(config)
+    text = "I am Ravi, email ravi@example.com, phone +91 98765 43210. Is my refund done?"
+    r = _post(create_app(config, reg, Database(db_url)), {"app_id": "support_bot", "text": text})
+
+    assert r.status_code == 200
+    masked = "I am Ravi, email [EMAIL], phone [PHONE]. Is my refund done?"
+    sent = reg.model(small).calls[0][-1].content
+    assert sent == masked
+
+    norm = r.json()["trace"]["normalized"]
+    assert norm == {
+        "app_id": "support_bot",
+        "text": masked,
+        "input_types": ["text"],
+        "length": len(text),
+        "lang": "en",
+        "has_pii": True,
+    }
+
+    rid = r.json()["request_id"]
+    req_row = asyncio.run(_fetch_one(db_url, "SELECT * FROM requests WHERE id = $1::uuid", rid))
+    tr_row = asyncio.run(
+        _fetch_one(db_url, "SELECT * FROM traces WHERE request_id = $1::uuid", rid)
+    )
+    assert req_row["input_text"] == masked
+    assert json.loads(tr_row["normalized"]) == norm
+    saved = req_row["input_text"] + tr_row["normalized"] + tr_row["steps"]
+    assert "ravi@example.com" not in saved and "98765" not in saved
+
+
+def test_over_long_text_is_413(config, registry):
+    body = {"app_id": "support_bot", "text": "a" * (config.limits.text_chars + 1)}
+    r = _post(create_app(config, registry, Database(DOWN_DB_URL)), body)
+    assert r.status_code == 413
+    assert "too long" in r.json()["detail"]

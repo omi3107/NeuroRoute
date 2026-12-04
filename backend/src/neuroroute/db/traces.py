@@ -45,9 +45,10 @@ async def save_request(
             trace.totals.tokens["out"],
         )
         await conn.execute(
-            """INSERT INTO traces (request_id, profile, plans, steps, escalations)
-               VALUES ($1, $2::jsonb, $3::jsonb, $4::jsonb, $5::jsonb)""",
+            """INSERT INTO traces (request_id, normalized, profile, plans, steps, escalations)
+               VALUES ($1, $2::jsonb, $3::jsonb, $4::jsonb, $5::jsonb, $6::jsonb)""",
             request_id,
+            json.dumps(t["normalized"]),
             json.dumps(t["profile"]),
             json.dumps(t["plans"]),
             json.dumps(t["steps"]),

@@ -45,9 +45,9 @@ class NormalizedRequest(_Model):
     app_id: str
     text: str
     input_types: list[str] = ["text"]
-    length: int
-    lang: str | None = None  # set by the full normalizer (T-01.02)
-    has_pii: bool = False  # set by the full normalizer (T-01.02)
+    length: int  # characters after cleanup, before masking
+    lang: str = "und"  # ISO 639-1 code, "und" = undetermined
+    has_pii: bool = False  # True if anything was masked
 
 
 # --- [2] Estimator output ----------------------------------------------------
@@ -179,6 +179,7 @@ class Totals(_Model):
 
 
 class Trace(_Model):
+    normalized: NormalizedRequest  # masked text + flags (lang, length, has_pii)
     profile: TaskProfile
     plans: list[Plan]
     steps: list[StepResult]

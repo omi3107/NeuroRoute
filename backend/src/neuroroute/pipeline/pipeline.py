@@ -106,6 +106,7 @@ class Pipeline:
             plan = decision.plan
 
         trace = Trace(
+            normalized=normalized,
             profile=profile,
             plans=plans,
             steps=steps,
