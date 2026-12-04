@@ -119,18 +119,29 @@ class StepResult(_Model):
     ms: float = 0.0
     provider: str | None = None
     model_id: str | None = None
+    logprob_avg: float | None = None  # mean token log-prob, when the provider gives it
     error: str | None = None
 
 
 # --- [5] Confidence output ---------------------------------------------------
 
 
+RELIABILITY_NOTE = "reliability score 0-1, not a probability (not yet calibrated)"
+
+SignalName = Literal["agreement", "verifier", "tool_agreement", "grounding", "logprobs", "prior"]
+
+
 class Confidence(_Model):
     """Reliability score 0-1. Not a probability until calibrated (SPEC-06)."""
 
+    kind: Literal["reliability_score"] = "reliability_score"
     score: float = Field(ge=0, le=1)
-    signals: dict[str, float] = {}
-    failed_signal: str | None = None
+    signals: dict[str, float] = {}  # signal name -> 0-1 value, only signals that ran
+    failed_signal: str | None = None  # worst failing signal as a problem, e.g. "disagreement"
+    threshold: float = Field(default=0.0, ge=0, le=1)  # pass mark for this risk + app
+    passed: bool = True  # score >= threshold
+    details: dict[str, Any] = {}  # second-opinion model/answer, compare method, skip reason
+    note: str = RELIABILITY_NOTE
 
 
 class ExecutionResult(_Model):
@@ -190,6 +201,7 @@ class Trace(_Model):
 class InferResponse(_Model):
     request_id: str
     answer: str
-    confidence: float  # reliability score, see Confidence
-    low_confidence: bool
+    confidence: float = Field(description=RELIABILITY_NOTE)
+    confidence_note: str = RELIABILITY_NOTE
+    low_confidence: bool = Field(description="True if the score is below the pass mark")
     trace: Trace

@@ -36,7 +36,9 @@ async def test_runs_two_node_plan_in_order(config):
     async def emit(name, payload):
         events.append((name, payload["node_id"] if "node_id" in payload else payload["id"]))
 
-    result = await _executor(config, reg).run(_plan(), REQ, TaskProfile(), emit=emit)
+    result = await _executor(config, reg).run(
+        _plan(), REQ, TaskProfile(), config.apps["support_bot"], emit=emit
+    )
 
     assert result.answer == "4"
     assert result.confidence is not None and 0 <= result.confidence.score <= 1
@@ -58,7 +60,9 @@ async def test_provider_error_becomes_step_error(config):
     small = config.tiers["small"]
     reg = fake_registry(config, {small: [RateLimited("429")]})
 
-    result = await _executor(config, reg).run(_plan("small"), REQ, TaskProfile())
+    result = await _executor(config, reg).run(
+        _plan("small"), REQ, TaskProfile(), config.apps["support_bot"]
+    )
 
     assert result.answer is None
     assert "429" in result.steps[0].error
@@ -69,6 +73,6 @@ async def test_unknown_node_type_is_step_error_not_crash(config):
     reg = fake_registry(config)
     plan = Plan(nodes=[PlanNode(id="r", type="retrieve")], budget=BUDGET)
 
-    result = await _executor(config, reg).run(plan, REQ, TaskProfile())
+    result = await _executor(config, reg).run(plan, REQ, TaskProfile(), config.apps["support_bot"])
 
     assert "no handler" in result.steps[0].error

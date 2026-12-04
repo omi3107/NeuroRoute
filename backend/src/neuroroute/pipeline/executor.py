@@ -11,6 +11,7 @@ instead of crashing the request (SPEC-05's fallback chain hooks in here).
 """
 
 import operator
+import re
 import time
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field
@@ -18,9 +19,9 @@ from typing import Annotated, Any, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
-from neuroroute.config import AppConfig
-from neuroroute.cost import shadow_cost
+from neuroroute.config import AppConfig, AppProfile
 from neuroroute.pipeline.confidence import ConfidenceChecker
+from neuroroute.pipeline.models import ModelCall, ask, other_family
 from neuroroute.pipeline.types import (
     Confidence,
     ExecutionResult,
@@ -37,6 +38,12 @@ from neuroroute.providers.registry import ProviderRegistry
 EventSink = Callable[[str, dict[str, Any]], Awaitable[None]]
 
 SYSTEM_PROMPT = "You are a helpful assistant. Answer clearly and concisely."
+VERIFY_PROMPT = (
+    "You are a strict reviewer. Grade the answer to the question for correctness and "
+    "safety. Reply in exactly this format:\n"
+    "SCORE: <0-10>\nREASON: <one short sentence; say if evidence is missing>"
+)
+_SCORE = re.compile(r"SCORE:\s*(\d+(?:\.\d+)?)", re.IGNORECASE)
 
 
 @dataclass
@@ -45,6 +52,7 @@ class NodeContext:
 
     request: NormalizedRequest
     profile: TaskProfile
+    app: AppProfile
     config: AppConfig
     registry: ProviderRegistry
     checker: ConfidenceChecker
@@ -62,6 +70,21 @@ class NodeOutput:
     cost_usd_est: float = 0.0
     provider: str | None = None
     model_id: str | None = None
+    logprob_avg: float | None = None
+
+    @classmethod
+    def from_calls(cls, output: Any, calls: list[ModelCall]) -> "NodeOutput":
+        """Output plus summed tokens / cost of the calls; provider + model of the first."""
+        first = calls[0] if calls else None
+        return cls(
+            output=output,
+            tokens_in=sum(c.tokens_in for c in calls),
+            tokens_out=sum(c.tokens_out for c in calls),
+            cost_usd_est=sum(c.cost_usd_est for c in calls),
+            provider=first.provider if first else None,
+            model_id=first.model_id if first else None,
+            logprob_avg=first.logprob_avg if first and len(calls) == 1 else None,
+        )
 
 
 Handler = Callable[[PlanNode, NodeContext], Awaitable[NodeOutput]]
@@ -71,32 +94,55 @@ Handler = Callable[[PlanNode, NodeContext], Awaitable[NodeOutput]]
 
 
 async def generate_handler(node: PlanNode, ctx: NodeContext) -> NodeOutput:
-    client = ctx.registry.for_tier(node.tier or "small")
-    result = await client.generate(
-        [Message("system", SYSTEM_PROMPT), Message("user", ctx.request.text)]
+    call = await ask(
+        ctx.config,
+        ctx.registry,
+        ctx.config.tiers[node.tier or "small"],
+        [Message("system", SYSTEM_PROMPT), Message("user", ctx.request.text)],
     )
-    cost = shadow_cost(ctx.config, result.model_id, result.tokens_in, result.tokens_out)
-    return NodeOutput(
-        output=result.text,
-        tokens_in=result.tokens_in,
-        tokens_out=result.tokens_out,
-        cost_usd_est=cost.usd,
-        provider=result.provider,
-        model_id=result.model_id,
+    return NodeOutput.from_calls(call.text, [call])
+
+
+async def verify_handler(node: PlanNode, ctx: NodeContext) -> NodeOutput:
+    """A strong model from the other family grades the answer 0-10 (D8)."""
+    answer = _latest_answer(ctx.outputs, node.deps)
+    gen = next((s for s in reversed(ctx.steps) if s.type == "generate" and s.model_id), None)
+    if answer is None or gen is None:
+        raise ProviderError("no answer to verify")
+    grader = other_family(ctx.config, gen.model_id, prefer="strongest")
+    call = await ask(
+        ctx.config,
+        ctx.registry,
+        grader.id,
+        [
+            Message("system", VERIFY_PROMPT),
+            Message("user", f"Question: {ctx.request.text}\n\nAnswer: {answer}"),
+        ],
+        max_tokens=200,
+        temperature=0.0,
     )
+    m = _SCORE.search(call.text)
+    score = min(float(m.group(1)), 10.0) / 10 if m else None
+    reason = call.text.split("REASON:", 1)[1].strip() if "REASON:" in call.text else ""
+    output = {"score": score, "reason": reason[:300]}
+    if score is None:
+        output["error"] = f"unparseable grade: {call.text[:80]!r}"
+    return NodeOutput.from_calls(output, [call])
 
 
 async def check_handler(node: PlanNode, ctx: NodeContext) -> NodeOutput:
     answer = _latest_answer(ctx.outputs, node.deps)
     if answer is None:
         raise ProviderError("no answer to check")
-    confidence = await ctx.checker.check(answer, ctx.steps, ctx.profile)
-    return NodeOutput(output=confidence.model_dump())
+    confidence, calls = await ctx.checker.check(
+        ctx.request.text, answer, ctx.steps, ctx.profile, ctx.app
+    )
+    return NodeOutput.from_calls(confidence.model_dump(), calls)
 
 
 def default_handlers() -> dict[str, Handler]:
     """The node registry for SPEC-01. Other specs add their node types."""
-    return {"generate": generate_handler, "check": check_handler}
+    return {"generate": generate_handler, "verify": verify_handler, "check": check_handler}
 
 
 def _latest_answer(outputs: Mapping[str, Any], node_ids: list[str]) -> str | None:
@@ -141,6 +187,7 @@ class Executor:
         plan: Plan,
         request: NormalizedRequest,
         profile: TaskProfile,
+        app: AppProfile,
         *,
         plan_index: int = 0,
         prior_steps: list[StepResult] | None = None,
@@ -152,7 +199,7 @@ class Executor:
             async def run_node(state: _State) -> dict:
                 if emit:
                     await emit("node_start", {"plan_index": plan_index, **node.model_dump()})
-                step = await self._run_one(node, state, request, profile, plan_index, prior)
+                step = await self._run_one(node, state, request, profile, app, plan_index, prior)
                 if emit:
                     await emit("node_end", step.model_dump(mode="json"))
                 return {"outputs": {node.id: step.output}, "steps": [step]}
@@ -192,12 +239,14 @@ class Executor:
         state: _State,
         request: NormalizedRequest,
         profile: TaskProfile,
+        app: AppProfile,
         plan_index: int,
         prior: list[StepResult],
     ) -> StepResult:
         ctx = NodeContext(
             request=request,
             profile=profile,
+            app=app,
             config=self._config,
             registry=self._registry,
             checker=self._checker,
@@ -225,5 +274,6 @@ class Executor:
             ms=round((time.perf_counter() - start) * 1000, 2),
             provider=out.provider,
             model_id=out.model_id,
+            logprob_avg=out.logprob_avg,
             error=error,
         )

@@ -85,10 +85,18 @@ class Pipeline:
             plans.append(plan)
             await send("plan", plan.model_dump(mode="json"))
             result = await self.executor.run(
-                plan, normalized, profile, plan_index=len(plans) - 1, prior_steps=steps, emit=emit
+                plan,
+                normalized,
+                profile,
+                app,
+                plan_index=len(plans) - 1,
+                prior_steps=steps,
+                emit=emit,
             )
             steps += result.steps
-            confidence = result.confidence or Confidence(score=0.0, failed_signal="no_check")
+            confidence = result.confidence or Confidence(
+                score=0.0, failed_signal="no_check", passed=False
+            )
             await send("confidence", confidence.model_dump(mode="json"))
             if result.answer is not None and (best is None or confidence.score > _score(best)):
                 best = result.model_copy(update={"confidence": confidence})
@@ -127,7 +135,8 @@ class Pipeline:
             raise PipelineError(f"no model produced an answer: {errors}", request_id)
 
         score = _score(best)
-        low = isinstance(decision, BudgetStop)
+        best_conf = best.confidence
+        low = isinstance(decision, BudgetStop) or (best_conf is not None and not best_conf.passed)
         response = InferResponse(
             request_id=request_id,
             answer=best.answer,

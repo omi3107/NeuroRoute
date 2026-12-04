@@ -1,20 +1,202 @@
-"""[5] Confidence check: answer + step results + profile -> Confidence.
+"""[5] Confidence check: question + answer + steps + profile + app -> Confidence.
 
-T-01.05 combines two-model agreement, verifier score, tool agreement,
-grounding and logprobs into one reliability score (not a probability).
+Combines independent signals into one **reliability score** 0-1 (not a
+probability until SPEC-06's calibration plot validates it):
 
-T-01.01: pass-through. Every answer scores 1.0 and nothing fails.
+- `agreement` (main, D8): a cheap model from the *other* family answers too.
+  Short answers: normalised word compare. Long answers: a small model is asked
+  "same meaning? YES/NO". Skipped for easy, low-risk, clear requests.
+- `verifier`: the `verify` node's grade (risky requests only).
+- `logprobs`: mean token probability, when the provider returns it.
+- `tool_agreement`, `grounding`: slots filled by SPEC-02 / SPEC-03.
+- `prior`: when the second opinion is skipped, the estimator's own confidence.
+
+The worst signal below its pass mark is reported as `failed_signal`, so the
+controller (T-01.06) can pick a targeted fix.
 """
 
-from neuroroute.config import AppConfig
+import re
+
+from neuroroute.config import AppConfig, AppProfile
+from neuroroute.pipeline.models import ModelCall, ask, other_family, prob_from_logprob
 from neuroroute.pipeline.types import Confidence, StepResult, TaskProfile
+from neuroroute.providers.base import Message, ProviderError
 from neuroroute.providers.registry import ProviderRegistry
+
+# How much each signal counts in the weighted average (hand-set; tuned in SPEC-06).
+WEIGHTS = {
+    "agreement": 0.5,
+    "verifier": 0.3,
+    "tool_agreement": 0.3,
+    "grounding": 0.3,
+    "logprobs": 0.1,
+    "prior": 1.0,  # only present when no second opinion ran
+}
+SIGNAL_PASS = 0.5  # a signal below this counts as "failed"
+# What the controller is told when a signal fails (its rule table keys, T-01.06).
+FAILED_NAME = {
+    "agreement": "disagreement",  # the two models disagree -> bigger tier
+    "verifier": "verifier_low",  # grader unhappy / missing evidence -> web search
+    "tool_agreement": "tool_disagreement",  # tool result differs -> rerun tool
+    "grounding": "grounding_failed",  # claim not in the docs -> redo retrieval
+    "logprobs": "low_logprobs",
+    "prior": "unsure",
+}
+SHORT_ANSWER_WORDS = 12  # both answers at most this long -> word compare, no LLM
+NO_SIGNAL_SCORE = 0.5
+
+SECOND_OPINION_PROMPT = "You are a helpful assistant. Answer clearly and concisely."
+SAME_MEANING_PROMPT = (
+    "You compare two answers to the same question. Reply with only YES if they give "
+    "the same answer (same facts and conclusion, wording may differ), otherwise only NO."
+)
+_STOPWORDS = {"a", "an", "the", "is", "are", "was", "were", "it", "its", "of", "answer", "that"}
+
+
+def threshold(config: AppConfig, profile: TaskProfile, app: AppProfile) -> float:
+    """Pass mark: the stricter of the risk-level threshold and the app's quality bar."""
+    return max(getattr(config.thresholds, profile.risk), app.quality_bar)
+
+
+def combine(signals: dict[str, float], pass_mark: float) -> Confidence:
+    """Weighted average of the signals present -> score, failed signal, passed."""
+    if not signals:
+        return Confidence(
+            score=NO_SIGNAL_SCORE,
+            failed_signal="no_signal",
+            threshold=pass_mark,
+            passed=pass_mark <= NO_SIGNAL_SCORE,
+        )
+    total = sum(WEIGHTS[k] for k in signals)
+    score = round(sum(WEIGHTS[k] * v for k, v in signals.items()) / total, 3)
+    failing = [k for k, v in signals.items() if v < SIGNAL_PASS]
+    worst = min(failing, key=lambda k: (signals[k], -WEIGHTS[k])) if failing else None
+    failed = FAILED_NAME[worst] if worst else None
+    return Confidence(
+        score=score,
+        signals=signals,
+        failed_signal=failed,
+        threshold=pass_mark,
+        passed=score >= pass_mark,
+    )
+
+
+def _words(text: str) -> set[str]:
+    return {w for w in re.findall(r"\w+", text.lower()) if w not in _STOPWORDS}
+
+
+def short_answers_agree(a: str, b: str) -> bool:
+    """Same key words: one answer's words are all inside the other's ("4" vs "It is 4.")."""
+    wa, wb = _words(a), _words(b)
+    if not wa or not wb:
+        return a.strip().lower() == b.strip().lower()
+    return wa <= wb or wb <= wa
+
+
+def _is_short(text: str) -> bool:
+    return len(text.split()) <= SHORT_ANSWER_WORDS
 
 
 class ConfidenceChecker:
     def __init__(self, config: AppConfig, registry: ProviderRegistry):
         self._config = config
-        self._registry = registry  # for the second-opinion model (T-01.05)
+        self._registry = registry
 
-    async def check(self, answer: str, steps: list[StepResult], profile: TaskProfile) -> Confidence:
-        return Confidence(score=1.0, signals={"pass_through": 1.0})
+    def skips_second_opinion(self, profile: TaskProfile) -> bool:
+        """Easy, low-risk requests the estimator is sure about don't pay for a 2nd model."""
+        return (
+            profile.difficulty == "easy"
+            and profile.risk == "low"
+            and not profile.needs_verification
+            and profile.estimator_confidence >= self._config.estimator.unsure_below
+        )
+
+    async def check(
+        self,
+        question: str,
+        answer: str,
+        steps: list[StepResult],
+        profile: TaskProfile,
+        app: AppProfile,
+    ) -> tuple[Confidence, list[ModelCall]]:
+        """Returns the confidence and the model calls it made (for tokens / cost)."""
+        calls: list[ModelCall] = []
+        signals: dict[str, float] = {}
+        details: dict = {}
+        gen_i = next(
+            (i for i in range(len(steps) - 1, -1, -1)
+             if steps[i].type == "generate" and steps[i].error is None),
+            None,
+        )  # fmt: skip
+        gen = steps[gen_i] if gen_i is not None else None
+
+        # -- verifier grade, only if it graded this answer (came after it)
+        after = steps[gen_i + 1 :] if gen_i is not None else []
+        verify = next((s for s in reversed(after) if s.type == "verify"), None)
+        grade = verify.output.get("score") if verify and isinstance(verify.output, dict) else None
+        if grade is not None and verify.error is None:
+            signals["verifier"] = float(grade)
+
+        # -- logprobs from the answering model
+        if gen is not None and gen.logprob_avg is not None:
+            signals["logprobs"] = round(prob_from_logprob(gen.logprob_avg), 3)
+
+        # -- second opinion from the other family
+        if self.skips_second_opinion(profile):
+            signals["prior"] = profile.estimator_confidence
+            details["second_opinion"] = "skipped: easy, low-risk, estimator sure"
+        elif gen is None or gen.model_id is None:
+            details["second_opinion"] = "skipped: no answering model recorded"
+        else:
+            try:
+                agreement = await self._agreement(question, answer, gen.model_id, calls, details)
+                if agreement is not None:
+                    signals["agreement"] = agreement
+            except ProviderError as e:
+                details["second_opinion_error"] = str(e)
+
+        conf = combine(signals, threshold(self._config, profile, app))
+        return conf.model_copy(update={"details": details}), calls
+
+    async def _agreement(
+        self, question: str, answer: str, gen_model: str, calls: list[ModelCall], details: dict
+    ) -> float | None:
+        second = other_family(self._config, gen_model, prefer="cheapest")
+        call = await ask(
+            self._config,
+            self._registry,
+            second.id,
+            [Message("system", SECOND_OPINION_PROMPT), Message("user", question)],
+            max_tokens=512,
+        )
+        calls.append(call)
+        details["second_opinion_model"] = call.model_id
+        details["second_opinion_answer"] = call.text[:500]
+
+        if _is_short(answer) and _is_short(call.text):
+            details["compare"] = "words"
+            return 1.0 if short_answers_agree(answer, call.text) else 0.0
+
+        details["compare"] = "llm_same_meaning"
+        judge = await ask(
+            self._config,
+            self._registry,
+            self._config.tiers["small"],
+            [
+                Message("system", SAME_MEANING_PROMPT),
+                Message(
+                    "user",
+                    f"Question: {question}\n\nAnswer A: {answer}\n\nAnswer B: {call.text}",
+                ),
+            ],
+            max_tokens=5,
+            temperature=0.0,
+        )
+        calls.append(judge)
+        verdict = judge.text.strip().upper()
+        if verdict.startswith("YES"):
+            return 1.0
+        if verdict.startswith("NO"):
+            return 0.0
+        details["compare_error"] = f"unclear same-meaning reply: {judge.text[:50]!r}"
+        return None

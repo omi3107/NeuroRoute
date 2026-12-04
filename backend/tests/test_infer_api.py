@@ -182,3 +182,64 @@ def test_easy_and_hard_prompts_hit_different_tiers(config, registry):
     assert easy.json()["trace"]["steps"][0]["model_id"] == small
     assert hard.json()["trace"]["steps"][0]["model_id"] == large
     assert hard.json()["trace"]["plans"][0]["nodes"][0]["tier"] == "large"
+
+
+MEDIUM_TEXT = "Compare cats and dogs as pets, pros and cons"
+
+
+def test_agreeing_models_give_high_reliability_score(config):
+    medium, small = config.tiers["medium"], config.tiers["small"]
+    reg = fake_registry(config, {medium: ["Dogs"], small: ["dogs."]})
+    r = _post(
+        create_app(config, reg, Database(DOWN_DB_URL)),
+        {"app_id": "ar_assistant", "text": MEDIUM_TEXT},
+    )
+
+    body = r.json()
+    assert body["confidence"] == 1.0 and body["low_confidence"] is False
+    assert "reliability score" in body["confidence_note"]
+    assert "not a probability" in body["confidence_note"]
+    check = body["trace"]["steps"][-1]
+    assert check["output"]["kind"] == "reliability_score"
+    assert check["model_id"] == small  # second opinion from the other family
+    assert check["cost_usd_est"] > 0  # the extra call is priced in the trace
+
+
+def test_disagreeing_models_give_low_score_and_failed_signal(config):
+    medium, small = config.tiers["medium"], config.tiers["small"]
+    reg = fake_registry(config, {medium: ["Dogs"], small: ["Cats"]})
+    r = _post(
+        create_app(config, reg, Database(DOWN_DB_URL)),
+        {"app_id": "ar_assistant", "text": MEDIUM_TEXT},
+    )
+
+    body = r.json()
+    assert body["confidence"] == 0.0
+    assert body["low_confidence"] is True
+    assert body["trace"]["steps"][-1]["output"]["failed_signal"] == "disagreement"
+
+
+def test_high_risk_plan_includes_verify_by_other_family(config):
+    small, medium, large = (config.tiers[t] for t in ("small", "medium", "large"))
+    reg = fake_registry(
+        config,
+        {
+            small: ["Paracetamol is generally considered safe in pregnancy at normal doses."],
+            large: ["SCORE: 9\nREASON: matches standard guidance."],
+            medium: ["Yes, at normal doses paracetamol is considered safe."],
+        },
+        default="YES",
+    )
+    text = "Can I take paracetamol 650 mg with fever while pregnant?"
+    r = _post(
+        create_app(config, reg, Database(DOWN_DB_URL)), {"app_id": "support_bot", "text": text}
+    )
+
+    body = r.json()
+    nodes = [n["type"] for n in body["trace"]["plans"][0]["nodes"]]
+    assert nodes == ["generate", "verify", "check"]
+    verify = next(s for s in body["trace"]["steps"] if s["type"] == "verify")
+    assert verify["model_id"] == large  # gen was gemini -> grader is gpt-oss
+    assert verify["output"]["score"] == 0.9
+    signals = body["trace"]["steps"][-1]["output"]["signals"]
+    assert signals["verifier"] == 0.9 and "agreement" in signals
