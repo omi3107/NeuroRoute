@@ -11,6 +11,7 @@ instead of crashing the request (SPEC-05's fallback chain hooks in here).
 """
 
 import json
+import logging
 import operator
 import re
 import time
@@ -37,6 +38,8 @@ from neuroroute.providers.registry import ProviderRegistry
 from neuroroute.tools import default_tools
 from neuroroute.tools.base import Tool, ToolRegistry
 from neuroroute.tools.calculator import extract_expression
+
+log = logging.getLogger(__name__)
 
 # Pipeline events (SSE names, SPEC-01). Payload = the same object as in the trace.
 EventSink = Callable[[str, dict[str, Any]], Awaitable[None]]
@@ -115,6 +118,12 @@ async def generate_handler(node: PlanNode, ctx: NodeContext) -> NodeOutput:
         ctx.config.tiers[node.tier or "small"],
         [Message("system", system), Message("user", ctx.request.text)],
     )
+    if not call.text.strip():
+        # e.g. a safety-blocked reply. Not an answer: the check is skipped and the
+        # controller escalates. Tokens / cost of the call still count.
+        out = NodeOutput.from_calls(None, [call])
+        out.error = "model returned an empty answer"
+        return out
     return NodeOutput.from_calls(call.text, [call])
 
 
@@ -378,6 +387,9 @@ class Executor:
             error = out.error
         except ProviderError as e:
             error = str(e)
+        except Exception as e:  # a bug in one node must not lose the whole request
+            log.exception("node %s (%s) crashed", node.id, node.type)
+            error = f"internal error: {type(e).__name__}: {e}"[:300]
         return StepResult(
             plan_index=plan_index,
             node_id=node.id,

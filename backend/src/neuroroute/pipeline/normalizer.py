@@ -20,17 +20,31 @@ NON_TEXT_FIELDS = ("image", "audio", "document", "code")
 # very short or mixed text (e.g. "hi", "2+2?", Hinglish) can't be told reliably.
 LANG_MIN_CONFIDENCE = 0.5
 
-# --- PII patterns. Order matters: Aadhaar (12 digits) before phone (10 digits). ---
+# Raw text far over the limit is refused before cleanup, so a huge body can't
+# make us run Unicode cleanup / regexes on megabytes. Slack allows whitespace
+# and invisible characters that cleanup would remove.
+RAW_LIMIT_FACTOR = 2
+
+# --- PII patterns. Order matters: card (13-19 digits) before Aadhaar (12) before phone (10).
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-# Aadhaar-like: 12 digits, first is 2-9, optional space/hyphen every 4.
-_AADHAAR = re.compile(r"(?<![\w+])[2-9]\d{3}([ -]?)\d{4}\1\d{4}(?!\w)")
+# Payment card: 13-19 digits, optional space/hyphen between; masked only if Luhn-valid.
+# Not the digits of a decimal ("3.14159265358979").
+_CARD = re.compile(r"(?<![\w+.])\d(?:[ -]?\d){12,18}(?![\w]|\.\d)")
+# Aadhaar-like: 12 digits, first is 2-9, optional space/hyphen every 4. Not part of a
+# longer digit run ("4111 1111 1111 1111" is not an Aadhaar plus a leftover "1111").
+_AADHAAR = re.compile(r"(?<![\w+])[2-9]\d{3}([ -]?)\d{4}\1\d{4}(?![\w]|[ -]\d)")
 _PHONE = re.compile(
     r"(?<![\w+])(?:"
     r"(?:\+91[ -]?|0)?[6-9]\d{4}[ -]?\d{5}"  # Indian mobile: 98765 43210, +91-9876543210
     r"|\+\d{1,3}[ -]?\d(?:[ -]?\d){6,13}"  # international: +1 415 555 0100
     r")(?!\w)"
 )
-PII_PATTERNS = (("[EMAIL]", _EMAIL), ("[AADHAAR]", _AADHAAR), ("[PHONE]", _PHONE))
+PII_PATTERNS = (
+    ("[EMAIL]", _EMAIL),
+    ("[CARD]", _CARD),
+    ("[AADHAAR]", _AADHAAR),
+    ("[PHONE]", _PHONE),
+)
 _PLACEHOLDERS = re.compile("|".join(re.escape(p) for p, _ in PII_PATTERNS))
 
 # Zero-width and other invisible format characters (category Cf) are dropped,
@@ -59,12 +73,29 @@ def clean_text(text: str) -> str:
     return _BLANK_LINES.sub("\n\n", text).strip()
 
 
+def luhn_ok(digits: str) -> bool:
+    """Card-number checksum (Luhn). Filters out long ids that only look like cards."""
+    total = 0
+    for i, ch in enumerate(reversed(digits)):
+        d = int(ch) * (2 if i % 2 else 1)
+        total += d - 9 if d > 9 else d
+    return total % 10 == 0
+
+
 def mask_pii(text: str) -> tuple[str, bool]:
-    """Replace emails, Aadhaar-like numbers and phone numbers with placeholders."""
+    """Replace emails, card numbers, Aadhaar-like numbers and phone numbers with placeholders."""
     found = False
+
     for placeholder, pattern in PII_PATTERNS:
-        text, n = pattern.subn(placeholder, text)
-        found = found or n > 0
+
+        def repl(m: re.Match[str], placeholder: str = placeholder) -> str:
+            nonlocal found
+            if placeholder == "[CARD]" and not luhn_ok(re.sub(r"\D", "", m.group(0))):
+                return m.group(0)
+            found = True
+            return placeholder
+
+        text = pattern.sub(repl, text)
     return text, found
 
 
@@ -99,7 +130,13 @@ class Normalizer:
         given = [f for f in NON_TEXT_FIELDS if getattr(req, f) is not None]
         if given:
             raise InputError(f"input type(s) not supported yet: {', '.join(given)}")
-        text = clean_text(req.text or "")
+        raw = req.text or ""
+        if len(raw) > self._max_chars * RAW_LIMIT_FACTOR:
+            raise InputError(
+                f"text too long: {len(raw)} characters (max {self._max_chars})",
+                status_code=413,
+            )
+        text = clean_text(raw)
         if not text:
             raise InputError("text is empty")
         if len(text) > self._max_chars:

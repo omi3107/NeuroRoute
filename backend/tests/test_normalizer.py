@@ -38,6 +38,11 @@ def test_clean_text(raw, clean):
         ("aadhaar 2345 6789 0123", "aadhaar [AADHAAR]"),
         ("aadhaar 2345-6789-0123", "aadhaar [AADHAAR]"),
         ("aadhaar 234567890123", "aadhaar [AADHAAR]"),
+        # Card numbers (Luhn-valid): whole number masked, not "[AADHAAR] 1111"
+        ("card 4111 1111 1111 1111 ok", "card [CARD] ok"),
+        ("card 4111-1111-1111-1111", "card [CARD]"),
+        ("card 5500005555555559", "card [CARD]"),
+        ("amex 378282246310005", "amex [CARD]"),
     ],
 )
 def test_pii_is_masked(raw, masked):
@@ -53,6 +58,8 @@ def test_pii_is_masked(raw, masked):
         "1234 5678 9012",  # Aadhaar never starts with 0 or 1
         "12345678",
         "compute 3.14159265358979",
+        "tracking id 4111111111111112",  # 16 digits but fails the card checksum
+        "2^70 = 1180591620717411303424",  # longer than any card
     ],
 )
 def test_ordinary_numbers_are_not_masked(text):
@@ -91,6 +98,18 @@ def test_text_at_limit_ok_over_limit_413(config):
         _norm(config, "a" * (limit + 1))
     assert e.value.status_code == 413
     assert "too long" in str(e.value)
+
+
+def test_huge_raw_text_refused_before_cleanup(config, monkeypatch):
+    limit = config.limits.text_chars
+
+    def boom(_):
+        raise AssertionError("cleanup must not run on a huge body")
+
+    monkeypatch.setattr("neuroroute.pipeline.normalizer.clean_text", boom)
+    with pytest.raises(InputError) as e:
+        _norm(config, "a" * (limit * 2 + 1))
+    assert e.value.status_code == 413
 
 
 def test_limit_counts_cleaned_text(config):

@@ -36,6 +36,13 @@ EXTRA_NODE: dict[str, str] = {
 }
 
 
+# Fixes that re-run the same tier: tried once per request, then the ladder.
+SAME_TIER_FIXES = {
+    "grounding_failed": "retrieve again",
+    "tool_disagreement": "rerun the tool",
+}
+
+
 @dataclass(frozen=True)
 class Rung:
     """One ladder step, e.g. 'medium+retrieve' -> Rung('medium', {'retrieve'})."""
@@ -81,7 +88,11 @@ class Controller:
         app: AppProfile,
         plan: Plan,
         usage: Usage,
+        tried: frozenset[str] = frozenset(),
     ) -> Decision:
+        """`tried` = failed signals earlier re-plans of this request already handled.
+        A same-tier fix (rerun the tool, retrieve again) is tried once; if the same
+        signal fails again, the default ladder takes over instead of looping."""
         if confidence.passed:
             return Stop(
                 reason=f"confidence {confidence.score:.2f} ≥ {confidence.threshold:.2f} → stop"
@@ -99,7 +110,7 @@ class Controller:
 
         low = f"confidence {confidence.score:.2f} < {confidence.threshold:.2f}"
         current = plan_rung(plan)
-        targeted, fell_through = self._targeted(confidence.failed_signal, current)
+        targeted, fell_through = self._targeted(confidence.failed_signal, current, tried)
         if targeted is not None:
             tier, extras, fix = targeted
             reason = f"{low}; {fix}"
@@ -119,11 +130,13 @@ class Controller:
         )
 
     def _targeted(
-        self, failed: str | None, current: Rung
+        self, failed: str | None, current: Rung, tried: frozenset[str] = frozenset()
     ) -> tuple[tuple[Tier, set[Extra], str] | None, str]:
         """Rule table. Returns ((tier, extras, fix) or None, fall-through note)."""
         extras = set(current.extras)
         can = self._planner.can_run
+        if failed in SAME_TIER_FIXES and failed in tried:
+            return None, f"{SAME_TIER_FIXES[failed]} already tried once"
         if failed == "disagreement":
             rank = TIER_RANK[current.tier]
             if rank < len(TIERS) - 1:

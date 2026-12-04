@@ -15,7 +15,6 @@ returned as a `judge` step, so its tokens, shadow cost and ms appear in the trac
 """
 
 import json
-import re
 import time
 from typing import Literal
 
@@ -38,7 +37,6 @@ Reply with ONLY one JSON object, no other text:
  "confidence": 0.0-1.0}         // how sure you are of this profile"""
 
 SPECIFIC_TASKS = {"calc", "code", "summarize", "chat"}  # rule keywords found these: keep
-_JSON_OBJECT = re.compile(r"\{.*\}", re.DOTALL)
 
 
 class JudgeProfile(BaseModel):
@@ -55,13 +53,13 @@ class JudgeProfile(BaseModel):
 
 
 def parse_judge_reply(text: str) -> JudgeProfile:
-    """First {...} in the reply (tolerates ```json fences) -> validated profile.
-    Raises ValueError with a short reason."""
-    m = _JSON_OBJECT.search(text)
-    if not m:
+    """First {...} in the reply (tolerates ```json fences and text after it, even
+    text with braces) -> validated profile. Raises ValueError with a short reason."""
+    start = text.find("{")
+    if start < 0:
         raise ValueError("no JSON object in reply")
     try:
-        data = json.loads(m.group(0))
+        data, _ = json.JSONDecoder().raw_decode(text, start)  # stops at the object's end
     except json.JSONDecodeError as e:
         raise ValueError(f"invalid JSON ({e.msg})") from e
     try:

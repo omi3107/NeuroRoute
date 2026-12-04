@@ -197,7 +197,7 @@ class ConfidenceChecker:
                 agreement = await self._agreement(question, answer, gen.model_id, calls, details)
                 if agreement is not None:
                     signals["agreement"] = agreement
-            except ProviderError as e:
+            except (ProviderError, ValueError) as e:  # ValueError: no other family in config
                 details["second_opinion_error"] = str(e)
 
         conf = combine(signals, threshold(self._config, profile, app))

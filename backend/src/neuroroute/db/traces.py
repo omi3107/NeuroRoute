@@ -1,9 +1,22 @@
 """Save one request + its full trace (tables from migration 001_core)."""
 
 import json
+from typing import Any
 
 from neuroroute.db.pool import Database
 from neuroroute.pipeline.types import Trace
+
+
+def strip_nul(value: Any) -> Any:
+    """Postgres text/jsonb can't hold the NUL character (U+0000); a model reply
+    with one would make the save fail. Drop it from every string."""
+    if isinstance(value, str):
+        return value.replace("\x00", "")
+    if isinstance(value, list):
+        return [strip_nul(v) for v in value]
+    if isinstance(value, dict):
+        return {k: strip_nul(v) for k, v in value.items()}
+    return value
 
 
 async def save_request(
@@ -25,7 +38,7 @@ async def save_request(
         await db.open()
     if db.pool is None:
         raise ConnectionError("database is down")
-    t = trace.model_dump(mode="json")
+    t = strip_nul(trace.model_dump(mode="json"))
     async with db.pool.acquire() as conn, conn.transaction():
         await conn.execute(
             """INSERT INTO requests (id, app_id, input_text, input_types, answer, confidence,
@@ -33,9 +46,9 @@ async def save_request(
                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)""",
             request_id,
             app_id,
-            input_text,
+            strip_nul(input_text),
             input_types,
-            answer,
+            strip_nul(answer),
             confidence,
             low_confidence,
             status,

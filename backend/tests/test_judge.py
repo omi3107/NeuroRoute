@@ -44,6 +44,8 @@ def _reply(**overrides) -> str:
         _reply(),
         f"```json\n{_reply()}\n```",  # fenced
         f"Here you go: {_reply(extra='ignored')}",  # prose + extra key
+        f"{_reply()}\nNote: risk could be {{high}} if medical.",  # braces after the object
+        f"```json\n{_reply()}\n```\n```json\n{_reply(complexity_score=0.9)}\n```",  # two: 1st
     ],
 )
 def test_parse_accepts_valid_json(text):
