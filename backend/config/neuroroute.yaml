@@ -3,52 +3,53 @@
 # Secrets (API keys, DB URL) never go here; they come from env / .env.
 #
 # PRICES: USD per 1M tokens, published *paid* price, used only for the shadow
-# cost estimate (D19). Free-tier calls are not billed. Figures are best found on
-# 4 Dec 2026 and sources disagree -> re-check on the official pages before the
-# benchmark run: ai.google.dev/gemini-api/docs/pricing, groq.com/pricing.
+# cost estimate (D19). Free-tier calls are not billed. Checked 4 Dec 2026 on the
+# official pages: console.groq.com/docs/models, ai.google.dev/gemini-api/docs/pricing.
+# Gemini Flash prices double on 1 Jan 2027 ($1.50 / $7.50); update if used after.
+# Model ids are pinned (not *-latest aliases) so benchmarks stay reproducible.
 
 models:
-  - id: gemini-flash-lite-latest
+  - id: gemini-3.5-flash-lite
     provider: gemini
     tier: small
     skill: general
     family: gemini
-    price_in_per_1m: 0.30    # Gemini Flash-Lite (Vertex global list price; verify)
-    price_out_per_1m: 1.50
+    price_in_per_1m: 0.30    # Gemini API Standard paid tier
+    price_out_per_1m: 2.50   # incl. thinking tokens
   - id: openai/gpt-oss-20b
     provider: groq
     tier: medium
     skill: general
     family: gpt-oss
-    price_in_per_1m: 0.17    # Groq, reported Dec 2026 increase (unconfirmed; was 0.075/0.30)
+    price_in_per_1m: 0.17    # Groq on-demand
     price_out_per_1m: 0.36
   - id: openai/gpt-oss-120b
     provider: groq
     tier: large
     skill: general
     family: gpt-oss
-    price_in_per_1m: 0.33    # Groq, reported Dec 2026 increase (unconfirmed; was 0.15/0.60)
+    price_in_per_1m: 0.33    # Groq on-demand
     price_out_per_1m: 0.71
-  - id: gemini-flash-latest
+  - id: gemini-3.8-flash
     provider: gemini
     tier: large
     skill: vision
     family: gemini
-    price_in_per_1m: 0.75    # Gemini Flash intro price (verify)
+    price_in_per_1m: 0.75    # Gemini API Standard, intro price to 31 Dec 2026
     price_out_per_1m: 3.75
 
 # Which model answers for each tier (D11).
 tiers:
-  small: gemini-flash-lite-latest
+  small: gemini-3.5-flash-lite
   medium: openai/gpt-oss-20b
   large: openai/gpt-oss-120b
 
 # Backup models per role, tried in order (filled out in T-05.04).
 fallbacks:
   small: [openai/gpt-oss-20b]
-  medium: [gemini-flash-lite-latest]
-  large: [gemini-flash-latest]
-  vision: [gemini-flash-latest]
+  medium: [gemini-3.5-flash-lite]
+  large: [gemini-3.8-flash]
+  vision: [gemini-3.8-flash]
 
 # Confidence pass mark per risk level (hand-set; tuned from data later, D14).
 thresholds:

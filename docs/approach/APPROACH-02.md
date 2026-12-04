@@ -335,6 +335,7 @@ JD fit: Python, FastAPI, LangGraph, RAG (chunking, embeddings, vector DB, re-ran
 | D30 | Test seam (4 Dec, specs session): one main seam = the provider registry (all outside services behind it, fakes in tests). API-level tests via `/v1/infer` + pure per-stage tests |
 | D31 | Tests touch a throwaway local Docker Postgres + pgvector (real SQL for hybrid search, RRF, rate limits) |
 | D32 | Frontend tests: Vitest on the SSE event reducer only; visuals checked by hand |
+| D33 | Model ids pinned (4 Dec, checked on official pages): small `gemini-3.5-flash-lite` ($0.30/$2.50 per 1M), medium `openai/gpt-oss-20b` ($0.17/$0.36), large `openai/gpt-oss-120b` ($0.33/$0.71), vision `gemini-3.8-flash` ($0.75/$3.75 intro to 31 Dec 2026). Pinned, not `-latest`, for reproducible benchmarks. 3.6 vs 3.8 Flash: Google pages conflict on which is newer; same price |
 
 ## 10b. Deployment risks (not yet verified)
 1. **RAM:** FastAPI + the classifier may need to fit in ~512 MB on some free tiers. Embeddings (Gemini) and re-ranking (HF API) are hosted, which saves RAM. Note: HF Spaces (D16) offers more RAM, but the fine-tuned classifier (PyTorch) would not fit in 512 MB. Consider exporting it to ONNX.
@@ -343,7 +344,7 @@ JD fit: Python, FastAPI, LangGraph, RAG (chunking, embeddings, vector DB, re-ran
 **Mitigation:** do a real deploy test early, not on the last day.
 
 ## 11. Open
-- **Model prices + ids (T-00.02, 4 Dec):** `backend/config/neuroroute.yaml` holds best-found paid prices; sources disagree (Groq reportedly raised GPT-OSS prices ~1 Dec 2026; Gemini Flash/Flash-Lite rows unclear). Model ids use Gemini `*-latest` aliases. Re-check both on the official pricing pages before benchmark run #1 (T-06.05).
+- **Model prices + ids:** resolved 4 Dec, see D33.
 
 None for the design. APPROACH-01 has been compared and merged (D29, `REVIEW-01-vs-02.md`). The review's deadline cuts (§5 there) are **suggestions, not decided**: D17 (full scope) still stands. Specs (`docs/specs/`, SPEC-00…09) and 57 tickets (`docs/tickets/INDEX.md`) written 4 Dec. Next: start T-00.01.
 

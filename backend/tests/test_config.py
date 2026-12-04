@@ -18,7 +18,7 @@ def _good() -> dict:
 
 def test_default_config_loads_into_typed_objects():
     cfg = load_config()
-    assert cfg.tiers["small"] == "gemini-flash-lite-latest"
+    assert cfg.tiers["small"] == "gemini-3.5-flash-lite"
     assert cfg.model(cfg.tiers["large"]).provider == "groq"
     assert cfg.thresholds.high > cfg.thresholds.low
     assert set(cfg.apps) == {"ar_assistant", "venturexr_tutor", "support_bot"}
