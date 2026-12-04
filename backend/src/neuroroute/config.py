@@ -148,7 +148,7 @@ def load_config(path: Path | str | None = None) -> AppConfig:
 
 
 class Secrets(BaseSettings):
-    """API keys and DB URL from env vars (or .env). All optional here;
+    """API keys, DB URL and per-deploy settings from env vars (or .env). All optional here;
     the code that needs a key checks for it when it builds that client."""
 
     model_config = SettingsConfigDict(env_file=(".env", "../.env"), extra="ignore")
@@ -159,3 +159,10 @@ class Secrets(BaseSettings):
     tavily_api_key: SecretStr | None = None
     hf_token: SecretStr | None = None
     database_url: SecretStr | None = None
+    # Not a secret, but set per deploy: comma-separated browser origins allowed by CORS.
+    cors_origins: str = ""
+
+    def cors_origin_list(self) -> list[str]:
+        """Origins from CORS_ORIGINS; local Vite dev server if unset."""
+        given = [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+        return given or ["http://localhost:5173", "http://127.0.0.1:5173"]

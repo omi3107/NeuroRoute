@@ -7,6 +7,7 @@ fake provider registry and database (D25, D30, D31).
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from neuroroute import __version__
 from neuroroute.config import AppConfig, Secrets, load_config
@@ -18,13 +19,13 @@ def create_app(
     config: AppConfig | None = None,
     registry: ProviderRegistry | None = None,
     db: Database | None = None,
+    secrets: Secrets | None = None,
 ) -> FastAPI:
     config = config or load_config()  # bad config -> ConfigError -> app won't start
-    if registry is None or db is None:
-        secrets = Secrets()
-        registry = registry or build_registry(config, secrets)
-        if db is None and secrets.database_url:
-            db = Database(secrets.database_url.get_secret_value())
+    secrets = secrets or Secrets()
+    registry = registry or build_registry(config, secrets)
+    if db is None and secrets.database_url:
+        db = Database(secrets.database_url.get_secret_value())
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -35,6 +36,13 @@ def create_app(
             await db.close()
 
     app = FastAPI(title="NeuroRoute", version=__version__, lifespan=lifespan)
+    # Only our frontend (Vercel) and local dev may call the API from a browser.
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=secrets.cors_origin_list(),
+        allow_methods=["GET", "POST"],
+        allow_headers=["*"],
+    )
     app.state.config = config
     app.state.registry = registry
     app.state.db = db

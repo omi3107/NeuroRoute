@@ -1,0 +1,27 @@
+# Render Blueprint: backend as a free Docker web service (replaces HF Spaces, D34).
+# Secrets are entered in the Render dashboard (sync: false), never in this file.
+services:
+  - type: web
+    name: neuroroute-api
+    runtime: docker
+    plan: free
+    region: singapore          # same region as Neon (ap-southeast-1)
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: HF_TOKEN
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
