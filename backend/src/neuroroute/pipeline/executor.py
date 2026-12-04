@@ -131,6 +131,11 @@ class Executor:
         self._checker = checker
         self._handlers = dict(handlers if handlers is not None else default_handlers())
 
+    @property
+    def node_types(self) -> set[str]:
+        """Node types this executor can run (the planner skips the rest)."""
+        return set(self._handlers)
+
     async def run(
         self,
         plan: Plan,

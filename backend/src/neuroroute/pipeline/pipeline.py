@@ -53,9 +53,9 @@ class Pipeline:
         self._db = db
         self.normalizer = Normalizer(config)
         self.estimator = Estimator(config, registry)
-        self.planner = Planner(config)
         self.checker = ConfidenceChecker(config, registry)
         self.executor = Executor(config, registry, self.checker)
+        self.planner = Planner(config, available=self.executor.node_types)
         self.controller = Controller(config)
 
     async def run(self, req: InferRequest, emit: EventSink | None = None) -> InferResponse:

@@ -1,35 +1,158 @@
 """[3] Planner: TaskProfile + app profile + budget -> Plan (the model/tool graph).
 
-Pure function, no I/O. Builds plans only from approved node types.
+Pure function, no I/O: same input -> same plan. Plans use approved node types
+only (§2.7). Every node and the budget carry a plain-English reason.
 
-T-01.01: always `generate(small)` -> `check`. T-01.04 adds routing on
-complexity_score, verify for risky requests, Auto-mode budget from risk and app caps.
+Graph shape:  [tool / retrieve / vision / doc_read]  (in parallel, if needed)
+                  -> generate(tier, skill) -> [verify] -> check
+
+- Tier: from `complexity_score` and the config cut-offs (D14), unless the
+  offline routing table (T-06.08) has an entry for this task + score.
+- Node types the executor can't run yet (e.g. `tool` before SPEC-02) are
+  skipped, with a reason, so the plan always runs.
+- Budget: the caller's, else Auto mode (difficulty, x risk multiplier,
+  capped by the app's cost cap). Fields the caller leaves out come from Auto.
 """
 
-from neuroroute.config import AppConfig, AppProfile
+from collections.abc import Iterable
+from typing import Protocol
+
+from neuroroute.config import AppConfig, AppProfile, Tier
 from neuroroute.pipeline.types import BudgetIn, Plan, PlanBudget, PlanNode, TaskProfile
 
 
+class RoutingTable(Protocol):
+    """Learned task x complexity -> cheapest good tier (T-06.08). None = no entry."""
+
+    def lookup(self, task: str, complexity_score: float) -> tuple[Tier, str] | None: ...
+
+
 class Planner:
-    def __init__(self, config: AppConfig):
+    def __init__(
+        self,
+        config: AppConfig,
+        available: Iterable[str] | None = None,
+        routing_table: RoutingTable | None = None,
+    ):
+        """`available` = node types the executor has handlers for (default: all)."""
         self._config = config
+        self._available = set(available) if available is not None else None
+        self._table = routing_table
 
     def plan(self, profile: TaskProfile, app: AppProfile, budget: BudgetIn | None) -> Plan:
+        reasons: list[str] = []
+        nodes: list[PlanNode] = []
+
+        # -- input nodes that run before generate (in parallel)
+        wanted: list[PlanNode] = []
+        if profile.needs_tool != "none":
+            wanted.append(
+                PlanNode(
+                    id="tool",
+                    type="tool",
+                    reason=f"needs_tool={profile.needs_tool} → {profile.needs_tool} tool",
+                )
+            )
+        if profile.needs_retrieval:
+            wanted.append(
+                PlanNode(id="retrieve", type="retrieve", reason="needs app content → retrieve")
+            )
+        if profile.needs_vision:
+            wanted.append(PlanNode(id="vision", type="vision", reason="image given → vision"))
+        if profile.needs_doc:
+            wanted.append(PlanNode(id="doc_read", type="doc_read", reason="document → doc_read"))
+        for node in wanted:
+            if self._can_run(node.type):
+                nodes.append(node)
+            else:
+                reasons.append(f"{node.reason}: '{node.type}' not built yet → skipped")
+
+        # -- generate
+        tier, tier_reason = self._tier(profile)
+        skill = "general"
+        if profile.task == "code" and any(m.skill == "code" for m in self._config.models):
+            skill = "code"
+            tier_reason += "; code task → skill=code"
+        gen = PlanNode(
+            id="generate",
+            type="generate",
+            tier=tier,
+            skill=skill,
+            deps=[n.id for n in nodes],
+            reason=tier_reason,
+        )
+        nodes.append(gen)
+
+        # -- verify (risky answers get graded by a strong model, D8)
+        check_deps = [gen.id]
+        if profile.needs_verification:
+            verify = PlanNode(
+                id="verify",
+                type="verify",
+                tier="large",
+                deps=[gen.id],
+                reason=f"risk={profile.risk} → strong model from the other family grades it",
+            )
+            if self._can_run("verify"):
+                nodes.append(verify)
+                check_deps.append(verify.id)
+            else:
+                reasons.append(f"{verify.reason}: 'verify' not built yet → skipped")
+
+        nodes.append(PlanNode(id="check", type="check", deps=check_deps, reason="score the answer"))
+
+        plan_budget, budget_reasons = self._budget(profile, app, budget)
+        summary = " → ".join(f"{n.type}({n.tier})" if n.tier else n.type for n in nodes)
         return Plan(
-            nodes=[
-                PlanNode(id="gen", type="generate", tier="small", reason="default: small model"),
-                PlanNode(id="check", type="check", deps=["gen"], reason="score the answer"),
-            ],
-            budget=self._budget(profile, budget),
-            reasons=["tracer plan: generate(small) -> check"],
+            nodes=nodes,
+            budget=plan_budget,
+            reasons=[f"plan: {summary}", *reasons, *budget_reasons],
         )
 
-    def _budget(self, profile: TaskProfile, given: BudgetIn | None) -> PlanBudget:
+    def _can_run(self, node_type: str) -> bool:
+        return self._available is None or node_type in self._available
+
+    def _tier(self, profile: TaskProfile) -> tuple[Tier, str]:
+        if self._table is not None:
+            hit = self._table.lookup(profile.task, profile.complexity_score)
+            if hit is not None:
+                tier, why = hit
+                return tier, f"routing table: {why} → {tier}"
+        cut = self._config.complexity_cutoffs
+        score = profile.complexity_score
+        if score >= cut.large:
+            return "large", f"complexity {score:.2f} ≥ {cut.large} → large model"
+        if score >= cut.medium:
+            return "medium", f"complexity {score:.2f} ≥ {cut.medium} → medium model"
+        return "small", f"complexity {score:.2f} < {cut.medium} → small model"
+
+    def _budget(
+        self, profile: TaskProfile, app: AppProfile, given: BudgetIn | None
+    ) -> tuple[PlanBudget, list[str]]:
         auto = self._config.auto_budget
         base = getattr(auto, profile.difficulty)
+        cost, ms = base.max_cost_usd, base.max_ms
+        auto_why = f"{profile.difficulty}"
+        if profile.risk == "high":
+            cost *= auto.high_risk_multiplier
+            ms = round(ms * auto.high_risk_multiplier)
+            auto_why += f", risk=high ×{auto.high_risk_multiplier:g}"
+        cost_why = f"Auto ({auto_why})"
+        if cost > app.cost_cap_usd:
+            cost = app.cost_cap_usd
+            cost_why += f", capped by {app.name} cost cap"
+
         given = given or BudgetIn()
-        return PlanBudget(
-            max_cost_usd=given.max_cost_usd or base.max_cost_usd,
-            max_ms=given.max_ms or base.max_ms,
-            max_steps=auto.max_steps,
-        )
+        reasons = []
+        if given.max_cost_usd is not None:
+            cost = given.max_cost_usd
+            reasons.append(f"budget: max ${cost:g} from caller")
+        else:
+            reasons.append(f"budget: max ${cost:g} — {cost_why}")
+        if given.max_ms is not None:
+            ms = given.max_ms
+            reasons.append(f"budget: max {ms} ms from caller")
+        else:
+            reasons.append(f"budget: max {ms} ms — Auto ({auto_why})")
+        reasons.append(f"budget: max {auto.max_steps} steps")
+        return PlanBudget(max_cost_usd=cost, max_ms=ms, max_steps=auto.max_steps), reasons

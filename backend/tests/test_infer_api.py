@@ -163,3 +163,22 @@ def test_over_long_text_is_413(config, registry):
     r = _post(create_app(config, registry, Database(DOWN_DB_URL)), body)
     assert r.status_code == 413
     assert "too long" in r.json()["detail"]
+
+
+def test_easy_and_hard_prompts_hit_different_tiers(config, registry):
+    small, large = config.tiers["small"], config.tiers["large"]
+    reg = fake_registry(config, {small: ["small answer"], large: ["large answer"]})
+    app = create_app(config, reg, Database(DOWN_DB_URL))
+    hard_text = (
+        "Design a scalable architecture for a chat app and evaluate the trade-offs "
+        "of each database option in detail."
+    )
+    with TestClient(app) as client:
+        easy = client.post("/v1/infer", json={"app_id": "support_bot", "text": "What is 2 + 2?"})
+        hard = client.post("/v1/infer", json={"app_id": "support_bot", "text": hard_text})
+
+    assert easy.json()["answer"] == "small answer"
+    assert hard.json()["answer"] == "large answer"
+    assert easy.json()["trace"]["steps"][0]["model_id"] == small
+    assert hard.json()["trace"]["steps"][0]["model_id"] == large
+    assert hard.json()["trace"]["plans"][0]["nodes"][0]["tier"] == "large"

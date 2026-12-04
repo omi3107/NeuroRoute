@@ -28,7 +28,7 @@ Core alone is ~63 h of work against ~2 days left (REVIEW-01-vs-02 §5). Keep the
 | 6 | [T-01.01](SPEC-01/T-01.01-tracer-bullet-infer.md) Tracer bullet: text through `/v1/infer` ⭐ | core | 00.03, 00.04 | 3 h | done |
 | 7 | [T-01.02](SPEC-01/T-01.02-text-normalizer.md) Full text normalizer | core | 01.01 | 1.5 h | done |
 | 8 | [T-01.03](SPEC-01/T-01.03-rules-estimator-task-profile.md) Rules estimator → full Task Profile ⭐ | core | 01.01 | 2.5 h | done |
-| 9 | [T-01.04](SPEC-01/T-01.04-planner-tiers-budget.md) Planner: tiers, Auto budget, reasons ⭐ | core | 01.03 | 2 h | todo |
+| 9 | [T-01.04](SPEC-01/T-01.04-planner-tiers-budget.md) Planner: tiers, Auto budget, reasons ⭐ | core | 01.03 | 2 h | done |
 | 10 | [T-01.05](SPEC-01/T-01.05-confidence-check-verify.md) Confidence check + verify node ⭐ | core | 01.04 | 2.5 h | todo |
 | 11 | [T-01.06](SPEC-01/T-01.06-controller-replan.md) Controller: targeted re-plan + ladder + budget stop ⭐ | core | 01.05 | 2.5 h | todo |
 | 12 | [T-01.08](SPEC-01/T-01.08-sse-stream-endpoint.md) SSE stream endpoint | core | 01.06 | 2 h | todo |
