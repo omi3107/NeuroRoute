@@ -12,7 +12,7 @@ import uuid
 from neuroroute.config import AppConfig
 from neuroroute.db.pool import Database
 from neuroroute.db.traces import save_request
-from neuroroute.pipeline.confidence import ConfidenceChecker
+from neuroroute.pipeline.confidence import ConfidenceChecker, cited_numbers
 from neuroroute.pipeline.controller import Controller
 from neuroroute.pipeline.estimator import Estimator
 from neuroroute.pipeline.executor import EventSink, Executor
@@ -153,7 +153,7 @@ class Pipeline:
             answer=best.answer,
             confidence=score,
             low_confidence=low,
-            sources=_sources(best.steps),
+            sources=_sources(best.steps, best.answer),
             trace=trace,
         )
         await self._save(request_id, normalized, response, trace)
@@ -191,12 +191,14 @@ class Pipeline:
             log.exception("could not save trace %s", request_id)
 
 
-def _sources(steps: list[StepResult]) -> list[dict]:
-    """Web search results the answer was written from, numbered as cited ([1], [2])."""
+def _sources(steps: list[StepResult], answer: str) -> list[dict]:
+    """Web search results the answer was written from, numbered as cited ([1], [2]).
+    `cited` = the answer refers to it, so the UI can show only those."""
     for s in reversed(steps):
         out = s.output
         if s.type == "tool" and isinstance(out, dict) and out.get("sources"):
-            return list(out["sources"])
+            cited = cited_numbers(answer)
+            return [{**src, "cited": src["n"] in cited} for src in out["sources"]]
     return []
 
 

@@ -11,6 +11,8 @@ probability until SPEC-06's calibration plot validates it):
 - `logprobs`: mean token probability, when the provider returns it.
 - `tool_agreement` (T-02.01): the calculator's exact result is a number in the
   answer (1.0) or not (0.0). Weighs as much as the prior: exact maths beats opinion.
+- `citations` (T-02.02): every [n] in the answer is a real web source (1.0) or
+  one is made up (0.0). Only when there were sources and the answer cites.
 - `grounding`: slot filled by SPEC-03.
 - `prior`: when the second opinion is skipped, the estimator's own confidence.
 
@@ -31,6 +33,7 @@ WEIGHTS = {
     "agreement": 0.5,
     "verifier": 0.3,
     "tool_agreement": 1.0,  # exact result: a wrong number must fail the check alone
+    "citations": 1.0,  # a made-up source number is a made-up fact: fails alone
     "grounding": 0.3,
     "logprobs": 0.1,
     "prior": 1.0,  # only present when no second opinion ran
@@ -41,6 +44,7 @@ FAILED_NAME = {
     "agreement": "disagreement",  # the two models disagree -> bigger tier
     "verifier": "verifier_low",  # grader unhappy / missing evidence -> web search
     "tool_agreement": "tool_disagreement",  # tool result differs -> rerun tool
+    "citations": "bad_citation",  # cites [n] with no source n -> default ladder
     "grounding": "grounding_failed",  # claim not in the docs -> redo retrieval
     "logprobs": "low_logprobs",
     "prior": "unsure",
@@ -133,6 +137,30 @@ def _tool_value(steps: list[StepResult], plan_index: int) -> float | None:
     return None
 
 
+# [1], [1][2], [1, 3]
+_CITATION = re.compile(r"\[(\d{1,3}(?:\s*,\s*\d{1,3})*)\]")
+
+
+def cited_numbers(answer: str) -> set[int]:
+    """Source numbers the answer cites."""
+    return {int(n) for m in _CITATION.finditer(answer) for n in m[1].split(",")}
+
+
+def _source_count(steps: list[StepResult], plan_index: int) -> int:
+    """How many web search sources this plan's answer was given (0 = none)."""
+    for s in reversed(steps):
+        out = s.output
+        if (
+            s.type == "tool"
+            and s.plan_index == plan_index
+            and isinstance(out, dict)
+            and out.get("tool") == "web_search"
+            and out.get("sources")
+        ):
+            return len(out["sources"])
+    return 0
+
+
 def _words_len(text: str) -> int:
     return len(text.split())
 
@@ -181,6 +209,15 @@ class ConfidenceChecker:
         if gen is not None and (value := _tool_value(steps, gen.plan_index)) is not None:
             signals["tool_agreement"] = 1.0 if tool_agrees(answer, value) else 0.0
             details["tool_value"] = value
+
+        # -- citations: every [n] must be one of the web sources given (no signal
+        #    if there were no sources or the answer cites nothing)
+        count = _source_count(steps, gen.plan_index) if gen is not None else 0
+        if count and (cited := cited_numbers(answer)):
+            bad = sorted(n for n in cited if not 1 <= n <= count)
+            signals["citations"] = 0.0 if bad else 1.0
+            if bad:
+                details["bad_citations"] = bad
 
         # -- logprobs from the answering model
         if gen is not None and gen.logprob_avg is not None:

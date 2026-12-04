@@ -4,6 +4,7 @@ import pytest
 
 from neuroroute.pipeline.confidence import (
     ConfidenceChecker,
+    cited_numbers,
     combine,
     short_answers_agree,
     threshold,
@@ -280,3 +281,63 @@ async def test_tool_from_earlier_plan_or_failed_tool_gives_no_signal(config):
     failed = [_calc_step(0, error="calculator: bad"), _gen_step(small)]
     conf, _ = await _check(config, fake_registry(config), "4", failed, EASY_CALC)
     assert "tool_agreement" not in conf.signals
+
+
+# --- citations: the answer may only cite web sources that exist (T-02.02 follow-up)
+
+
+@pytest.mark.parametrize(
+    ("answer", "cited"),
+    [
+        ("It landed on Friday [1].", {1}),
+        ("Yes [1][2], and also [3].", {1, 2, 3}),
+        ("See [1, 3] and [2,4].", {1, 2, 3, 4}),
+        ("No citations here.", set()),
+        ("A list [a] or [ ] or [1.5] is not a citation.", set()),
+    ],
+)
+def test_cited_numbers(answer, cited):
+    assert cited_numbers(answer) == cited
+
+
+def _search_step(n_sources, plan_index=0):
+    sources = [{"n": i, "title": "t", "url": f"https://e.org/{i}", "snippet": "s"}
+               for i in range(1, n_sources + 1)]  # fmt: skip
+    return StepResult(
+        plan_index=plan_index,
+        node_id="tool",
+        type="tool",
+        output={"tool": "web_search", "input": "q", "result": {"results": sources},
+                "sources": sources, "error": None},
+    )  # fmt: skip
+
+
+EASY_WEB = TaskProfile(task="qa", needs_tool="web_search", estimator_confidence=0.9)
+
+
+@pytest.mark.parametrize(
+    ("answer", "signal"),
+    [
+        ("It landed on Friday [1] after a delay [2].", 1.0),
+        ("It landed on Friday [3].", 0.0),  # only 2 sources: [3] is made up
+        ("It landed on Friday [0].", 0.0),
+    ],
+)
+async def test_citation_signal(config, answer, signal):
+    steps = [_search_step(2), _gen_step(config.tiers["small"])]
+    conf, _ = await _check(config, fake_registry(config), answer, steps, EASY_WEB)
+    assert conf.signals["citations"] == signal
+    if signal == 0.0:
+        assert conf.failed_signal == "bad_citation"
+        assert not conf.passed
+        assert conf.details["bad_citations"] == sorted(cited_numbers(answer) - {1, 2})
+
+
+async def test_no_citation_signal_without_sources_or_citations(config):
+    small = config.tiers["small"]
+    no_cite = [_search_step(2), _gen_step(small)]
+    conf, _ = await _check(config, fake_registry(config), "Friday.", no_cite, EASY_WEB)
+    assert "citations" not in conf.signals  # citing nothing is allowed
+    old_plan = [_search_step(2, plan_index=1), _gen_step(small)]
+    conf, _ = await _check(config, fake_registry(config), "Friday [5].", old_plan, EASY_WEB)
+    assert "citations" not in conf.signals  # sources from another plan don't count

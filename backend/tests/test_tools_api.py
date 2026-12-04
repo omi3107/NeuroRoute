@@ -218,3 +218,21 @@ def test_verifier_missing_evidence_adds_web_search(config):
     assert body["answer"].endswith("[1].")
     assert body["sources"][0]["url"] == "https://who.example/p"
     assert body["low_confidence"] is False
+
+
+def test_sources_say_which_were_cited_and_made_up_citation_escalates(config):
+    small, medium = config.tiers["small"], config.tiers["medium"]
+    reg = fake_registry(
+        config,
+        {small: ["It landed on Friday [3]."], medium: ["It landed on Friday [2]."]},
+        web_search=FakeWebSearch([MARS, MARS]),
+    )
+    body = _post(
+        no_db_app(config, reg),
+        {"app_id": "ar_assistant", "text": "What's the latest news on the Mars mission?"},
+    ).json()
+
+    (esc,) = body["trace"]["escalations"]
+    assert esc["failed_signal"] == "bad_citation"  # only 2 sources; [3] was invented
+    assert body["answer"] == "It landed on Friday [2]."
+    assert [(s["n"], s["cited"]) for s in body["sources"]] == [(1, False), (2, True)]
