@@ -8,8 +8,8 @@ Graph shape:  [tool / retrieve / vision / doc_read]  (in parallel, if needed)
 
 - Tier: from `complexity_score` and the config cut-offs (D14), unless the
   offline routing table (T-06.08) has an entry for this task + score.
-- Node types the executor can't run yet (e.g. `tool` before SPEC-02) are
-  skipped, with a reason, so the plan always runs.
+- Node types (and tools) the executor can't run yet (e.g. `tool:web_search`
+  before T-02.02) are skipped, with a reason, so the plan always runs.
 - Budget: the caller's, else Auto mode (difficulty, x risk multiplier,
   capped by the app's cost cap). Fields the caller leaves out come from Auto.
 """
@@ -60,8 +60,17 @@ class Planner:
         return self._assemble(profile, tier, reason, extras, previous.budget, [])
 
     def can_run(self, node_type: str) -> bool:
-        """True if the executor has a handler for this node type."""
+        """True if the executor has a handler for this node type
+        (tools: "tool:<name>", e.g. "tool:calculator")."""
         return self._available is None or node_type in self._available
+
+    def _missing(self, node: PlanNode) -> str | None:
+        """What the executor lacks to run this node, or None if it can run it."""
+        if not self.can_run(node.type):
+            return node.type
+        if node.type == "tool" and not self.can_run(f"tool:{node.tool}"):
+            return f"tool:{node.tool}"
+        return None
 
     def _assemble(
         self,
@@ -97,10 +106,11 @@ class Planner:
         if profile.needs_doc:
             wanted.append(PlanNode(id="doc_read", type="doc_read", reason="document → doc_read"))
         for node in wanted:
-            if self.can_run(node.type):
+            missing = self._missing(node)
+            if missing is None:
                 nodes.append(node)
             else:
-                reasons.append(f"{node.reason}: '{node.type}' not built yet → skipped")
+                reasons.append(f"{node.reason}: '{missing}' not built yet → skipped")
 
         # -- generate
         skill = "general"

@@ -29,7 +29,11 @@ from neuroroute.pipeline.types import (
 )
 
 TIERS: list[Tier] = ["small", "medium", "large"]
-EXTRA_NODE: dict[str, str] = {"retrieve": "retrieve", "verify": "verify", "web_search": "tool"}
+EXTRA_NODE: dict[str, str] = {
+    "retrieve": "retrieve",
+    "verify": "verify",
+    "web_search": "tool:web_search",
+}
 
 
 @dataclass(frozen=True)
@@ -145,7 +149,7 @@ class Controller:
         if failed == "verifier_low":
             if "web_search" in current.extras:
                 return None, "verifier still unhappy after web search"
-            if can("tool"):
+            if can("tool:web_search"):
                 return (
                     current.tier,
                     extras | {"web_search"},

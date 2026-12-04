@@ -10,6 +10,7 @@ model. A provider failure inside a node is recorded as the step's `error`
 instead of crashing the request (SPEC-05's fallback chain hooks in here).
 """
 
+import json
 import operator
 import re
 import time
@@ -33,6 +34,9 @@ from neuroroute.pipeline.types import (
 )
 from neuroroute.providers.base import Message, ProviderError
 from neuroroute.providers.registry import ProviderRegistry
+from neuroroute.tools import default_tools
+from neuroroute.tools.base import Tool, ToolRegistry
+from neuroroute.tools.calculator import extract_expression
 
 # Pipeline events (SSE names, SPEC-01). Payload = the same object as in the trace.
 EventSink = Callable[[str, dict[str, Any]], Awaitable[None]]
@@ -44,6 +48,13 @@ VERIFY_PROMPT = (
     "SCORE: <0-10>\nREASON: <one short sentence; say if evidence is missing>"
 )
 _SCORE = re.compile(r"SCORE:\s*(\d+(?:\.\d+)?)", re.IGNORECASE)
+EXTRACT_PROMPT = (
+    "Turn the user's maths question into ONE expression for a calculator. Use only "
+    "numbers, + - * / ^ ( ) and sqrt, log, exp, sin, cos, tan, abs, factorial, pi, e. "
+    'Reply with only JSON: {"expression": "<expression>"}, or {"expression": null} '
+    "if there is nothing to calculate."
+)
+_JSON_OBJECT = re.compile(r"\{.*\}", re.DOTALL)
 
 
 @dataclass
@@ -56,6 +67,7 @@ class NodeContext:
     config: AppConfig
     registry: ProviderRegistry
     checker: ConfidenceChecker
+    tools: ToolRegistry
     outputs: dict[str, Any]  # node id -> output, for nodes finished in this plan
     steps: list[StepResult] = field(default_factory=list)
 
@@ -71,6 +83,7 @@ class NodeOutput:
     provider: str | None = None
     model_id: str | None = None
     logprob_avg: float | None = None
+    error: str | None = None  # a handled failure (e.g. a tool error); output is kept
 
     @classmethod
     def from_calls(cls, output: Any, calls: list[ModelCall]) -> "NodeOutput":
@@ -94,13 +107,100 @@ Handler = Callable[[PlanNode, NodeContext], Awaitable[NodeOutput]]
 
 
 async def generate_handler(node: PlanNode, ctx: NodeContext) -> NodeOutput:
+    notes = [n for d in node.deps if (n := _tool_note(ctx.outputs.get(d)))]
+    system = "\n\n".join([SYSTEM_PROMPT, *notes])
     call = await ask(
         ctx.config,
         ctx.registry,
         ctx.config.tiers[node.tier or "small"],
-        [Message("system", SYSTEM_PROMPT), Message("user", ctx.request.text)],
+        [Message("system", system), Message("user", ctx.request.text)],
     )
     return NodeOutput.from_calls(call.text, [call])
+
+
+def _tool_note(output: Any) -> str | None:
+    """What a finished tool node tells the answering model."""
+    if not isinstance(output, dict) or output.get("tool") != "calculator":
+        return None
+    result = output.get("result")
+    if result:
+        return (
+            f"A calculator tool computed this exactly: {output['input']} = {result['text']}. "
+            "Use this exact number in your answer; do not recompute it."
+        )
+    return (
+        f"The calculator tool could not compute this ({output.get('error')}). "
+        "Work it out carefully yourself."
+    )
+
+
+async def tool_handler(node: PlanNode, ctx: NodeContext) -> NodeOutput:
+    """Runs a built-in tool by name (SPEC-02). Tool errors are recorded, not raised,
+    so `generate` still answers (falling back to the model)."""
+    tool = ctx.tools.get(node.tool) if node.tool else None
+    if tool is None:
+        raise ProviderError(f"no tool '{node.tool}'")
+    if node.tool == "calculator":
+        return await _run_calculator(tool, ctx)
+    result = await tool.run(ctx.request.text)
+    output = {
+        "tool": node.tool,
+        "input": ctx.request.text,
+        "result": result.output,
+        "sources": result.sources,
+        "error": result.error,
+    }
+    return NodeOutput(output=output, error=result.error)
+
+
+async def _run_calculator(tool: Tool, ctx: NodeContext) -> NodeOutput:
+    """Expression by rules, else by the small model (strict JSON). On a rerun
+    (tool disagreed with the answer) the model re-extracts: the rules may have
+    picked the wrong numbers."""
+    calls: list[ModelCall] = []
+    rerun = any(
+        s.type == "tool" and isinstance(s.output, dict) and s.output.get("tool") == "calculator"
+        for s in ctx.steps
+    )
+    output: dict[str, Any] = {"tool": "calculator", "input": None, "result": None}
+    expr = None if rerun else extract_expression(ctx.request.text)
+    output["extracted_by"] = "rules"
+    if expr is None:
+        output["extracted_by"] = "model"
+        try:
+            expr, call = await _extract_with_model(ctx)
+            calls.append(call)
+        except ProviderError as e:
+            output["extract_error"] = str(e)
+        if rerun:
+            output["note"] = "rerun: expression re-extracted by the model"
+    if expr is None and rerun and (expr := extract_expression(ctx.request.text)):
+        output["extracted_by"] = "rules"  # model gave nothing; rules again
+    if expr is None:
+        output["error"] = "calculator: no expression found"
+    else:
+        result = await tool.run(expr)
+        output.update(input=expr, result=result.output, error=result.error)
+    out = NodeOutput.from_calls(output, calls)
+    out.error = output["error"]
+    return out
+
+
+async def _extract_with_model(ctx: NodeContext) -> tuple[str | None, ModelCall]:
+    call = await ask(
+        ctx.config,
+        ctx.registry,
+        ctx.config.tiers["small"],
+        [Message("system", EXTRACT_PROMPT), Message("user", ctx.request.text)],
+        max_tokens=100,
+        temperature=0.0,
+    )
+    m = _JSON_OBJECT.search(call.text)
+    try:
+        expr = json.loads(m.group(0)).get("expression") if m else None
+    except (json.JSONDecodeError, AttributeError):
+        expr = None
+    return (expr.strip() or None) if isinstance(expr, str) else None, call
 
 
 async def verify_handler(node: PlanNode, ctx: NodeContext) -> NodeOutput:
@@ -142,7 +242,12 @@ async def check_handler(node: PlanNode, ctx: NodeContext) -> NodeOutput:
 
 def default_handlers() -> dict[str, Handler]:
     """The node registry for SPEC-01. Other specs add their node types."""
-    return {"generate": generate_handler, "verify": verify_handler, "check": check_handler}
+    return {
+        "generate": generate_handler,
+        "verify": verify_handler,
+        "check": check_handler,
+        "tool": tool_handler,
+    }
 
 
 def _latest_answer(outputs: Mapping[str, Any], node_ids: list[str]) -> str | None:
@@ -171,16 +276,22 @@ class Executor:
         registry: ProviderRegistry,
         checker: ConfidenceChecker,
         handlers: Mapping[str, Handler] | None = None,
+        tools: ToolRegistry | None = None,
     ):
         self._config = config
         self._registry = registry
         self._checker = checker
         self._handlers = dict(handlers if handlers is not None else default_handlers())
+        self._tools = dict(tools if tools is not None else default_tools())
 
     @property
     def node_types(self) -> set[str]:
-        """Node types this executor can run (the planner skips the rest)."""
-        return set(self._handlers)
+        """Node types this executor can run (the planner skips the rest).
+        Tools are listed as "tool:<name>", e.g. "tool:calculator"."""
+        types = set(self._handlers)
+        if "tool" in types:
+            types |= {f"tool:{name}" for name in self._tools}
+        return types
 
     async def run(
         self,
@@ -250,6 +361,7 @@ class Executor:
             config=self._config,
             registry=self._registry,
             checker=self._checker,
+            tools=self._tools,
             outputs=dict(state["outputs"]),
             steps=prior + list(state["steps"]),
         )
@@ -261,6 +373,7 @@ class Executor:
             if handler is None:
                 raise ProviderError(f"no handler for node type '{node.type}'")
             out = await handler(node, ctx)
+            error = out.error
         except ProviderError as e:
             error = str(e)
         return StepResult(

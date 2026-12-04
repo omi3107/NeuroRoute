@@ -172,7 +172,9 @@ def test_easy_and_hard_prompts_hit_different_tiers(config, registry):
         "of each database option in detail."
     )
     with TestClient(app) as client:
-        easy = client.post("/v1/infer", json={"app_id": "support_bot", "text": "What is 2 + 2?"})
+        easy = client.post(
+            "/v1/infer", json={"app_id": "support_bot", "text": "Capital of France?"}
+        )
         hard = client.post("/v1/infer", json={"app_id": "support_bot", "text": hard_text})
 
     assert easy.json()["answer"] == "small answer"

@@ -14,7 +14,11 @@ from neuroroute.pipeline.types import (
 )
 
 SPEC01 = {"generate", "verify", "check"}  # what the executor can run today
-ALL = {"generate", "verify", "check", "retrieve", "tool", "vision", "doc_read"}
+ALL = {"generate", "verify", "check", "retrieve", "tool", "vision", "doc_read"} | {
+    "tool:calculator",
+    "tool:web_search",
+}
+WITH_CALC = SPEC01 | {"tool", "tool:calculator"}  # T-02.01: no web search yet
 PROFILE = TaskProfile(difficulty="medium", complexity_score=0.5)
 FRESH = Usage(cost_usd_est=0.0, ms=10, steps=2, plans=1)
 
@@ -53,6 +57,8 @@ def test_passed_confidence_stops(config):
         ("grounding_failed", SPEC01, "large", "'retrieve' not built yet → "),
         ("tool_disagreement", SPEC01, "large", "'tool' not built yet → "),
         ("verifier_low", SPEC01, "large", "not built yet → "),
+        ("verifier_low", WITH_CALC, "large", "web search) not built yet → "),
+        ("tool_disagreement", WITH_CALC, "medium", "rerun the tool"),
         # no specific cause -> default ladder
         ("low_logprobs", SPEC01, "large", "default ladder: medium → large"),
         ("no_signal", SPEC01, "large", "default ladder"),

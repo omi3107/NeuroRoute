@@ -114,6 +114,8 @@ P_GREETING_ONLY = re.compile(
 )
 # 12 + 7, 3*4, 2^10, 15 % 4, 7 x 8 (digits around an operator)
 P_ARITHMETIC = re.compile(r"\d\s*[-+*/^×÷x%]\s*\(?\d")
+# 17% of 2,340
+P_PERCENT_OF = re.compile(r"\d\s*%\s*of\b", re.IGNORECASE)
 # ``` fences, or code-looking lines: def/class/import, braces, semicolons
 P_CODE_SHAPE = re.compile(
     r"```|^\s*(def |class |import |from \w+ import|function |const |let |public |#include)"
@@ -181,7 +183,7 @@ def rules_profile(req: NormalizedRequest, config: AppConfig) -> TaskProfile:
         needs_tool = "web_search"
         d.reasons.append(f"needs fresh info ('{hit}') → tool=web_search")
 
-    is_calc = bool(P_ARITHMETIC.search(text)) or bool(_first(P_CALC, text))
+    is_calc = bool(P_ARITHMETIC.search(text) or P_PERCENT_OF.search(text) or _first(P_CALC, text))
     code_hit = _first(P_CODE, text)
     has_code_shape = bool(P_CODE_SHAPE.search(text))
     is_code = has_code_shape or (code_hit is not None and words > 3)

@@ -7,6 +7,7 @@ from neuroroute.pipeline.confidence import (
     combine,
     short_answers_agree,
     threshold,
+    tool_agrees,
 )
 from neuroroute.pipeline.models import other_family
 from neuroroute.pipeline.types import StepResult, TaskProfile
@@ -28,7 +29,10 @@ MEDIUM_PROFILE = TaskProfile(difficulty="medium", complexity_score=0.5)
         ({"agreement": 1.0, "verifier": 0.2}, 0.7, "verifier_low"),
         ({"agreement": 1.0, "logprobs": 0.4}, 0.9, "low_logprobs"),
         ({"prior": 0.9}, 0.9, None),
-        ({"agreement": 1.0, "tool_agreement": 0.0}, 0.625, "tool_disagreement"),
+        # tool agreement weighs as much as the estimator prior (T-02.01): exact beats opinion
+        ({"agreement": 1.0, "tool_agreement": 0.0}, 0.333, "tool_disagreement"),
+        ({"prior": 0.95, "tool_agreement": 0.0}, 0.475, "tool_disagreement"),
+        ({"prior": 0.9, "tool_agreement": 1.0}, 0.95, None),
         ({"agreement": 1.0, "grounding": 0.1}, 0.6625, "grounding_failed"),
     ],
 )
@@ -202,3 +206,67 @@ async def test_short_paraphrases_go_to_llm_not_word_compare(config):
     assert conf.details["compare"] == "llm_same_meaning"
     assert conf.signals["agreement"] == 1.0
     assert len(calls) == 2
+
+
+# --- tool agreement (T-02.01) -------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("answer", "value", "agree"),
+    [
+        ("17% of 2,340 is 397.8.", 397.8, True),
+        ("The answer is 397.80", 397.8, True),
+        ("It's about 398.", 397.8, False),  # rounded to a whole number: not the exact result
+        ("1/3 ≈ 0.33", 1 / 3, True),  # rounded to the decimals shown
+        ("12 * 7 = 84", 84, True),
+        ("12 * 7 = 74", 84, False),
+        ("-2", -2, True),
+        ("2^70 = 1,180,591,620,717,411,303,424", 2.0**70, True),
+        ("I can't work that out.", 5, False),  # no number at all
+    ],
+)
+def test_tool_agrees(answer, value, agree):
+    assert tool_agrees(answer, value) is agree
+
+
+def _calc_step(value, plan_index=0, error=None):
+    result = None if error else {"expression": "e", "value": value, "text": str(value)}
+    return StepResult(
+        plan_index=plan_index,
+        node_id="tool",
+        type="tool",
+        output={"tool": "calculator", "input": "e", "result": result, "extracted_by": "rules"},
+        error=error,
+    )
+
+
+EASY_CALC = TaskProfile(task="calc", needs_tool="calculator", estimator_confidence=0.9)
+
+
+async def test_tool_agreement_raises_confidence(config):
+    small = config.tiers["small"]
+    steps = [_calc_step(397.8), _gen_step(small)]
+    conf, _ = await _check(config, fake_registry(config), "It is 397.8.", steps, EASY_CALC)
+    assert conf.signals == {"prior": 0.9, "tool_agreement": 1.0}
+    assert conf.passed and conf.score > 0.9
+    assert conf.details["tool_value"] == 397.8
+
+
+async def test_tool_disagreement_fails_check(config):
+    small = config.tiers["small"]
+    steps = [_calc_step(397.8), _gen_step(small)]
+    conf, _ = await _check(config, fake_registry(config), "It is 398.", steps, EASY_CALC)
+    assert conf.signals["tool_agreement"] == 0.0
+    assert conf.failed_signal == "tool_disagreement"
+    assert not conf.passed
+
+
+async def test_tool_from_earlier_plan_or_failed_tool_gives_no_signal(config):
+    small = config.tiers["small"]
+    old = _calc_step(5, plan_index=0)
+    gen = _gen_step(small).model_copy(update={"plan_index": 1})
+    conf, _ = await _check(config, fake_registry(config), "4", [old, gen], EASY_CALC)
+    assert "tool_agreement" not in conf.signals
+    failed = [_calc_step(0, error="calculator: bad"), _gen_step(small)]
+    conf, _ = await _check(config, fake_registry(config), "4", failed, EASY_CALC)
+    assert "tool_agreement" not in conf.signals

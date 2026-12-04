@@ -5,7 +5,14 @@ import pytest
 from neuroroute.cost import shadow_cost
 from neuroroute.pipeline.confidence import ConfidenceChecker
 from neuroroute.pipeline.executor import Executor
-from neuroroute.pipeline.types import NormalizedRequest, Plan, PlanBudget, PlanNode, TaskProfile
+from neuroroute.pipeline.types import (
+    NormalizedRequest,
+    Plan,
+    PlanBudget,
+    PlanNode,
+    StepResult,
+    TaskProfile,
+)
 from neuroroute.providers.base import RateLimited
 from neuroroute.providers.fakes import FakeReply
 from neuroroute.providers.registry import fake_registry
@@ -76,3 +83,112 @@ async def test_unknown_node_type_is_step_error_not_crash(config):
     result = await _executor(config, reg).run(plan, REQ, TaskProfile(), config.apps["support_bot"])
 
     assert "no handler" in result.steps[0].error
+
+
+# --- tool node (T-02.01) ------------------------------------------------------------
+
+
+def _calc_plan() -> Plan:
+    return Plan(
+        nodes=[
+            PlanNode(id="tool", type="tool", tool="calculator"),
+            PlanNode(id="generate", type="generate", tier="small", deps=["tool"]),
+        ],
+        budget=BUDGET,
+    )
+
+
+def _req(text):
+    return NormalizedRequest(app_id="support_bot", text=text, length=len(text))
+
+
+CALC = TaskProfile(task="calc", needs_tool="calculator")
+
+
+async def test_executor_lists_its_tools(config):
+    assert {"tool", "tool:calculator"} <= _executor(config, fake_registry(config)).node_types
+
+
+async def test_calculator_by_rules_feeds_generate(config):
+    small = config.tiers["small"]
+    reg = fake_registry(config, {small: ["17% of 2,340 is 397.8."]})
+
+    result = await _executor(config, reg).run(
+        _calc_plan(), _req("What is 17% of 2,340?"), CALC, config.apps["support_bot"]
+    )
+
+    tool, gen = result.steps
+    assert tool.type == "tool" and tool.error is None
+    assert tool.output["tool"] == "calculator"
+    assert tool.output["extracted_by"] == "rules"
+    assert tool.output["result"]["text"] == "397.8"
+    assert tool.tokens_in == 0 and tool.cost_usd_est == 0  # no model call needed
+    assert result.answer == "17% of 2,340 is 397.8."
+    # The small model was given the exact result to format.
+    assert len(reg.model(small).calls) == 1
+    system = reg.model(small).calls[0][0].content
+    assert "397.8" in system and "calculator" in system.lower()
+
+
+async def test_word_problem_expression_extracted_by_small_model(config):
+    small = config.tiers["small"]
+    reg = fake_registry(
+        config, {small: [FakeReply('{"expression": "(3+5+10)/3"}', 40, 9), "It is 6."]}
+    )
+
+    result = await _executor(config, reg).run(
+        _calc_plan(), _req("What is the average of 3, 5 and 10?"), CALC, config.apps["support_bot"]
+    )
+
+    tool = result.steps[0]
+    assert tool.output["extracted_by"] == "model"
+    assert tool.output["input"] == "(3+5+10)/3"
+    assert tool.output["result"]["value"] == 6
+    assert (tool.model_id, tool.tokens_in, tool.tokens_out) == (small, 40, 9)
+    assert tool.cost_usd_est == pytest.approx(shadow_cost(config, small, 40, 9).usd)
+
+
+async def test_calculator_error_is_step_error_and_generate_still_answers(config):
+    small = config.tiers["small"]
+    reg = fake_registry(config, {small: ['{"expression": "__import__(\'os\')"}', "Sorry."]})
+
+    result = await _executor(config, reg).run(
+        _calc_plan(), _req("Compute the thing"), CALC, config.apps["support_bot"]
+    )
+
+    tool = result.steps[0]
+    assert tool.error and tool.error.startswith("calculator:")
+    assert tool.output["result"] is None
+    assert result.answer == "Sorry."  # plan falls back to the model
+    assert "could not compute" in reg.model(small).calls[1][0].content
+
+
+async def test_rerun_re_extracts_with_the_model(config):
+    small = config.tiers["small"]
+    reg = fake_registry(config, {small: ['{"expression": "0.17*2340"}', "397.8"]})
+    first_try = StepResult(
+        node_id="tool", type="tool", output={"tool": "calculator", "extracted_by": "rules"}
+    )
+
+    result = await _executor(config, reg).run(
+        _calc_plan(),
+        _req("What is 17% of 2,340?"),
+        CALC,
+        config.apps["support_bot"],
+        plan_index=1,
+        prior_steps=[first_try],
+    )
+
+    tool = result.steps[0]
+    assert tool.output["extracted_by"] == "model"
+    assert "rerun" in tool.output["note"]
+    assert tool.output["result"]["text"] == "397.8"
+
+
+async def test_unknown_tool_is_step_error(config):
+    plan = Plan(nodes=[PlanNode(id="t", type="tool", tool="web_search")], budget=BUDGET)
+    reg = fake_registry(config)
+
+    result = await _executor(config, reg).run(plan, REQ, TaskProfile(), config.apps["support_bot"])
+
+    assert "no tool 'web_search'" in result.steps[0].error

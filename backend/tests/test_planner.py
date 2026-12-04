@@ -146,3 +146,22 @@ def test_routing_table_overrides_cutoffs_and_says_so(config):
 def test_routing_table_without_entry_is_ignored(config):
     plan = _plan(config, TaskProfile(complexity_score=0.9), table=_Table(None))
     assert plan.nodes[0].tier == "large"
+
+
+# --- tools (T-02.01): only built tools get a node -------------------------------------
+
+WITH_CALC = {"generate", "check", "tool", "tool:calculator"}
+
+
+def test_calculator_plan_is_tool_then_small_model_then_check(config):
+    profile = TaskProfile(task="calc", needs_tool="calculator")
+    plan = _plan(config, profile, available=WITH_CALC)
+    assert _shape(plan) == ["tool", ("generate", "small"), "check"]
+    assert plan.nodes[0].tool == "calculator"
+    assert plan.nodes[1].deps == ["tool"]
+
+
+def test_unbuilt_tool_skipped_even_when_tool_node_exists(config):
+    plan = _plan(config, TaskProfile(needs_tool="web_search"), available=WITH_CALC)
+    assert _shape(plan) == [("generate", "small"), "check"]
+    assert any("'tool:web_search' not built yet" in r for r in plan.reasons)

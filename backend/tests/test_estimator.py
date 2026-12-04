@@ -75,6 +75,10 @@ def test_profile_is_deterministic(config):
         ("Thanks, bye!", {"task": "chat"}),
         ("What is 12 * 7?", {"task": "calc", "needs_tool": "calculator", "difficulty": "easy"}),
         ("Calculate 15 percent of 2400", {"task": "calc", "needs_tool": "calculator"}),
+        (
+            "What is 17% of 2,340?",
+            {"task": "calc", "needs_tool": "calculator", "difficulty": "easy"},
+        ),
         ("What's the latest news on the Mars mission?", {"needs_tool": "web_search"}),
         ("What time is it in Tokyo?", {"needs_tool": "clock"}),
         ("Summarize: the meeting covered budget and hiring.", {"task": "summarize"}),

@@ -9,7 +9,9 @@ probability until SPEC-06's calibration plot validates it):
   "same meaning? YES/NO". Skipped for easy, low-risk, clear requests.
 - `verifier`: the `verify` node's grade (risky requests only).
 - `logprobs`: mean token probability, when the provider returns it.
-- `tool_agreement`, `grounding`: slots filled by SPEC-02 / SPEC-03.
+- `tool_agreement` (T-02.01): the calculator's exact result is a number in the
+  answer (1.0) or not (0.0). Weighs as much as the prior: exact maths beats opinion.
+- `grounding`: slot filled by SPEC-03.
 - `prior`: when the second opinion is skipped, the estimator's own confidence.
 
 The worst signal below its pass mark is reported as `failed_signal`, so the
@@ -28,7 +30,7 @@ from neuroroute.providers.registry import ProviderRegistry
 WEIGHTS = {
     "agreement": 0.5,
     "verifier": 0.3,
-    "tool_agreement": 0.3,
+    "tool_agreement": 1.0,  # exact result: a wrong number must fail the check alone
     "grounding": 0.3,
     "logprobs": 0.1,
     "prior": 1.0,  # only present when no second opinion ran
@@ -95,6 +97,33 @@ def short_answers_agree(a: str, b: str) -> bool:
     return wa <= wb or wb <= wa
 
 
+# 1,180,591 / 397.8 / -2 (thousands commas allowed)
+_NUMBER = re.compile(r"(?<![\w.])-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?")
+
+
+def tool_agrees(answer: str, value: float) -> bool:
+    """Some number in the answer equals the tool's value. Rounded decimals count
+    ("0.33" for 1/3); a whole number only counts if it is the exact value."""
+    for m in _NUMBER.finditer(answer):
+        n = float(m.group(0).replace(",", ""))
+        decimals = len(m.group(1) or "")
+        tol = 0.5 * 10**-decimals if decimals else 0.0
+        if abs(n - value) <= max(tol, 1e-9 * abs(value)):
+            return True
+    return False
+
+
+def _tool_value(steps: list[StepResult], plan_index: int) -> float | None:
+    """The calculator's value from this plan's tool step, if it ran without error."""
+    for s in reversed(steps):
+        out = s.output
+        if s.type == "tool" and s.plan_index == plan_index and isinstance(out, dict):
+            result = out.get("result")
+            if out.get("tool") == "calculator" and s.error is None and result:
+                return float(result["value"])
+    return None
+
+
 def _words_len(text: str) -> int:
     return len(text.split())
 
@@ -138,6 +167,11 @@ class ConfidenceChecker:
         grade = verify.output.get("score") if verify and isinstance(verify.output, dict) else None
         if grade is not None and verify.error is None:
             signals["verifier"] = float(grade)
+
+        # -- tool agreement: the calculator's exact value appears in the answer
+        if gen is not None and (value := _tool_value(steps, gen.plan_index)) is not None:
+            signals["tool_agreement"] = 1.0 if tool_agrees(answer, value) else 0.0
+            details["tool_value"] = value
 
         # -- logprobs from the answering model
         if gen is not None and gen.logprob_avg is not None:
