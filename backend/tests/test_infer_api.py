@@ -1,0 +1,126 @@
+"""API-level tests for POST /v1/infer: fake models + Docker DB (D25, D30, D31)."""
+
+import asyncio
+import json
+
+import asyncpg
+import pytest
+from fastapi.testclient import TestClient
+
+from neuroroute.cost import shadow_cost
+from neuroroute.db.pool import Database
+from neuroroute.main import create_app
+from neuroroute.providers.fakes import FakeReply
+from neuroroute.providers.registry import fake_registry
+from tests.conftest import DOWN_DB_URL
+
+
+async def _fetch_one(url, sql, *args):
+    conn = await asyncpg.connect(url)
+    try:
+        return await conn.fetchrow(sql, *args)
+    finally:
+        await conn.close()
+
+
+def _post(app, body):
+    with TestClient(app) as client:
+        return client.post("/v1/infer", json=body)
+
+
+def test_text_gets_answer_from_small_model_and_trace_is_saved(config, db_url):
+    small = config.tiers["small"]
+    reg = fake_registry(config, {small: [FakeReply("Paris.", tokens_in=120, tokens_out=8)]})
+    r = _post(
+        create_app(config, reg, Database(db_url)),
+        {"app_id": "support_bot", "text": " Capital of France? "},
+    )
+
+    assert r.status_code == 200
+    body = r.json()
+    assert body["answer"] == "Paris."
+    assert 0 <= body["confidence"] <= 1
+    assert body["low_confidence"] is False
+
+    trace = body["trace"]
+    assert trace["profile"]["difficulty"] == "easy"
+    assert [n["type"] for n in trace["plans"][0]["nodes"]] == ["generate", "check"]
+    gen, check = trace["steps"]
+    expected_cost = shadow_cost(config, small, 120, 8).usd
+    assert (gen["type"], gen["model_id"], gen["provider"]) == ("generate", small, "fake")
+    assert (gen["tokens_in"], gen["tokens_out"]) == (120, 8)
+    assert gen["cost_usd_est"] == pytest.approx(expected_cost)
+    assert gen["ms"] >= 0 and gen["error"] is None
+    assert check["type"] == "check" and check["error"] is None
+    assert trace["totals"]["tokens"] == {"in": 120, "out": 8}
+    assert trace["totals"]["cost_usd_est"] == pytest.approx(expected_cost)
+
+    req_row = asyncio.run(
+        _fetch_one(db_url, "SELECT * FROM requests WHERE id = $1::uuid", body["request_id"])
+    )
+    assert req_row["app_id"] == "support_bot"
+    assert req_row["input_text"] == "Capital of France?"
+    assert req_row["answer"] == "Paris." and req_row["status"] == "ok"
+    assert (req_row["tokens_in"], req_row["tokens_out"]) == (120, 8)
+
+    tr_row = asyncio.run(
+        _fetch_one(db_url, "SELECT * FROM traces WHERE request_id = $1::uuid", body["request_id"])
+    )
+    saved_steps = json.loads(tr_row["steps"])
+    assert saved_steps[0]["tokens_in"] == 120
+    assert saved_steps[0]["cost_usd_est"] == pytest.approx(expected_cost)
+    assert "ms" in saved_steps[0]
+    assert json.loads(tr_row["profile"])["task"] == "qa"
+
+
+def test_model_failure_is_502_and_trace_still_saved(config, db_url):
+    from neuroroute.providers.base import Timeout
+
+    small = config.tiers["small"]
+    reg = fake_registry(config, {small: [Timeout("too slow")]})
+    r = _post(create_app(config, reg, Database(db_url)), {"app_id": "support_bot", "text": "hi"})
+
+    assert r.status_code == 502
+    row = asyncio.run(
+        _fetch_one(
+            db_url, "SELECT status FROM requests WHERE id = $1::uuid", r.json()["request_id"]
+        )
+    )
+    assert row["status"] == "error"
+
+
+@pytest.mark.parametrize("text", ["", "   \n\t "])
+def test_empty_text_is_rejected(config, registry, text):
+    r = _post(
+        create_app(config, registry, Database(DOWN_DB_URL)), {"app_id": "support_bot", "text": text}
+    )
+    assert r.status_code == 422
+    assert "empty" in r.json()["detail"]
+
+
+def test_missing_text_is_rejected(config, registry):
+    r = _post(create_app(config, registry, Database(DOWN_DB_URL)), {"app_id": "support_bot"})
+    assert r.status_code == 422
+
+
+@pytest.mark.parametrize("field", ["image", "audio", "document", "code"])
+def test_non_text_inputs_not_supported_yet(config, registry, field):
+    body = {"app_id": "support_bot", "text": "hi", field: "something"}
+    r = _post(create_app(config, registry, Database(DOWN_DB_URL)), body)
+    assert r.status_code == 422
+    assert "not supported yet" in r.json()["detail"]
+
+
+def test_unknown_app_is_rejected(config, registry):
+    r = _post(create_app(config, registry, Database(DOWN_DB_URL)), {"app_id": "nope", "text": "hi"})
+    assert r.status_code == 422
+    assert "unknown app_id" in r.json()["detail"]
+
+
+def test_db_down_still_answers(config, registry):
+    r = _post(
+        create_app(config, registry, Database(DOWN_DB_URL)),
+        {"app_id": "ar_assistant", "text": "hi"},
+    )
+    assert r.status_code == 200
+    assert r.json()["answer"] == "ok"

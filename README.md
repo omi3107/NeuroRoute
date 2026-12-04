@@ -56,4 +56,4 @@ uv run ruff format --check .
 - Live: https://frontend-swart-xi-44.vercel.app
 
 ## Third-party disclosures
-Full list of APIs, models and datasets will be added here (hackathon rule). So far: FastAPI, Uvicorn, pytest, Ruff, httpx2, Pydantic, pydantic-settings, PyYAML, pytest-asyncio, asyncpg (open-source libraries). APIs: Google Gemini API, Groq API. Docker image: pgvector/pgvector (Postgres + pgvector). Frontend: React, Vite, TypeScript. Hosting: Render, Vercel, Neon.
+Full list of APIs, models and datasets will be added here (hackathon rule). So far: FastAPI, Uvicorn, pytest, Ruff, httpx2, Pydantic, pydantic-settings, PyYAML, pytest-asyncio, asyncpg, LangGraph (open-source libraries). APIs: Google Gemini API, Groq API. Docker image: pgvector/pgvector (Postgres + pgvector). Frontend: React, Vite, TypeScript. Hosting: Render, Vercel, Neon.

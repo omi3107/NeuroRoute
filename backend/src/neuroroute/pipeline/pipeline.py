@@ -1,0 +1,173 @@
+"""Pipeline: wires the stages, emits events, saves the trace.
+
+Normalizer -> Estimator -> Planner -> [Executor -> Confidence (check node)
+-> Controller] loop until Stop / BudgetStop. Stateless: nothing is kept
+between requests.
+"""
+
+import logging
+import time
+import uuid
+
+from neuroroute.config import AppConfig
+from neuroroute.db.pool import Database
+from neuroroute.db.traces import save_request
+from neuroroute.pipeline.confidence import ConfidenceChecker
+from neuroroute.pipeline.controller import Controller
+from neuroroute.pipeline.estimator import Estimator
+from neuroroute.pipeline.executor import EventSink, Executor
+from neuroroute.pipeline.normalizer import InputError, Normalizer
+from neuroroute.pipeline.planner import Planner
+from neuroroute.pipeline.types import (
+    BudgetStop,
+    Confidence,
+    Decision,
+    ExecutionResult,
+    InferRequest,
+    InferResponse,
+    NormalizedRequest,
+    Plan,
+    Replan,
+    StepResult,
+    Stop,
+    Totals,
+    Trace,
+    Usage,
+)
+from neuroroute.providers.registry import ProviderRegistry
+
+log = logging.getLogger(__name__)
+
+
+class PipelineError(Exception):
+    """No answer could be produced. The trace is still saved under `request_id`."""
+
+    def __init__(self, message: str, request_id: str):
+        super().__init__(message)
+        self.request_id = request_id
+
+
+class Pipeline:
+    def __init__(self, config: AppConfig, registry: ProviderRegistry, db: Database | None):
+        self._config = config
+        self._db = db
+        self.normalizer = Normalizer(config)
+        self.estimator = Estimator(config, registry)
+        self.planner = Planner(config)
+        self.checker = ConfidenceChecker(config, registry)
+        self.executor = Executor(config, registry, self.checker)
+        self.controller = Controller(config)
+
+    async def run(self, req: InferRequest, emit: EventSink | None = None) -> InferResponse:
+        """Raises InputError (bad input, nothing saved) or PipelineError (no answer)."""
+        start = time.perf_counter()
+        app = self._config.apps.get(req.app_id)
+        if app is None:
+            raise InputError(f"unknown app_id '{req.app_id}'")
+        normalized = self.normalizer.normalize(req)
+        request_id = str(uuid.uuid4())
+
+        async def send(event: str, payload: dict) -> None:
+            if emit:
+                await emit(event, payload)
+
+        await send("normalized", normalized.model_dump(mode="json"))
+        profile = await self.estimator.estimate(normalized)
+        await send("profile", profile.model_dump(mode="json"))
+        plan: Plan = self.planner.plan(profile, app, req.budget)
+
+        plans: list[Plan] = []
+        steps: list[StepResult] = []
+        escalations: list[dict] = []
+        best: ExecutionResult | None = None
+        decision: Decision = Stop(reason="no plan ran")
+        while True:
+            plans.append(plan)
+            await send("plan", plan.model_dump(mode="json"))
+            result = await self.executor.run(
+                plan, normalized, profile, plan_index=len(plans) - 1, prior_steps=steps, emit=emit
+            )
+            steps += result.steps
+            confidence = result.confidence or Confidence(score=0.0, failed_signal="no_check")
+            await send("confidence", confidence.model_dump(mode="json"))
+            if result.answer is not None and (best is None or confidence.score > _score(best)):
+                best = result.model_copy(update={"confidence": confidence})
+            usage = Usage(
+                cost_usd_est=sum(s.cost_usd_est for s in steps),
+                ms=(time.perf_counter() - start) * 1000,
+                steps=len(steps),
+            )
+            decision = self.controller.decide(confidence, profile, app, plan, usage)
+            if not isinstance(decision, Replan):
+                break
+            escalation = {"from_plan": len(plans) - 1, "reason": decision.reason}
+            escalations.append(escalation)
+            await send("escalate", escalation)
+            plan = decision.plan
+
+        trace = Trace(
+            profile=profile,
+            plans=plans,
+            steps=steps,
+            escalations=escalations,
+            totals=Totals(
+                cost_usd_est=sum(s.cost_usd_est for s in steps),
+                ms=round((time.perf_counter() - start) * 1000, 2),
+                tokens={
+                    "in": sum(s.tokens_in for s in steps),
+                    "out": sum(s.tokens_out for s in steps),
+                },
+            ),
+        )
+        if best is None or best.answer is None:
+            errors = "; ".join(s.error for s in steps if s.error) or "no answer"
+            await self._save(request_id, normalized, None, trace)
+            await send("error", {"request_id": request_id, "detail": errors})
+            raise PipelineError(f"no model produced an answer: {errors}", request_id)
+
+        score = _score(best)
+        low = isinstance(decision, BudgetStop)
+        response = InferResponse(
+            request_id=request_id,
+            answer=best.answer,
+            confidence=score,
+            low_confidence=low,
+            trace=trace,
+        )
+        await self._save(request_id, normalized, response, trace)
+        await send("final", response.model_dump(mode="json"))
+        return response
+
+    async def _save(
+        self,
+        request_id: str,
+        req: NormalizedRequest,
+        response: InferResponse | None,
+        trace: Trace,
+    ) -> None:
+        """Save the trace. A DB failure is logged, never fails the answer."""
+        if self._db is None:
+            log.warning("no database configured; trace %s not saved", request_id)
+            return
+        status = "error"
+        if response is not None:
+            status = "budget_stop" if response.low_confidence else "ok"
+        try:
+            await save_request(
+                self._db,
+                request_id=request_id,
+                app_id=req.app_id,
+                input_text=req.text,
+                input_types=req.input_types,
+                answer=response.answer if response else None,
+                confidence=response.confidence if response else None,
+                low_confidence=response.low_confidence if response else None,
+                status=status,
+                trace=trace,
+            )
+        except Exception:  # DB down must not lose the user's answer
+            log.exception("could not save trace %s", request_id)
+
+
+def _score(result: ExecutionResult) -> float:
+    return result.confidence.score if result.confidence else 0.0

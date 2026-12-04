@@ -10,8 +10,10 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from neuroroute import __version__
+from neuroroute.api import router as infer_router
 from neuroroute.config import AppConfig, Secrets, load_config
 from neuroroute.db.pool import Database
+from neuroroute.pipeline.pipeline import Pipeline
 from neuroroute.providers.registry import ProviderRegistry, build_registry
 
 
@@ -46,6 +48,8 @@ def create_app(
     app.state.config = config
     app.state.registry = registry
     app.state.db = db
+    app.state.pipeline = Pipeline(config, registry, db)
+    app.include_router(infer_router)
 
     @app.get("/health")
     async def health() -> dict[str, str | bool]:
