@@ -87,6 +87,7 @@ class PlanNode(_Model):
     type: NodeType
     tier: Tier | None = None  # for generate / verify
     skill: Literal["general", "code", "vision"] = "general"
+    tool: ToolNeed | None = None  # for tool nodes: which built-in tool
     deps: list[str] = []  # ids of nodes that must finish first
     reason: str = ""
 
@@ -159,6 +160,7 @@ class Usage(_Model):
     cost_usd_est: float = 0.0
     ms: float = 0.0
     steps: int = 0
+    plans: int = 0  # plans tried so far (first plan + escalations)
 
 
 class Stop(_Model):
@@ -195,6 +197,7 @@ class Trace(_Model):
     plans: list[Plan]
     steps: list[StepResult]
     escalations: list[dict[str, Any]] = []
+    stop: dict[str, str] = {}  # final decision: {"kind": stop|budget_stop, "reason": ...}
     totals: Totals
 
 

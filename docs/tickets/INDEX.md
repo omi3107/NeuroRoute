@@ -30,7 +30,7 @@ Core alone is ~63 h of work against ~2 days left (REVIEW-01-vs-02 §5). Keep the
 | 8 | [T-01.03](SPEC-01/T-01.03-rules-estimator-task-profile.md) Rules estimator → full Task Profile ⭐ | core | 01.01 | 2.5 h | done |
 | 9 | [T-01.04](SPEC-01/T-01.04-planner-tiers-budget.md) Planner: tiers, Auto budget, reasons ⭐ | core | 01.03 | 2 h | done |
 | 10 | [T-01.05](SPEC-01/T-01.05-confidence-check-verify.md) Confidence check + verify node ⭐ | core | 01.04 | 2.5 h | done |
-| 11 | [T-01.06](SPEC-01/T-01.06-controller-replan.md) Controller: targeted re-plan + ladder + budget stop ⭐ | core | 01.05 | 2.5 h | todo |
+| 11 | [T-01.06](SPEC-01/T-01.06-controller-replan.md) Controller: targeted re-plan + ladder + budget stop ⭐ | core | 01.05 | 2.5 h | done |
 | 12 | [T-01.08](SPEC-01/T-01.08-sse-stream-endpoint.md) SSE stream endpoint | core | 01.06 | 2 h | todo |
 | 13 | [T-06.01](SPEC-06/T-06.01-eval-set-first-100.md) Eval set format + first ~100 items | core | 01.01 | 2.5 h | todo |
 | 14 | [T-06.02](SPEC-06/T-06.02-eval-runner-fixed-ab.md) Eval runner + Fixed A/B + exact match ⭐ | core | 06.01, 01.06 | 3 h | todo |

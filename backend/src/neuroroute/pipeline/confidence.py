@@ -4,7 +4,8 @@ Combines independent signals into one **reliability score** 0-1 (not a
 probability until SPEC-06's calibration plot validates it):
 
 - `agreement` (main, D8): a cheap model from the *other* family answers too.
-  Short answers: normalised word compare. Long answers: a small model is asked
+  Same key words -> agree; very short and different ("Paris" vs "Lyon") ->
+  disagree; anything else (paraphrases, long answers): a small model is asked
   "same meaning? YES/NO". Skipped for easy, low-risk, clear requests.
 - `verifier`: the `verify` node's grade (risky requests only).
 - `logprobs`: mean token probability, when the provider returns it.
@@ -42,7 +43,8 @@ FAILED_NAME = {
     "logprobs": "low_logprobs",
     "prior": "unsure",
 }
-SHORT_ANSWER_WORDS = 12  # both answers at most this long -> word compare, no LLM
+SHORT_ANSWER_WORDS = 12  # both this short and same key words -> agree, no LLM
+ATOMIC_ANSWER_WORDS = 3  # both this short and different words -> disagree, no LLM
 NO_SIGNAL_SCORE = 0.5
 
 SECOND_OPINION_PROMPT = "You are a helpful assistant. Answer clearly and concisely."
@@ -93,8 +95,8 @@ def short_answers_agree(a: str, b: str) -> bool:
     return wa <= wb or wb <= wa
 
 
-def _is_short(text: str) -> bool:
-    return len(text.split()) <= SHORT_ANSWER_WORDS
+def _words_len(text: str) -> int:
+    return len(text.split())
 
 
 class ConfidenceChecker:
@@ -173,9 +175,18 @@ class ConfidenceChecker:
         details["second_opinion_model"] = call.model_id
         details["second_opinion_answer"] = call.text[:500]
 
-        if _is_short(answer) and _is_short(call.text):
+        # Cheap word compare first; the LLM only for what words can't settle
+        # (paraphrased sentences, long answers).
+        short = (
+            _words_len(answer) <= SHORT_ANSWER_WORDS and _words_len(call.text) <= SHORT_ANSWER_WORDS
+        )
+        if short and short_answers_agree(answer, call.text):
             details["compare"] = "words"
-            return 1.0 if short_answers_agree(answer, call.text) else 0.0
+            return 1.0
+        atomic = max(_words_len(answer), _words_len(call.text)) <= ATOMIC_ANSWER_WORDS
+        if atomic:  # "Paris" vs "Lyon", "4" vs "5"
+            details["compare"] = "words"
+            return 0.0
 
         details["compare"] = "llm_same_meaning"
         judge = await ask(

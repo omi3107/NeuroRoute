@@ -73,11 +73,10 @@ def test_text_gets_answer_from_small_model_and_trace_is_saved(config, db_url):
     assert json.loads(tr_row["profile"])["task"] == "qa"
 
 
-def test_model_failure_is_502_and_trace_still_saved(config, db_url):
+def test_all_models_failing_is_502_and_trace_still_saved(config, db_url):
     from neuroroute.providers.base import Timeout
 
-    small = config.tiers["small"]
-    reg = fake_registry(config, {small: [Timeout("too slow")]})
+    reg = fake_registry(config, default=Timeout("too slow"))
     r = _post(create_app(config, reg, Database(db_url)), {"app_id": "support_bot", "text": "hi"})
 
     assert r.status_code == 502
@@ -167,7 +166,8 @@ def test_over_long_text_is_413(config, registry):
 
 def test_easy_and_hard_prompts_hit_different_tiers(config, registry):
     small, large = config.tiers["small"], config.tiers["large"]
-    reg = fake_registry(config, {small: ["small answer"], large: ["large answer"]})
+    # 2nd "large answer" for small = the second opinion on the hard prompt (agrees).
+    reg = fake_registry(config, {small: ["small answer", "large answer"], large: ["large answer"]})
     app = create_app(config, reg, Database(DOWN_DB_URL))
     hard_text = (
         "Design a scalable architecture for a chat app and evaluate the trade-offs "
@@ -205,18 +205,57 @@ def test_agreeing_models_give_high_reliability_score(config):
     assert check["cost_usd_est"] > 0  # the extra call is priced in the trace
 
 
-def test_disagreeing_models_give_low_score_and_failed_signal(config):
-    medium, small = config.tiers["medium"], config.tiers["small"]
-    reg = fake_registry(config, {medium: ["Dogs"], small: ["Cats"]})
+def test_disagreement_escalates_to_bigger_tier_then_stops(config):
+    medium, small, large = (config.tiers[t] for t in ("medium", "small", "large"))
+    # plan 0: medium "Dogs" vs small 2nd opinion "Cats" -> disagree
+    # plan 1: large "Cats" vs small 2nd opinion "Cats" -> agree -> stop
+    reg = fake_registry(config, {medium: ["Dogs"], small: ["Cats", "Cats"], large: ["Cats"]})
     r = _post(
         create_app(config, reg, Database(DOWN_DB_URL)),
         {"app_id": "ar_assistant", "text": MEDIUM_TEXT},
     )
 
     body = r.json()
-    assert body["confidence"] == 0.0
-    assert body["low_confidence"] is True
-    assert body["trace"]["steps"][-1]["output"]["failed_signal"] == "disagreement"
+    trace = body["trace"]
+    assert body["answer"] == "Cats"
+    assert body["confidence"] == 1.0 and body["low_confidence"] is False
+    assert [p["nodes"][0]["tier"] for p in trace["plans"]] == ["medium", "large"]
+    first_check = next(s for s in trace["steps"] if s["type"] == "check")
+    assert first_check["output"]["failed_signal"] == "disagreement"
+    (esc,) = trace["escalations"]
+    assert esc["failed_signal"] == "disagreement"
+    assert "bigger model medium → large" in esc["reason"]
+    assert trace["stop"]["kind"] == "stop"
+
+
+def test_budget_exhausted_returns_best_answer_low_confidence(config):
+    medium, small, large = (config.tiers[t] for t in ("medium", "small", "large"))
+    # The models disagree; a tiny caller budget stops after the first plan.
+    reg = fake_registry(
+        config, {medium: ["Dogs"], small: ["Cats"], large: ["Birds"]}, default="Fish"
+    )
+    body = {"app_id": "ar_assistant", "text": MEDIUM_TEXT, "budget": {"max_cost_usd": 1e-9}}
+    r = _post(create_app(config, reg, Database(DOWN_DB_URL)), body)
+
+    out = r.json()
+    assert r.status_code == 200
+    assert out["answer"] == "Dogs"  # best (only) answer so far
+    assert out["low_confidence"] is True
+    assert out["trace"]["stop"]["kind"] == "budget_stop"
+    assert len(out["trace"]["plans"]) == 1
+
+
+def test_loop_always_terminates_at_step_limit(config):
+    # The second opinion never agrees, and the budget is huge: only the limits stop it.
+    small = config.tiers["small"]
+    reg = fake_registry(config, {small: ["Cats"] * 20}, default="Dogs")
+    budget = {"max_cost_usd": 10, "max_ms": 600000}
+    body = {"app_id": "ar_assistant", "text": MEDIUM_TEXT, "budget": budget}
+    out = _post(create_app(config, reg, Database(DOWN_DB_URL)), body).json()
+
+    assert out["low_confidence"] is True
+    assert len(out["trace"]["plans"]) <= config.auto_budget.max_steps
+    assert out["trace"]["stop"]["kind"] in ("stop", "budget_stop")
 
 
 def test_high_risk_plan_includes_verify_by_other_family(config):
@@ -241,5 +280,7 @@ def test_high_risk_plan_includes_verify_by_other_family(config):
     verify = next(s for s in body["trace"]["steps"] if s["type"] == "verify")
     assert verify["model_id"] == large  # gen was gemini -> grader is gpt-oss
     assert verify["output"]["score"] == 0.9
-    signals = body["trace"]["steps"][-1]["output"]["signals"]
-    assert signals["verifier"] == 0.9 and "agreement" in signals
+    check = next(s for s in body["trace"]["steps"] if s["type"] == "check")
+    assert check["output"]["signals"] == {"verifier": 0.9, "agreement": 1.0}
+    assert check["output"]["details"]["compare"] == "llm_same_meaning"
+    assert body["low_confidence"] is False and len(body["trace"]["plans"]) == 1

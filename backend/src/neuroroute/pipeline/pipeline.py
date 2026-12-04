@@ -56,7 +56,7 @@ class Pipeline:
         self.checker = ConfidenceChecker(config, registry)
         self.executor = Executor(config, registry, self.checker)
         self.planner = Planner(config, available=self.executor.node_types)
-        self.controller = Controller(config)
+        self.controller = Controller(config, self.planner)
 
     async def run(self, req: InferRequest, emit: EventSink | None = None) -> InferResponse:
         """Raises InputError (bad input, nothing saved) or PipelineError (no answer)."""
@@ -104,11 +104,17 @@ class Pipeline:
                 cost_usd_est=sum(s.cost_usd_est for s in steps),
                 ms=(time.perf_counter() - start) * 1000,
                 steps=len(steps),
+                plans=len(plans),
             )
             decision = self.controller.decide(confidence, profile, app, plan, usage)
             if not isinstance(decision, Replan):
                 break
-            escalation = {"from_plan": len(plans) - 1, "reason": decision.reason}
+            escalation = {
+                "from_plan": len(plans) - 1,
+                "to_plan": len(plans),
+                "failed_signal": confidence.failed_signal,
+                "reason": decision.reason,
+            }
             escalations.append(escalation)
             await send("escalate", escalation)
             plan = decision.plan
@@ -119,6 +125,7 @@ class Pipeline:
             plans=plans,
             steps=steps,
             escalations=escalations,
+            stop={"kind": decision.kind, "reason": decision.reason},
             totals=Totals(
                 cost_usd_est=sum(s.cost_usd_est for s in steps),
                 ms=round((time.perf_counter() - start) * 1000, 2),

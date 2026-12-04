@@ -15,10 +15,13 @@ Graph shape:  [tool / retrieve / vision / doc_read]  (in parallel, if needed)
 """
 
 from collections.abc import Iterable
-from typing import Protocol
+from typing import Literal, Protocol
 
 from neuroroute.config import AppConfig, AppProfile, Tier
 from neuroroute.pipeline.types import BudgetIn, Plan, PlanBudget, PlanNode, TaskProfile
+
+# Nodes an escalation can add on top of what the profile asks for.
+Extra = Literal["retrieve", "verify", "web_search"]
 
 
 class RoutingTable(Protocol):
@@ -40,35 +43,66 @@ class Planner:
         self._table = routing_table
 
     def plan(self, profile: TaskProfile, app: AppProfile, budget: BudgetIn | None) -> Plan:
+        tier, tier_reason = self._tier(profile)
+        plan_budget, budget_reasons = self._budget(profile, app, budget)
+        return self._assemble(profile, tier, tier_reason, set(), plan_budget, budget_reasons)
+
+    def escalate(
+        self,
+        profile: TaskProfile,
+        previous: Plan,
+        tier: Tier,
+        extras: set[Extra],
+        reason: str,
+    ) -> Plan:
+        """A stronger plan for the same request (controller re-plan). Keeps the
+        request's budget; `extras` adds nodes the profile alone didn't ask for."""
+        return self._assemble(profile, tier, reason, extras, previous.budget, [])
+
+    def can_run(self, node_type: str) -> bool:
+        """True if the executor has a handler for this node type."""
+        return self._available is None or node_type in self._available
+
+    def _assemble(
+        self,
+        profile: TaskProfile,
+        tier: Tier,
+        tier_reason: str,
+        extras: set[Extra],
+        budget: PlanBudget,
+        budget_reasons: list[str],
+    ) -> Plan:
         reasons: list[str] = []
         nodes: list[PlanNode] = []
 
         # -- input nodes that run before generate (in parallel)
         wanted: list[PlanNode] = []
-        if profile.needs_tool != "none":
-            wanted.append(
-                PlanNode(
-                    id="tool",
-                    type="tool",
-                    reason=f"needs_tool={profile.needs_tool} → {profile.needs_tool} tool",
-                )
+        tool = profile.needs_tool
+        if "web_search" in extras:
+            tool = "web_search"
+        if tool != "none":
+            why = (
+                "escalation: verifier wants evidence → web_search tool"
+                if "web_search" in extras
+                else f"needs_tool={tool} → {tool} tool"
             )
-        if profile.needs_retrieval:
-            wanted.append(
-                PlanNode(id="retrieve", type="retrieve", reason="needs app content → retrieve")
-            )
+            wanted.append(PlanNode(id="tool", type="tool", tool=tool, reason=why))
+        if profile.needs_retrieval or "retrieve" in extras:
+            why = "needs app content → retrieve"
+            if "retrieve" in extras and not profile.needs_retrieval:
+                why = "escalation: add retrieval"
+            wanted.append(PlanNode(id="retrieve", type="retrieve", reason=why))
         if profile.needs_vision:
             wanted.append(PlanNode(id="vision", type="vision", reason="image given → vision"))
         if profile.needs_doc:
             wanted.append(PlanNode(id="doc_read", type="doc_read", reason="document → doc_read"))
         for node in wanted:
-            if self._can_run(node.type):
+            if self.can_run(node.type):
                 nodes.append(node)
             else:
                 reasons.append(f"{node.reason}: '{node.type}' not built yet → skipped")
 
         # -- generate
-        tier, tier_reason = self._tier(profile)
         skill = "general"
         if profile.task == "code" and any(m.skill == "code" for m in self._config.models):
             skill = "code"
@@ -85,15 +119,12 @@ class Planner:
 
         # -- verify (risky answers get graded by a strong model, D8)
         check_deps = [gen.id]
-        if profile.needs_verification:
-            verify = PlanNode(
-                id="verify",
-                type="verify",
-                tier="large",
-                deps=[gen.id],
-                reason=f"risk={profile.risk} → strong model from the other family grades it",
-            )
-            if self._can_run("verify"):
+        if profile.needs_verification or "verify" in extras:
+            why = f"risk={profile.risk} → strong model from the other family grades it"
+            if not profile.needs_verification:
+                why = "escalation: strong model from the other family grades it"
+            verify = PlanNode(id="verify", type="verify", tier="large", deps=[gen.id], reason=why)
+            if self.can_run("verify"):
                 nodes.append(verify)
                 check_deps.append(verify.id)
             else:
@@ -101,16 +132,12 @@ class Planner:
 
         nodes.append(PlanNode(id="check", type="check", deps=check_deps, reason="score the answer"))
 
-        plan_budget, budget_reasons = self._budget(profile, app, budget)
         summary = " → ".join(f"{n.type}({n.tier})" if n.tier else n.type for n in nodes)
         return Plan(
             nodes=nodes,
-            budget=plan_budget,
+            budget=budget,
             reasons=[f"plan: {summary}", *reasons, *budget_reasons],
         )
-
-    def _can_run(self, node_type: str) -> bool:
-        return self._available is None or node_type in self._available
 
     def _tier(self, profile: TaskProfile) -> tuple[Tier, str]:
         if self._table is not None:

@@ -191,3 +191,14 @@ async def test_second_opinion_failure_is_reported_not_raised(config):
     conf, _ = await _check(config, reg, "Paris", [_gen_step(medium)])
     assert "slow" in conf.details["second_opinion_error"]
     assert conf.failed_signal == "no_signal"
+
+
+async def test_short_paraphrases_go_to_llm_not_word_compare(config):
+    small, medium = config.tiers["small"], config.tiers["medium"]
+    # 2nd opinion = gemini (small); judge = small too
+    reg = fake_registry(config, {small: ["Yes, at normal doses it is considered safe.", "YES"]})
+    a = "Paracetamol is generally considered safe in pregnancy at normal doses."
+    conf, calls = await _check(config, reg, a, [_gen_step(medium)])
+    assert conf.details["compare"] == "llm_same_meaning"
+    assert conf.signals["agreement"] == 1.0
+    assert len(calls) == 2
