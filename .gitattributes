@@ -1,0 +1,2 @@
+# Store text with LF so scripts work inside Linux Docker images
+* text=auto eol=lf

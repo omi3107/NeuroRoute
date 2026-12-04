@@ -1,0 +1,42 @@
+# NeuroRoute
+
+Self-optimizing AI inference gateway — solo entry for SpectoV SNH'26, AI track (SNH-AI-02).
+One shared gateway that picks the cheapest model/tool path that is good enough, checks confidence, and escalates when needed.
+
+> Status: early build. Design: `docs/approach/APPROACH-02.md`. Tickets: `docs/tickets/INDEX.md`.
+
+## Layout
+| Folder | What |
+|---|---|
+| `backend/` | FastAPI gateway (Python 3.12, uv) |
+| `frontend/` | Web UI (later) |
+| `eval/` | Eval set + harness (later) |
+| `training/` | Router training (later) |
+| `docs/` | Research, design, specs, tickets |
+
+## Setup
+Needs [uv](https://docs.astral.sh/uv/). uv installs Python 3.12 itself.
+
+```bash
+cp .env.example .env   # then fill in your keys; .env is gitignored
+cd backend
+uv sync                # install deps into backend/.venv
+```
+
+## Run
+```bash
+cd backend
+uv run uvicorn neuroroute.main:app --reload
+# open http://127.0.0.1:8000/health  -> {"status":"ok","version":"0.1.0"}
+```
+
+## Test and lint
+```bash
+cd backend
+uv run pytest          # tests use fake clients only; no API quota used
+uv run ruff check .
+uv run ruff format --check .
+```
+
+## Third-party disclosures
+Full list of APIs, models and datasets will be added here (hackathon rule). So far: FastAPI, Uvicorn, pytest, Ruff, httpx2 (open-source libraries).

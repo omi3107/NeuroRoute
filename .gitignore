@@ -1,0 +1,43 @@
+# Secrets — never commit (keys live in .env; names only in .env.example)
+.env
+.env.*
+!.env.example
+
+# Python / uv
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# Model weights and large artifacts
+*.onnx
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.gguf
+models/
+training/checkpoints/
+
+# Frontend
+node_modules/
+frontend/dist/
+
+# Eval cache / run outputs
+eval/.cache/
+eval/cache/
+eval/runs/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

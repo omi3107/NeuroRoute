@@ -1,0 +1,401 @@
+# APPROACH-02 — How I'd design NeuroRoute
+
+> v2, 4 Dec 2026. Based on the problem statement (PS), SpectoV's AI intern JD, the judging criteria, and `docs/resources/MODAL_PROVIDERS.md`.
+> Decisions settled so far are in **§10 Decision log**. Open items are in **§11**.
+
+---
+
+## 1. The idea in one line
+
+**NeuroRoute is one AI "front door" (gateway) for all of SpectoV's apps.**
+An app sends a request (text, image, audio, document or code). NeuroRoute:
+
+1. works out how hard and how risky the request is
+2. builds a small plan just for that request
+3. runs the plan
+4. checks how sure it is of the answer
+5. spends more (a bigger model, a second opinion) only when it has to, and explains *why* at every step
+
+Think of a hospital triage desk: a cold goes to the nurse, a fracture to the doctor, chest pain to the doctor plus a specialist second opinion.
+
+---
+
+## 2. Design principles (the "senior engineer" rules)
+
+1. **Small blocks with clear jobs.** Each stage (normalizer, estimator, planner, executor, checker, controller) is its own module with a simple input and output, so it can be swapped or tested alone.
+2. **Config, not code.** Models, prices, thresholds and app profiles live in YAML. Adding a model means editing config, not code.
+3. **Provider-agnostic.** One `ModelClient` interface. Gemini, Groq, OpenRouter, NVIDIA, Cloudflare and others plug in behind it.
+4. **Everything is measured.** Every request leaves a **trace**: path, cost, time and confidence for each step.
+5. **Fail safe, stay honest.** Timeout or rate limit → fall back to another provider. Budget used up → return the best answer *with a low-confidence flag*.
+6. **Explainable decisions.** Every decision carries a short reason, e.g. "risk=high (medical keyword) → verifier added". The user sees *why* that path was chosen.
+7. **Approved node types only.** The planner only combines a fixed, approved set of nodes (§3 [3]). It never writes or runs free-form code. This is safe by design.
+8. **Scale-ready from day one.** The API is stateless (any copy can serve any request). The databases are real servers, not files. The service ships in Docker.
+
+---
+
+## 3. The flow (matches the PS's required architecture)
+
+```
+App request (text / image / audio / document / code, optional budget)
+   │
+   ▼
+[0] API gateway (FastAPI) ── semantic cache hit? ──► return instantly
+   │
+   ▼
+[1] Input normalizer  → one clean "NormalizedRequest"
+   │
+   ▼
+[2] Complexity estimator  → "Task Profile" + reasons
+   │
+   ▼
+[3] Planner (graph generation) → plan graph + budget + reasons
+   │
+   ▼
+[4] Executor (LangGraph) → runs nodes, tracks cost/latency
+   │
+   ▼
+[5] Confidence check → score 0–1
+   │
+   ▼
+[6] Controller: good enough? ── yes ──► STOP, return answer + trace
+                   │ no
+                   ▼
+            budget left? ── no ──► STOP, best answer + "low confidence"
+                   │ yes
+                   ▼
+            ESCALATE (stronger plan) ──► back to [4]
+```
+
+Every stage streams live events to the UI (Server-Sent Events). The user *watches* NeuroRoute think.
+
+### [0] API gateway
+- Endpoint: `POST /v1/infer` (streaming version: `/v1/infer/stream`).
+- **Inputs:** `text`, `image`, `audio`, `document`, `code`, `app_id`. Any mix is allowed, but at least one content input is required.
+- **Optional `budget`** (max cost, max time). **If no budget is set → "Auto mode":** NeuroRoute finds the **optimal path**, meaning the *cheapest and fastest plan that still reaches the app's quality bar*. App limits act as a safety net.
+- **Output:** `answer`, `confidence`, `trace` (path, reasons, cost, latency per step).
+- **Semantic cache (Postgres + pgvector):** a near-identical earlier question → saved answer (~0 cost, ~5–20 ms).
+- **App profiles:** each SpectoV app has its own quality bar, cost cap, latency target and safety level. This is what makes it a *shared* gateway.
+
+### [1] Input normalizer — every type becomes one clean shape
+Each input type gets its own cleaner. All of them output one common **NormalizedRequest** (text + extracted content + metadata flags), so later stages never care about raw formats.
+
+| Input | Checks (safety) | Normalization | Flags produced |
+|---|---|---|---|
+| **Text** | max length, empty check | trim, Unicode cleanup, language detect, PII masking (phone/email/Aadhaar-like numbers) | `lang`, `length`, `has_pii` |
+| **Image** | file type (JPG/PNG/WebP), size limit | resize/compress to a standard max size, strip EXIF (location data) | `has_image`, `image_kind` (photo/screenshot/diagram, cheap guess) |
+| **Audio** | format, duration limit | convert to 16 kHz mono → speech-to-text (Groq Whisper) → transcript + detected language | `has_audio`, `transcript`, `audio_lang` |
+| **Document** (PDF/DOCX/TXT/MD) | type, size, page limit | extract text locally (PyMuPDF). Scanned PDF with no text → vision/OCR. Long doc → chunk + temporary index for RAG | `has_doc`, `pages`, `is_scanned`, `doc_tokens` |
+| **Code** | size limit | detect language, keep formatting, count lines, guess the task (explain / debug / write / review) | `has_code`, `code_lang`, `code_task` |
+
+**Why it matters:** clean input = a fair estimate + no wasted tokens + privacy safety (PII masking, EXIF strip).
+
+### [2] Complexity estimator — "how hard, how risky, what's needed?"
+It must be **fast and cheap (≈20–40 ms)**, or it wastes what it saves. It works in three layers:
+
+1. **Rules (≈1 ms):** hard signals. Has image → vision needed. "latest/today" → web tool. Calculation → calculator. Medical/money/child-safety words → high risk.
+2. **Fine-tuned pre-trained classifier (≈15–30 ms on CPU):** start from a strong pre-trained text model (e.g. **ModernBERT** or **DeBERTa-v3-small**). **Fine-tune** it with several output "heads" at once: difficulty, risk, needs_retrieval, needs_tool, domain.
+   - **Training data:** our labelled SpectoV-style set + public benchmarks (e.g. GSM8K, MMLU, routing datasets).
+   - **Smart labelling trick:** run each question through the small model. If it got the answer right → label it "easy". This gives *real* difficulty labels, not guesses.
+3. **LLM judge (only when unsure):** if the classifier's own confidence is low, a small fast LLM (Gemini Flash-Lite) double-checks the profile. That costs ~200 ms, but only for the few unclear cases.
+
+**Output → Task Profile:**
+
+| Field | Example |
+|---|---|
+| task | qa / calc / summarize / code / vision_qa / doc_qa / chat |
+| complexity_score | 0–1 (e.g. `0·p(easy) + 0.5·p(medium) + 1·p(hard)` from classifier probabilities). **The planner routes on this score**, with cut-offs tuned from data (D14) |
+| difficulty | easy / medium / hard (label for display) |
+| risk | low / high |
+| needs_verification | yes/no, derived from risk + task (e.g. medical + numbers) so the reason is visible |
+| needs_retrieval | yes/no |
+| needs_vision / needs_audio / needs_doc / needs_code | yes/no |
+| needs_tool | none / calculator / web search / clock |
+| estimator_confidence | 0–1 |
+| **reasons** | list of plain-English reasons |
+
+**If the estimator is unsure → it picks the safer (stronger) path *and says so*.** For example: *"Difficulty unclear (confidence 0.48). Chose the medium model instead of the small one to protect answer quality."* That line is shown in the chat and in the trace.
+
+### [3] Planner — builds the "model/tool graph"
+It turns the Task Profile into a **plan graph** made of Lego-like **nodes**:
+
+| Node | Job |
+|---|---|
+| `retrieve` | RAG pipeline (see §4) |
+| `vision` | understand the image / scanned page |
+| `doc_read` | answer from the uploaded document (uses the RAG pipeline on the temporary index) |
+| `tool` | built-in tools only: calculator (sympy), web search, clock (all required). No code execution |
+| `generate(tier, skill)` | answer with a model: tier = small / medium / large; skill = general / code / vision |
+| `verify` | a *different* model checks the answer |
+| `check` | compute the confidence score |
+
+It also sets the **budget**: either the user's own, or the Auto-mode budget from difficulty, risk and the app profile. Every choice gets a **reason**.
+
+Example plans:
+- *"Hi, what's 2+2?"* → `tool(calculator)` / `generate(small)` → `check` ≈ 100–200 ms
+- *"What does phonics lesson 3 teach?"* → `retrieve` → `generate(medium)` → `check` ≈ 600 ms
+- *"Can I take this medicine with fever?"* + photo → `vision` ∥ `retrieve` → `generate(large)` → `verify` → `check` ≈ 2–3 s
+- *"Why does this code crash?"* + code → `generate(medium, code)` → `check` (code is read, never executed)
+
+### [4] Executor
+- Runs the plan graph with **LangGraph**. Independent nodes run **in parallel** (e.g. vision ∥ retrieve).
+- Each node records **tokens, cost, milliseconds, provider**.
+- Each model call has a timeout, a retry, and a **fallback provider** (e.g. Groq → OpenRouter → NVIDIA). This matters because free tiers hit rate limits.
+
+### [5] Confidence check — "how sure are we?"
+It combines several signals into one **score from 0 to 1**:
+- **Two-model agreement (main signal):** a second model from a *different family* answers too. If both agree, confidence goes up. Two different "brains" fail in different ways, so agreement means more than one model asking itself twice.
+- **Grounding check:** for RAG/doc answers, is every claim backed by the retrieved text?
+- **Verifier score:** for high-risk requests, a strong model grades the answer.
+- **Tool agreement:** e.g. the calculator result matches the model's number.
+- **Model signals:** logprobs where the provider gives them.
+
+To save cost, the second model is **cheap and only runs when needed**. Easy requests with clear tool or grounding evidence can skip it. The pass mark (**threshold**) depends on risk and the app profile.
+
+**Honesty note:** this 0–1 score is a *reliability score*, not a true probability, until it's validated. We check it with a **calibration plot** (predicted confidence vs real accuracy per bucket) on the eval set, and only then claim it's calibrated.
+
+### [6] Controller — escalate or stop?
+- **Stop** if confidence ≥ threshold ✅
+- **Escalate** if it's below the threshold *and* budget remains. **Targeted re-planning ("modify graph and retry"):** the signal that failed picks the fix, from a rule table:
+
+| Failed signal | Fix (new plan step) |
+|---|---|
+| Grounding failed (claim not in the docs) | add or redo retrieval (query rewrite) |
+| Tool result disagrees with the answer | rerun the tool and recompute |
+| The two models disagree | move up to a bigger model tier |
+| Verifier flags missing evidence | add web search |
+| No clear cause | default ladder: small → medium → add retrieval → large → large + verifier |
+
+  Each step is logged with its reason, e.g. *"Escalated: the claim wasn't in the docs → retrieved again."* This is cheaper than always climbing the ladder, and easier to explain.
+- **Stop anyway** when the budget or step limit is reached. It returns the best answer so far, marked "low confidence".
+
+This answers the PS question **"when should the system stop reasoning?"**
+
+### [7] Telemetry + storage (scalable)
+
+**One serverless PostgreSQL (Neon-style, Postgres service only) + the pgvector extension** stores everything:
+
+| Data | How in Postgres |
+|---|---|
+| RAG vectors | pgvector column (meaning search) + Postgres full-text search (keyword/BM25-style) → hybrid, merged with RRF in SQL |
+| Semantic cache | pgvector similarity lookup on past questions (~5–20 ms vs ~1–2 ms for Redis; accepted for the demo) |
+| Rate limits | simple counter table per app per time window |
+| Traces, requests, metrics, eval results | normal tables (JSONB for the trace details) |
+
+- **Live event stream:** SSE sent directly from the API process, so no Redis is needed.
+- **Region:** Mumbai if offered, else Singapore. The backend runs in the same region to keep DB calls fast.
+- **Why one DB:** fewer services, fewer free-tier accounts and limits, simpler deploy. Postgres + pgvector is an industry-standard choice.
+
+The API keeps nothing in memory between requests, so we can run many copies behind a load balancer.
+
+### [8] Evaluation harness — the "measurable improvement" proof
+- A **reliable, real, high-quality eval set** (see D13).
+- The same set runs through:
+  - **NeuroRoute**
+  - **Fixed A:** always the large model
+  - **Fixed B:** always the small model
+  - **Fixed C:** always RAG + large + verifier ("max safety")
+- **Metrics:** accuracy, cost, p50/p95 latency, escalation rate, RAG faithfulness.
+- **Headline chart:** cost vs accuracy. The goal is "always-large" accuracy at a fraction of the cost and time.
+- **Calibration plot:** confidence vs real accuracy (see §3 [5]).
+- **Performance-based routing table (offline, after the eval works):** from the train split, store "task × complexity → cheapest tier that met the quality bar". The planner reads this table, so routing is *learned from our own benchmarks*. It uses the same data as D14. No online learning.
+
+---
+
+## 4. RAG design (industry-grade)
+
+Modern production RAG is a **layered pipeline**, not "chunk → embed → search".
+
+**A. Ingestion (once per document)**
+1. **Clean parse:** keep headings, tables and lists (PyMuPDF). Remove junk such as headers, footers and page numbers.
+2. **Structure-aware chunking:** split by headings/sections (~300–500 tokens, small overlap). Use **parent–child chunks**: search on small child chunks, but give the model the bigger parent section for context.
+3. **Contextual chunks:** before embedding, add a 1–2 line LLM-written note on where the chunk sits ("From Lesson 3, Phonics: letter sounds…"). Anthropic reports this greatly reduces retrieval misses.
+4. **Metadata:** source, section, app, date. Used for filtering (e.g. the kids' tutor only searches curriculum docs).
+5. **Embed + store:** dense embeddings (Gemini) in pgvector + Postgres full-text index for keyword search.
+
+**B. Query time**
+1. **Adaptive: retrieve or not?** The estimator decides first. Simple questions skip RAG entirely. This is NeuroRoute's core idea applied to RAG.
+2. **Query rewriting:** fix vague questions and split multi-part ones (decomposition).
+3. **Hybrid search:** keyword (BM25) + meaning (dense vectors), merged with **Reciprocal Rank Fusion**. Keyword search catches exact codes and names that vector search misses.
+4. **Re-rank:** take the top ~30 candidates, then a cross-encoder re-ranker on the Hugging Face Inference API (hosted, e.g. bge-reranker) keeps the best ~5. It has a short timeout. If HF is slow, cold, rate-limited (429) or errors, it falls back to a tiny local ONNX re-ranker (MiniLM-L6 via FlashRank/fastembed, CPU, baked into the Docker image), so re-ranking always happens and never blocks a request.
+5. **Corrective check (CRAG):** grade the retrieved chunks. If they're weak, rewrite the query and retry, or switch source (web search), or say "not in my knowledge".
+6. **Generate with citations:** the answer cites its chunks [1], [2] so the user can check.
+7. **Grounding check:** feeds the confidence score (§3 [5]).
+
+**C. RAG evaluation:** Ragas-style metrics: faithfulness, answer relevance, context precision, context recall.
+
+---
+
+## 5. User interface (premium, presentation-ready)
+
+A chat app with three panels (inspired by modern AI chat apps):
+
+| Panel | Content |
+|---|---|
+| **Left** (collapsible, slides away to the left) | New chat, chat history, app switcher (AR assistant / VentureXR tutor / support bot), Benchmarks page, Settings (budget, Auto mode) |
+| **Middle** | The chat. The user types or uploads (image/audio/doc/code). Under each answer: a collapsible **"How NeuroRoute thought"** strip with live steps, reasons, confidence badge, cost and time |
+| **Right** | The **live plan graph**: nodes light up as they run, escalations appear as new branches. Below it: **live metrics** (cost, latency, confidence, tokens, savings vs fixed pipeline) |
+
+**Stack:** React + Vite + TypeScript + Tailwind + shadcn/ui (polished components) + React Flow (graph) + Recharts (charts) + Framer Motion (smooth animation). Live updates use Server-Sent Events.
+
+---
+
+## 6. Components
+
+Providers are from `docs/resources/MODAL_PROVIDERS.md`. Picks are settled in D11, D27 and D28.
+
+| Component | Choice |
+|---|---|
+| Small LLM | Gemini Flash-Lite |
+| Medium LLM | Groq GPT-OSS 20B |
+| Large LLM | Groq GPT-OSS 120B / Gemini Flash |
+| Second-opinion / verifier | a different family from the generator (e.g. Gemini ↔ GPT-OSS) |
+| Vision | Gemini Flash (backup: OpenRouter vision model) |
+| Speech-to-text | Groq Whisper Large V3 Turbo |
+| Document parsing | PyMuPDF (+ Gemini for scanned) |
+| Embeddings + re-ranker | Gemini embeddings + HF Inference API re-ranker (bge-reranker) as main + local ONNX MiniLM-L6 as fallback |
+| Vector DB | Postgres + pgvector |
+| Complexity classifier | fine-tuned ModernBERT/DeBERTa |
+| Fallback pool | OpenRouter free models, NVIDIA Build, Cloudflare Workers AI |
+
+---
+
+## 7. Checklist against the PS
+
+| PS asks | Where it lives |
+|---|---|
+| Which model should run? | Planner → `generate(tier, skill)` |
+| Retrieval needed? | Estimator → adaptive RAG |
+| Vision/audio needed? | Normalizer + `vision` node + Whisper |
+| External tool? | `tool` node |
+| Verify with another model? | `verify` + two-model agreement |
+| Compute budget? | User budget, or Auto-mode optimal budget |
+| When to stop? | Controller |
+| ≥3 components | ~11 |
+| Dynamic routing | Estimator + planner |
+| Confidence estimation | Multi-signal confidence check |
+| Cost/latency tracking | Traces + live metrics panel |
+| Automatic escalation | Controller ladder |
+| Better than a fixed pipeline | Eval harness + chart |
+
+## 8. Judging criteria and JD fit
+
+| Criterion | How we score |
+|---|---|
+| Technical (25%) | Modular design, LangGraph, industry-grade RAG, fine-tuned estimator, tests |
+| Innovation (20%) | Plans *whole graphs*, explains every decision, risk-aware thresholds, two-model confidence, multi-app gateway |
+| Impact (20%) | Real numbers: % cost saved, latency, accuracy kept |
+| UX (15%) | Three-panel chat, live graph, "how it thought" strip |
+| Scalability (10%) | Stateless API, serverless Postgres + pgvector, Docker, config-driven models, provider fallback |
+| Demo (10%) | Easy / moderate / high-risk live requests + benchmark chart |
+
+JD fit: Python, FastAPI, LangGraph, RAG (chunking, embeddings, vector DB, re-ranking), eval sets tracking quality/latency/cost, Hugging Face (fine-tuning), Docker, Git, docs.
+
+## 9. Build order (always have something working)
+1. **Core path:** API → normalizer (text) → rules estimator → planner → executor (3 tiers) → confidence → controller → traces.
+2. **Proof:** eval set + fixed-pipeline runs + chart.
+3. **UI:** three-panel chat + live graph + metrics.
+4. **Power-ups:** RAG, image/audio/doc/code, tools, fine-tuned classifier, cache, fallback, app profiles.
+5. **Ship:** Docker, deploy, README (with **Mermaid diagrams**: main flow, re-plan loop, 3 example paths, which are also reused in the pitch), demo video.
+
+---
+
+## 10. Decision log
+
+| # | Decision |
+|---|---|
+| D1 | Hosted APIs. Providers come from `MODAL_PROVIDERS.md` (free tiers) |
+| D2 | Estimator = rules + fine-tuned pre-trained classifier + LLM judge when unsure |
+| D3 | Three SpectoV-style apps behind one gateway, shown in a three-panel chat UI |
+| D4 | Inputs: text, image, audio, document, code. Budget is optional (default = Auto/optimal mode) |
+| D5 | Frontend: React + Vite + TS + Tailwind + shadcn/ui + React Flow |
+| D6 | Live hosted demo + Docker |
+| D7 | Eval set: reliable, real, high quality (own + public benchmarks) |
+| D8 | Confidence: two different models must agree (plus other signals) |
+| D9 | Storage: one serverless Postgres + pgvector for RAG vectors, semantic cache, rate limits, traces and eval results. No Upstash/Redis, no Qdrant or any separate vector DB (~50 docs is tiny; one fewer service = simpler deploy). Region Mumbai (else Singapore), backend in the same region. Accepted: ~5–20 ms cache lookups |
+| D10 | Industry-grade RAG (§4) |
+| D11 | Models: small = Gemini Flash-Lite, medium = Groq GPT-OSS 20B, large = Groq GPT-OSS 120B; second opinion always from the other family. No paid key. Benchmarks run in small batches; the user can add another LLM API if needed |
+| D12 | Knowledge base = openly licensed public content + our own sample docs, clearly labelled "sample" |
+| D13 | Eval set ≈300 (≈40% public benchmarks, ≈60% own, gold answers), exact-match + rubric LLM judge, strict train/test split |
+| D14 | Confidence thresholds tuned from data (train split) per risk level |
+| D15 | Tools: sympy calculator + web search (Tavily API, free tier; mocked in tests) + clock, **all required**. **No code execution** (no E2B, which needs a card, no Pyodide, no other sandbox). Code inputs are analysed by models only |
+| D16 | Hosting: Vercel (frontend), HF Spaces Docker (backend), serverless Postgres (Neon-style, Postgres service only) |
+| D17 | Full scope: every feature gets built (no stretch cut). Still built in order so something always works |
+| D18 | Per-app API keys, per-app rate limits (Postgres counter table), input size limits |
+| D19 | Cost = "shadow cost": real tokens × published paid price, labelled as an estimate |
+| D20 | Benchmark runner: small batches, wait + retry on rate limits, every response cached to disk (resume, free re-runs) |
+| D21 | Python 3.12 via uv (system Python 3.15 left alone) |
+| D22 | User installs Docker Desktop for local testing |
+| D23 | Fine-tune ModernBERT-base on local RTX 3060 (6 GB); Colab as backup |
+| D24 | Public monorepo "NeuroRoute": `backend/`, `frontend/`, `eval/`, `training/`, `docs/`. Local commit when each ticket is finished and working, listing the ticket's work in the message. Push only when the user says |
+| D25 | pytest unit tests per stage. **Tests never use real free-tier API quotas:** all tests use fake/mocked clients (stub responses for Gemini, Groq, HF, web search). Real API calls only in intentional benchmark runs |
+| D26 | Sample docs: phonics/numeracy lessons (tutor), device guide + WHO medicine/first-aid info (AR assistant), fictional training-program FAQ (support), all labelled "sample" |
+| D27 | Re-ranker = Hugging Face Inference API (hosted, e.g. bge-reranker); replaces the earlier tiny ONNX MiniLM plan. Known risks: ~150–500 ms warm, 5–30 s cold start, 429 rate limits → short timeout. **Fallback:** tiny local ONNX MiniLM-L6 (FlashRank/fastembed, CPU, baked into the Docker image), used on HF timeout, 429, error or cold start. Fits HF Spaces' free tier (~16 GB RAM) easily. Eval: compare with vs without the re-ranker on Ragas context precision |
+| D28 | Embeddings = Gemini (settled). Cohere and local ONNX embeddings dropped |
+| D29 | Adopted from APPROACH-01 (see REVIEW-01-vs-02.md): `task` field, `needs_verification` flag, 0–1 `complexity_score` (routing uses the score), targeted re-plan escalation rule table, offline performance-based routing table (after eval), "not calibrated until validated" note + calibration plot, "approved node types only" principle, Mermaid diagrams. Not adopted: 3 risk levels (kept 2), Python tool, model tier inside the profile, 2-tier models, same-model re-checks |
+| D30 | Test seam (4 Dec, specs session): one main seam = the provider registry (all outside services behind it, fakes in tests). API-level tests via `/v1/infer` + pure per-stage tests |
+| D31 | Tests touch a throwaway local Docker Postgres + pgvector (real SQL for hybrid search, RRF, rate limits) |
+| D32 | Frontend tests: Vitest on the SSE event reducer only; visuals checked by hand |
+
+## 10b. Deployment risks (not yet verified)
+1. **RAM:** FastAPI + the classifier may need to fit in ~512 MB on some free tiers. Embeddings (Gemini) and re-ranking (HF API) are hosted, which saves RAM. Note: HF Spaces (D16) offers more RAM, but the fine-tuned classifier (PyTorch) would not fit in 512 MB. Consider exporting it to ONNX.
+2. **Cold boot:** downloading models at startup slows deploys. Bake the models into the Docker image.
+3. **Free-tier sleep:** free instances (HF Spaces, per D16) sleep, so the first request can take ~30 s. Warm the server before judging or the demo.
+**Mitigation:** do a real deploy test early, not on the last day.
+
+## 11. Open
+None for the design. APPROACH-01 has been compared and merged (D29, `REVIEW-01-vs-02.md`). The review's deadline cuts (§5 there) are **suggestions, not decided**: D17 (full scope) still stands. Specs (`docs/specs/`, SPEC-00…09) and 57 tickets (`docs/tickets/INDEX.md`) written 4 Dec. Next: start T-00.01.
+
+---
+
+## Glossary
+
+- **API / endpoint:** a URL other programs call to use our service.
+- **FastAPI:** a Python framework for building APIs.
+- **Gateway:** one shared entry point that many apps use.
+- **LLM:** large language model (GPT, Gemini, Llama…).
+- **Model tier:** size class: small (cheap/fast), medium, large (smart/expensive).
+- **Token:** a chunk of text (~¾ word). Models charge per token.
+- **Latency:** response time. **p50/p95** = the time that 50% / 95% of requests finish within.
+- **Stateless:** the server remembers nothing between requests, so you can run many copies.
+- **Load balancer:** spreads incoming requests across server copies.
+- **Normalization:** converting messy inputs into one clean standard shape.
+- **PII:** personal info (phone, email, ID numbers). Masking hides it.
+- **EXIF:** hidden photo data such as GPS location.
+- **OCR:** reading text from an image.
+- **Whisper:** a speech-to-text model.
+- **Pre-trained model / fine-tuning:** a model already trained on huge data; fine-tuning teaches it *our* task with a small extra training round.
+- **ModernBERT / DeBERTa:** small, fast text-understanding models, great for classification.
+- **Classifier / head:** a classifier sorts inputs into categories; a "head" is one output of it (e.g. difficulty).
+- **LLM judge:** using an LLM to evaluate or label something.
+- **RAG:** search your documents first, then give the found text to the model so it answers from facts.
+- **Chunking / parent–child chunks:** cutting docs into pieces. Small pieces are used for searching, bigger parents for context.
+- **Embedding:** text turned into numbers so similar meanings sit close together.
+- **BM25:** classic keyword search scoring.
+- **Hybrid search:** keyword + meaning search combined.
+- **Reciprocal Rank Fusion (RRF):** a simple way to merge two ranked lists.
+- **Re-ranker / cross-encoder:** a model that reads question + chunk together and scores relevance precisely.
+- **CRAG (Corrective RAG):** grades retrieved chunks and fixes the search if they're poor.
+- **Citations:** showing which source chunk supports the answer.
+- **Grounding:** checking the answer is backed by the source text.
+- **Ragas:** a toolkit and metrics for evaluating RAG (faithfulness, context precision/recall).
+- **pgvector:** a Postgres add-on that stores embeddings and finds similar ones fast (turns Postgres into a vector DB).
+- **Serverless Postgres:** hosted Postgres that scales and sleeps automatically; you don't manage a server.
+- **PostgreSQL:** a popular, reliable, scalable SQL database.
+- **Semantic cache:** reusing answers for questions that *mean* the same.
+- **LangGraph:** a library that runs AI steps as a graph, with parallel steps and loops.
+- **Graph / node:** a plan drawn as boxes (steps) and arrows.
+- **Self-consistency / two-model agreement:** comparing answers; agreement means more confidence.
+- **Logprobs:** the model's own probability for each word, a hint of certainty.
+- **Threshold:** the pass mark a score must reach.
+- **Calibration / calibration plot:** a score is calibrated if answers scored 0.8 are right ~80% of the time; the plot compares predicted confidence against real accuracy.
+- **Re-planning:** after a failure, building a new plan that targets what went wrong, instead of blindly taking the next step up.
+- **Mermaid:** a text-based diagram language that GitHub renders as pictures.
+- **Escalation:** moving to a stronger plan when the answer isn't good enough.
+- **Fallback:** switching to a backup provider when one fails.
+- **Rate limit:** the max number of requests a free provider allows per minute/day.
+- **SSE (Server-Sent Events):** the server pushes live updates to the browser.
+- **Trace / telemetry:** a recorded log of everything a request did.
+- **Eval set / harness:** a test set with correct answers, plus the code that scores systems on it.
+- **Docker:** packs the app and everything it needs into a box that runs the same anywhere.
+- **YAML:** a simple text format for config files.
+- **shadcn/ui, React Flow, Recharts, Framer Motion:** React libraries for polished components, graph drawing, charts, and animation.
