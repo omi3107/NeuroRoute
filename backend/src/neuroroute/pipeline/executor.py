@@ -57,7 +57,6 @@ EXTRACT_PROMPT = (
     'Reply with only JSON: {"expression": "<expression>"}, or {"expression": null} '
     "if there is nothing to calculate."
 )
-_JSON_OBJECT = re.compile(r"\{.*\}", re.DOTALL)
 
 
 @dataclass
@@ -239,10 +238,12 @@ async def _extract_with_model(ctx: NodeContext) -> tuple[str | None, ModelCall]:
         max_tokens=100,
         temperature=0.0,
     )
-    m = _JSON_OBJECT.search(call.text)
+    start = call.text.find("{")
     try:
-        expr = json.loads(m.group(0)).get("expression") if m else None
-    except (json.JSONDecodeError, AttributeError):
+        # raw_decode stops at the end of the first object, so text after it is ignored
+        data, _ = json.JSONDecoder().raw_decode(call.text, start) if start >= 0 else (None, 0)
+        expr = data.get("expression") if isinstance(data, dict) else None
+    except json.JSONDecodeError:
         expr = None
     return (expr.strip() or None) if isinstance(expr, str) else None, call
 

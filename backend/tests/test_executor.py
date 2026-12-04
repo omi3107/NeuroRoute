@@ -318,3 +318,21 @@ async def test_search_query_is_the_pii_masked_text(config):
     )  # fmt: skip
 
     assert search.calls[0][0] == "latest news about [EMAIL]"
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        '{"expression": "(3+5+10)/3"} (I averaged {3, 5, 10})',  # text with braces after
+        'Sure! ```json\n{"expression": "(3+5+10)/3"}\n```',  # code fence around it
+    ],
+)
+async def test_model_extraction_reads_the_first_json_object(config, reply):
+    small = config.tiers["small"]
+    reg = fake_registry(config, {small: [reply, "6"]})
+
+    result = await _executor(config, reg).run(
+        _calc_plan(), _req("What is the average of 3, 5 and 10?"), CALC, config.apps["support_bot"]
+    )
+
+    assert result.steps[0].output["result"]["value"] == 6
