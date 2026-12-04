@@ -10,7 +10,15 @@ from pathlib import Path
 from typing import Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationError, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    SecretStr,
+    ValidationError,
+    field_validator,
+    model_validator,
+)
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEFAULT_CONFIG_PATH = Path(__file__).resolve().parents[2] / "config" / "neuroroute.yaml"
@@ -20,8 +28,15 @@ Risk = Literal["low", "high"]
 
 
 class _Strict(BaseModel):
-    # Unknown keys are errors (catches typos); objects are read-only.
-    model_config = ConfigDict(extra="forbid", frozen=True)
+    # Unknown keys are errors (catches typos); objects are read-only; no inf/NaN
+    # numbers; strings are trimmed and must not be blank.
+    model_config = ConfigDict(
+        extra="forbid",
+        frozen=True,
+        allow_inf_nan=False,
+        str_strip_whitespace=True,
+        str_min_length=1,
+    )
 
 
 class ModelSpec(_Strict):
@@ -43,6 +58,12 @@ class EmbeddingSpec(_Strict):
 class Thresholds(_Strict):
     low: float = Field(ge=0, le=1)
     high: float = Field(ge=0, le=1)
+
+    @model_validator(mode="after")
+    def _ordered(self):
+        if self.low > self.high:
+            raise ValueError("low threshold must not be above high threshold")
+        return self
 
 
 class ComplexityCutoffs(_Strict):
@@ -140,7 +161,7 @@ def load_config(path: Path | str | None = None) -> AppConfig:
     path = Path(path or os.environ.get("NEUROROUTE_CONFIG") or DEFAULT_CONFIG_PATH)
     try:
         raw = yaml.safe_load(path.read_text(encoding="utf-8"))
-    except OSError as e:
+    except (OSError, UnicodeDecodeError) as e:
         raise ConfigError(f"cannot read config {path}: {e}") from e
     except yaml.YAMLError as e:
         raise ConfigError(f"config {path} is not valid YAML: {e}") from e
@@ -169,7 +190,25 @@ class Secrets(BaseSettings):
     # Not a secret, but set per deploy: comma-separated browser origins allowed by CORS.
     cors_origins: str = ""
 
+    @field_validator(
+        "gemini_api_key",
+        "groq_api_key",
+        "openrouter_api_key",
+        "tavily_api_key",
+        "hf_token",
+        "database_url",
+        mode="before",
+    )
+    @classmethod
+    def _trim(cls, v):
+        # Pasted keys often carry a space or newline; blank means "not set".
+        if isinstance(v, str):
+            v = v.strip()
+            return v or None
+        return v
+
     def cors_origin_list(self) -> list[str]:
-        """Origins from CORS_ORIGINS; local Vite dev server if unset."""
-        given = [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+        """Origins from CORS_ORIGINS; local Vite dev server if unset.
+        A trailing "/" is dropped: browsers send the Origin header without one."""
+        given = [o.strip().rstrip("/") for o in self.cors_origins.split(",") if o.strip()]
         return given or ["http://localhost:5173", "http://127.0.0.1:5173"]

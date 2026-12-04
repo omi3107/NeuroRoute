@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 
 // Backend URL is set per deploy (Vercel env var VITE_API_URL); local dev default.
-const API_URL = import.meta.env.VITE_API_URL ?? "http://127.0.0.1:8000";
+// Blank counts as unset; a trailing "/" is dropped so we never call "//health".
+const API_URL = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").trim().replace(/\/+$/, "");
 
 type Health = { status: string; version: string; config_loaded: boolean; db: string };
 
@@ -23,7 +24,7 @@ export function App() {
     <main style={{ fontFamily: "system-ui, sans-serif", maxWidth: 560, margin: "48px auto", padding: "0 16px" }}>
       <h1>NeuroRoute</h1>
       <p>Self-optimizing AI inference gateway. Backend: <code>{API_URL}</code></p>
-      {!health && !error && <p>Checking backend… (a sleeping free server can take ~30 s)</p>}
+      {!health && !error && <p>Checking backend… (a sleeping free server can take ~1 min)</p>}
       {error && <p style={{ color: "crimson" }}>Backend unreachable: {error}</p>}
       {health && (
         <ul>

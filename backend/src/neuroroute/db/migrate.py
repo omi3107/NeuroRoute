@@ -17,6 +17,23 @@ def _render(sql: str, embedding_dim: int) -> str:
     return sql.replace("{{EMBEDDING_DIM}}", str(embedding_dim))
 
 
+async def _check_embedding_dim(conn: asyncpg.Connection, embedding_dim: int) -> None:
+    """Vector columns are created once. If config's embedding dim changed later,
+    "up to date" would hide a schema that no longer fits: fail loudly instead."""
+    rows = await conn.fetch(
+        "SELECT c.relname AS tbl, a.atttypmod AS dim FROM pg_attribute a"
+        " JOIN pg_class c ON c.oid = a.attrelid"
+        " WHERE a.attname = 'embedding' AND c.relname IN ('chunks', 'semantic_cache')"
+        " AND c.relkind = 'r'"
+    )
+    wrong = sorted(f"{r['tbl']}={r['dim']}" for r in rows if r["dim"] != embedding_dim)
+    if wrong:
+        raise RuntimeError(
+            f"embedding dim in DB ({', '.join(wrong)}) != config ({embedding_dim}); "
+            "re-embed with a new migration, or restore the old dim in config"
+        )
+
+
 async def migrate(dsn: str, embedding_dim: int) -> list[str]:
     """Apply pending migrations. Returns the versions applied this run."""
     applied_now: list[str] = []
@@ -35,6 +52,7 @@ async def migrate(dsn: str, embedding_dim: int) -> list[str]:
                 await conn.execute(_render(path.read_text("utf-8"), embedding_dim))
                 await conn.execute("INSERT INTO schema_migrations (version) VALUES ($1)", version)
             applied_now.append(version)
+        await _check_embedding_dim(conn, embedding_dim)
     finally:
         await conn.close()
     return applied_now

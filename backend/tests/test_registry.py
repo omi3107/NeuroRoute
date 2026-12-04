@@ -150,3 +150,55 @@ def test_only_the_registry_constructs_provider_clients():
         if p.name not in {"registry.py", "http_clients.py"} and pattern.search(p.read_text("utf-8"))
     ]
     assert offenders == []
+
+
+# --- Edge cases (SPEC-00 review) ---
+
+
+async def test_null_usage_counts_as_zero_tokens(config):
+    groq = {"choices": [{"message": {"content": "hi"}}], "usage": None}
+    res = (
+        await _registry(config, lambda r: httpx.Response(200, json=groq))
+        .for_tier("medium")
+        .generate(HI)
+    )
+    assert (res.text, res.tokens_in, res.tokens_out) == ("hi", 0, 0)
+    gem = {
+        "candidates": [{"content": {"parts": [{"text": "hi"}]}}],
+        "usageMetadata": {"promptTokenCount": 4, "thoughtsTokenCount": None},
+    }
+    res = (
+        await _registry(config, lambda r: httpx.Response(200, json=gem))
+        .for_tier("small")
+        .generate(HI)
+    )
+    assert (res.tokens_in, res.tokens_out) == (4, 0)
+
+
+async def test_gemini_blocked_prompt_names_the_reason(config):
+    body = {"promptFeedback": {"blockReason": "SAFETY"}, "usageMetadata": {}}
+    with pytest.raises(ProviderError, match="blocked.*SAFETY"):
+        await (
+            _registry(config, lambda r: httpx.Response(200, json=body))
+            .for_tier("small")
+            .generate(HI)
+        )
+
+
+async def test_gemini_no_text_names_the_finish_reason(config):
+    # Thinking used the whole output budget: candidate has no parts.
+    body = {"candidates": [{"content": {"role": "model"}, "finishReason": "MAX_TOKENS"}]}
+    with pytest.raises(ProviderError, match="no answer.*MAX_TOKENS"):
+        await (
+            _registry(config, lambda r: httpx.Response(200, json=body))
+            .for_tier("small")
+            .generate(HI)
+        )
+
+
+async def test_gemini_needs_a_non_system_message(config):
+    calls = []
+    reg = _registry(config, lambda r: calls.append(r) or httpx.Response(500))
+    with pytest.raises(ProviderError, match="no user message"):
+        await reg.for_tier("small").generate([Message("system", "be nice")])
+    assert calls == []  # failed before any network call

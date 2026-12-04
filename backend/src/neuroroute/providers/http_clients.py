@@ -25,6 +25,11 @@ from neuroroute.providers.base import (
 RETRY_DELAY_S = 0.5
 
 
+def _count(usage: dict, *keys: str) -> int:
+    """Sum token counts; a missing or null count is 0."""
+    return sum(int(usage.get(k) or 0) for k in keys)
+
+
 class _HttpClient:
     provider = ""
 
@@ -110,7 +115,10 @@ class GeminiClient(_HttpClient):
             for m in messages
             if m.role != "system"
         ]
-        if images and contents:
+        if not contents:
+            # Gemini rejects a request with no turns; fail here, not with an HTTP 400.
+            raise self._err(ProviderError, "no user message to send")
+        if images:
             # Images go with the last user turn.
             contents[-1]["parts"] += [
                 {
@@ -137,16 +145,24 @@ class GeminiClient(_HttpClient):
         )
         latency_ms = (time.perf_counter() - start) * 1000
         try:
-            parts = data["candidates"][0]["content"]["parts"]
+            candidates = data.get("candidates") or []
+            if not candidates:
+                reason = (data.get("promptFeedback") or {}).get("blockReason", "unknown")
+                raise self._err(ProviderError, f"prompt blocked (blockReason={reason})")
+            parts = (candidates[0].get("content") or {}).get("parts")
+            if not parts:
+                # e.g. thinking used the whole output budget (MAX_TOKENS), or SAFETY.
+                reason = candidates[0].get("finishReason", "unknown")
+                raise self._err(ProviderError, f"no answer text (finishReason={reason})")
             text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
-            usage = data.get("usageMetadata", {})
-        except (KeyError, IndexError, TypeError) as e:
+            usage = data.get("usageMetadata") or {}
+        except (AttributeError, KeyError, IndexError, TypeError) as e:
             raise self._err(ProviderError, f"unexpected response shape: {str(data)[:300]}") from e
         return GenerateResult(
             text=text,
-            tokens_in=usage.get("promptTokenCount", 0),
+            tokens_in=_count(usage, "promptTokenCount"),
             # Thinking tokens are billed as output, so count them.
-            tokens_out=usage.get("candidatesTokenCount", 0) + usage.get("thoughtsTokenCount", 0),
+            tokens_out=_count(usage, "candidatesTokenCount", "thoughtsTokenCount"),
             latency_ms=latency_ms,
             provider=self.provider,
             model_id=self.model_id,
@@ -187,13 +203,13 @@ class GroqClient(_HttpClient):
         latency_ms = (time.perf_counter() - start) * 1000
         try:
             text = data["choices"][0]["message"].get("content") or ""
-            usage = data.get("usage", {})
-        except (KeyError, IndexError, TypeError) as e:
+            usage = data.get("usage") or {}
+        except (AttributeError, KeyError, IndexError, TypeError) as e:
             raise self._err(ProviderError, f"unexpected response shape: {str(data)[:300]}") from e
         return GenerateResult(
             text=text,
-            tokens_in=usage.get("prompt_tokens", 0),
-            tokens_out=usage.get("completion_tokens", 0),
+            tokens_in=_count(usage, "prompt_tokens"),
+            tokens_out=_count(usage, "completion_tokens"),
             latency_ms=latency_ms,
             provider=self.provider,
             model_id=self.model_id,

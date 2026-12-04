@@ -34,3 +34,24 @@ def test_cors_allows_only_configured_origins(config, registry):
         bad = client.get("/health", headers={"Origin": "https://evil.example.com"})
     assert ok.headers.get("access-control-allow-origin") == "https://app.example.com"
     assert "access-control-allow-origin" not in bad.headers
+
+
+# --- Edge cases (SPEC-00 review) ---
+
+
+async def test_db_open_twice_keeps_one_pool(db_url):
+    db = Database(db_url)
+    await db.open()
+    first = db.pool
+    await db.open()
+    assert db.pool is first
+    await db.close()
+
+
+async def test_ping_on_down_db_is_bounded_by_timeout():
+    import time
+
+    db = Database(DOWN_DB_URL)
+    start = time.perf_counter()
+    assert await db.ping(timeout=0.5) is False
+    assert time.perf_counter() - start < 1.5

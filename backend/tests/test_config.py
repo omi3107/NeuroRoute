@@ -78,3 +78,50 @@ def test_not_yaml_and_missing_file_fail_clearly(tmp_path):
         load_config(bad)
     with pytest.raises(ConfigError, match="cannot read"):
         load_config(tmp_path / "missing.yaml")
+
+
+# --- Edge cases (SPEC-00 review) ---
+
+
+def test_low_threshold_above_high_is_rejected(tmp_path):
+    data = _good()
+    data["thresholds"] = {"low": 0.9, "high": 0.5}
+    with pytest.raises(ConfigError, match="thresholds"):
+        load_config(_write(tmp_path, data))
+
+
+@pytest.mark.parametrize("bad", [float("inf"), float("nan")])
+def test_infinite_or_nan_price_is_rejected(tmp_path, bad):
+    data = _good()
+    data["models"][0]["price_out_per_1m"] = bad
+    with pytest.raises(ConfigError, match=r"models\.0\.price_out_per_1m"):
+        load_config(_write(tmp_path, data))
+
+
+def test_blank_model_id_is_rejected(tmp_path):
+    data = _good()
+    data["models"][0]["id"] = "  "
+    with pytest.raises(ConfigError, match=r"models\.0\.id"):
+        load_config(_write(tmp_path, data))
+
+
+def test_non_utf8_file_is_a_config_error(tmp_path):
+    bad = tmp_path / "latin1.yaml"
+    bad.write_bytes("models: caf\xe9".encode("latin-1"))
+    with pytest.raises(ConfigError, match="cannot read"):
+        load_config(bad)
+
+
+def test_secrets_strip_whitespace_and_blank_means_unset():
+    from neuroroute.config import Secrets
+
+    s = Secrets(_env_file=None, groq_api_key="  key\n", gemini_api_key="   ")
+    assert s.groq_api_key.get_secret_value() == "key"
+    assert s.gemini_api_key is None
+
+
+def test_cors_origins_ignore_trailing_slash():
+    from neuroroute.config import Secrets
+
+    s = Secrets(_env_file=None, cors_origins=" https://a.vercel.app/ ,https://b.dev")
+    assert s.cors_origin_list() == ["https://a.vercel.app", "https://b.dev"]

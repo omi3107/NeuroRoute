@@ -80,3 +80,10 @@ def test_chunk_full_text_column_is_generated(db_url):
         asyncio.run(go())
     except _Rollback as r:
         assert r.args[0] == 1
+
+
+def test_rerun_with_a_different_embedding_dim_fails_loudly(db_url, config):
+    import pytest
+
+    with pytest.raises(RuntimeError, match="embedding dim"):
+        asyncio.run(migrate(db_url, config.embedding.dim + 1))
