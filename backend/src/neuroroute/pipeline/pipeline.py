@@ -153,6 +153,7 @@ class Pipeline:
             answer=best.answer,
             confidence=score,
             low_confidence=low,
+            sources=_sources(best.steps),
             trace=trace,
         )
         await self._save(request_id, normalized, response, trace)
@@ -188,6 +189,15 @@ class Pipeline:
             )
         except Exception:  # DB down must not lose the user's answer
             log.exception("could not save trace %s", request_id)
+
+
+def _sources(steps: list[StepResult]) -> list[dict]:
+    """Web search results the answer was written from, numbered as cited ([1], [2])."""
+    for s in reversed(steps):
+        out = s.output
+        if s.type == "tool" and isinstance(out, dict) and out.get("sources"):
+            return list(out["sources"])
+    return []
 
 
 def _score(result: ExecutionResult) -> float:

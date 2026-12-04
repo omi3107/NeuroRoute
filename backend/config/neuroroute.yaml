@@ -93,7 +93,14 @@ limits:
   document_pages: 30
   code_lines: 400
 
+# Built-in tools (SPEC-02, D15). Web search = Tavily free tier (TAVILY_API_KEY in .env).
+tools:
+  web_search_max_results: 5
+  web_search_timeout_s: 8
+  web_search_cost_usd: 0.0   # shadow cost per search (D19); free tier, not billed
+
 # App profiles. quality_bar = minimum confidence; caps act as a safety net in Auto mode.
+# timezone = IANA name the clock tool answers in ("what's the date?").
 apps:
   ar_assistant:
     name: AR assistant
@@ -102,6 +109,7 @@ apps:
     latency_target_ms: 2000
     safety_level: standard
     rate_limit_per_min: 60
+    timezone: Asia/Kolkata
   venturexr_tutor:
     name: VentureXR kids' tutor
     quality_bar: 0.85
@@ -109,6 +117,7 @@ apps:
     latency_target_ms: 5000
     safety_level: child
     rate_limit_per_min: 30
+    timezone: Asia/Kolkata
   support_bot:
     name: Support bot
     quality_bar: 0.75
@@ -116,3 +125,4 @@ apps:
     latency_target_ms: 4000
     safety_level: standard
     rate_limit_per_min: 60
+    timezone: Asia/Kolkata

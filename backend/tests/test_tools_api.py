@@ -115,3 +115,106 @@ def test_date_question_does_not_use_calculator(config):
 
     assert body["trace"]["profile"]["needs_tool"] == "none"
     assert "tool" not in [s["type"] for s in body["trace"]["steps"]]
+
+
+# --- web search + clock routes (T-02.02) ------------------------------------------------
+
+from datetime import UTC, datetime  # noqa: E402
+
+from neuroroute.providers.base import SearchHit, Timeout  # noqa: E402
+from neuroroute.providers.fakes import FakeWebSearch  # noqa: E402
+
+MARS = [
+    SearchHit("Rover lands on Mars", "https://example.org/rover", "The rover landed on Friday."),
+    SearchHit("Mission timeline", "https://example.com/timeline", "Launch was in 2025."),
+]
+
+
+def test_latest_news_uses_web_search_and_cites_sources(config):
+    small = config.tiers["small"]
+    search = FakeWebSearch([MARS])
+    reg = fake_registry(config, {small: ["The rover landed on Friday [1]."]}, web_search=search)
+
+    body = _post(
+        no_db_app(config, reg),
+        {"app_id": "ar_assistant", "text": "What's the latest news on the Mars mission?"},
+    ).json()
+
+    assert body["answer"] == "The rover landed on Friday [1]."
+    assert [(s["n"], s["url"]) for s in body["sources"]] == [
+        (1, "https://example.org/rover"),
+        (2, "https://example.com/timeline"),
+    ]
+    trace = body["trace"]
+    assert trace["profile"]["needs_tool"] == "web_search"
+    tool = trace["steps"][0]
+    assert (tool["type"], tool["output"]["tool"], tool["error"]) == ("tool", "web_search", None)
+    assert len(search.calls) == 1
+    system = reg.model(small).calls[0][0].content
+    assert "[1] Rover lands on Mars" in system and "[2] Mission timeline" in system
+
+
+def test_search_failure_still_answers_with_reason(config):
+    small = config.tiers["small"]
+    search = FakeWebSearch([Timeout("tavily timed out")])
+    reg = fake_registry(config, {small: ["I can't check live news right now."]}, web_search=search)
+
+    r = _post(no_db_app(config, reg), {"app_id": "ar_assistant", "text": "Any news on Mars today?"})
+
+    assert r.status_code == 200
+    body = r.json()
+    assert body["answer"] == "I can't check live news right now."
+    assert body["sources"] == []
+    tool = body["trace"]["steps"][0]
+    assert "tavily timed out" in tool["error"]
+
+
+def test_date_question_uses_clock_in_app_timezone(config):
+    small = config.tiers["small"]
+    frozen = datetime(2026, 12, 5, 20, 0, tzinfo=UTC)  # already Sunday in India
+    reg = fake_registry(config, {small: ["Today is Sunday, 6 December 2026."]}, now=lambda: frozen)
+
+    body = _post(
+        no_db_app(config, reg), {"app_id": "ar_assistant", "text": "What's the date today?"}
+    ).json()
+
+    trace = body["trace"]
+    assert trace["profile"]["needs_tool"] == "clock"
+    tool = trace["steps"][0]
+    assert tool["output"]["input"] == "Asia/Kolkata"
+    assert tool["output"]["result"]["date"] == "Sunday, 6 December 2026"
+    assert "Sunday, 6 December 2026" in reg.model(small).calls[0][0].content
+    assert body["sources"] == []
+    check = next(s for s in trace["steps"] if s["type"] == "check")
+    assert "tool_agreement" not in check["output"]["signals"]  # calculator only
+
+
+def test_verifier_missing_evidence_adds_web_search(config):
+    small, medium, large = (config.tiers[t] for t in ("small", "medium", "large"))
+    reg = fake_registry(
+        config,
+        {
+            small: ["Take 500 mg.", "Take 500 mg to 1000 mg every 4 to 6 hours [1]."],
+            medium: ["Take 500 mg.", "Take 500 mg to 1000 mg every 4 to 6 hours."],
+            large: ["SCORE: 2\nREASON: no evidence given", "SCORE: 9\nREASON: matches source"],
+        },
+        default=None,
+        web_search=FakeWebSearch(
+            [[SearchHit("Paracetamol dosing", "https://who.example/p", "500 mg to 1000 mg.")]]
+        ),
+    )
+
+    body = _post(
+        no_db_app(config, reg),
+        {"app_id": "ar_assistant", "text": "What dose of paracetamol is safe for adults?"},
+    ).json()
+
+    trace = body["trace"]
+    (esc,) = trace["escalations"]
+    assert esc["failed_signal"] == "verifier_low"
+    assert "add web search" in esc["reason"]
+    second = trace["plans"][1]
+    assert ("web_search", "web_search") in [(n["id"], n["tool"]) for n in second["nodes"]]
+    assert body["answer"].endswith("[1].")
+    assert body["sources"][0]["url"] == "https://who.example/p"
+    assert body["low_confidence"] is False

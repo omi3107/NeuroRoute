@@ -1,4 +1,4 @@
-"""Fake clients for tests (D25): scripted replies, token counts and failures.
+"""Fake clients for tests (D25): scripted replies, token counts, search hits, failures.
 
 No network, no quota. Each `generate` call takes the next item from the script:
 a `FakeReply`, a plain string (reply with default token counts), or an
@@ -7,7 +7,7 @@ exception instance (raised, e.g. `Timeout("...")` or `RateLimited("...")`).
 
 from dataclasses import dataclass
 
-from neuroroute.providers.base import GenerateResult, Image, Message, ProviderError
+from neuroroute.providers.base import GenerateResult, Image, Message, ProviderError, SearchHit
 
 
 @dataclass(frozen=True)
@@ -69,3 +69,22 @@ class FakeModelClient:
             model_id=self.model_id,
             logprobs=item.logprobs,
         )
+
+
+SearchScriptItem = list[SearchHit] | Exception
+
+
+class FakeWebSearch:
+    """Scripted web search (no Tavily quota, D25). Each call takes the next item:
+    a list of hits, or an exception to raise. Unscripted calls return no hits."""
+
+    def __init__(self, script: list[SearchScriptItem] | None = None):
+        self._script = list(script or [])
+        self.calls: list[tuple[str, int]] = []  # (query, max_results) the code sent
+
+    async def search(self, query: str, max_results: int = 5) -> list[SearchHit]:
+        self.calls.append((query, max_results))
+        item = self._script.pop(0) if self._script else []
+        if isinstance(item, Exception):
+            raise item
+        return list(item)

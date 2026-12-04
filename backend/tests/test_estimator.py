@@ -98,6 +98,17 @@ def test_profile_is_deterministic(config):
         ("Is Disney plus worth it?", {"needs_tool": "none"}),
         ("What's the latest news on the Mars mission?", {"needs_tool": "web_search"}),
         ("What time is it in Tokyo?", {"needs_tool": "clock"}),
+        # clock + web phrasing (T-02.02)
+        ("What is the date today?", {"needs_tool": "clock"}),
+        ("What's the time now?", {"needs_tool": "clock"}),
+        ("What year is it?", {"needs_tool": "clock"}),
+        ("What day is it today?", {"needs_tool": "clock"}),
+        ("Tell me the current time", {"needs_tool": "clock"}),
+        ("What is the time complexity of quicksort?", {"needs_tool": "none"}),
+        ("Who won the match yesterday?", {"needs_tool": "web_search"}),
+        ("What is the current price of gold?", {"needs_tool": "web_search"}),
+        ("Any breaking news about the election results?", {"needs_tool": "web_search"}),
+        ("Who won the IPL this year?", {"needs_tool": "web_search"}),
         ("Summarize: the meeting covered budget and hiring.", {"task": "summarize"}),
         (
             "Why does this crash?\n```python\ndef f(x):\n    return x[0]\n```",

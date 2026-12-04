@@ -57,10 +57,13 @@ CHILD_SAFETY = [
 WEB_FRESH = [
     "latest", "today", "today's", "current", "currently", "right now", "this week",
     "this month", "news", "recent", "recently", "yesterday", "weather", "live score",
-    "price of", "stock price", "trending",
+    "price of", "stock price", "trending", "who won", "breaking", "this year", "as of now",
+    "election results",
 ]
 CLOCK = [
     "what time", "time is it", "what's the date", "today's date", "what day is",
+    "what is the date", "the date today", "date today", "time now", "current time",
+    "current date", "what year is it", "what month is it",
 ]
 CALC_WORDS = [
     "calculate", "compute", "sum of", "average of", "percent", "percentage", "square root",
@@ -105,6 +108,11 @@ P_MONEY = _pattern(MONEY)
 P_CHILD = _pattern(CHILD_SAFETY)
 P_WEB = _pattern(WEB_FRESH)
 P_CLOCK = _pattern(CLOCK)
+# "what's the time?" but not "what is the time complexity / limit..."
+P_CLOCK_ASK = re.compile(
+    r"\bwhat(?:'s| is) the time\b(?!\s+(?:complexity|limit|period|frame|zone|difference))",
+    re.IGNORECASE,
+)
 P_CALC = _pattern(CALC_WORDS)
 P_CODE = _pattern(CODE_WORDS)
 P_SUMMARIZE = _pattern(SUMMARIZE)
@@ -180,7 +188,7 @@ def rules_profile(req: NormalizedRequest, config: AppConfig) -> TaskProfile:
 
     # -- tool needs
     needs_tool = "none"
-    if hit := _first(P_CLOCK, text):
+    if hit := _first(P_CLOCK, text) or _first(P_CLOCK_ASK, text):
         needs_tool = "clock"
         d.reasons.append(f"asks for the time/date ('{hit}') → tool=clock")
     elif hit := _first(P_WEB, text):

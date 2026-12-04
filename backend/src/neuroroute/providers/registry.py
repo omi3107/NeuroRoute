@@ -5,6 +5,7 @@ fakes (`fake_registry`). Everything else asks the registry by role.
 """
 
 from collections.abc import Callable, Mapping
+from datetime import UTC, datetime
 
 import httpx
 
@@ -16,8 +17,14 @@ from neuroroute.providers.base import (
     SpeechToText,
     WebSearch,
 )
-from neuroroute.providers.fakes import FakeModelClient, ScriptItem
-from neuroroute.providers.http_clients import GeminiClient, GroqClient
+from neuroroute.providers.fakes import FakeModelClient, FakeWebSearch, ScriptItem
+from neuroroute.providers.http_clients import GeminiClient, GroqClient, TavilyClient
+
+Now = Callable[[], datetime]
+
+
+def _utc_now() -> datetime:
+    return datetime.now(UTC)
 
 
 class ProviderRegistry:
@@ -30,6 +37,7 @@ class ProviderRegistry:
         reranker: Reranker | None = None,
         web_search: WebSearch | None = None,
         speech_to_text: SpeechToText | None = None,
+        now: Now | None = None,
     ):
         self._config = config
         self._models = dict(models)
@@ -37,6 +45,8 @@ class ProviderRegistry:
         self.reranker = reranker
         self.web_search = web_search
         self.speech_to_text = speech_to_text
+        # The clock tool's time source: real UTC time; tests freeze it here (D30).
+        self.now: Now = now or _utc_now
 
     def model(self, model_id: str) -> ModelClient:
         try:
@@ -78,7 +88,10 @@ def build_registry(
             # OpenRouter client arrives with the fallback chain (T-05.04).
             raise ConfigError(f"models.{m.id}: provider '{m.provider}' has no client yet")
         clients[m.id] = makers[m.provider](m.id)
-    return ProviderRegistry(config, clients)
+    web_search = TavilyClient(
+        _key(secrets.tavily_api_key), timeout=config.tools.web_search_timeout_s, transport=transport
+    )
+    return ProviderRegistry(config, clients, web_search=web_search)
 
 
 def fake_registry(
@@ -86,9 +99,12 @@ def fake_registry(
     scripts: Mapping[str, list[ScriptItem]] | None = None,
     *,
     default: ScriptItem | None = "ok",
+    web_search: FakeWebSearch | None = None,
+    now: Now | None = None,
 ) -> ProviderRegistry:
     """A FakeModelClient for every model in config. `scripts` maps model id
-    to its scripted replies; unscripted calls answer `default`."""
+    to its scripted replies; unscripted calls answer `default`. Web search is
+    always a fake (no hits unless scripted): tests never reach Tavily (D25)."""
     scripts = scripts or {}
     clients = {m.id: FakeModelClient(m.id, scripts.get(m.id), default) for m in config.models}
-    return ProviderRegistry(config, clients)
+    return ProviderRegistry(config, clients, web_search=web_search or FakeWebSearch(), now=now)

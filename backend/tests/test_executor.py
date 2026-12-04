@@ -188,10 +188,12 @@ async def test_rerun_re_extracts_with_the_model(config):
 async def test_unknown_tool_is_step_error(config):
     plan = Plan(nodes=[PlanNode(id="t", type="tool", tool="web_search")], budget=BUDGET)
     reg = fake_registry(config)
+    no_tools = Executor(config, reg, ConfidenceChecker(config, reg), tools={})
 
-    result = await _executor(config, reg).run(plan, REQ, TaskProfile(), config.apps["support_bot"])
+    result = await no_tools.run(plan, REQ, TaskProfile(), config.apps["support_bot"])
 
     assert "no tool 'web_search'" in result.steps[0].error
+    assert "tool:web_search" not in no_tools.node_types
 
 
 async def test_nothing_to_calculate_adds_no_misleading_note(config):
@@ -222,3 +224,97 @@ async def test_model_extraction_bad_json_is_tool_error(config):
 
     assert result.steps[0].error == "calculator: nothing to calculate"
     assert result.answer == "6"
+
+
+# --- clock + web search nodes (T-02.02) ----------------------------------------------
+
+
+def _tool_plan(tool) -> Plan:
+    return Plan(
+        nodes=[
+            PlanNode(id="tool", type="tool", tool=tool),
+            PlanNode(id="generate", type="generate", tier="small", deps=["tool"]),
+        ],
+        budget=BUDGET,
+    )
+
+
+async def test_clock_uses_app_timezone_and_registry_time(config):
+    from datetime import UTC, datetime
+
+    small = config.tiers["small"]
+    reg = fake_registry(
+        config, {small: ["It's Saturday."]}, now=lambda: datetime(2026, 12, 5, 9, tzinfo=UTC)
+    )
+
+    result = await _executor(config, reg).run(
+        _tool_plan("clock"), _req("What's the date today?"), TaskProfile(needs_tool="clock"),
+        config.apps["support_bot"],
+    )  # fmt: skip
+
+    tool = result.steps[0]
+    assert tool.error is None
+    assert tool.output["tool"] == "clock"
+    assert tool.output["input"] == "Asia/Kolkata"
+    assert tool.output["result"]["date"] == "Saturday, 5 December 2026"
+    system = reg.model(small).calls[0][0].content
+    assert "Saturday, 5 December 2026" in system and "14:30" in system and "Asia/Kolkata" in system
+
+
+async def test_web_search_results_become_numbered_sources_for_generate(config):
+    from neuroroute.providers.base import SearchHit
+    from neuroroute.providers.fakes import FakeWebSearch
+
+    small = config.tiers["small"]
+    search = FakeWebSearch(
+        [[SearchHit("Rover lands", "https://e.org/r", "The rover landed on Friday.")]]
+    )
+    reg = fake_registry(config, {small: ["It landed on Friday [1]."]}, web_search=search)
+
+    result = await _executor(config, reg).run(
+        _tool_plan("web_search"), _req("Latest Mars rover news?"),
+        TaskProfile(needs_tool="web_search"), config.apps["support_bot"],
+    )  # fmt: skip
+
+    tool = result.steps[0]
+    assert search.calls == [("Latest Mars rover news?", config.tools.web_search_max_results)]
+    assert tool.output["sources"][0]["url"] == "https://e.org/r"
+    assert tool.cost_usd_est == config.tools.web_search_cost_usd
+    system = reg.model(small).calls[0][0].content
+    assert "[1] Rover lands (https://e.org/r): The rover landed on Friday." in system
+    assert "cite" in system.lower()
+
+
+async def test_web_search_failure_lets_answer_continue_with_reason(config):
+    from neuroroute.providers.base import Timeout
+    from neuroroute.providers.fakes import FakeWebSearch
+
+    small = config.tiers["small"]
+    reg = fake_registry(
+        config, {small: ["I'm not sure."]}, web_search=FakeWebSearch([Timeout("too slow")])
+    )
+
+    result = await _executor(config, reg).run(
+        _tool_plan("web_search"), _req("Latest news?"), TaskProfile(needs_tool="web_search"),
+        config.apps["support_bot"],
+    )  # fmt: skip
+
+    assert "too slow" in result.steps[0].error
+    assert result.answer == "I'm not sure."
+    system = reg.model(small).calls[0][0].content
+    assert "web search failed" in system.lower() and "out of date" in system.lower()
+
+
+async def test_search_query_is_the_pii_masked_text(config):
+    from neuroroute.providers.fakes import FakeWebSearch
+
+    search = FakeWebSearch()
+    reg = fake_registry(config, web_search=search)
+    masked = _req("latest news about [EMAIL]")
+
+    await _executor(config, reg).run(
+        _tool_plan("web_search"), masked, TaskProfile(needs_tool="web_search"),
+        config.apps["support_bot"],
+    )  # fmt: skip
+
+    assert search.calls[0][0] == "latest news about [EMAIL]"

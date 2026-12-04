@@ -165,3 +165,16 @@ def test_unbuilt_tool_skipped_even_when_tool_node_exists(config):
     plan = _plan(config, TaskProfile(needs_tool="web_search"), available=WITH_CALC)
     assert _shape(plan) == [("generate", "small"), "check"]
     assert any("'tool:web_search' not built yet" in r for r in plan.reasons)
+
+
+def test_escalation_web_search_keeps_the_profile_tool(config):
+    planner = Planner(config)
+    profile = TaskProfile(
+        task="calc", needs_tool="calculator", risk="high", needs_verification=True
+    )
+    first = planner.plan(profile, config.apps["support_bot"], None)
+    plan = planner.escalate(profile, first, "small", {"web_search"}, "verifier wants evidence")
+    tools = [(n.id, n.tool) for n in plan.nodes if n.type == "tool"]
+    assert tools == [("tool", "calculator"), ("web_search", "web_search")]
+    gen = next(n for n in plan.nodes if n.type == "generate")
+    assert gen.deps == ["tool", "web_search"]

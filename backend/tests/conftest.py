@@ -61,3 +61,18 @@ def no_db_app(config: AppConfig, registry: ProviderRegistry, secrets: Secrets | 
     from neuroroute.main import create_app
 
     return create_app(config, registry, None, secrets or Secrets(_env_file=None))
+
+
+@pytest.fixture(autouse=True)
+def _no_real_tavily(monkeypatch):
+    """Tavily is never called for real in pytest (D25): only through httpx.MockTransport."""
+    from neuroroute.providers.http_clients import TavilyClient
+
+    real_search = TavilyClient.search
+
+    async def guarded(self, *args, **kwargs):
+        if self._transport is None:
+            pytest.fail("real Tavily call in a test: use FakeWebSearch or MockTransport")
+        return await real_search(self, *args, **kwargs)
+
+    monkeypatch.setattr(TavilyClient, "search", guarded)

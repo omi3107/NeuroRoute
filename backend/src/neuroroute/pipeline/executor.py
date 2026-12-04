@@ -129,9 +129,14 @@ async def generate_handler(node: PlanNode, ctx: NodeContext) -> NodeOutput:
 
 def _tool_note(output: Any) -> str | None:
     """What a finished tool node tells the answering model."""
-    if not isinstance(output, dict) or output.get("tool") != "calculator":
+    if not isinstance(output, dict):
         return None
-    result = output.get("result")
+    note = {"calculator": _calculator_note, "clock": _clock_note, "web_search": _search_note}
+    make = note.get(output.get("tool", ""))
+    return make(output, output.get("result")) if make else None
+
+
+def _calculator_note(output: dict, result: Any) -> str | None:
     if output.get("input") is None:  # nothing to calculate: say nothing, don't mislead
         return None
     if result:
@@ -145,6 +150,31 @@ def _tool_note(output: Any) -> str | None:
     )
 
 
+def _clock_note(output: dict, result: Any) -> str | None:
+    if not result:
+        return f"The clock tool failed ({output.get('error')}). Say you can't tell the time now."
+    return (
+        f"Current date and time from the clock tool ({result['timezone']}, UTC"
+        f"{result['utc_offset']}): {result['date']}, {result['time']}. "
+        f"UTC now: {result['utc_iso']}. Use this, not your training date. "
+        "For another place, convert from UTC."
+    )
+
+
+def _search_note(output: dict, result: Any) -> str | None:
+    if not result:
+        return (
+            f"Web search failed ({output.get('error')}). Answer from what you know, and say "
+            "your answer may be out of date."
+        )
+    lines = [f"[{s['n']}] {s['title']} ({s['url']}): {s['snippet']}" for s in result["results"]]
+    return (
+        "Web search results (current). Base your answer on them and cite them as [1], [2] "
+        "after the facts they support. If they don't answer the question, say so.\n"
+        + "\n".join(lines)
+    )
+
+
 async def tool_handler(node: PlanNode, ctx: NodeContext) -> NodeOutput:
     """Runs a built-in tool by name (SPEC-02). Tool errors are recorded, not raised,
     so `generate` still answers (falling back to the model)."""
@@ -153,15 +183,18 @@ async def tool_handler(node: PlanNode, ctx: NodeContext) -> NodeOutput:
         raise ProviderError(f"no tool '{node.tool}'")
     if node.tool == "calculator":
         return await _run_calculator(tool, ctx)
-    result = await tool.run(ctx.request.text)
+    # clock: the app's timezone; web search: the user's PII-masked text
+    tool_input = ctx.app.timezone if node.tool == "clock" else ctx.request.text
+    result = await tool.run(tool_input)
     output = {
         "tool": node.tool,
-        "input": ctx.request.text,
+        "input": tool_input,
         "result": result.output,
         "sources": result.sources,
         "error": result.error,
     }
-    return NodeOutput(output=output, error=result.error)
+    cost = ctx.config.tools.web_search_cost_usd if node.tool == "web_search" else 0.0
+    return NodeOutput(output=output, cost_usd_est=cost, error=result.error)
 
 
 async def _run_calculator(tool: Tool, ctx: NodeContext) -> NodeOutput:
@@ -293,7 +326,7 @@ class Executor:
         self._registry = registry
         self._checker = checker
         self._handlers = dict(handlers if handlers is not None else default_handlers())
-        self._tools = dict(tools if tools is not None else default_tools())
+        self._tools = dict(tools if tools is not None else default_tools(config, registry))
 
     @property
     def node_types(self) -> set[str]:

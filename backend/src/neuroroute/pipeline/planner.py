@@ -87,15 +87,12 @@ class Planner:
         # -- input nodes that run before generate (in parallel)
         wanted: list[PlanNode] = []
         tool = profile.needs_tool
-        if "web_search" in extras:
-            tool = "web_search"
         if tool != "none":
-            why = (
-                "escalation: verifier wants evidence → web_search tool"
-                if "web_search" in extras
-                else f"needs_tool={tool} → {tool} tool"
-            )
+            why = f"needs_tool={tool} → {tool} tool"
             wanted.append(PlanNode(id="tool", type="tool", tool=tool, reason=why))
+        if "web_search" in extras and tool != "web_search":  # added beside the profile's tool
+            why = "escalation: verifier wants evidence → web_search tool"
+            wanted.append(PlanNode(id="web_search", type="tool", tool="web_search", reason=why))
         if profile.needs_retrieval or "retrieve" in extras:
             why = "needs app content → retrieve"
             if "retrieve" in extras and not profile.needs_retrieval:

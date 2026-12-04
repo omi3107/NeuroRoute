@@ -8,6 +8,7 @@ Secrets come from env vars / .env via `Secrets`, never from the YAML.
 import os
 from pathlib import Path
 from typing import Literal
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import yaml
 from pydantic import (
@@ -112,6 +113,26 @@ class AppProfile(_Strict):
     latency_target_ms: int = Field(gt=0)
     safety_level: Literal["standard", "child"]
     rate_limit_per_min: int = Field(gt=0)
+    timezone: str = "Asia/Kolkata"  # for the clock tool ("what's the date?")
+
+    @field_validator("timezone")
+    @classmethod
+    def _known_timezone(cls, tz: str) -> str:
+        try:
+            ZoneInfo(tz)
+        except (ZoneInfoNotFoundError, ValueError):
+            raise ValueError(
+                f"unknown timezone '{tz}' (use an IANA name like Asia/Kolkata)"
+            ) from None
+        return tz
+
+
+class ToolsConfig(_Strict):
+    """Built-in tools (SPEC-02). Web search = Tavily (D15)."""
+
+    web_search_max_results: int = Field(default=5, ge=1, le=10)
+    web_search_timeout_s: float = Field(default=8.0, gt=0)
+    web_search_cost_usd: float = Field(default=0.0, ge=0)  # shadow cost per search (D19)
 
 
 class AppConfig(_Strict):
@@ -125,6 +146,7 @@ class AppConfig(_Strict):
     auto_budget: AutoBudget
     ladder: list[str] = Field(min_length=1)
     limits: Limits
+    tools: ToolsConfig = ToolsConfig()
     apps: dict[str, AppProfile] = Field(min_length=1)
 
     @model_validator(mode="after")

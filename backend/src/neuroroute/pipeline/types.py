@@ -211,4 +211,7 @@ class InferResponse(_Model):
     confidence: float = Field(description=RELIABILITY_NOTE)
     confidence_note: str = RELIABILITY_NOTE
     low_confidence: bool = Field(description="True if the score is below the pass mark")
+    sources: list[dict[str, Any]] = Field(
+        default=[], description="Web search results cited in the answer as [n]: n, title, url"
+    )
     trace: Trace

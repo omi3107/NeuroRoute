@@ -1,4 +1,4 @@
-"""Real Gemini and Groq clients over plain HTTP (httpx), no vendor SDKs.
+"""Real Gemini, Groq and Tavily (web search) clients over plain HTTP (httpx), no vendor SDKs.
 
 Each call has a timeout and one retry on timeout / 5xx. A 429 is raised at
 once as RateLimited: retrying a used-up free quota straight away won't help,
@@ -19,6 +19,7 @@ from neuroroute.providers.base import (
     Message,
     ProviderError,
     RateLimited,
+    SearchHit,
     Timeout,
 )
 
@@ -214,3 +215,33 @@ class GroqClient(_HttpClient):
             provider=self.provider,
             model_id=self.model_id,
         )
+
+
+class TavilyClient(_HttpClient):
+    """Web search (D15), Tavily free tier. Basic depth: 1 credit per search."""
+
+    provider = "tavily"
+
+    def __init__(
+        self,
+        api_key,
+        *,
+        timeout: float = 8.0,
+        transport=None,
+        base_url="https://api.tavily.com",
+    ):
+        super().__init__("search", api_key, base_url=base_url, transport=transport)
+        self._timeout = timeout
+
+    async def search(self, query: str, max_results: int = 5) -> list[SearchHit]:
+        body = {"query": query, "max_results": max_results, "search_depth": "basic"}
+        data = await self._post(
+            "/search", {"Authorization": f"Bearer {self._api_key}"}, body, self._timeout
+        )
+        try:
+            return [
+                SearchHit(title=r.get("title", ""), url=r["url"], snippet=r.get("content", ""))
+                for r in data["results"]
+            ]
+        except (KeyError, TypeError) as e:
+            raise self._err(ProviderError, f"unexpected response shape: {str(data)[:300]}") from e
