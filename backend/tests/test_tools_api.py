@@ -103,3 +103,15 @@ def test_calculator_failure_falls_back_to_model_answer(config):
     tool = r.json()["trace"]["steps"][0]
     assert "too large" in tool["error"]
     assert "tool_agreement" not in r.json()["trace"]["steps"][2]["output"]["signals"]
+
+
+def test_date_question_does_not_use_calculator(config):
+    small = config.tiers["small"]
+    reg = fake_registry(config, {small: ["It was a Thursday."]})
+
+    body = _post(
+        no_db_app(config, reg), {"app_id": "ar_assistant", "text": "What day was 2024-12-05?"}
+    ).json()
+
+    assert body["trace"]["profile"]["needs_tool"] == "none"
+    assert "tool" not in [s["type"] for s in body["trace"]["steps"]]

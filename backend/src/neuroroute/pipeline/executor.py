@@ -123,6 +123,8 @@ def _tool_note(output: Any) -> str | None:
     if not isinstance(output, dict) or output.get("tool") != "calculator":
         return None
     result = output.get("result")
+    if output.get("input") is None:  # nothing to calculate: say nothing, don't mislead
+        return None
     if result:
         return (
             f"A calculator tool computed this exactly: {output['input']} = {result['text']}. "
@@ -177,7 +179,7 @@ async def _run_calculator(tool: Tool, ctx: NodeContext) -> NodeOutput:
     if expr is None and rerun and (expr := extract_expression(ctx.request.text)):
         output["extracted_by"] = "rules"  # model gave nothing; rules again
     if expr is None:
-        output["error"] = "calculator: no expression found"
+        output["error"] = "calculator: nothing to calculate"
     else:
         result = await tool.run(expr)
         output.update(input=expr, result=result.output, error=result.error)

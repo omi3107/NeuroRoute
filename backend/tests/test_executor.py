@@ -192,3 +192,33 @@ async def test_unknown_tool_is_step_error(config):
     result = await _executor(config, reg).run(plan, REQ, TaskProfile(), config.apps["support_bot"])
 
     assert "no tool 'web_search'" in result.steps[0].error
+
+
+async def test_nothing_to_calculate_adds_no_misleading_note(config):
+    """Estimator thought it was maths, model says there's nothing to compute."""
+    small = config.tiers["small"]
+    reg = fake_registry(config, {small: ['{"expression": null}', "Disney+ costs vary."]})
+
+    result = await _executor(config, reg).run(
+        _calc_plan(),
+        _req("Is Disney plus worth 2 subscriptions?"),
+        CALC,
+        config.apps["support_bot"],
+    )
+
+    tool = result.steps[0]
+    assert tool.error == "calculator: nothing to calculate"
+    assert result.answer == "Disney+ costs vary."
+    assert "calculator" not in reg.model(small).calls[1][0].content.lower()
+
+
+async def test_model_extraction_bad_json_is_tool_error(config):
+    small = config.tiers["small"]
+    reg = fake_registry(config, {small: ["sure! it's 6", "6"]})
+
+    result = await _executor(config, reg).run(
+        _calc_plan(), _req("What is the average of 3, 5 and 10?"), CALC, config.apps["support_bot"]
+    )
+
+    assert result.steps[0].error == "calculator: nothing to calculate"
+    assert result.answer == "6"

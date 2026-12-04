@@ -97,17 +97,26 @@ def short_answers_agree(a: str, b: str) -> bool:
     return wa <= wb or wb <= wa
 
 
-# 1,180,591 / 397.8 / -2 (thousands commas allowed)
-_NUMBER = re.compile(r"(?<![\w.])-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?")
+# 1,180,591 / 2,34,000 / 397.8 / -2 / −2 / 1.18e21 (not the 2 in "v2")
+_NUMBER = re.compile(
+    r"(?<!\w)(?P<sign>[-−])?"
+    r"(?P<int>\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3}|\d+)"
+    r"(?:\.(?P<dec>\d+))?(?:[eE](?P<exp>[-+]?\d+))?"
+)
 
 
 def tool_agrees(answer: str, value: float) -> bool:
     """Some number in the answer equals the tool's value. Rounded decimals count
-    ("0.33" for 1/3); a whole number only counts if it is the exact value."""
+    ("0.33" for 1/3, "1.18e21" for 2^70: rounded to the digits shown); a whole
+    number only counts if it is the exact value ("398" is not 397.8)."""
     for m in _NUMBER.finditer(answer):
-        n = float(m.group(0).replace(",", ""))
-        decimals = len(m.group(1) or "")
-        tol = 0.5 * 10**-decimals if decimals else 0.0
+        decimals = len(m["dec"] or "")
+        exponent = int(m["exp"] or 0)
+        n = float(f"{m['int'].replace(',', '')}.{m['dec'] or 0}e{exponent}")
+        if m["sign"]:
+            n = -n
+        rounded = decimals > 0 or exponent != 0
+        tol = 0.5 * 10.0 ** (exponent - decimals) if rounded else 0.0
         if abs(n - value) <= max(tol, 1e-9 * abs(value)):
             return True
     return False

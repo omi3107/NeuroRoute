@@ -17,6 +17,7 @@ from typing import Protocol
 
 from neuroroute.config import AppConfig
 from neuroroute.pipeline.types import Difficulty, NormalizedRequest, StepResult, TaskProfile
+from neuroroute.tools.calculator import mask_non_math, normalize
 
 
 class EstimatorLayer(Protocol):
@@ -63,7 +64,8 @@ CLOCK = [
 ]
 CALC_WORDS = [
     "calculate", "compute", "sum of", "average of", "percent", "percentage", "square root",
-    "how much is", "multiply", "divide", "solve",
+    "how much is", "multiply", "divide", "solve", "sqrt", "cube root", "factorial", "squared",
+    "cubed", "to the power of", "raised to", "divided by", "multiplied by", "modulo",
 ]
 CODE_WORDS = [
     "python", "javascript", "typescript", "java", "c++", "sql", "regex", "function", "compile",
@@ -116,6 +118,8 @@ P_GREETING_ONLY = re.compile(
 P_ARITHMETIC = re.compile(r"\d\s*[-+*/^×÷x%]\s*\(?\d")
 # 17% of 2,340
 P_PERCENT_OF = re.compile(r"\d\s*%\s*of\b", re.IGNORECASE)
+# 6 plus 7, 10 over 4, 17 mod 5 (words between numbers)
+P_WORD_OPS = re.compile(r"\d\s+(?:plus|minus|times|over|mod|modulo)\s+-?\d", re.IGNORECASE)
 # ``` fences, or code-looking lines: def/class/import, braces, semicolons
 P_CODE_SHAPE = re.compile(
     r"```|^\s*(def |class |import |from \w+ import|function |const |let |public |#include)"
@@ -183,7 +187,9 @@ def rules_profile(req: NormalizedRequest, config: AppConfig) -> TaskProfile:
         needs_tool = "web_search"
         d.reasons.append(f"needs fresh info ('{hit}') → tool=web_search")
 
-    is_calc = bool(P_ARITHMETIC.search(text) or P_PERCENT_OF.search(text) or _first(P_CALC, text))
+    # maths on symbol-normalized text (√ − ²) with dates, times, phones, ranges hidden
+    maths = mask_non_math(normalize(text))
+    is_calc = any(p.search(maths) for p in (P_ARITHMETIC, P_PERCENT_OF, P_WORD_OPS, P_CALC))
     code_hit = _first(P_CODE, text)
     has_code_shape = bool(P_CODE_SHAPE.search(text))
     is_code = has_code_shape or (code_hit is not None and words > 3)

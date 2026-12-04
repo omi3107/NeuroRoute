@@ -223,6 +223,16 @@ async def test_short_paraphrases_go_to_llm_not_word_compare(config):
         ("-2", -2, True),
         ("2^70 = 1,180,591,620,717,411,303,424", 2.0**70, True),
         ("I can't work that out.", 5, False),  # no number at all
+        # number formats a model may use
+        ("The answer is −2.", -2, True),  # unicode minus
+        ("That's ₹2,34,000.", 234000, True),  # Indian grouping
+        ("It costs $397.80", 397.8, True),
+        ("About 1.18e21", 2.0**70, True),  # scientific: rounded to the digits shown
+        ("About 1.18E+21", 2.0**70, True),
+        ("About 1.5e21", 2.0**70, False),
+        ("The result is 0.125.", 0.125, True),  # sentence full stop
+        ("Rs.500", 500, True),
+        ("v2", 2, False),  # part of a word, not a number
     ],
 )
 def test_tool_agrees(answer, value, agree):
