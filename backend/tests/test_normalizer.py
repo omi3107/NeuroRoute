@@ -102,3 +102,22 @@ def test_limit_counts_cleaned_text(config):
 def test_empty_after_cleanup_rejected(config, text):
     with pytest.raises(InputError, match="empty"):
         _norm(config, text)
+
+
+@pytest.mark.parametrize(
+    ("text", "lang"),
+    [
+        # Numbers, dates, prices and URLs must not hide the language.
+        ("My order 4512-889-001 of Rs 23,999 on 03/12/2026 is late, see https://x.co/a/123", "en"),
+        ("I am Ravi, email ravi@example.com, phone +91 98765 43210. Is my refund done?", "en"),
+        ("मेरा ऑर्डर 4512889 कब आएगा? कॉल +91 98765 43210", "hi"),
+    ],
+)
+def test_lang_ignores_numbers_urls_and_pii(config, text, lang):
+    assert _norm(config, text).lang == lang
+
+
+def test_lang_view_keeps_indic_marks():
+    from neuroroute.pipeline.normalizer import lang_view
+
+    assert lang_view("मेरा ऑर्डर 42, [PHONE]!") == "मेरा ऑर्डर"

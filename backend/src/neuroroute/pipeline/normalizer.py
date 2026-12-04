@@ -73,6 +73,18 @@ def _lang_identifier() -> LanguageIdentifier:
     return LanguageIdentifier.from_model_file(MODEL_FILE, norm_probs=True)  # ~0.3 s, once
 
 
+_URL = re.compile(r"https?://\S+|www\.\S+")
+
+
+def lang_view(masked: str) -> str:
+    """Only the words, for language detect. Digits, URLs, punctuation and symbols
+    (order ids, prices, dates, maths) confuse the detector, and PII placeholders
+    are English. Letters and marks (L*, M*: e.g. Hindi vowel signs) are kept."""
+    text = _URL.sub(" ", _PLACEHOLDERS.sub(" ", masked))
+    kept = "".join(ch if unicodedata.category(ch)[0] in "LM" else " " for ch in text)
+    return " ".join(kept.split())
+
+
 def detect_lang(text: str) -> str:
     """ISO 639-1 code (e.g. 'en', 'hi'), or 'und' when unsure."""
     lang, prob = _lang_identifier().classify(text)
@@ -96,8 +108,7 @@ class Normalizer:
                 status_code=413,
             )
         masked, has_pii = mask_pii(text)
-        # Emails / digits confuse the detector, and placeholders are English: drop both.
-        lang = detect_lang(_PLACEHOLDERS.sub(" ", masked))
+        lang = detect_lang(lang_view(masked))
         return NormalizedRequest(
             app_id=req.app_id, text=masked, length=len(text), lang=lang, has_pii=has_pii
         )
