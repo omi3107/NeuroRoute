@@ -4,8 +4,8 @@ from neuroroute import __version__
 from neuroroute.main import create_app
 
 
-def test_health_returns_ok_and_version():
-    client = TestClient(create_app())
+def test_health_returns_ok_and_version(config, registry):
+    client = TestClient(create_app(config, registry))
 
     response = client.get("/health")
 

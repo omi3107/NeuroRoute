@@ -39,4 +39,4 @@ uv run ruff format --check .
 ```
 
 ## Third-party disclosures
-Full list of APIs, models and datasets will be added here (hackathon rule). So far: FastAPI, Uvicorn, pytest, Ruff, httpx2, Pydantic, pydantic-settings, PyYAML (open-source libraries).
+Full list of APIs, models and datasets will be added here (hackathon rule). So far: FastAPI, Uvicorn, pytest, Ruff, httpx2, Pydantic, pydantic-settings, PyYAML, pytest-asyncio (open-source libraries). APIs: Google Gemini API, Groq API.

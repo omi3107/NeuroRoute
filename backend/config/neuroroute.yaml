@@ -30,7 +30,7 @@ models:
     family: gpt-oss
     price_in_per_1m: 0.33    # Groq on-demand
     price_out_per_1m: 0.71
-  - id: gemini-3.8-flash
+  - id: gemini-3.6-flash
     provider: gemini
     tier: large
     skill: vision
@@ -48,8 +48,8 @@ tiers:
 fallbacks:
   small: [openai/gpt-oss-20b]
   medium: [gemini-3.5-flash-lite]
-  large: [gemini-3.8-flash]
-  vision: [gemini-3.8-flash]
+  large: [gemini-3.6-flash]
+  vision: [gemini-3.6-flash]
 
 # Confidence pass mark per risk level (hand-set; tuned from data later, D14).
 thresholds:

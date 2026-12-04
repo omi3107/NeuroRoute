@@ -1,0 +1,98 @@
+"""Provider interfaces: the one shape every outside AI service has to fit.
+
+The rest of the code only sees these types, never a provider's own API.
+"""
+
+from dataclasses import dataclass
+from typing import Literal, Protocol, runtime_checkable
+
+Role = Literal["system", "user", "assistant"]
+
+
+@dataclass(frozen=True)
+class Message:
+    role: Role
+    content: str
+
+
+@dataclass(frozen=True)
+class Image:
+    data: bytes
+    mime_type: str = "image/png"
+
+
+@dataclass(frozen=True)
+class GenerateResult:
+    text: str
+    tokens_in: int
+    tokens_out: int
+    latency_ms: float
+    provider: str
+    model_id: str
+    logprobs: list[float] | None = None
+
+
+# --- Typed errors: callers handle these three, never a provider's own errors ---
+
+
+class ProviderError(Exception):
+    """Any provider failure (bad response, 5xx, missing key...)."""
+
+    def __init__(self, message: str, *, provider: str = "", model_id: str = ""):
+        super().__init__(message)
+        self.provider = provider
+        self.model_id = model_id
+
+
+class Timeout(ProviderError):
+    """The call took longer than its timeout."""
+
+
+class RateLimited(ProviderError):
+    """Provider said 429 (free-tier quota or rate limit)."""
+
+
+# --- Role interfaces ---
+
+
+@runtime_checkable
+class ModelClient(Protocol):
+    provider: str
+    model_id: str
+
+    async def generate(
+        self,
+        messages: list[Message],
+        *,
+        images: list[Image] | None = None,
+        max_tokens: int = 1024,
+        temperature: float = 0.2,
+        timeout: float = 30.0,
+    ) -> GenerateResult: ...
+
+
+# Declared now so the registry has one slot per role; real clients and
+# fakes arrive in the specs that need them (SPEC-02, SPEC-03, SPEC-04).
+
+
+class Embedder(Protocol):
+    async def embed(self, texts: list[str]) -> list[list[float]]: ...
+
+
+class Reranker(Protocol):
+    async def rerank(self, query: str, docs: list[str]) -> list[float]: ...
+
+
+@dataclass(frozen=True)
+class SearchHit:
+    title: str
+    url: str
+    snippet: str
+
+
+class WebSearch(Protocol):
+    async def search(self, query: str, max_results: int = 5) -> list[SearchHit]: ...
+
+
+class SpeechToText(Protocol):
+    async def transcribe(self, audio: bytes, mime_type: str) -> str: ...

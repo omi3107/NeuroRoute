@@ -1,0 +1,94 @@
+"""Provider registry: the single place that creates provider clients (D30).
+
+The app builds it from config + secrets (`build_registry`); tests build it from
+fakes (`fake_registry`). Everything else asks the registry by role.
+"""
+
+from collections.abc import Callable, Mapping
+
+import httpx
+
+from neuroroute.config import AppConfig, ConfigError, Secrets, Tier
+from neuroroute.providers.base import (
+    Embedder,
+    ModelClient,
+    Reranker,
+    SpeechToText,
+    WebSearch,
+)
+from neuroroute.providers.fakes import FakeModelClient, ScriptItem
+from neuroroute.providers.http_clients import GeminiClient, GroqClient
+
+
+class ProviderRegistry:
+    def __init__(
+        self,
+        config: AppConfig,
+        models: Mapping[str, ModelClient],
+        *,
+        embedder: Embedder | None = None,
+        reranker: Reranker | None = None,
+        web_search: WebSearch | None = None,
+        speech_to_text: SpeechToText | None = None,
+    ):
+        self._config = config
+        self._models = dict(models)
+        self.embedder = embedder
+        self.reranker = reranker
+        self.web_search = web_search
+        self.speech_to_text = speech_to_text
+
+    def model(self, model_id: str) -> ModelClient:
+        try:
+            return self._models[model_id]
+        except KeyError:
+            raise KeyError(f"no client for model '{model_id}'") from None
+
+    def for_tier(self, tier: Tier) -> ModelClient:
+        return self.model(self._config.tiers[tier])
+
+    def for_skill(self, skill: str) -> ModelClient:
+        """First configured model with this skill (e.g. 'vision')."""
+        for m in self._config.models:
+            if m.skill == skill and m.id in self._models:
+                return self._models[m.id]
+        raise KeyError(f"no client with skill '{skill}'")
+
+
+def _key(secret) -> str | None:
+    return secret.get_secret_value() if secret else None
+
+
+def build_registry(
+    config: AppConfig,
+    secrets: Secrets,
+    *,
+    transport: httpx.AsyncBaseTransport | None = None,
+) -> ProviderRegistry:
+    """Real clients for every model in config. A missing key is not an error
+    here (so the app can start without every key); that client fails with
+    ProviderError when called."""
+    makers: dict[str, Callable[[str], ModelClient]] = {
+        "gemini": lambda mid: GeminiClient(mid, _key(secrets.gemini_api_key), transport=transport),
+        "groq": lambda mid: GroqClient(mid, _key(secrets.groq_api_key), transport=transport),
+    }
+    clients: dict[str, ModelClient] = {}
+    for m in config.models:
+        if m.provider not in makers:
+            # OpenRouter client arrives with the fallback chain (T-05.04).
+            raise ConfigError(f"models.{m.id}: provider '{m.provider}' has no client yet")
+        clients[m.id] = makers[m.provider](m.id)
+    return ProviderRegistry(config, clients)
+
+
+def fake_registry(
+    config: AppConfig,
+    scripts: Mapping[str, list[ScriptItem]] | None = None,
+    *,
+    default: ScriptItem | None = "ok",
+) -> ProviderRegistry:
+    """A FakeModelClient for every model in config. `scripts` maps model id
+    to its scripted replies; unscripted calls answer `default`."""
+    scripts = scripts or {}
+    clients = {m.id: FakeModelClient(m.id, scripts.get(m.id), default) for m in config.models}
+    return ProviderRegistry(config, clients)

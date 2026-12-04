@@ -1,0 +1,200 @@
+"""Real Gemini and Groq clients over plain HTTP (httpx), no vendor SDKs.
+
+Each call has a timeout and one retry on timeout / 5xx. A 429 is raised at
+once as RateLimited: retrying a used-up free quota straight away won't help,
+and the fallback chain (T-05.04) moves to another provider instead.
+Only the provider registry creates these clients.
+"""
+
+import asyncio
+import base64
+import time
+from typing import Any
+
+import httpx
+
+from neuroroute.providers.base import (
+    GenerateResult,
+    Image,
+    Message,
+    ProviderError,
+    RateLimited,
+    Timeout,
+)
+
+RETRY_DELAY_S = 0.5
+
+
+class _HttpClient:
+    provider = ""
+
+    def __init__(
+        self,
+        model_id: str,
+        api_key: str | None,
+        *,
+        base_url: str,
+        transport: httpx.AsyncBaseTransport | None = None,
+    ):
+        self.model_id = model_id
+        self._api_key = api_key
+        self._base_url = base_url
+        self._transport = transport  # tests pass httpx.MockTransport; None = real network
+
+    def _err(self, cls: type[ProviderError], msg: str) -> ProviderError:
+        return cls(
+            f"{self.provider}/{self.model_id}: {msg}",
+            provider=self.provider,
+            model_id=self.model_id,
+        )
+
+    async def _post(self, url: str, headers: dict, body: dict, timeout: float) -> dict[str, Any]:
+        if not self._api_key:
+            raise self._err(ProviderError, "API key not set (see .env.example)")
+        last: ProviderError | None = None
+        for attempt in range(2):  # first try + one retry
+            if attempt:
+                await asyncio.sleep(RETRY_DELAY_S)
+            try:
+                async with httpx.AsyncClient(
+                    base_url=self._base_url, timeout=timeout, transport=self._transport
+                ) as http:
+                    resp = await http.post(url, headers=headers, json=body)
+            except httpx.TimeoutException:
+                last = self._err(Timeout, f"timed out after {timeout}s")
+                continue
+            except httpx.HTTPError as e:
+                last = self._err(ProviderError, f"network error: {type(e).__name__}")
+                continue
+            if resp.status_code == 429:
+                raise self._err(RateLimited, "rate limited (429)")
+            if resp.status_code >= 500:
+                last = self._err(ProviderError, f"server error {resp.status_code}")
+                continue
+            if resp.status_code >= 400:
+                # 4xx is our fault (bad model id, bad request): retrying won't fix it.
+                raise self._err(ProviderError, f"HTTP {resp.status_code}: {resp.text[:300]}")
+            try:
+                return resp.json()
+            except ValueError as e:
+                raise self._err(ProviderError, "response is not JSON") from e
+        assert last is not None
+        raise last
+
+
+class GeminiClient(_HttpClient):
+    provider = "gemini"
+
+    def __init__(
+        self,
+        model_id,
+        api_key,
+        *,
+        transport=None,
+        base_url="https://generativelanguage.googleapis.com",
+    ):
+        super().__init__(model_id, api_key, base_url=base_url, transport=transport)
+
+    async def generate(
+        self,
+        messages: list[Message],
+        *,
+        images: list[Image] | None = None,
+        max_tokens: int = 1024,
+        temperature: float = 0.2,
+        timeout: float = 30.0,
+    ) -> GenerateResult:
+        system = [m.content for m in messages if m.role == "system"]
+        contents = [
+            {"role": "model" if m.role == "assistant" else "user", "parts": [{"text": m.content}]}
+            for m in messages
+            if m.role != "system"
+        ]
+        if images and contents:
+            # Images go with the last user turn.
+            contents[-1]["parts"] += [
+                {
+                    "inline_data": {
+                        "mime_type": im.mime_type,
+                        "data": base64.b64encode(im.data).decode(),
+                    }
+                }
+                for im in images
+            ]
+        body: dict[str, Any] = {
+            "contents": contents,
+            "generationConfig": {"maxOutputTokens": max_tokens, "temperature": temperature},
+        }
+        if system:
+            body["systemInstruction"] = {"parts": [{"text": "\n".join(system)}]}
+
+        start = time.perf_counter()
+        data = await self._post(
+            f"/v1beta/models/{self.model_id}:generateContent",
+            {"x-goog-api-key": self._api_key or ""},
+            body,
+            timeout,
+        )
+        latency_ms = (time.perf_counter() - start) * 1000
+        try:
+            parts = data["candidates"][0]["content"]["parts"]
+            text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
+            usage = data.get("usageMetadata", {})
+        except (KeyError, IndexError, TypeError) as e:
+            raise self._err(ProviderError, f"unexpected response shape: {str(data)[:300]}") from e
+        return GenerateResult(
+            text=text,
+            tokens_in=usage.get("promptTokenCount", 0),
+            # Thinking tokens are billed as output, so count them.
+            tokens_out=usage.get("candidatesTokenCount", 0) + usage.get("thoughtsTokenCount", 0),
+            latency_ms=latency_ms,
+            provider=self.provider,
+            model_id=self.model_id,
+        )
+
+
+class GroqClient(_HttpClient):
+    """Groq speaks the OpenAI chat-completions format."""
+
+    provider = "groq"
+
+    def __init__(
+        self, model_id, api_key, *, transport=None, base_url="https://api.groq.com/openai/v1"
+    ):
+        super().__init__(model_id, api_key, base_url=base_url, transport=transport)
+
+    async def generate(
+        self,
+        messages: list[Message],
+        *,
+        images: list[Image] | None = None,
+        max_tokens: int = 1024,
+        temperature: float = 0.2,
+        timeout: float = 30.0,
+    ) -> GenerateResult:
+        if images:
+            raise self._err(ProviderError, "this model does not take images")
+        body = {
+            "model": self.model_id,
+            "messages": [{"role": m.role, "content": m.content} for m in messages],
+            "max_tokens": max_tokens,
+            "temperature": temperature,
+        }
+        start = time.perf_counter()
+        data = await self._post(
+            "/chat/completions", {"Authorization": f"Bearer {self._api_key}"}, body, timeout
+        )
+        latency_ms = (time.perf_counter() - start) * 1000
+        try:
+            text = data["choices"][0]["message"].get("content") or ""
+            usage = data.get("usage", {})
+        except (KeyError, IndexError, TypeError) as e:
+            raise self._err(ProviderError, f"unexpected response shape: {str(data)[:300]}") from e
+        return GenerateResult(
+            text=text,
+            tokens_in=usage.get("prompt_tokens", 0),
+            tokens_out=usage.get("completion_tokens", 0),
+            latency_ms=latency_ms,
+            provider=self.provider,
+            model_id=self.model_id,
+        )
