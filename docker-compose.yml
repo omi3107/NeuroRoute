@@ -1,0 +1,22 @@
+# Local Postgres + pgvector for dev and tests (D22, D31).
+# Start: docker compose up -d db     Stop: docker compose down
+# Data lives in the named volume; `docker compose down -v` wipes it.
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: neuroroute
+      POSTGRES_PASSWORD: neuroroute   # local-only dev password, not a secret
+      POSTGRES_DB: neuroroute
+    ports:
+      - "5433:5432"   # 5433 on the host, so it never clashes with another local Postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U neuroroute"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  pgdata:

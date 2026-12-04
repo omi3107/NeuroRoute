@@ -1,7 +1,19 @@
+import asyncio
+import os
+import uuid
+from urllib.parse import urlsplit, urlunsplit
+
+import asyncpg
 import pytest
 
 from neuroroute.config import AppConfig, load_config
+from neuroroute.db.migrate import migrate
 from neuroroute.providers.registry import ProviderRegistry, fake_registry
+
+# Local Docker DB from docker-compose.yml (D31). Override with TEST_DATABASE_URL.
+DEFAULT_TEST_DB = "postgresql://neuroroute:neuroroute@localhost:5433/neuroroute"
+# Nothing listens on port 1, so this is a DB that is always "down".
+DOWN_DB_URL = "postgresql://nobody:nothing@127.0.0.1:1/none"
 
 
 @pytest.fixture
@@ -12,3 +24,32 @@ def config() -> AppConfig:
 @pytest.fixture
 def registry(config) -> ProviderRegistry:
     return fake_registry(config)
+
+
+def _with_db(url: str, name: str) -> str:
+    parts = urlsplit(url)
+    return urlunsplit(parts._replace(path=f"/{name}"))
+
+
+@pytest.fixture(scope="session")
+def db_url() -> str:
+    """A throwaway database for this test session, with all migrations applied.
+    Dropped at the end. Skips DB tests if the Docker DB isn't running."""
+    admin_url = os.environ.get("TEST_DATABASE_URL") or DEFAULT_TEST_DB
+    name = f"neuroroute_test_{uuid.uuid4().hex[:8]}"
+
+    async def admin(sql: str) -> None:
+        conn = await asyncpg.connect(admin_url, timeout=3)
+        try:
+            await conn.execute(sql)
+        finally:
+            await conn.close()
+
+    try:
+        asyncio.run(admin(f'CREATE DATABASE "{name}"'))
+    except Exception as e:  # noqa: BLE001 - any failure means "no test DB"
+        pytest.skip(f"test DB not reachable ({type(e).__name__}); run: docker compose up -d db")
+    url = _with_db(admin_url, name)
+    asyncio.run(migrate(url, load_config().embedding.dim))
+    yield url
+    asyncio.run(admin(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)'))

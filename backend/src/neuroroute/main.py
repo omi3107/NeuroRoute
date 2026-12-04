@@ -1,29 +1,53 @@
 """FastAPI app factory.
 
-`create_app()` builds a fresh app each call. Tests pass their own config and a
-fake provider registry; the DB pool will be injected the same way (D25, D30).
+`create_app()` builds a fresh app each call. Tests inject their own config,
+fake provider registry and database (D25, D30, D31).
 """
+
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
 from neuroroute import __version__
 from neuroroute.config import AppConfig, Secrets, load_config
+from neuroroute.db.pool import Database
 from neuroroute.providers.registry import ProviderRegistry, build_registry
 
 
 def create_app(
     config: AppConfig | None = None,
     registry: ProviderRegistry | None = None,
+    db: Database | None = None,
 ) -> FastAPI:
     config = config or load_config()  # bad config -> ConfigError -> app won't start
-    registry = registry or build_registry(config, Secrets())
-    app = FastAPI(title="NeuroRoute", version=__version__)
+    if registry is None or db is None:
+        secrets = Secrets()
+        registry = registry or build_registry(config, secrets)
+        if db is None and secrets.database_url:
+            db = Database(secrets.database_url.get_secret_value())
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        if db is not None:
+            await db.open()  # DB down at startup is allowed; /health reports it
+        yield
+        if db is not None:
+            await db.close()
+
+    app = FastAPI(title="NeuroRoute", version=__version__, lifespan=lifespan)
     app.state.config = config
     app.state.registry = registry
+    app.state.db = db
 
     @app.get("/health")
-    def health() -> dict[str, str | bool]:
-        return {"status": "ok", "version": __version__, "config_loaded": True}
+    async def health() -> dict[str, str | bool]:
+        db_ok = db is not None and await db.ping()
+        return {
+            "status": "ok",
+            "version": __version__,
+            "config_loaded": True,
+            "db": "ok" if db_ok else "down",
+        }
 
     return app
 

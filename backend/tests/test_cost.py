@@ -26,6 +26,7 @@ def cfg() -> AppConfig:
                 },
                 {"id": "c", "tier": "large", "price_in_per_1m": 0.0, "price_out_per_1m": 0.0, **m},
             ],
+            "embedding": {"model": "e", "dim": 8, "price_in_per_1m": 0.2},
             "tiers": {"small": "a", "medium": "b", "large": "c"},
             "fallbacks": {},
             "thresholds": {"low": 0.7, "high": 0.85},

@@ -34,6 +34,12 @@ class ModelSpec(_Strict):
     price_out_per_1m: float = Field(ge=0)
 
 
+class EmbeddingSpec(_Strict):
+    model: str
+    dim: int = Field(gt=0, le=2000)  # pgvector HNSW index limit
+    price_in_per_1m: float = Field(ge=0)
+
+
 class Thresholds(_Strict):
     low: float = Field(ge=0, le=1)
     high: float = Field(ge=0, le=1)
@@ -83,6 +89,7 @@ class AppProfile(_Strict):
 
 class AppConfig(_Strict):
     models: list[ModelSpec] = Field(min_length=1)
+    embedding: EmbeddingSpec
     tiers: dict[Tier, str]
     fallbacks: dict[str, list[str]]
     thresholds: Thresholds

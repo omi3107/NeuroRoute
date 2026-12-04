@@ -23,11 +23,22 @@ cd backend
 uv sync                # install deps into backend/.venv
 ```
 
+## Database
+Postgres + pgvector. Local copy via Docker (needs Docker Desktop running):
+
+```bash
+docker compose up -d db                     # local DB on localhost:5433
+cd backend
+uv run python -m neuroroute.db.migrate      # create/update tables in DATABASE_URL (safe to re-run)
+```
+
+`DATABASE_URL` in `.env` picks the DB (Neon or the local one). Tests always use the local Docker DB, in a throwaway database they create and drop; DB tests are skipped if it isn't running.
+
 ## Run
 ```bash
 cd backend
 uv run uvicorn neuroroute.main:app --reload
-# open http://127.0.0.1:8000/health  -> {"status":"ok","version":"0.1.0"}
+# open http://127.0.0.1:8000/health  -> {"status":"ok","version":"0.1.0","config_loaded":true,"db":"ok"}
 ```
 
 ## Test and lint
@@ -39,4 +50,4 @@ uv run ruff format --check .
 ```
 
 ## Third-party disclosures
-Full list of APIs, models and datasets will be added here (hackathon rule). So far: FastAPI, Uvicorn, pytest, Ruff, httpx2, Pydantic, pydantic-settings, PyYAML, pytest-asyncio (open-source libraries). APIs: Google Gemini API, Groq API.
+Full list of APIs, models and datasets will be added here (hackathon rule). So far: FastAPI, Uvicorn, pytest, Ruff, httpx2, Pydantic, pydantic-settings, PyYAML, pytest-asyncio, asyncpg (open-source libraries). APIs: Google Gemini API, Groq API. Docker image: pgvector/pgvector (Postgres + pgvector).

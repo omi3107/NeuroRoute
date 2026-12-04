@@ -1,13 +1,24 @@
 from fastapi.testclient import TestClient
 
 from neuroroute import __version__
+from neuroroute.db.pool import Database
 from neuroroute.main import create_app
+from tests.conftest import DOWN_DB_URL
 
 
-def test_health_returns_ok_and_version(config, registry):
-    client = TestClient(create_app(config, registry))
+def _health(config, registry, db):
+    with TestClient(create_app(config, registry, db)) as client:  # `with` runs startup/shutdown
+        return client.get("/health")
 
-    response = client.get("/health")
 
-    assert response.status_code == 200
-    assert response.json() == {"status": "ok", "version": __version__, "config_loaded": True}
+def test_health_with_db_up(config, registry, db_url):
+    r = _health(config, registry, Database(db_url))
+    assert r.status_code == 200
+    assert r.json() == {"status": "ok", "version": __version__, "config_loaded": True, "db": "ok"}
+
+
+def test_health_with_db_down_still_answers(config, registry):
+    r = _health(config, registry, Database(DOWN_DB_URL))
+    assert r.status_code == 200
+    assert r.json()["db"] == "down"
+    assert r.json()["status"] == "ok"
