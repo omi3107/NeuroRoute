@@ -336,12 +336,16 @@ JD fit: Python, FastAPI, LangGraph, RAG (chunking, embeddings, vector DB, re-ran
 | D31 | Tests touch a throwaway local Docker Postgres + pgvector (real SQL for hybrid search, RRF, rate limits) |
 | D32 | Frontend tests: Vitest on the SSE event reducer only; visuals checked by hand |
 | D33 | Model ids pinned (4 Dec, checked on official pages): small `gemini-3.5-flash-lite` ($0.30/$2.50 per 1M), medium `openai/gpt-oss-20b` ($0.17/$0.36), large `openai/gpt-oss-120b` ($0.33/$0.71), vision `gemini-3.8-flash` ($0.75/$3.75 intro to 31 Dec 2026). Pinned, not `-latest`, for reproducible benchmarks. 3.6 vs 3.8 Flash: Google pages conflict on which is newer; same price . **Update 4 Dec (T-00.03 smoke):** `gemini-3.8-flash` timed out twice at 60s on our key; switched vision to `gemini-3.6-flash` (same price, answered in ~36 s, mostly thinking tokens — cap thinking when the vision node is built) |
+| D34 | Backend host (5 Dec, T-00.05): **Render free Docker web service (Singapore)** instead of HF Spaces — HF now needs PRO ($9/mo) for new Docker Spaces (HTTP 402). Deployed from private GitHub repo via `render.yaml`; secrets set in the Render dashboard. Neon is in Singapore (ap-southeast-1), Mumbai not used. Frontend on Vercel (D16 unchanged). Live: https://frontend-swart-xi-44.vercel.app → https://neuroroute-api-krx5.onrender.com |
 
-## 10b. Deployment risks (not yet verified)
-1. **RAM:** FastAPI + the classifier may need to fit in ~512 MB on some free tiers. Embeddings (Gemini) and re-ranking (HF API) are hosted, which saves RAM. Note: HF Spaces (D16) offers more RAM, but the fine-tuned classifier (PyTorch) would not fit in 512 MB. Consider exporting it to ONNX.
-2. **Cold boot:** downloading models at startup slows deploys. Bake the models into the Docker image.
-3. **Free-tier sleep:** free instances (HF Spaces, per D16) sleep, so the first request can take ~30 s. Warm the server before judging or the demo.
-**Mitigation:** do a real deploy test early, not on the last day.
+## 10b. Deployment risks (measured 5 Dec, T-00.05)
+1. **RAM:** backend container idles at **~46 MB** (local `docker stats`; image 474 MB). Render free = 512 MB, so lots of room now; the fine-tuned classifier (PyTorch) would still not fit → export to ONNX (SPEC-07). Re-measure after models are baked in (T-09.01).
+2. **Cold boot:** container start → `/health` ok in **~1.1 s** locally (no models yet). Bake models into the image later so boot stays fast.
+3. **Free-tier sleep:** Render free sleeps after 15 min idle; wake-up time **not yet measured** (Render docs say up to ~1 min). Warm-up before judging/demo is T-09.02. Warm `/health` from the Vercel page: **~420 ms** (India → Singapore).
+4. **HF Spaces blocker:** Docker Spaces need PRO → moved to Render (D34). Fallback if Render fails: local Docker (`docker compose up -d db` + backend image) + recorded demo video.
+**Mitigation:** done — real deploy tested on day 1.
+
+---
 
 ## 11. Open
 - **Model prices + ids:** resolved 4 Dec, see D33.

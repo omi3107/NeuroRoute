@@ -49,5 +49,11 @@ uv run ruff check .
 uv run ruff format --check .
 ```
 
+## Deploy
+- **Backend:** Render free Docker web service from `render.yaml` (Singapore). Secrets live in the Render dashboard.
+- **DB:** Neon Postgres (Singapore). Run migrations with `DATABASE_URL` set to Neon.
+- **Frontend:** Vercel, from `frontend/` with `VITE_API_URL` = backend URL. Add the Vercel URL to the backend's `CORS_ORIGINS`.
+- Live: https://frontend-swart-xi-44.vercel.app
+
 ## Third-party disclosures
-Full list of APIs, models and datasets will be added here (hackathon rule). So far: FastAPI, Uvicorn, pytest, Ruff, httpx2, Pydantic, pydantic-settings, PyYAML, pytest-asyncio, asyncpg (open-source libraries). APIs: Google Gemini API, Groq API. Docker image: pgvector/pgvector (Postgres + pgvector).
+Full list of APIs, models and datasets will be added here (hackathon rule). So far: FastAPI, Uvicorn, pytest, Ruff, httpx2, Pydantic, pydantic-settings, PyYAML, pytest-asyncio, asyncpg (open-source libraries). APIs: Google Gemini API, Groq API. Docker image: pgvector/pgvector (Postgres + pgvector). Frontend: React, Vite, TypeScript. Hosting: Render, Vercel, Neon.
