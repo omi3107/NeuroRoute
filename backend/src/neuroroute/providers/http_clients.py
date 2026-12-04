@@ -74,6 +74,8 @@ class _HttpClient:
                 continue
             if resp.status_code == 429:
                 raise self._err(RateLimited, "rate limited (429)")
+            if resp.status_code in (432, 433):  # Tavily: plan / pay-as-you-go credits used up
+                raise self._err(RateLimited, f"quota used up ({resp.status_code})")
             if resp.status_code >= 500:
                 last = self._err(ProviderError, f"server error {resp.status_code}")
                 continue
@@ -238,10 +240,12 @@ class TavilyClient(_HttpClient):
         data = await self._post(
             "/search", {"Authorization": f"Bearer {self._api_key}"}, body, self._timeout
         )
-        try:
-            return [
-                SearchHit(title=r.get("title", ""), url=r["url"], snippet=r.get("content", ""))
-                for r in data["results"]
-            ]
-        except (KeyError, TypeError) as e:
-            raise self._err(ProviderError, f"unexpected response shape: {str(data)[:300]}") from e
+        results = data.get("results") if isinstance(data, dict) else None
+        if not isinstance(results, list):
+            raise self._err(ProviderError, f"unexpected response shape: {str(data)[:300]}")
+        # Skip broken items instead of failing the whole search; null title/content -> "".
+        return [
+            SearchHit(title=r.get("title") or "", url=r["url"], snippet=r.get("content") or "")
+            for r in results
+            if isinstance(r, dict) and isinstance(r.get("url"), str)
+        ]

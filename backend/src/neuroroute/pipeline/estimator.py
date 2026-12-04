@@ -12,6 +12,7 @@ The planner only ever sees the final profile.
 """
 
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from typing import Protocol
 
@@ -58,12 +59,15 @@ WEB_FRESH = [
     "latest", "today", "today's", "current", "currently", "right now", "this week",
     "this month", "news", "recent", "recently", "yesterday", "weather", "live score",
     "price of", "stock price", "trending", "who won", "breaking", "this year", "as of now",
-    "election results",
+    "election results", "ताज़ा", "ताजा", "खबर", "ख़बर", "समाचार", "मौसम",
 ]
+# Bare "what time" / "what's the date" live in P_CLOCK_ASK: "what time does the
+# shop close?" asks for a schedule, not the clock.
 CLOCK = [
-    "what time", "time is it", "what's the date", "today's date", "what day is",
-    "what is the date", "the date today", "date today", "time now", "current time",
-    "current date", "what year is it", "what month is it",
+    "time is it", "today's date", "the date today", "date today", "time now",
+    "what day is it", "what day is today", "what year is it", "what month is it",
+    "कितने बजे", "क्या समय", "समय क्या", "टाइम क्या", "आज की तारीख", "आज क्या तारीख",
+    "आज कौन सा दिन",
 ]
 CALC_WORDS = [
     "calculate", "compute", "sum of", "average of", "percent", "percentage", "square root",
@@ -98,7 +102,7 @@ GREETING = [
 def _pattern(words: list[str]) -> re.Pattern[str]:
     parts = []
     for w in sorted(words, key=len, reverse=True):  # longest first
-        esc = re.escape(w)
+        esc = re.escape(unicodedata.normalize("NFKC", w))  # same form as the normalizer
         parts.append(rf"(?<![\w]){esc}(?![\w])" if w.isascii() else esc)
     return re.compile("|".join(parts), re.IGNORECASE)
 
@@ -108,9 +112,16 @@ P_MONEY = _pattern(MONEY)
 P_CHILD = _pattern(CHILD_SAFETY)
 P_WEB = _pattern(WEB_FRESH)
 P_CLOCK = _pattern(CLOCK)
-# "what's the time?" but not "what is the time complexity / limit..."
+_NOT_CLOCK = r"(?:complexity|limit|period|frame|zone|difference|table|slot|travel)"
 P_CLOCK_ASK = re.compile(
-    r"\bwhat(?:'s| is) the time\b(?!\s+(?:complexity|limit|period|frame|zone|difference))",
+    # "what's the time / date?" but not "the time complexity", "the date of Diwali"
+    rf"\bwhat(?:'s| is) the (?:time|date)\b(?!\s+(?:{_NOT_CLOCK}|of|for|on|when)\b)"
+    # "what time is it?", "what time in London now?" but not "what time does it
+    # open?", "what time is the match?", "what time zone..."
+    rf"|\bwhat time\b(?!\s+(?:{_NOT_CLOCK}|does|do|did|will|should|can|could|would"
+    r"|was|were|are|am)\b)(?!\s+is\s+(?!it\b))"
+    # "current time / date" but not "current time complexity"
+    rf"|\bcurrent (?:time|date)\b(?!\s+{_NOT_CLOCK}\b)",
     re.IGNORECASE,
 )
 P_CALC = _pattern(CALC_WORDS)
@@ -167,7 +178,7 @@ def difficulty_for(score: float, config: AppConfig) -> Difficulty:
 
 def rules_profile(req: NormalizedRequest, config: AppConfig) -> TaskProfile:
     """The rules layer. Pure function: same input -> same profile."""
-    text = req.text
+    text = req.text.replace("’", "'").replace("‘", "'")  # "What’s" = "What's"
     words = len(text.split())
     lines = text.count("\n") + 1
     d = _Draft()

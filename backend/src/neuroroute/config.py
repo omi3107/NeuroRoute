@@ -8,7 +8,6 @@ Secrets come from env vars / .env via `Secrets`, never from the YAML.
 import os
 from pathlib import Path
 from typing import Literal
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import yaml
 from pydantic import (
@@ -118,12 +117,10 @@ class AppProfile(_Strict):
     @field_validator("timezone")
     @classmethod
     def _known_timezone(cls, tz: str) -> str:
-        try:
-            ZoneInfo(tz)
-        except (ZoneInfoNotFoundError, ValueError):
-            raise ValueError(
-                f"unknown timezone '{tz}' (use an IANA name like Asia/Kolkata)"
-            ) from None
+        from neuroroute.tools.clock import known_timezone  # local: tools import config
+
+        if not known_timezone(tz):
+            raise ValueError(f"unknown timezone '{tz}' (use an IANA name like Asia/Kolkata)")
         return tz
 
 

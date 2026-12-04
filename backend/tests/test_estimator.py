@@ -109,6 +109,23 @@ def test_profile_is_deterministic(config):
         ("What is the current price of gold?", {"needs_tool": "web_search"}),
         ("Any breaking news about the election results?", {"needs_tool": "web_search"}),
         ("Who won the IPL this year?", {"needs_tool": "web_search"}),
+        # clock edge cases (T-02.02 follow-up)
+        ("What’s the time?", {"needs_tool": "clock"}),  # curly apostrophe
+        ("What time in London now?", {"needs_tool": "clock"}),
+        ("what’s today’s date", {"needs_tool": "clock"}),
+        ("आज की तारीख क्या है?", {"needs_tool": "clock"}),
+        ("अभी कितने बजे हैं?", {"needs_tool": "clock"}),
+        ("अभी क्या समय हुआ है?", {"needs_tool": "clock"}),
+        # schedule / CS questions are not "what time is it now"
+        ("What time does the shop close?", {"needs_tool": "none"}),
+        ("What time is the match today?", {"needs_tool": "web_search"}),
+        ("What's the date of Diwali 2027?", {"needs_tool": "none"}),
+        ("What day is Diwali this year?", {"needs_tool": "web_search"}),
+        ("What time zone is Delhi in?", {"needs_tool": "none"}),
+        ("Explain the time complexity of heapsort", {"needs_tool": "none"}),
+        # Hindi fresh-info questions
+        ("ताज़ा खबर क्या है?", {"needs_tool": "web_search"}),
+        ("आज का मौसम कैसा है?", {"needs_tool": "web_search"}),
         ("Summarize: the meeting covered budget and hiring.", {"task": "summarize"}),
         (
             "Why does this crash?\n```python\ndef f(x):\n    return x[0]\n```",
