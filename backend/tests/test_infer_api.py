@@ -12,7 +12,7 @@ from neuroroute.db.pool import Database
 from neuroroute.main import create_app
 from neuroroute.providers.fakes import FakeReply
 from neuroroute.providers.registry import fake_registry
-from tests.conftest import DOWN_DB_URL
+from tests.conftest import DOWN_DB_URL, no_db_app
 
 
 async def _fetch_one(url, sql, *args):
@@ -90,28 +90,26 @@ def test_all_models_failing_is_502_and_trace_still_saved(config, db_url):
 
 @pytest.mark.parametrize("text", ["", "   \n\t "])
 def test_empty_text_is_rejected(config, registry, text):
-    r = _post(
-        create_app(config, registry, Database(DOWN_DB_URL)), {"app_id": "support_bot", "text": text}
-    )
+    r = _post(no_db_app(config, registry), {"app_id": "support_bot", "text": text})
     assert r.status_code == 422
     assert "empty" in r.json()["detail"]
 
 
 def test_missing_text_is_rejected(config, registry):
-    r = _post(create_app(config, registry, Database(DOWN_DB_URL)), {"app_id": "support_bot"})
+    r = _post(no_db_app(config, registry), {"app_id": "support_bot"})
     assert r.status_code == 422
 
 
 @pytest.mark.parametrize("field", ["image", "audio", "document", "code"])
 def test_non_text_inputs_not_supported_yet(config, registry, field):
     body = {"app_id": "support_bot", "text": "hi", field: "something"}
-    r = _post(create_app(config, registry, Database(DOWN_DB_URL)), body)
+    r = _post(no_db_app(config, registry), body)
     assert r.status_code == 422
     assert "not supported yet" in r.json()["detail"]
 
 
 def test_unknown_app_is_rejected(config, registry):
-    r = _post(create_app(config, registry, Database(DOWN_DB_URL)), {"app_id": "nope", "text": "hi"})
+    r = _post(no_db_app(config, registry), {"app_id": "nope", "text": "hi"})
     assert r.status_code == 422
     assert "unknown app_id" in r.json()["detail"]
 
@@ -159,7 +157,7 @@ def test_pii_is_masked_for_model_and_saved_trace(config, db_url):
 
 def test_over_long_text_is_413(config, registry):
     body = {"app_id": "support_bot", "text": "a" * (config.limits.text_chars + 1)}
-    r = _post(create_app(config, registry, Database(DOWN_DB_URL)), body)
+    r = _post(no_db_app(config, registry), body)
     assert r.status_code == 413
     assert "too long" in r.json()["detail"]
 
@@ -168,7 +166,7 @@ def test_easy_and_hard_prompts_hit_different_tiers(config, registry):
     small, large = config.tiers["small"], config.tiers["large"]
     # 2nd "large answer" for small = the second opinion on the hard prompt (agrees).
     reg = fake_registry(config, {small: ["small answer", "large answer"], large: ["large answer"]})
-    app = create_app(config, reg, Database(DOWN_DB_URL))
+    app = no_db_app(config, reg)
     hard_text = (
         "Design a scalable architecture for a chat app and evaluate the trade-offs "
         "of each database option in detail."
@@ -191,7 +189,7 @@ def test_agreeing_models_give_high_reliability_score(config):
     medium, small = config.tiers["medium"], config.tiers["small"]
     reg = fake_registry(config, {medium: ["Dogs"], small: ["dogs."]})
     r = _post(
-        create_app(config, reg, Database(DOWN_DB_URL)),
+        no_db_app(config, reg),
         {"app_id": "ar_assistant", "text": MEDIUM_TEXT},
     )
 
@@ -211,7 +209,7 @@ def test_disagreement_escalates_to_bigger_tier_then_stops(config):
     # plan 1: large "Cats" vs small 2nd opinion "Cats" -> agree -> stop
     reg = fake_registry(config, {medium: ["Dogs"], small: ["Cats", "Cats"], large: ["Cats"]})
     r = _post(
-        create_app(config, reg, Database(DOWN_DB_URL)),
+        no_db_app(config, reg),
         {"app_id": "ar_assistant", "text": MEDIUM_TEXT},
     )
 
@@ -235,7 +233,7 @@ def test_budget_exhausted_returns_best_answer_low_confidence(config):
         config, {medium: ["Dogs"], small: ["Cats"], large: ["Birds"]}, default="Fish"
     )
     body = {"app_id": "ar_assistant", "text": MEDIUM_TEXT, "budget": {"max_cost_usd": 1e-9}}
-    r = _post(create_app(config, reg, Database(DOWN_DB_URL)), body)
+    r = _post(no_db_app(config, reg), body)
 
     out = r.json()
     assert r.status_code == 200
@@ -251,7 +249,7 @@ def test_loop_always_terminates_at_step_limit(config):
     reg = fake_registry(config, {small: ["Cats"] * 20}, default="Dogs")
     budget = {"max_cost_usd": 10, "max_ms": 600000}
     body = {"app_id": "ar_assistant", "text": MEDIUM_TEXT, "budget": budget}
-    out = _post(create_app(config, reg, Database(DOWN_DB_URL)), body).json()
+    out = _post(no_db_app(config, reg), body).json()
 
     assert out["low_confidence"] is True
     assert len(out["trace"]["plans"]) <= config.auto_budget.max_steps
@@ -270,9 +268,7 @@ def test_high_risk_plan_includes_verify_by_other_family(config):
         default="YES",
     )
     text = "Can I take paracetamol 650 mg with fever while pregnant?"
-    r = _post(
-        create_app(config, reg, Database(DOWN_DB_URL)), {"app_id": "support_bot", "text": text}
-    )
+    r = _post(no_db_app(config, reg), {"app_id": "support_bot", "text": text})
 
     body = r.json()
     nodes = [n["type"] for n in body["trace"]["plans"][0]["nodes"]]

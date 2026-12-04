@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 from neuroroute import __version__
 from neuroroute.db.pool import Database
 from neuroroute.main import create_app
-from tests.conftest import DOWN_DB_URL
+from tests.conftest import DOWN_DB_URL, no_db_app
 
 
 def _health(config, registry, db):
@@ -28,7 +28,7 @@ def test_cors_allows_only_configured_origins(config, registry):
     from neuroroute.config import Secrets
 
     secrets = Secrets(_env_file=None, cors_origins="https://app.example.com")
-    app = create_app(config, registry, Database(DOWN_DB_URL), secrets)
+    app = no_db_app(config, registry, secrets)
     with TestClient(app) as client:
         ok = client.get("/health", headers={"Origin": "https://app.example.com"})
         bad = client.get("/health", headers={"Origin": "https://evil.example.com"})

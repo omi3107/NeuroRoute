@@ -7,15 +7,13 @@ from fastapi.testclient import TestClient
 
 from neuroroute.config import EstimatorConfig
 from neuroroute.cost import shadow_cost
-from neuroroute.db.pool import Database
-from neuroroute.main import create_app
 from neuroroute.pipeline.estimator import Estimator
 from neuroroute.pipeline.judge import JudgeLayer, merge, parse_judge_reply
 from neuroroute.pipeline.types import NormalizedRequest, TaskProfile
 from neuroroute.providers.base import RateLimited
 from neuroroute.providers.fakes import FakeReply
 from neuroroute.providers.registry import fake_registry
-from tests.conftest import DOWN_DB_URL
+from tests.conftest import no_db_app
 
 GOOD = {
     "task": "qa",
@@ -189,7 +187,7 @@ def test_api_trace_shows_judge_step_and_totals_include_it(config):
             medium: ["Lyon"],
         },
     )
-    app = create_app(unsure_cfg, reg, Database(DOWN_DB_URL))
+    app = no_db_app(unsure_cfg, reg)
     with TestClient(app) as client:
         body = client.post(
             "/v1/infer",
@@ -210,7 +208,7 @@ def test_api_bad_judge_json_never_breaks_request(config):
     unsure_cfg = config.model_copy(update={"estimator": EstimatorConfig(unsure_below=0.95)})
     small = config.tiers["small"]
     reg = fake_registry(unsure_cfg, {small: ["{oops}", "Paris"]}, default="Paris")
-    app = create_app(unsure_cfg, reg, Database(DOWN_DB_URL))
+    app = no_db_app(unsure_cfg, reg)
     with TestClient(app) as client:
         r = client.post("/v1/infer", json={"app_id": "ar_assistant", "text": "Capital of France?"})
 

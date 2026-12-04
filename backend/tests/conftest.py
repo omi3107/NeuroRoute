@@ -6,7 +6,7 @@ from urllib.parse import urlsplit, urlunsplit
 import asyncpg
 import pytest
 
-from neuroroute.config import AppConfig, load_config
+from neuroroute.config import AppConfig, Secrets, load_config
 from neuroroute.db.migrate import migrate
 from neuroroute.providers.registry import ProviderRegistry, fake_registry
 
@@ -53,3 +53,11 @@ def db_url() -> str:
     asyncio.run(migrate(url, load_config().embedding.dim))
     yield url
     asyncio.run(admin(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)'))
+
+
+def no_db_app(config: AppConfig, registry: ProviderRegistry, secrets: Secrets | None = None):
+    """App with no database at all. Blank Secrets, so .env (and Neon) are never read.
+    Faster than a "DB down" address, which costs ~2 s per connect try on Windows."""
+    from neuroroute.main import create_app
+
+    return create_app(config, registry, None, secrets or Secrets(_env_file=None))

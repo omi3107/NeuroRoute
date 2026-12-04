@@ -6,9 +6,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from neuroroute.config import EstimatorConfig, Secrets
-from neuroroute.main import create_app
 from neuroroute.providers.base import Timeout
 from neuroroute.providers.registry import fake_registry
+from tests.conftest import no_db_app
 
 MEDIUM_TEXT = "Compare cats and dogs as pets, pros and cons"
 
@@ -41,8 +41,7 @@ def _strip_volatile(response: dict) -> dict:
 
 
 def _app(config, scripts=None, **kw):
-    # No DB at all (blank Secrets: never reads .env), so no ~2 s "DB down" connect waits.
-    return create_app(config, fake_registry(config, scripts, **kw), None, Secrets(_env_file=None))
+    return no_db_app(config, fake_registry(config, scripts, **kw))
 
 
 def test_events_in_order_and_end_with_final(config):
@@ -129,7 +128,7 @@ def test_bad_input_is_plain_4xx_not_a_stream(config, body, status, says):
 
 def test_stream_allowed_for_configured_origin_only(config):
     secrets = Secrets(_env_file=None, cors_origins="https://app.example.com")
-    app = create_app(config, fake_registry(config), None, secrets)
+    app = no_db_app(config, fake_registry(config), secrets)
     body = {"app_id": "ar_assistant", "text": "hi"}
     with TestClient(app) as client:
         ok = client.post(
