@@ -107,12 +107,16 @@ class Plan(_Model):
 # --- [4] Executor output -----------------------------------------------------
 
 
+# A step is a plan node, or "judge": the estimator's LLM judge before any plan ran.
+StepType = NodeType | Literal["judge"]
+
+
 class StepResult(_Model):
     """What one node did: its output plus exact tokens / shadow cost / time."""
 
-    plan_index: int = 0  # which plan (0 = first, 1 = first escalation...)
+    plan_index: int = 0  # which plan (0 = first, 1 = first escalation...; -1 = before planning)
     node_id: str
-    type: NodeType
+    type: StepType
     output: Any = None
     tokens_in: int = 0
     tokens_out: int = 0

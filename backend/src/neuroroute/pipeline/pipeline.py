@@ -16,6 +16,7 @@ from neuroroute.pipeline.confidence import ConfidenceChecker
 from neuroroute.pipeline.controller import Controller
 from neuroroute.pipeline.estimator import Estimator
 from neuroroute.pipeline.executor import EventSink, Executor
+from neuroroute.pipeline.judge import JudgeLayer
 from neuroroute.pipeline.normalizer import InputError, Normalizer
 from neuroroute.pipeline.planner import Planner
 from neuroroute.pipeline.types import (
@@ -52,7 +53,7 @@ class Pipeline:
         self._config = config
         self._db = db
         self.normalizer = Normalizer(config)
-        self.estimator = Estimator(config, registry)
+        self.estimator = Estimator(config, layers=[JudgeLayer(config, registry)])
         self.checker = ConfidenceChecker(config, registry)
         self.executor = Executor(config, registry, self.checker)
         self.planner = Planner(config, available=self.executor.node_types)
@@ -72,12 +73,12 @@ class Pipeline:
                 await emit(event, payload)
 
         await send("normalized", normalized.model_dump(mode="json"))
-        profile = await self.estimator.estimate(normalized)
+        profile, estimate_steps = await self.estimator.estimate(normalized)
         await send("profile", profile.model_dump(mode="json"))
         plan: Plan = self.planner.plan(profile, app, req.budget)
 
         plans: list[Plan] = []
-        steps: list[StepResult] = []
+        steps: list[StepResult] = list(estimate_steps)  # judge call, if it ran
         escalations: list[dict] = []
         best: ExecutionResult | None = None
         decision: Decision = Stop(reason="no plan ran")

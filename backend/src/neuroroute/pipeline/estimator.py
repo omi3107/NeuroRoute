@@ -16,14 +16,17 @@ from dataclasses import dataclass, field
 from typing import Protocol
 
 from neuroroute.config import AppConfig
-from neuroroute.pipeline.types import Difficulty, NormalizedRequest, TaskProfile
-from neuroroute.providers.registry import ProviderRegistry
+from neuroroute.pipeline.types import Difficulty, NormalizedRequest, StepResult, TaskProfile
 
 
 class EstimatorLayer(Protocol):
     """A step after the rules that may change the profile (classifier, LLM judge)."""
 
-    async def refine(self, req: NormalizedRequest, profile: TaskProfile) -> TaskProfile: ...
+    async def refine(
+        self, req: NormalizedRequest, profile: TaskProfile
+    ) -> tuple[TaskProfile, list[StepResult]]:
+        """New profile + any model calls it made (as trace steps, for cost / ms)."""
+        ...
 
 
 # --- Keyword tables ------------------------------------------------------------
@@ -138,7 +141,8 @@ def _first(p: re.Pattern[str], text: str) -> str | None:
     return m.group(0).lower() if m else None
 
 
-def _difficulty(score: float, config: AppConfig) -> Difficulty:
+def difficulty_for(score: float, config: AppConfig) -> Difficulty:
+    """Difficulty label for a score: the same cut-offs the planner routes on."""
     cut = config.complexity_cutoffs
     if score >= cut.large:
         return "hard"
@@ -264,7 +268,7 @@ def rules_profile(req: NormalizedRequest, config: AppConfig) -> TaskProfile:
     if needs_verification:
         d.reasons.append("risk=high → needs_verification")
 
-    difficulty = _difficulty(d.score, config)
+    difficulty = difficulty_for(d.score, config)
     d.reasons.insert(0, f"rules: task={task}, complexity {d.score:.2f} → {difficulty}")
     return TaskProfile(
         task=task,
@@ -291,7 +295,7 @@ def safer_path(profile: TaskProfile, config: AppConfig) -> TaskProfile:
     raised = {"easy": cut.medium, "medium": cut.large}.get(profile.difficulty)
     if raised is None:  # already hard
         return profile
-    new_difficulty = _difficulty(raised, config)
+    new_difficulty = difficulty_for(raised, config)
     reason = (
         f"difficulty unclear (confidence {profile.estimator_confidence:.2f}) → "
         f"raised {profile.difficulty} → {new_difficulty} to protect answer quality"
@@ -309,15 +313,16 @@ class Estimator:
     def __init__(
         self,
         config: AppConfig,
-        registry: ProviderRegistry | None = None,
         layers: list[EstimatorLayer] | None = None,
     ):
         self._config = config
-        self._registry = registry  # for the LLM judge (T-01.07)
         self._layers = list(layers or [])
 
-    async def estimate(self, req: NormalizedRequest) -> TaskProfile:
+    async def estimate(self, req: NormalizedRequest) -> tuple[TaskProfile, list[StepResult]]:
+        """The final profile + steps for any model calls the layers made."""
         profile = rules_profile(req, self._config)
+        steps: list[StepResult] = []
         for layer in self._layers:
-            profile = await layer.refine(req, profile)
-        return safer_path(profile, self._config)
+            profile, layer_steps = await layer.refine(req, profile)
+            steps += layer_steps
+        return safer_path(profile, self._config), steps

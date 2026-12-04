@@ -166,13 +166,14 @@ def test_sure_profile_unchanged(config):
 async def test_estimator_runs_extra_layers_then_safer_path(config):
     class LowersConfidence:  # stands in for the LLM judge / classifier
         async def refine(self, req, profile):
-            return profile.model_copy(
+            new = profile.model_copy(
                 update={"estimator_confidence": 0.3, "reasons": [*profile.reasons, "layer ran"]}
             )
+            return new, []
 
     req = _req(config, "What is the capital of France?")
-    plain = await Estimator(config).estimate(req)
-    layered = await Estimator(config, layers=[LowersConfidence()]).estimate(req)
+    plain, _ = await Estimator(config).estimate(req)
+    layered, _ = await Estimator(config, layers=[LowersConfidence()]).estimate(req)
 
     assert plain.difficulty == "easy"
     assert layered.difficulty == "medium"
