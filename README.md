@@ -41,6 +41,15 @@ uv run uvicorn neuroroute.main:app --reload
 # open http://127.0.0.1:8000/health  -> {"status":"ok","version":"0.1.0","config_loaded":true,"db":"ok"}
 ```
 
+Ask a question (uses real model APIs, so it needs the keys in `.env`):
+```bash
+# answer + full trace as JSON
+curl -s -X POST http://127.0.0.1:8000/v1/infer -H "content-type: application/json"   -d '{"app_id":"support_bot","text":"What is the capital of France?"}'
+# same pipeline, each stage streamed live as Server-Sent Events
+# (normalized, profile, plan, node_start, node_end, confidence, escalate, final | error)
+curl -sN -X POST http://127.0.0.1:8000/v1/infer/stream -H "content-type: application/json"   -d '{"app_id":"support_bot","text":"What is the capital of France?"}'
+```
+
 ## Test and lint
 ```bash
 cd backend

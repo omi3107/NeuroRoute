@@ -74,6 +74,8 @@ class Pipeline:
 
         await send("normalized", normalized.model_dump(mode="json"))
         profile, estimate_steps = await self.estimator.estimate(normalized)
+        for step in estimate_steps:  # the judge call, if it ran (no plan node -> no node_start)
+            await send("node_end", step.model_dump(mode="json"))
         await send("profile", profile.model_dump(mode="json"))
         plan: Plan = self.planner.plan(profile, app, req.budget)
 
