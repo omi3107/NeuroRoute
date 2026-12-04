@@ -1,0 +1,105 @@
+# NeuroRoute config — models, prices, thresholds, budgets, limits, app profiles.
+# "Config, not code" (APPROACH-02 §2.2): add a model by adding an entry here.
+# Secrets (API keys, DB URL) never go here; they come from env / .env.
+#
+# PRICES: USD per 1M tokens, published *paid* price, used only for the shadow
+# cost estimate (D19). Free-tier calls are not billed. Figures are best found on
+# 4 Dec 2026 and sources disagree -> re-check on the official pages before the
+# benchmark run: ai.google.dev/gemini-api/docs/pricing, groq.com/pricing.
+
+models:
+  - id: gemini-flash-lite-latest
+    provider: gemini
+    tier: small
+    skill: general
+    family: gemini
+    price_in_per_1m: 0.30    # Gemini Flash-Lite (Vertex global list price; verify)
+    price_out_per_1m: 1.50
+  - id: openai/gpt-oss-20b
+    provider: groq
+    tier: medium
+    skill: general
+    family: gpt-oss
+    price_in_per_1m: 0.17    # Groq, reported Dec 2026 increase (unconfirmed; was 0.075/0.30)
+    price_out_per_1m: 0.36
+  - id: openai/gpt-oss-120b
+    provider: groq
+    tier: large
+    skill: general
+    family: gpt-oss
+    price_in_per_1m: 0.33    # Groq, reported Dec 2026 increase (unconfirmed; was 0.15/0.60)
+    price_out_per_1m: 0.71
+  - id: gemini-flash-latest
+    provider: gemini
+    tier: large
+    skill: vision
+    family: gemini
+    price_in_per_1m: 0.75    # Gemini Flash intro price (verify)
+    price_out_per_1m: 3.75
+
+# Which model answers for each tier (D11).
+tiers:
+  small: gemini-flash-lite-latest
+  medium: openai/gpt-oss-20b
+  large: openai/gpt-oss-120b
+
+# Backup models per role, tried in order (filled out in T-05.04).
+fallbacks:
+  small: [openai/gpt-oss-20b]
+  medium: [gemini-flash-lite-latest]
+  large: [gemini-flash-latest]
+  vision: [gemini-flash-latest]
+
+# Confidence pass mark per risk level (hand-set; tuned from data later, D14).
+thresholds:
+  low: 0.70
+  high: 0.85
+
+# Estimator complexity_score cut-offs -> tier (hand-set; tuned later, D14).
+complexity_cutoffs:
+  medium: 0.35   # score >= 0.35 -> medium
+  large: 0.70    # score >= 0.70 -> large
+
+# Auto mode: budget when the caller gives none, by difficulty; risk adds a multiplier.
+auto_budget:
+  easy:   {max_cost_usd: 0.001, max_ms: 3000}
+  medium: {max_cost_usd: 0.005, max_ms: 8000}
+  hard:   {max_cost_usd: 0.020, max_ms: 15000}
+  high_risk_multiplier: 2.0
+  max_steps: 4
+
+# Default escalation ladder when no specific signal picks a fix (D29).
+ladder: [small, medium, medium+retrieve, large, large+verify]
+
+# Input size limits (D18).
+limits:
+  text_chars: 8000
+  image_mb: 5
+  audio_seconds: 60
+  document_mb: 10
+  document_pages: 30
+  code_lines: 400
+
+# App profiles. quality_bar = minimum confidence; caps act as a safety net in Auto mode.
+apps:
+  ar_assistant:
+    name: AR assistant
+    quality_bar: 0.70
+    cost_cap_usd: 0.010
+    latency_target_ms: 2000
+    safety_level: standard
+    rate_limit_per_min: 60
+  venturexr_tutor:
+    name: VentureXR kids' tutor
+    quality_bar: 0.85
+    cost_cap_usd: 0.020
+    latency_target_ms: 5000
+    safety_level: child
+    rate_limit_per_min: 30
+  support_bot:
+    name: Support bot
+    quality_bar: 0.75
+    cost_cap_usd: 0.005
+    latency_target_ms: 4000
+    safety_level: standard
+    rate_limit_per_min: 60

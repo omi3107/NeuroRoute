@@ -1,0 +1,80 @@
+from pathlib import Path
+
+import pytest
+import yaml
+
+from neuroroute.config import DEFAULT_CONFIG_PATH, ConfigError, load_config
+
+
+def _write(tmp_path: Path, data) -> Path:
+    p = tmp_path / "cfg.yaml"
+    p.write_text(yaml.safe_dump(data), encoding="utf-8")
+    return p
+
+
+def _good() -> dict:
+    return yaml.safe_load(DEFAULT_CONFIG_PATH.read_text(encoding="utf-8"))
+
+
+def test_default_config_loads_into_typed_objects():
+    cfg = load_config()
+    assert cfg.tiers["small"] == "gemini-flash-lite-latest"
+    assert cfg.model(cfg.tiers["large"]).provider == "groq"
+    assert cfg.thresholds.high > cfg.thresholds.low
+    assert set(cfg.apps) == {"ar_assistant", "venturexr_tutor", "support_bot"}
+    assert cfg.limits.text_chars > 0
+
+
+def test_adding_a_model_is_only_a_yaml_edit(tmp_path):
+    data = _good()
+    data["models"].append(
+        {
+            "id": "new-model",
+            "provider": "openrouter",
+            "tier": "medium",
+            "skill": "code",
+            "family": "other",
+            "price_in_per_1m": 1.0,
+            "price_out_per_1m": 2.0,
+        }
+    )
+    data["fallbacks"]["medium"].append("new-model")
+    cfg = load_config(_write(tmp_path, data))
+    assert cfg.model("new-model").skill == "code"
+
+
+def test_wrong_type_names_the_field(tmp_path):
+    data = _good()
+    data["models"][0]["price_in_per_1m"] = "cheap"
+    with pytest.raises(ConfigError, match=r"models\.0\.price_in_per_1m"):
+        load_config(_write(tmp_path, data))
+
+
+def test_typo_key_is_rejected(tmp_path):
+    data = _good()
+    data["thresholds"]["hihg"] = 0.9
+    with pytest.raises(ConfigError, match=r"thresholds\.hihg"):
+        load_config(_write(tmp_path, data))
+
+
+def test_missing_section_names_the_field(tmp_path):
+    data = _good()
+    del data["limits"]
+    with pytest.raises(ConfigError, match="limits"):
+        load_config(_write(tmp_path, data))
+
+
+def test_tier_pointing_at_unknown_model_fails(tmp_path):
+    data = _good()
+    data["tiers"]["medium"] = "no-such-model"
+    with pytest.raises(ConfigError, match=r"tiers\.medium.*no-such-model"):
+        load_config(_write(tmp_path, data))
+
+
+def test_not_yaml_and_missing_file_fail_clearly(tmp_path):
+    bad = tmp_path / "bad.yaml"
+    bad.write_text("models: [unclosed", encoding="utf-8")
+    with pytest.raises(ConfigError, match="not valid YAML"):
+        load_config(bad)
+    with pytest.raises(ConfigError, match="cannot read"):
+        load_config(tmp_path / "missing.yaml")

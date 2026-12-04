@@ -343,6 +343,8 @@ JD fit: Python, FastAPI, LangGraph, RAG (chunking, embeddings, vector DB, re-ran
 **Mitigation:** do a real deploy test early, not on the last day.
 
 ## 11. Open
+- **Model prices + ids (T-00.02, 4 Dec):** `backend/config/neuroroute.yaml` holds best-found paid prices; sources disagree (Groq reportedly raised GPT-OSS prices ~1 Dec 2026; Gemini Flash/Flash-Lite rows unclear). Model ids use Gemini `*-latest` aliases. Re-check both on the official pricing pages before benchmark run #1 (T-06.05).
+
 None for the design. APPROACH-01 has been compared and merged (D29, `REVIEW-01-vs-02.md`). The review's deadline cuts (§5 there) are **suggestions, not decided**: D17 (full scope) still stands. Specs (`docs/specs/`, SPEC-00…09) and 57 tickets (`docs/tickets/INDEX.md`) written 4 Dec. Next: start T-00.01.
 
 ---

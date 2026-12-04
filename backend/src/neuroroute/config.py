@@ -1,0 +1,154 @@
+"""Config: one YAML file (models, prices, thresholds, budgets, limits, apps).
+
+Loaded once at startup and validated with Pydantic. A bad file raises
+`ConfigError` naming the bad field, so the app fails fast instead of mid-request.
+Secrets come from env vars / .env via `Secrets`, never from the YAML.
+"""
+
+import os
+from pathlib import Path
+from typing import Literal
+
+import yaml
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationError, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+DEFAULT_CONFIG_PATH = Path(__file__).resolve().parents[2] / "config" / "neuroroute.yaml"
+
+Tier = Literal["small", "medium", "large"]
+Risk = Literal["low", "high"]
+
+
+class _Strict(BaseModel):
+    # Unknown keys are errors (catches typos); objects are read-only.
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class ModelSpec(_Strict):
+    id: str
+    provider: Literal["gemini", "groq", "openrouter"]
+    tier: Tier
+    skill: Literal["general", "code", "vision"]
+    family: str
+    price_in_per_1m: float = Field(ge=0)
+    price_out_per_1m: float = Field(ge=0)
+
+
+class Thresholds(_Strict):
+    low: float = Field(ge=0, le=1)
+    high: float = Field(ge=0, le=1)
+
+
+class ComplexityCutoffs(_Strict):
+    medium: float = Field(ge=0, le=1)
+    large: float = Field(ge=0, le=1)
+
+    @model_validator(mode="after")
+    def _ordered(self):
+        if self.medium >= self.large:
+            raise ValueError("medium cut-off must be below large cut-off")
+        return self
+
+
+class Budget(_Strict):
+    max_cost_usd: float = Field(gt=0)
+    max_ms: int = Field(gt=0)
+
+
+class AutoBudget(_Strict):
+    easy: Budget
+    medium: Budget
+    hard: Budget
+    high_risk_multiplier: float = Field(ge=1)
+    max_steps: int = Field(ge=1)
+
+
+class Limits(_Strict):
+    text_chars: int = Field(gt=0)
+    image_mb: float = Field(gt=0)
+    audio_seconds: int = Field(gt=0)
+    document_mb: float = Field(gt=0)
+    document_pages: int = Field(gt=0)
+    code_lines: int = Field(gt=0)
+
+
+class AppProfile(_Strict):
+    name: str
+    quality_bar: float = Field(ge=0, le=1)
+    cost_cap_usd: float = Field(gt=0)
+    latency_target_ms: int = Field(gt=0)
+    safety_level: Literal["standard", "child"]
+    rate_limit_per_min: int = Field(gt=0)
+
+
+class AppConfig(_Strict):
+    models: list[ModelSpec] = Field(min_length=1)
+    tiers: dict[Tier, str]
+    fallbacks: dict[str, list[str]]
+    thresholds: Thresholds
+    complexity_cutoffs: ComplexityCutoffs
+    auto_budget: AutoBudget
+    ladder: list[str] = Field(min_length=1)
+    limits: Limits
+    apps: dict[str, AppProfile] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _references_exist(self):
+        ids = [m.id for m in self.models]
+        dupes = {i for i in ids if ids.count(i) > 1}
+        if dupes:
+            raise ValueError(f"duplicate model ids: {sorted(dupes)}")
+        missing_tiers = {"small", "medium", "large"} - set(self.tiers)
+        if missing_tiers:
+            raise ValueError(f"tiers: missing {sorted(missing_tiers)}")
+        for tier, model_id in self.tiers.items():
+            if model_id not in ids:
+                raise ValueError(f"tiers.{tier}: unknown model '{model_id}'")
+        for role, chain in self.fallbacks.items():
+            for model_id in chain:
+                if model_id not in ids:
+                    raise ValueError(f"fallbacks.{role}: unknown model '{model_id}'")
+        return self
+
+    def model(self, model_id: str) -> ModelSpec:
+        for m in self.models:
+            if m.id == model_id:
+                return m
+        raise KeyError(f"unknown model '{model_id}'")
+
+
+class ConfigError(Exception):
+    """Config file missing, not YAML, or invalid. Message names the bad field."""
+
+
+def load_config(path: Path | str | None = None) -> AppConfig:
+    """Read and validate the YAML. Path: arg, else $NEUROROUTE_CONFIG, else default."""
+    path = Path(path or os.environ.get("NEUROROUTE_CONFIG") or DEFAULT_CONFIG_PATH)
+    try:
+        raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except OSError as e:
+        raise ConfigError(f"cannot read config {path}: {e}") from e
+    except yaml.YAMLError as e:
+        raise ConfigError(f"config {path} is not valid YAML: {e}") from e
+    try:
+        return AppConfig.model_validate(raw or {})
+    except ValidationError as e:
+        problems = "; ".join(
+            f"{'.'.join(str(p) for p in err['loc']) or '<root>'}: {err['msg']}"
+            for err in e.errors()
+        )
+        raise ConfigError(f"invalid config {path}: {problems}") from e
+
+
+class Secrets(BaseSettings):
+    """API keys and DB URL from env vars (or .env). All optional here;
+    the code that needs a key checks for it when it builds that client."""
+
+    model_config = SettingsConfigDict(env_file=(".env", "../.env"), extra="ignore")
+
+    gemini_api_key: SecretStr | None = None
+    groq_api_key: SecretStr | None = None
+    openrouter_api_key: SecretStr | None = None
+    tavily_api_key: SecretStr | None = None
+    hf_token: SecretStr | None = None
+    database_url: SecretStr | None = None

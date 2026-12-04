@@ -21,7 +21,7 @@ Core alone is ~63 h of work against ~2 days left (REVIEW-01-vs-02 §5). Keep the
 | # | Ticket | Type | Blocked by | Effort | Status |
 |---|---|---|---|---|---|
 | 1 | [T-00.01](SPEC-00/T-00.01-repo-bootstrap-health.md) Repo bootstrap + health check ⭐ | core | — | 1.5 h | done |
-| 2 | [T-00.02](SPEC-00/T-00.02-config-yaml-shadow-cost.md) Config YAML + shadow cost ⭐ | core | 00.01 | 1.5 h | todo |
+| 2 | [T-00.02](SPEC-00/T-00.02-config-yaml-shadow-cost.md) Config YAML + shadow cost ⭐ | core | 00.01 | 1.5 h | done |
 | 3 | [T-00.03](SPEC-00/T-00.03-modelclient-registry-fakes.md) ModelClient + provider registry + fake clients ⭐ | core | 00.02 | 2.5 h | todo |
 | 4 | [T-00.04](SPEC-00/T-00.04-postgres-pgvector-schema.md) Postgres + pgvector schema | core | 00.01 | 2 h | todo |
 | 5 | [T-00.05](SPEC-00/T-00.05-early-minimal-deploy.md) Early minimal deploy (HF Spaces + Neon + Vercel hello) | core | 00.04 | 2.5 h | todo |

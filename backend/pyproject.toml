@@ -5,6 +5,9 @@ description = "NeuroRoute: self-optimizing AI inference gateway (SNH'26, SNH-AI-
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "fastapi>=0.115",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "pyyaml>=6.0.4",
     "uvicorn[standard]>=0.32",
 ]
 
