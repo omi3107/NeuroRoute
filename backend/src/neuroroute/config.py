@@ -56,6 +56,12 @@ class ComplexityCutoffs(_Strict):
         return self
 
 
+class EstimatorConfig(_Strict):
+    # Below this estimator_confidence the request takes the safer (stronger) path,
+    # and the LLM judge runs (T-01.07).
+    unsure_below: float = Field(ge=0, le=1)
+
+
 class Budget(_Strict):
     max_cost_usd: float = Field(gt=0)
     max_ms: int = Field(gt=0)
@@ -94,6 +100,7 @@ class AppConfig(_Strict):
     fallbacks: dict[str, list[str]]
     thresholds: Thresholds
     complexity_cutoffs: ComplexityCutoffs
+    estimator: EstimatorConfig
     auto_budget: AutoBudget
     ladder: list[str] = Field(min_length=1)
     limits: Limits

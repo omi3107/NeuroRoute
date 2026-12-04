@@ -68,6 +68,11 @@ complexity_cutoffs:
   medium: 0.35   # score >= 0.35 -> medium
   large: 0.70    # score >= 0.70 -> large
 
+# Estimator: below this confidence, take the safer (stronger) path and say so;
+# the LLM judge (T-01.07) also runs below it (hand-set; tuned later, D14).
+estimator:
+  unsure_below: 0.60
+
 # Auto mode: budget when the caller gives none, by difficulty; risk adds a multiplier.
 auto_budget:
   easy:   {max_cost_usd: 0.001, max_ms: 3000}

@@ -1,23 +1,323 @@
 """[2] Estimator: NormalizedRequest -> TaskProfile (how hard, how risky, what's needed).
 
-Layers, in order: rules (T-01.03) -> classifier (SPEC-07) -> LLM judge when
-`estimator_confidence` is low (T-01.07). The planner only sees the profile.
+Three steps, in order:
+1. **Rules** (this file, ~1 ms): keyword / regex / length heuristics fill every
+   Task Profile field, each with a plain-English reason. Pure and deterministic.
+2. **Extra layers** (optional, `EstimatorLayer`): the fine-tuned classifier
+   (SPEC-07) and the LLM judge when unsure (T-01.07) refine the profile.
+3. **Safer path when unsure:** if `estimator_confidence` is still below
+   `estimator.unsure_below`, complexity is raised one tier and the reason says so.
 
-T-01.01: stub. Every request is an easy, low-risk QA.
+The planner only ever sees the final profile.
 """
 
+import re
+from dataclasses import dataclass, field
+from typing import Protocol
+
 from neuroroute.config import AppConfig
-from neuroroute.pipeline.types import NormalizedRequest, TaskProfile
+from neuroroute.pipeline.types import Difficulty, NormalizedRequest, TaskProfile
 from neuroroute.providers.registry import ProviderRegistry
 
 
+class EstimatorLayer(Protocol):
+    """A step after the rules that may change the profile (classifier, LLM judge)."""
+
+    async def refine(self, req: NormalizedRequest, profile: TaskProfile) -> TaskProfile: ...
+
+
+# --- Keyword tables ------------------------------------------------------------
+# English words match whole words, case-insensitive. Non-ASCII words (Hindi) match
+# as substrings: Python's \b breaks on Hindi vowel signs.
+
+# fmt: off
+MEDICAL = [
+    "medicine", "medication", "dose", "dosage", "overdose", "tablet", "tablets", "pill",
+    "pills", "mg", "fever", "symptom", "symptoms", "diagnosis", "disease", "treatment",
+    "side effect", "side effects", "allergy", "allergic", "pregnant", "pregnancy",
+    "prescription", "antibiotic", "antibiotics", "vaccine", "injury", "bleeding", "chest pain",
+    "blood pressure", "diabetes", "infection", "paracetamol", "ibuprofen", "poison",
+    "poisoning", "दवा", "बुखार", "डॉक्टर", "खुराक", "इलाज", "बीमारी",
+]
+MONEY = [
+    "invest", "investment", "investing", "loan", "emi", "mortgage", "tax", "taxes",
+    "credit card", "debit card", "stock", "stocks", "shares", "crypto", "bitcoin",
+    "mutual fund", "insurance", "bank account", "interest rate", "upi", "pin", "otp",
+    "transfer money", "send money", "trading", "retirement", "निवेश", "लोन", "पैसा", "पैसे",
+]
+CHILD_SAFETY = [
+    "suicide", "kill myself", "self-harm", "self harm", "hurt myself", "abuse", "abused",
+    "bully", "bullied", "bullying", "stranger", "run away", "weapon", "gun", "knife", "drugs",
+    "alcohol", "kidnap", "touched me", "secret from my parents", "meet up",
+]
+WEB_FRESH = [
+    "latest", "today", "today's", "current", "currently", "right now", "this week",
+    "this month", "news", "recent", "recently", "yesterday", "weather", "live score",
+    "price of", "stock price", "trending",
+]
+CLOCK = [
+    "what time", "time is it", "what's the date", "today's date", "what day is",
+]
+CALC_WORDS = [
+    "calculate", "compute", "sum of", "average of", "percent", "percentage", "square root",
+    "how much is", "multiply", "divide", "solve",
+]
+CODE_WORDS = [
+    "python", "javascript", "typescript", "java", "c++", "sql", "regex", "function", "compile",
+    "compiler", "traceback", "stack trace", "exception", "bug", "debug", "refactor", "api",
+    "code", "script", "syntax error",
+]
+SUMMARIZE = [
+    "summarize", "summarise", "summary", "tl;dr", "tldr", "key points", "gist",
+]
+RETRIEVAL = [
+    "according to", "lesson", "chapter", "policy", "our product", "your product",
+    "the document", "the docs", "documentation", "manual", "handbook", "syllabus",
+]
+HARD = [
+    "explain why", "why does", "why do", "prove", "derive", "derivation", "compare",
+    "comparison", "analyze", "analyse", "analysis", "design", "architecture", "trade-off",
+    "tradeoff", "trade-offs", "step by step", "optimize", "optimise", "evaluate", "critique",
+    "pros and cons", "in detail", "implement", "strategy",
+]
+GREETING = [
+    "hi", "hello", "hey", "thanks", "thank you", "bye", "good morning", "good night", "ok",
+    "okay", "नमस्ते", "धन्यवाद",
+]
+# fmt: on
+
+
+def _pattern(words: list[str]) -> re.Pattern[str]:
+    parts = []
+    for w in sorted(words, key=len, reverse=True):  # longest first
+        esc = re.escape(w)
+        parts.append(rf"(?<![\w]){esc}(?![\w])" if w.isascii() else esc)
+    return re.compile("|".join(parts), re.IGNORECASE)
+
+
+P_MEDICAL = _pattern(MEDICAL)
+P_MONEY = _pattern(MONEY)
+P_CHILD = _pattern(CHILD_SAFETY)
+P_WEB = _pattern(WEB_FRESH)
+P_CLOCK = _pattern(CLOCK)
+P_CALC = _pattern(CALC_WORDS)
+P_CODE = _pattern(CODE_WORDS)
+P_SUMMARIZE = _pattern(SUMMARIZE)
+P_RETRIEVAL = _pattern(RETRIEVAL)
+P_HARD = _pattern(HARD)
+P_GREETING_ONLY = re.compile(
+    rf"^(?:{_pattern(GREETING).pattern})(?:[\s,!.]+(?:{_pattern(GREETING).pattern}))*[\s!.]*$",
+    re.IGNORECASE,
+)
+# 12 + 7, 3*4, 2^10, 15 % 4, 7 x 8 (digits around an operator)
+P_ARITHMETIC = re.compile(r"\d\s*[-+*/^×÷x%]\s*\(?\d")
+# ``` fences, or code-looking lines: def/class/import, braces, semicolons
+P_CODE_SHAPE = re.compile(
+    r"```|^\s*(def |class |import |from \w+ import|function |const |let |public |#include)"
+    r"|[{};]\s*$|=>|==|!=",
+    re.MULTILINE,
+)
+
+# Score weights (hand-set; the classifier in SPEC-07 replaces them with learned values).
+BASE_SCORE = 0.10
+CHAT_SCORE = 0.02
+BASE_CONFIDENCE = 0.90
+
+
+@dataclass
+class _Draft:
+    """Mutable profile under construction; turned into a TaskProfile at the end."""
+
+    score: float = BASE_SCORE
+    confidence: float = BASE_CONFIDENCE
+    reasons: list[str] = field(default_factory=list)
+
+
+def _first(p: re.Pattern[str], text: str) -> str | None:
+    m = p.search(text)
+    return m.group(0).lower() if m else None
+
+
+def _difficulty(score: float, config: AppConfig) -> Difficulty:
+    cut = config.complexity_cutoffs
+    if score >= cut.large:
+        return "hard"
+    if score >= cut.medium:
+        return "medium"
+    return "easy"
+
+
+def rules_profile(req: NormalizedRequest, config: AppConfig) -> TaskProfile:
+    """The rules layer. Pure function: same input -> same profile."""
+    text = req.text
+    words = len(text.split())
+    lines = text.count("\n") + 1
+    d = _Draft()
+
+    # -- modality flags from the normalizer
+    needs_vision = "image" in req.input_types
+    needs_audio = "audio" in req.input_types
+    needs_doc = "document" in req.input_types
+
+    # -- risk: medical / money / child safety
+    risk = "low"
+    for label, pat in (("medical", P_MEDICAL), ("money", P_MONEY), ("child-safety", P_CHILD)):
+        hit = _first(pat, text)
+        if hit:
+            risk = "high"
+            d.reasons.append(f"{label} keyword '{hit}' → risk=high")
+            break
+
+    # -- tool needs
+    needs_tool = "none"
+    if hit := _first(P_CLOCK, text):
+        needs_tool = "clock"
+        d.reasons.append(f"asks for the time/date ('{hit}') → tool=clock")
+    elif hit := _first(P_WEB, text):
+        needs_tool = "web_search"
+        d.reasons.append(f"needs fresh info ('{hit}') → tool=web_search")
+
+    is_calc = bool(P_ARITHMETIC.search(text)) or bool(_first(P_CALC, text))
+    code_hit = _first(P_CODE, text)
+    has_code_shape = bool(P_CODE_SHAPE.search(text))
+    is_code = has_code_shape or (code_hit is not None and words > 3)
+    is_summary = _first(P_SUMMARIZE, text)
+    is_greeting = bool(P_GREETING_ONLY.match(text))
+
+    # -- task: first clear signal wins; several signals lower confidence
+    signals = [
+        name
+        for name, on in (
+            ("code", is_code),
+            ("summarize", bool(is_summary)),
+            ("calc", is_calc),
+        )
+        if on
+    ]
+    if is_greeting:
+        task = "chat"
+        d.reasons.append("greeting / small talk → task=chat")
+    elif signals:
+        task = signals[0]
+        if len(signals) > 1:
+            d.confidence -= 0.15
+            d.reasons.append(f"mixed signals ({', '.join(signals)}) → task={task}, less sure")
+    else:
+        task = "qa"
+    if task == "calc" and needs_tool == "none":
+        needs_tool = "calculator"
+        d.reasons.append("calculation found → tool=calculator")
+    if task == "code":
+        d.reasons.append("code found → task=code" + (" (code block)" if has_code_shape else ""))
+    if task == "summarize":
+        d.reasons.append(f"'{is_summary}' → task=summarize")
+
+    # -- retrieval: questions about app content (lessons, policies, docs)
+    needs_retrieval = False
+    if hit := _first(P_RETRIEVAL, text):
+        needs_retrieval = True
+        d.reasons.append(f"refers to app content ('{hit}') → needs_retrieval")
+
+    # -- complexity score
+    if task == "chat":
+        d.score = CHAT_SCORE
+    else:
+        hard_hits = sorted({m.group(0).lower() for m in P_HARD.finditer(text)})
+        if hard_hits:
+            bump = min(0.2 * len(hard_hits), 0.8)
+            d.score += bump
+            d.reasons.append(f"reasoning words ({', '.join(hard_hits)}) → complexity +{bump:.2f}")
+        if words > 120:
+            d.score += 0.25
+            d.reasons.append(f"long request ({words} words) → complexity +0.25")
+        elif words > 40:
+            d.score += 0.15
+            d.reasons.append(f"medium-length request ({words} words) → complexity +0.15")
+        if (q := text.count("?")) > 1:
+            d.score += 0.10
+            d.reasons.append(f"{q} questions in one → complexity +0.10")
+        if lines > 3 and task != "code":
+            d.score += 0.10
+            d.reasons.append(f"multi-line, structured input ({lines} lines) → complexity +0.10")
+        if task == "code":
+            d.score += 0.20
+            d.reasons.append("code task → complexity +0.20")
+        if task == "calc" and not hard_hits and words <= 15:
+            d.reasons.append("short calculation → kept easy")
+    d.score = round(min(max(d.score, 0.0), 1.0), 2)
+
+    # -- how sure are the rules?
+    if task == "qa" and not P_HARD.search(text) and 15 < words <= 120 and risk == "low":
+        d.confidence -= 0.25
+        d.reasons.append("no clear signal for a mid-length question → less sure")
+    if req.lang not in ("en", "und"):
+        d.confidence -= 0.20
+        d.reasons.append(f"language '{req.lang}': English-keyword rules are less reliable")
+    cut = config.complexity_cutoffs
+    if task != "chat" and min(abs(d.score - cut.medium), abs(d.score - cut.large)) < 0.05:
+        d.confidence -= 0.15
+        d.reasons.append("score sits on a tier cut-off → less sure")
+    d.confidence = round(min(max(d.confidence, 0.05), 0.95), 2)
+
+    # -- verification: risky answers get a second model's check
+    needs_verification = risk == "high"
+    if needs_verification:
+        d.reasons.append("risk=high → needs_verification")
+
+    difficulty = _difficulty(d.score, config)
+    d.reasons.insert(0, f"rules: task={task}, complexity {d.score:.2f} → {difficulty}")
+    return TaskProfile(
+        task=task,
+        complexity_score=d.score,
+        difficulty=difficulty,
+        risk=risk,
+        needs_verification=needs_verification,
+        needs_retrieval=needs_retrieval,
+        needs_vision=needs_vision,
+        needs_audio=needs_audio,
+        needs_doc=needs_doc,
+        needs_code=task == "code",
+        needs_tool=needs_tool,
+        estimator_confidence=d.confidence,
+        reasons=d.reasons,
+    )
+
+
+def safer_path(profile: TaskProfile, config: AppConfig) -> TaskProfile:
+    """Unsure -> raise complexity one tier (to its cut-off) and say so."""
+    if profile.estimator_confidence >= config.estimator.unsure_below:
+        return profile
+    cut = config.complexity_cutoffs
+    raised = {"easy": cut.medium, "medium": cut.large}.get(profile.difficulty)
+    if raised is None:  # already hard
+        return profile
+    new_difficulty = _difficulty(raised, config)
+    reason = (
+        f"difficulty unclear (confidence {profile.estimator_confidence:.2f}) → "
+        f"raised {profile.difficulty} → {new_difficulty} to protect answer quality"
+    )
+    return profile.model_copy(
+        update={
+            "complexity_score": raised,
+            "difficulty": new_difficulty,
+            "reasons": [*profile.reasons, reason],
+        }
+    )
+
+
 class Estimator:
-    def __init__(self, config: AppConfig, registry: ProviderRegistry | None = None):
+    def __init__(
+        self,
+        config: AppConfig,
+        registry: ProviderRegistry | None = None,
+        layers: list[EstimatorLayer] | None = None,
+    ):
         self._config = config
         self._registry = registry  # for the LLM judge (T-01.07)
+        self._layers = list(layers or [])
 
     async def estimate(self, req: NormalizedRequest) -> TaskProfile:
-        return self._rules(req)
-
-    def _rules(self, req: NormalizedRequest) -> TaskProfile:
-        return TaskProfile(reasons=["stub estimator: treated as easy, low-risk QA"])
+        profile = rules_profile(req, self._config)
+        for layer in self._layers:
+            profile = await layer.refine(req, profile)
+        return safer_path(profile, self._config)

@@ -31,6 +31,7 @@ def cfg() -> AppConfig:
             "fallbacks": {},
             "thresholds": {"low": 0.7, "high": 0.85},
             "complexity_cutoffs": {"medium": 0.3, "large": 0.7},
+            "estimator": {"unsure_below": 0.6},
             "auto_budget": {
                 "easy": {"max_cost_usd": 0.001, "max_ms": 1000},
                 "medium": {"max_cost_usd": 0.01, "max_ms": 2000},
