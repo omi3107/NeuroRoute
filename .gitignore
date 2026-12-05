@@ -52,3 +52,6 @@ eval/results/dry-run/
 
 # eval run logs
 eval/results/*.log
+
+# Label builder dry-run output (T-07.01)
+training/data/dry-run/
