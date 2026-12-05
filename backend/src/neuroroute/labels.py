@@ -175,6 +175,9 @@ def build_dataset(
                 "unsolved": diff.unsolved,
                 "difficulty_reason": diff.reason,
                 "tiers": {t: outcome(got[t]) for t in TIERS if t in got},
+                # which model answered per tier (a fallback can serve a tier; the
+                # label stays per tier, as the router routes on tiers)
+                "answered_by": {t: got[t].details.get("model") for t in TIERS if t in got},
             }
         )
 
@@ -198,6 +201,12 @@ def build_dataset(
             t: _count(r["tiers"].get(t, "missing") for r in rows if t == "small" or t in r["tiers"])
             for t in TIERS
         },
+        "fallback_answers": _count(
+            t
+            for r in rows
+            for t, m in r["answered_by"].items()
+            if m is not None and m != config.tiers[t]
+        ),
         # default labels the rules disagree with: check these by hand, and set the
         # field in the eval set where the rules are right
         "spot_check": spot,
@@ -330,6 +339,7 @@ async def amain(argv: list[str] | None = None) -> int:
         print(f"{head:<16} {dist}")
     print(f"unsolved {report['unsolved']}, difficulty unknown {report['difficulty_unknown']}")
     print(f"excluded {report['excluded']}")
+    print(f"fallback answers per tier {report['fallback_answers']}")
     print(f"wrote {data} and {rep}")
     return 0
 

@@ -21,8 +21,9 @@ from neuroroute.labels import (
 from neuroroute.pipeline.pipeline import Pipeline
 
 
-def res(correct=None, error=None) -> ItemResult:
-    return ItemResult(item_id="x", system="s", correct=correct, error=error)
+def res(correct=None, error=None, model=None) -> ItemResult:
+    details = {"model": model} if model else {}
+    return ItemResult(item_id="x", system="s", correct=correct, error=error, details=details)
 
 
 # --- difficulty from tier outcomes ---------------------------------------------
@@ -225,6 +226,30 @@ RIGHT, WRONG = res(True), res(False)
 
 def by_id(rows):
     return {r["id"]: r for r in rows}
+
+
+def test_fallback_answer_keeps_the_tier_label_but_is_recorded(config):
+    # the router picks a tier; when the main model fails, a fallback serves that
+    # tier in production too. So the label is per tier, and the model is kept.
+    a, b = ids("train", 2)
+    small, medium = config.tiers["small"], config.tiers["medium"]
+    results = {
+        a: {"small": res(True, model="some-fallback-model")},
+        b: {"small": res(False, model=small), "medium": res(True, model=medium)},
+    }
+    rows, report = build_dataset([mk(a), mk(b)], results, config)
+    r = by_id(rows)
+    assert r[a]["labels"]["difficulty"] == "easy"
+    assert r[a]["answered_by"] == {"small": "some-fallback-model"}
+    assert r[b]["answered_by"] == {"small": small, "medium": medium}
+    assert report["fallback_answers"] == {"small": 1}
+
+
+def test_model_unknown_for_errors_is_not_a_fallback(config):
+    (a,) = ids("train", 1)
+    rows, report = build_dataset([mk(a)], {a: {"small": res(False, error="timeout")}}, config)
+    assert rows[0]["answered_by"] == {"small": None}
+    assert report["fallback_answers"] == {}
 
 
 def test_rows_carry_every_head_from_metadata(config):
