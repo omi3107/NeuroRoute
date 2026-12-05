@@ -80,6 +80,8 @@ async def _store(
                 source,
                 content_hash,
             )
+            # cached answers may quote the old text (T-05.05): drop the app's cache
+            await conn.execute("DELETE FROM semantic_cache WHERE app_id = $1", app_id)
         doc_id = await conn.fetchval(
             """INSERT INTO documents
                    (app_id, title, source, license, content_hash, metadata, ephemeral, request_id)

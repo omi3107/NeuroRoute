@@ -291,3 +291,24 @@ def test_cache_config_must_be_positive(tmp_path, field):
     p.write_text(yaml.safe_dump(data), encoding="utf-8")
     with pytest.raises(ConfigError, match=f"cache.{field}"):
         load_config(p)
+
+
+def test_reingesting_the_apps_docs_clears_its_cache(config, db_url, clean, tmp_path):
+    from neuroroute.rag.ingest import ingest_folder
+
+    cfg = _cached(config)
+    _post(cfg, db_url, Q, app_id="support_bot")
+    _post(cfg, db_url, Q, app_id="ar_assistant")
+    (tmp_path / "faq.md").write_text("# FAQ\n\nReset your password in Settings.", "utf-8")
+
+    async def ingest():
+        conn = await asyncpg.connect(db_url)
+        try:
+            emb = FakeEmbedder(cfg.embedding.model, cfg.embedding.dim)
+            await ingest_folder(conn, emb, "support_bot", tmp_path)
+        finally:
+            await conn.close()
+
+    asyncio.run(ingest())
+    assert _rows(db_url, "support_bot") == []
+    assert len(_rows(db_url, "ar_assistant")) == 1  # other apps keep theirs
