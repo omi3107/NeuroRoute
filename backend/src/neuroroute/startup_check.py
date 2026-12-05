@@ -25,7 +25,7 @@ def _providers(config: AppConfig) -> set[str]:
     used = set()
     for m in config.models:
         used.add(m.provider)
-        used.update(b.provider for b in getattr(m, "backups", []) or [])
+        used.update(b.provider for b in m.backups)
     return used
 
 

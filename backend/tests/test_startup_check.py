@@ -3,7 +3,7 @@ import logging
 from neuroroute.config import Secrets
 from neuroroute.startup_check import missing_keys, warn_missing_keys
 
-ALL = dict(
+ALL_KEYS = dict(
     gemini_api_key="g",
     groq_api_key="q",
     openrouter_api_key="o",
@@ -14,7 +14,7 @@ ALL = dict(
 
 
 def _secrets(**over):
-    return Secrets(_env_file=None, **{**ALL, **over})
+    return Secrets(_env_file=None, **{**ALL_KEYS, **over})
 
 
 def test_all_keys_set_means_nothing_missing(config):
@@ -50,3 +50,13 @@ def test_app_starts_with_no_keys_and_warns(config, caplog):
     assert "NVIDIA_API_KEY" in caplog.text
     with TestClient(app) as c:
         assert c.get("/health").status_code == 200
+
+
+def test_every_provider_has_a_key_entry():
+    # A new provider must be added here too, or its missing key would go unreported.
+    from typing import get_args
+
+    from neuroroute.config import Provider
+    from neuroroute.startup_check import PROVIDER_KEYS
+
+    assert set(get_args(Provider)) == set(PROVIDER_KEYS)
