@@ -654,13 +654,15 @@ VISION_TIMEOUT_S = 30.0  # whole vision chain, all fallbacks included
 
 def vision_chain(config: AppConfig, registry: ProviderRegistry) -> list[str]:
     """Vision models to try, in order: vision-skill models in config order, then
-    `fallbacks.vision`. Only ids the registry has a client for. Config already
-    allows only image-taking models in `fallbacks.vision` (D67)."""
+    `fallbacks.vision`. Only ids the registry has a client for, and only models
+    that take images: config checks `fallbacks.vision` at load, this also guards
+    configs built in code (a text-only model must never get an image, D67)."""
     ids = [m.id for m in config.models if m.skill == "vision" and not m.fallback_only]
     ids += config.fallbacks.get("vision", [])
+    known = {m.id: m for m in config.models}
     out: list[str] = []
     for mid in ids:
-        if mid in out:
+        if mid in out or mid not in known or not known[mid].takes_images:
             continue
         try:
             registry.model(mid)
