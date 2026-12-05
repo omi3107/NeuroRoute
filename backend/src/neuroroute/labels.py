@@ -27,7 +27,16 @@ from typing import Any, Literal
 
 from neuroroute.config import AppConfig
 from neuroroute.db.pool import Database
-from neuroroute.evalrun import CACHE_DIR, DiskCache, FixedSystem, ItemResult, Runner, System
+from neuroroute.evalrun import (
+    CACHE_DIR,
+    FIXED_TIERS,
+    DiskCache,
+    FixedSystem,
+    ItemResult,
+    Runner,
+    System,
+    _chunk_counts,
+)
 from neuroroute.evalset import REPO_ROOT, EvalItem, load_eval_set, split_for
 from neuroroute.pipeline.estimator import rules_profile
 from neuroroute.pipeline.pipeline import Pipeline
@@ -207,6 +216,13 @@ def build_dataset(
             for t, m in r["answered_by"].items()
             if m is not None and m != config.tiers[t]
         ),
+        # answered (no error) but the result doesn't say by which model
+        "model_unknown": _count(
+            t
+            for r in rows
+            for t, m in r["answered_by"].items()
+            if m is None and r["tiers"][t] != "error"
+        ),
         # default labels the rules disagree with: check these by hand, and set the
         # field in the eval set where the rules are right
         "spot_check": spot,
@@ -248,7 +264,7 @@ class RetrieveFirstSystem(FixedSystem):
 
 
 # Plain tiers reuse the Fixed A/B names, so their disk cache is shared.
-PLAIN_NAMES = {"small": "fixed_b", "medium": "fixed_medium", "large": "fixed_a"}
+PLAIN_NAMES = {tier: name for name, tier in FIXED_TIERS.items()} | {"medium": "fixed_medium"}
 
 
 def make_pick(pipeline: Pipeline, config: AppConfig) -> PickSystem:
@@ -260,12 +276,6 @@ def make_pick(pipeline: Pipeline, config: AppConfig) -> PickSystem:
 # --- CLI -----------------------------------------------------------------------
 
 OUT_DIR = REPO_ROOT / "training" / "data"
-
-
-async def _kb_apps_without_chunks(db: Database, apps: set[str]) -> list[str]:
-    rows = await db.pool.fetch("SELECT app_id, count(*) AS n FROM chunks GROUP BY app_id")
-    have = {r["app_id"] for r in rows if r["n"]}
-    return sorted(apps - have)
 
 
 async def amain(argv: list[str] | None = None) -> int:
@@ -302,19 +312,15 @@ async def amain(argv: list[str] | None = None) -> int:
         db = Database(secrets.database_url.get_secret_value())
         await db.open()
         kb_apps = {i.app_id for i in usable if i.needs_retrieval}
-        if missing := await _kb_apps_without_chunks(db, kb_apps):
+        counts = await _chunk_counts(db)
+        if missing := sorted(app for app in kb_apps if not counts.get(app)):
             print(f"knowledge base not loaded for: {', '.join(missing)}; run "
                   "`uv run python -m neuroroute.rag.ingest --all`", file=sys.stderr)  # fmt: skip
             await db.close()
             return 2
         cache_dir, out_dir = CACHE_DIR, OUT_DIR
     cache_dir, out_dir = a.cache or cache_dir, a.out or out_dir
-    pipeline = Pipeline(config, registry, db)
     judge = None
-    if not a.no_judge:
-        from neuroroute.evaljudge import RubricJudge
-
-        judge = RubricJudge(config, registry, DiskCache(cache_dir))
 
     def progress(r: ItemResult) -> None:
         mark = {True: "ok", False: "x", None: "-"}[r.correct]
@@ -326,6 +332,11 @@ async def amain(argv: list[str] | None = None) -> int:
                       concurrency=a.concurrency, judge=judge, progress=progress)  # fmt: skip
 
     try:
+        pipeline = Pipeline(config, registry, db)
+        if not a.no_judge:
+            from neuroroute.evaljudge import RubricJudge
+
+            judge = RubricJudge(config, registry, DiskCache(cache_dir))
         results = await label_run(usable, make_pick(pipeline, config), make_runner)
     finally:
         if db is not None:
@@ -339,7 +350,7 @@ async def amain(argv: list[str] | None = None) -> int:
         print(f"{head:<16} {dist}")
     print(f"unsolved {report['unsolved']}, difficulty unknown {report['difficulty_unknown']}")
     print(f"excluded {report['excluded']}")
-    print(f"fallback answers per tier {report['fallback_answers']}")
+    print(f"fallback answers {report['fallback_answers']}, model unknown {report['model_unknown']}")
     print(f"wrote {data} and {rep}")
     return 0
 

@@ -252,6 +252,14 @@ def test_model_unknown_for_errors_is_not_a_fallback(config):
     assert report["fallback_answers"] == {}
 
 
+def test_answers_without_a_model_are_counted_not_hidden(config):
+    # e.g. an old cache entry: can't tell main from fallback, so it is reported
+    (a,) = ids("train", 1)
+    _, report = build_dataset([mk(a)], {a: {"small": res(True)}}, config)
+    assert report["fallback_answers"] == {}
+    assert report["model_unknown"] == {"small": 1}
+
+
 def test_rows_carry_every_head_from_metadata(config):
     (a,) = ids("train", 1)
     item = mk(a, task="calc", risk="high", needs_tool="calculator", needs_retrieval=False)
