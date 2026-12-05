@@ -134,7 +134,7 @@ def test_without_a_database_retrieve_is_skipped_and_the_answer_still_comes(confi
     assert body["sources"] == []
 
 
-def test_hf_rate_limited_falls_back_to_local_and_trace_says_so(config, db_url, tmp_path, small):
+def test_main_rate_limited_falls_back_to_local_and_trace_says_so(config, db_url, tmp_path, small):
     from neuroroute.providers.base import RateLimited
     from neuroroute.providers.fakes import FakeReranker
 
@@ -142,7 +142,7 @@ def test_hf_rate_limited_falls_back_to_local_and_trace_says_so(config, db_url, t
     reg = fake_registry(
         config,
         {small: ["Blending [1]."]},
-        reranker=FakeReranker([RateLimited("hf: rate limited (429)")]),
+        reranker=FakeReranker([RateLimited("cohere: rate limited (429)")]),
         local_reranker=local,
     )
     asyncio.run(_load(db_url, tmp_path, reg))

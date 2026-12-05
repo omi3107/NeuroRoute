@@ -25,10 +25,10 @@ from neuroroute.providers.fakes import (
     ScriptItem,
 )
 from neuroroute.providers.http_clients import (
+    CohereReranker,
     GeminiClient,
     GeminiEmbedder,
     GroqClient,
-    HFReranker,
     TavilyClient,
 )
 from neuroroute.rag.rerank import LocalOnnxReranker
@@ -56,7 +56,7 @@ class ProviderRegistry:
         self._config = config
         self._models = dict(models)
         self.embedder = embedder
-        self.reranker = reranker  # main: HF Inference API (D27)
+        self.reranker = reranker  # main: Cohere Rerank (D40)
         self.local_reranker = local_reranker  # fallback: local ONNX MiniLM
         self.web_search = web_search
         self.speech_to_text = speech_to_text
@@ -112,9 +112,9 @@ def build_registry(
         dim=config.embedding.dim,
         transport=transport,
     )
-    reranker = HFReranker(
-        config.rag.reranker_hf_model,
-        _key(secrets.hf_token),
+    reranker = CohereReranker(
+        config.rag.reranker_model,
+        _key(secrets.cohere_api_key),
         timeout=config.rag.reranker_timeout_s,
         transport=transport,
     )

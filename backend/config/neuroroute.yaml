@@ -106,10 +106,10 @@ rag:
   candidates: 30
   rrf_k: 60
   max_sources: 5
-  # Re-ranker (D27, D39): HF Inference API first (HF_TOKEN), short timeout;
-  # local ONNX MiniLM on CPU if HF fails (scripts/download_models.py).
+  # Re-ranker (D40): Cohere Rerank first (COHERE_API_KEY), short timeout;
+  # local ONNX MiniLM on CPU if Cohere fails (scripts/download_models.py).
   rerank: true
-  reranker_hf_model: BAAI/bge-reranker-v2-m3
+  reranker_model: rerank-v5.0-fast
   reranker_timeout_s: 2.0
 
 # App profiles. quality_bar = minimum confidence; caps act as a safety net in Auto mode.

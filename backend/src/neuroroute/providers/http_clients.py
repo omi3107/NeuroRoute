@@ -321,14 +321,13 @@ def _normalise(v: list[float]) -> list[float]:
     return [x / norm for x in v] if norm else v
 
 
-class HFReranker(_HttpClient):
-    """Cross-encoder re-ranker on the Hugging Face Inference API (D27), e.g.
-    BAAI/bge-reranker-v2-m3 (text-classification on hf-inference). One request
-    scores all (query, doc) pairs. The pair input shape is not in HF's task docs
-    (checked 5 Dec 2026); any surprise is a ProviderError, and the caller falls
-    back to the local re-ranker."""
+class CohereReranker(_HttpClient):
+    """Cohere Rerank v2 (D40): `POST /v2/rerank` with {model, query, documents}.
+    Reply: results[{index, relevance_score}] sorted by relevance; scores are mapped
+    back to input order. Any failure is a typed error; the caller falls back to
+    the local re-ranker."""
 
-    provider = "hf"
+    provider = "cohere"
 
     def __init__(
         self,
@@ -337,26 +336,23 @@ class HFReranker(_HttpClient):
         *,
         timeout: float = 2.0,
         transport=None,
-        base_url="https://router.huggingface.co",
+        base_url="https://api.cohere.com",
     ):
         super().__init__(model_id, api_key, base_url=base_url, transport=transport)
         self._timeout = timeout
 
     async def rerank(self, query: str, docs: list[str]) -> list[float]:
-        body = {"inputs": [{"text": query, "text_pair": d} for d in docs]}
+        body = {"model": self.model_id, "query": query, "documents": docs}
         data = await self._post(
-            f"/hf-inference/models/{self.model_id}",
-            {"Authorization": f"Bearer {self._api_key}"},
-            body,
-            self._timeout,
+            "/v2/rerank", {"Authorization": f"Bearer {self._api_key}"}, body, self._timeout
         )
+        scores: list[float | None] = [None] * len(docs)
         try:
-            # One {label, score} per pair, or a list of them per pair (top label first).
-            scores = [
-                float((item[0] if isinstance(item, list) else item)["score"]) for item in data
-            ]
+            for r in data["results"]:
+                scores[int(r["index"])] = float(r["relevance_score"])
         except (KeyError, IndexError, TypeError, ValueError) as e:
-            raise self._err(ProviderError, f"unexpected response shape: {str(data)[:300]}") from e
-        if len(scores) != len(docs):
-            raise self._err(ProviderError, f"expected {len(docs)} scores, got {len(scores)}")
-        return scores
+            msg = f"unexpected response shape: {str(data)[:300]}"
+            raise self._err(ProviderError, msg) from e
+        if any(s is None for s in scores):
+            raise self._err(ProviderError, f"expected {len(docs)} scores")
+        return [s for s in scores if s is not None]

@@ -1,8 +1,8 @@
 """Re-ranking (T-03.03, D27): a cross-encoder reads question + chunk together and
 scores how relevant the chunk is; much sharper than vector/keyword similarity.
 
-Main = Hugging Face Inference API (bge-reranker) with a short timeout. On timeout,
-429, error, cold start or a bad reply, the local ONNX MiniLM-L6 cross-encoder runs
+Main = Cohere Rerank (D40) with a short timeout. On timeout, 429, 402/4xx, 5xx
+or a bad reply, the local ONNX MiniLM-L6 cross-encoder runs
 on CPU instead. If that fails too, the RRF order is kept: re-ranking never blocks
 an answer. The result says which one ran, how long it took, and why it fell back.
 """
@@ -73,7 +73,7 @@ class LocalOnnxReranker:
 @dataclass
 class RerankResult:
     scores: list[float] | None  # one per doc; None = not re-ranked (keep RRF order)
-    used: str  # "hf" | "local" | "none"
+    used: str  # main provider ("cohere"; "fake" in tests) | "local" | "none"
     model_id: str | None
     ms: float
     fallback_reason: str | None = None
@@ -107,12 +107,10 @@ class FallbackReranker:
         if not docs:
             return RerankResult([], "none", None, ms())
         reasons: list[str] = []
-        for name, reranker, timeout in (
-            ("hf", self._main, self._timeout),
-            ("local", self._local, None),
-        ):
+        for reranker, timeout in ((self._main, self._timeout), (self._local, None)):
             if reranker is None:
                 continue
+            name = "local" if reranker is self._local else getattr(reranker, "provider", "main")
             scores, why = await self._try(reranker, query, docs, timeout)
             if scores is not None:
                 reason = "; ".join(reasons) or None

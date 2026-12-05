@@ -155,7 +155,7 @@ async def test_reranker_reorders_hits_and_is_recorded(db, embedder):
     assert result.hits[0].chunk_id == plain.hits[-1].chunk_id
     assert result.sources[0]["chunk_id"] == plain.hits[-1].chunk_id
     assert result.sources[0]["rerank_score"] == n - 1
-    assert result.rerank["used"] == "hf" and result.rerank["ms"] >= 0
+    assert result.rerank["used"] == "fake" and result.rerank["ms"] >= 0
 
 
 async def test_rerank_off_in_config_keeps_rrf_order(db, embedder):

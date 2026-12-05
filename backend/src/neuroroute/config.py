@@ -140,9 +140,9 @@ class RagConfig(_Strict):
     candidates: int = Field(default=30, ge=1, le=200)
     rrf_k: int = Field(default=60, ge=1)
     max_sources: int = Field(default=5, ge=1, le=20)
-    # Re-ranker (D27): HF Inference API main with a short timeout, local ONNX fallback.
+    # Re-ranker (D40): Cohere Rerank main with a short timeout, local ONNX fallback.
     rerank: bool = True
-    reranker_hf_model: str = "BAAI/bge-reranker-v2-m3"
+    reranker_model: str = "rerank-v5.0-fast"
     reranker_timeout_s: float = Field(default=2.0, gt=0)
 
 
@@ -220,6 +220,7 @@ class Secrets(BaseSettings):
     openrouter_api_key: SecretStr | None = None
     tavily_api_key: SecretStr | None = None
     hf_token: SecretStr | None = None
+    cohere_api_key: SecretStr | None = None
     database_url: SecretStr | None = None
     # Not a secret, but set per deploy: comma-separated browser origins allowed by CORS.
     cors_origins: str = ""
@@ -230,6 +231,7 @@ class Secrets(BaseSettings):
         "openrouter_api_key",
         "tavily_api_key",
         "hf_token",
+        "cohere_api_key",
         "database_url",
         mode="before",
     )

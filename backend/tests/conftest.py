@@ -79,6 +79,21 @@ def _no_real_tavily(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _no_real_cohere(monkeypatch):
+    """Cohere Rerank is never called for real in pytest (D25): trial quota is 1,000/month."""
+    from neuroroute.providers.http_clients import CohereReranker
+
+    real_rerank = CohereReranker.rerank
+
+    async def guarded(self, *args, **kwargs):
+        if self._transport is None:
+            pytest.fail("real Cohere call in a test: use FakeReranker or MockTransport")
+        return await real_rerank(self, *args, **kwargs)
+
+    monkeypatch.setattr(CohereReranker, "rerank", guarded)
+
+
+@pytest.fixture(autouse=True)
 def _no_real_embeddings(monkeypatch):
     """Gemini embeddings are never called for real in pytest (D25)."""
     from neuroroute.providers.http_clients import GeminiEmbedder
