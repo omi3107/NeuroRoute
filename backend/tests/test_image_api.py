@@ -15,7 +15,7 @@ from neuroroute.pipeline.types import InferRequest
 from neuroroute.providers.base import RateLimited
 from neuroroute.providers.fakes import FakeReply
 from neuroroute.providers.registry import fake_registry
-from tests.conftest import no_db_app
+from tests.conftest import no_db_app, no_fallbacks
 
 APP = "ar_assistant"
 VISION = "gemini-3.6-flash"
@@ -120,6 +120,7 @@ def test_vision_runs_in_parallel_with_retrieve(config, registry):
 
 
 def test_vision_failure_still_answers_and_says_so(config):
+    config = no_fallbacks(config)
     reg = fake_registry(config, {VISION: [RateLimited("429")] * 3})
     r = _post(
         no_db_app(config, reg), {"app_id": APP, "text": "What is this?", "image": _jpeg_with_gps()}

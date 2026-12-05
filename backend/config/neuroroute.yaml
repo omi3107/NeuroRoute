@@ -23,8 +23,6 @@ models:
     family: gpt-oss
     price_in_per_1m: 0.17    # Groq on-demand
     price_out_per_1m: 0.36
-    backups:                 # same model elsewhere when Groq times out / 429s (T-05.04)
-      - {provider: openrouter, id: "openai/gpt-oss-20b:free"}
   - id: openai/gpt-oss-120b
     provider: groq
     tier: large
@@ -32,8 +30,6 @@ models:
     family: gpt-oss
     price_in_per_1m: 0.33    # Groq on-demand
     price_out_per_1m: 0.71
-    backups:                 # same model elsewhere when Groq times out / 429s (T-05.04)
-      - {provider: openrouter, id: "openai/gpt-oss-120b:free"}
   - id: gemini-3.6-flash
     provider: gemini
     tier: large
@@ -42,6 +38,42 @@ models:
     price_in_per_1m: 0.75    # Gemini API Standard, intro price to 31 Dec 2026
     price_out_per_1m: 3.75
     thinking_level: low      # default is medium; caps thinking for speed (D47)
+
+  # Free OpenRouter models (T-05.04, D55): only tried from a `fallbacks` chain when
+  # the main model fails (timeout / 429 / error). Never a tier, second opinion or
+  # grader. Free tier = tight rate limits; price 0 (not billed).
+  - id: google/gemma-4-26b-a4b-it:free
+    provider: openrouter
+    tier: small
+    skill: general
+    family: gemma
+    price_in_per_1m: 0
+    price_out_per_1m: 0
+    fallback_only: true
+  - id: google/gemma-4-31b-it:free
+    provider: openrouter
+    tier: medium
+    skill: general           # also takes images (vision fallback)
+    family: gemma
+    price_in_per_1m: 0
+    price_out_per_1m: 0
+    fallback_only: true
+  - id: nvidia/nemotron-3-ultra-550b-a55b:free
+    provider: openrouter
+    tier: large
+    skill: general
+    family: nemotron
+    price_in_per_1m: 0
+    price_out_per_1m: 0
+    fallback_only: true
+  - id: nvidia/nemotron-3.5-super-vl:free
+    provider: openrouter
+    tier: large
+    skill: vision
+    family: nemotron
+    price_in_per_1m: 0
+    price_out_per_1m: 0
+    fallback_only: true
 
 speech_to_text:          # audio -> text (T-04.04)
   model: whisper-large-v3-turbo
@@ -61,15 +93,16 @@ tiers:
   medium: openai/gpt-oss-20b
   large: openai/gpt-oss-120b
 
-# Seconds a provider that said 429 is skipped (model `backups` chain, T-05.04).
+# Seconds a model/provider that said 429 is skipped in a fallback chain (T-05.04).
 provider_cooldown_s: 30
 
-# Backup models per role, tried in order (used by vision today).
+# Backup models per role, tried in order when the role's model fails (T-05.04):
+# generate uses the tier's list; vision tries vision models, then this list.
 fallbacks:
-  small: [openai/gpt-oss-20b]
-  medium: [gemini-3.5-flash-lite]
-  large: [gemini-3.6-flash]
-  vision: [gemini-3.6-flash]
+  small: [google/gemma-4-26b-a4b-it:free]
+  medium: [google/gemma-4-31b-it:free]
+  large: [nvidia/nemotron-3-ultra-550b-a55b:free]
+  vision: [gemini-3.6-flash, google/gemma-4-31b-it:free, nvidia/nemotron-3.5-super-vl:free]
 
 # Confidence pass mark per risk level (hand-set; tuned from data later, D14).
 thresholds:

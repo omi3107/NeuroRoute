@@ -150,6 +150,7 @@ async def generate_handler(node: PlanNode, ctx: NodeContext) -> NodeOutput:
         ctx.registry,
         ctx.config.tiers[node.tier or "small"],
         [Message("system", system), Message("user", ctx.request.text)],
+        role=node.tier or "small",  # free fallback models if the tier's model fails
     )
     if not call.text.strip():
         # e.g. a safety-blocked reply. Not an answer: the check is skipped and the
@@ -638,7 +639,7 @@ async def _ocr(doc: CleanDocument, ctx: NodeContext) -> tuple[dict, list[ModelCa
 def vision_chain(config: AppConfig, registry: ProviderRegistry) -> list[str]:
     """Vision models to try, in order: vision-skill models in config order, then
     `fallbacks.vision`. Only ids the registry has a client for."""
-    ids = [m.id for m in config.models if m.skill == "vision"]
+    ids = [m.id for m in config.models if m.skill == "vision" and not m.fallback_only]
     ids += config.fallbacks.get("vision", [])
     out: list[str] = []
     for mid in ids:

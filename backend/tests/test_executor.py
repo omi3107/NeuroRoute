@@ -16,6 +16,7 @@ from neuroroute.pipeline.types import (
 from neuroroute.providers.base import RateLimited
 from neuroroute.providers.fakes import FakeReply
 from neuroroute.providers.registry import fake_registry
+from tests.conftest import no_fallbacks
 
 REQ = NormalizedRequest(app_id="support_bot", text="What is 2+2?", length=12)
 BUDGET = PlanBudget(max_cost_usd=0.01, max_ms=5000, max_steps=4)
@@ -64,6 +65,7 @@ async def test_runs_two_node_plan_in_order(config):
 
 
 async def test_provider_error_becomes_step_error(config):
+    config = no_fallbacks(config)
     small = config.tiers["small"]
     reg = fake_registry(config, {small: [RateLimited("429")]})
 

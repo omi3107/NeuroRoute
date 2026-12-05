@@ -111,7 +111,7 @@ async def test_429_cools_provider_down_then_it_is_skipped():
     clock.t += 10  # still cooling (30 s)
     r = await chain.generate(HI)
     assert r.provider == "openrouter" and len(groq.calls) == 1  # groq not hammered
-    assert r.fallbacks == ({"provider": "groq", "reason": "cooling_down"},)
+    assert r.fallbacks == ({"model_id": "m", "provider": "groq", "reason": "cooling_down"},)
 
 
 async def test_after_cooldown_provider_is_tried_again():
@@ -190,7 +190,54 @@ def test_negative_cooldown_rejected(tmp_path):
         load_config(_cfg_file(tmp_path, lambda d: d.update(provider_cooldown_s=-1)))
 
 
-async def test_real_groq_429_then_openrouter_answers(config):
+def test_tier_cannot_be_a_fallback_only_model(tmp_path):
+    def mutate(d):
+        d["models"][0]["fallback_only"] = True  # gemini-3.5-flash-lite = small tier
+
+    with pytest.raises(ConfigError, match="tiers.small"):
+        load_config(_cfg_file(tmp_path, mutate))
+
+
+def test_fallback_entries_must_be_known_models(tmp_path):
+    with pytest.raises(ConfigError, match="fallbacks.small"):
+        load_config(_cfg_file(tmp_path, lambda d: d["fallbacks"].update(small=["nope"])))
+
+
+def test_free_models_are_never_second_opinion_or_grader(config):
+    from neuroroute.pipeline.models import other_family
+
+    free = {m.id for m in config.models if m.fallback_only}
+    assert free  # the free OpenRouter models are configured
+    for m in config.models:
+        if m.fallback_only:
+            continue
+        for prefer in ("cheapest", "strongest"):
+            assert other_family(config, m.id, prefer).id not in free
+    assert all(not config.model(mid).fallback_only for mid in config.tiers.values())
+
+
+def test_every_role_has_a_free_fallback(config):
+    for role in ("small", "medium", "large", "vision"):
+        chain = config.fallbacks[role]
+        assert any(config.model(m).price_out_per_1m == 0 for m in chain), role
+
+
+async def test_same_model_backup_reports_config_model(config):
+    a = FakeModelClient("x", [RateLimited("429")], None, provider="groq")
+    b = FakeModelClient("x:elsewhere", ["ok"], None, provider="openrouter")
+    r = await FallbackClient([a, b], report_as="x").generate(HI)
+    assert (r.model_id, r.provider) == ("x", "openrouter")
+    assert r.fallbacks[0]["model_id"] == "x"
+
+
+async def test_registry_chain_is_cached_so_cooldown_is_shared(config):
+    reg = fake_registry(config)
+    large = config.tiers["large"]
+    assert reg.chain(large, "large") is reg.chain(large, "large")
+    assert reg.chain(large, "no_such_role") is reg.model(large)  # no fallbacks: plain client
+
+
+async def test_real_groq_429_then_free_openrouter_model_answers(config):
     sent = []
 
     def handler(req):
@@ -202,17 +249,12 @@ async def test_real_groq_429_then_openrouter_answers(config):
 
     secrets = Secrets(_env_file=None, groq_api_key="q", openrouter_api_key="or-key")
     reg = build_registry(config, secrets, transport=httpx.MockTransport(handler))
-    r = await reg.for_tier("medium").generate(HI)
+    r = await reg.chain(config.tiers["large"], "large").generate(HI)
     assert (r.text, r.provider) == ("hi from OR", "openrouter")
     or_req = sent[-1]
     assert str(or_req.url) == "https://openrouter.ai/api/v1/chat/completions"
     assert or_req.headers["Authorization"] == "Bearer or-key"
-    assert json.loads(or_req.content)["model"] == "openai/gpt-oss-20b:free"
-
-
-def test_models_without_backups_are_plain_clients(config):
-    reg = build_registry(config, Secrets(_env_file=None))
-    assert not isinstance(reg.for_tier("small"), FallbackClient)  # Gemini: no backup
+    assert json.loads(or_req.content)["model"] == "nvidia/nemotron-3-ultra-550b-a55b:free"
 
 
 # --- API: trace + controller ---------------------------------------------------------------
@@ -229,52 +271,54 @@ TEXT = (
     "Compare the trade-offs between a monolith and microservices for a small team, "
     "and explain step by step which one you would choose and why."
 )
+FREE_LARGE = "nvidia/nemotron-3-ultra-550b-a55b:free"
 
 
-def test_text_routes_to_a_groq_model_with_a_backup(config):
+def test_text_routes_to_large_tier(config):
     from neuroroute.pipeline.estimator import rules_profile
     from neuroroute.pipeline.normalizer import Normalizer
     from neuroroute.pipeline.types import InferRequest
 
     req = Normalizer(config).normalize(InferRequest(app_id="support_bot", text=TEXT))
     assert rules_profile(req, config).complexity_score >= config.complexity_cutoffs.large
-    assert config.model(config.tiers["large"]).backups
 
 
-def test_api_groq_429_openrouter_answers_trace_shows_fallback(config):
+def test_api_groq_429_free_model_answers_trace_shows_fallback(config):
     large = config.tiers["large"]
     reg = fake_registry(
         config,
-        {large: [RateLimited("429")], f"openrouter:{large}:free": ["Monolith first."]},
+        {large: [RateLimited("429")], FREE_LARGE: ["Monolith first."]},
         default="Monolith first.",
-        backups=True,
     )
     r = _post(config, reg, TEXT)
     assert r.status_code == 200
     gen = next(s for s in r.json()["trace"]["steps"] if s["type"] == "generate")
-    assert gen["provider"] == "openrouter" and gen["model_id"] == large and gen["error"] is None
-    assert gen["fallbacks"] == [
-        {"model_id": large, "provider": "groq", "reason": "rate_limited", "detail": "429"}
-    ]
-    assert gen["cost_usd_est"] >= 0  # priced as the config model
+    assert gen["model_id"] == FREE_LARGE and gen["error"] is None
+    assert gen["cost_usd_est"] == 0  # free model, priced as itself
+    (fb,) = gen["fallbacks"]
+    assert (fb["model_id"], fb["reason"], fb["detail"]) == (large, "rate_limited", "429")
 
 
-def test_api_all_providers_fail_node_error_and_controller_escalates(config):
+def test_api_free_model_answer_graded_by_a_paid_other_family_model(config):
     large = config.tiers["large"]
-    # plan 0: Groq 429 + OpenRouter down -> generate node error;
-    # the controller re-plans and the next try answers
+    reg = fake_registry(config, {large: [RateLimited("429")]}, default="Monolith first.")
+    body = _post(config, reg, TEXT).json()
+    check = next(s for s in body["trace"]["steps"] if s["type"] == "check")
+    assert not config.model(check["model_id"]).fallback_only
+
+
+def test_api_all_models_fail_node_error_and_controller_replans(config):
+    large = config.tiers["large"]
     reg = fake_registry(
         config,
-        {large: [RateLimited("429")], f"openrouter:{large}:free": [ProviderError("down")]},
+        {large: [RateLimited("429")], FREE_LARGE: [ProviderError("down")]},
         default="Monolith first.",
-        backups=True,
     )
     r = _post(config, reg, TEXT)
     body = r.json()
     assert r.status_code == 200 and body["answer"] == "Monolith first."
-    plans = body["trace"]["plans"]
     first_gen = next(
         s for s in body["trace"]["steps"] if s["type"] == "generate" and s["plan_index"] == 0
     )
     assert "all providers failed" in first_gen["error"]
-    assert len(plans) >= 2  # controller re-planned instead of failing the request
+    assert len(body["trace"]["plans"]) >= 2  # controller re-planned instead of failing

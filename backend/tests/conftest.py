@@ -55,6 +55,11 @@ def db_url() -> str:
     asyncio.run(admin(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)'))
 
 
+def no_fallbacks(config: AppConfig) -> AppConfig:
+    """Config without fallback models: for tests about what happens when a model fails."""
+    return config.model_copy(update={"fallbacks": {}})
+
+
 def no_db_app(config: AppConfig, registry: ProviderRegistry, secrets: Secrets | None = None):
     """App with no database at all. Blank Secrets, so .env (and Neon) are never read.
     Faster than a "DB down" address, which costs ~2 s per connect try on Windows."""

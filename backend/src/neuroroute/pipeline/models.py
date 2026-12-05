@@ -35,20 +35,25 @@ async def ask(
     max_tokens: int = 1024,
     temperature: float = 0.2,
     images: list[Image] | None = None,
+    role: str | None = None,
 ) -> ModelCall:
-    """One model call. Raises ProviderError subclasses on failure."""
-    r = await registry.model(model_id).generate(
+    """One model call. Raises ProviderError subclasses on failure. With `role`
+    (e.g. the tier), `fallbacks.<role>` models are tried if `model_id` fails
+    (T-05.04); the call is then named and priced as the model that answered."""
+    client = registry.chain(model_id, role) if role else registry.model(model_id)
+    r = await client.generate(
         messages, images=images, max_tokens=max_tokens, temperature=temperature
     )
+    known = {m.id for m in config.models}
+    answered = r.model_id if r.model_id in known else model_id
     avg = sum(r.logprobs) / len(r.logprobs) if r.logprobs else None
     return ModelCall(
         text=r.text,
         tokens_in=r.tokens_in,
         tokens_out=r.tokens_out,
-        # priced + named by the config model, even if a backup provider answered
-        cost_usd_est=shadow_cost(config, model_id, r.tokens_in, r.tokens_out).usd,
+        cost_usd_est=shadow_cost(config, answered, r.tokens_in, r.tokens_out).usd,
         provider=r.provider,
-        model_id=model_id,
+        model_id=answered,
         logprob_avg=avg,
         fallbacks=r.fallbacks,
     )
@@ -60,7 +65,11 @@ def other_family(
     """A general model from a different family than `model_id`.
     'cheapest' for second opinions, 'strongest' for grading (verify)."""
     family = config.model(model_id).family
-    options = [m for m in config.models if m.family != family and m.skill == "general"]
+    options = [
+        m
+        for m in config.models
+        if m.family != family and m.skill == "general" and not m.fallback_only
+    ]
     if not options:
         raise ValueError(f"no general model outside family '{family}' in config")
     if prefer == "cheapest":

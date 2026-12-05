@@ -1,9 +1,13 @@
-"""Provider fallback chain (T-05.04, SPEC-05): one model, several providers.
+"""Fallback chain (T-05.04, SPEC-05): several clients that look like one.
 
-`FallbackClient` looks like one `ModelClient`. It tries its providers in order
-(e.g. Groq -> OpenRouter for the same gpt-oss model) and moves on after a
-`Timeout`, `RateLimited` (429) or any other `ProviderError`. Every skipped
-provider is recorded in `GenerateResult.fallbacks` so the trace shows it.
+`FallbackClient` looks like one `ModelClient`. It tries its clients in order
+and moves on after a
+`Timeout`, `RateLimited` (429) or any other `ProviderError`. Two uses (registry):
+- same model on another provider (`ModelSpec.backups`): `report_as` = the config
+  model id, so the trace and price stay that model's;
+- a role chain: the tier's model, then `fallbacks.<role>` models (e.g. free
+  OpenRouter models); the answering model's own id is reported.
+Every skipped client is recorded in `GenerateResult.fallbacks` so the trace shows it.
 
 Cool-down: a provider that said 429 is skipped for `cooldown_s` (in-process,
 best effort: each server worker keeps its own map; correctness never depends on
@@ -43,6 +47,7 @@ class FallbackClient:
         *,
         cooldown_s: float = 30.0,
         clock: Clock = time.monotonic,
+        report_as: str | None = None,
     ):
         if not clients:
             raise ValueError("FallbackClient needs at least one client")
@@ -51,12 +56,16 @@ class FallbackClient:
         self._clock = clock
         self._cool_until: dict[int, float] = {}  # client index -> clock time
         first = self._clients[0]
+        self._report_as = report_as
         self.provider = first.provider
-        self.model_id = first.model_id
+        self.model_id = report_as or first.model_id
 
     @property
     def clients(self) -> list[ModelClient]:
         return list(self._clients)
+
+    def _id(self, client: ModelClient) -> str:
+        return self._report_as or client.model_id
 
     def _cooling(self, i: int) -> bool:
         return self._cool_until.get(i, 0.0) > self._clock()
@@ -89,20 +98,33 @@ class FallbackClient:
                 if isinstance(e, RateLimited):
                     self._cool_until[i] = self._clock() + self._cooldown_s
                 failed.append(
-                    {"provider": client.provider, "reason": _reason(e), "detail": str(e)[:200]}
+                    {
+                        "model_id": self._id(client),
+                        "provider": client.provider,
+                        "reason": _reason(e),
+                        "detail": str(e)[:200],
+                    }
                 )
                 continue
             self._cool_until.pop(i, None)
             passed_over = [
-                {"provider": self._clients[c].provider, "reason": "cooling_down"}
+                {
+                    "model_id": self._id(self._clients[c]),
+                    "provider": self._clients[c].provider,
+                    "reason": "cooling_down",
+                }
                 for c in cooling
                 if c != i and not any(f["provider"] == self._clients[c].provider for f in failed)
             ]
-            return replace(r, fallbacks=tuple(passed_over + failed))
+            # inner chains (backups) report their own skips first
+            done = (*r.fallbacks, *passed_over, *failed)
+            if self._report_as:
+                return replace(r, model_id=self._report_as, fallbacks=done)
+            return replace(r, fallbacks=done)
         assert last is not None
         if len(self._clients) == 1:
             raise last  # no chain: the error stays exactly what the provider said
-        tried = ", ".join(f"{f['provider']}: {f['reason']}" for f in failed)
+        tried = ", ".join(f"{f['model_id']} @ {f['provider']}: {f['reason']}" for f in failed)
         raise type(last)(
             f"all providers failed for {self.model_id} ({tried}); last: {last}"[:500],
             provider=last.provider,

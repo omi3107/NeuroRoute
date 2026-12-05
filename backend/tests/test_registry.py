@@ -45,11 +45,13 @@ async def test_fake_records_calls_and_raises_scripted_failures(config):
 def test_real_registry_builds_right_client_per_tier(config):
     reg = build_registry(config, Secrets(_env_file=None, gemini_api_key="g", groq_api_key="q"))
     assert isinstance(reg.for_tier("small"), GeminiClient)
-    medium = reg.for_tier("medium")  # Groq, then the same model on OpenRouter (T-05.04)
-    assert isinstance(medium, FallbackClient)
-    groq, openrouter = medium.clients
-    assert type(groq) is GroqClient and isinstance(openrouter, OpenRouterClient)
-    assert openrouter.model_id == "openai/gpt-oss-20b:free"
+    assert type(reg.for_tier("medium")) is GroqClient
+    # role chain: the tier's model, then the free OpenRouter fallback (T-05.04)
+    chain = reg.chain(config.tiers["large"], "large")
+    assert isinstance(chain, FallbackClient)
+    main, free = chain.clients
+    assert type(main) is GroqClient and isinstance(free, OpenRouterClient)
+    assert free.model_id == "nvidia/nemotron-3-ultra-550b-a55b:free"
     assert reg.for_tier("large").model_id == "openai/gpt-oss-120b"
 
 
@@ -110,8 +112,7 @@ async def test_429_maps_to_rate_limited_without_retry(config):
 
     with pytest.raises(RateLimited):
         await _registry(config, handler).for_tier("medium").generate(HI)
-    # no retry: one call to Groq, then one to the OpenRouter backup (T-05.04)
-    assert [c.url.host for c in calls] == ["api.groq.com", "openrouter.ai"]
+    assert len(calls) == 1  # no retry
 
 
 async def test_timeout_maps_to_timeout_after_one_retry(config):

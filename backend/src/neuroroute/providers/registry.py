@@ -59,6 +59,7 @@ class ProviderRegistry:
     ):
         self._config = config
         self._models = dict(models)
+        self._chains: dict[tuple[str, ...], ModelClient] = {}
         self.embedder = embedder
         self.reranker = reranker  # main: Cohere Rerank (D40)
         self.local_reranker = local_reranker  # fallback: local ONNX MiniLM
@@ -73,22 +74,38 @@ class ProviderRegistry:
         except KeyError:
             raise KeyError(f"no client for model '{model_id}'") from None
 
+    def chain(self, model_id: str, role: str) -> ModelClient:
+        """`model_id`, then the `fallbacks.<role>` models, as one client (T-05.04).
+        Cached per chain, so the 429 cool-down is shared across requests."""
+        ids = [model_id] + [
+            m for m in self._config.fallbacks.get(role, []) if m != model_id and m in self._models
+        ]
+        if len(ids) == 1:
+            return self.model(model_id)
+        key = tuple(ids)
+        if key not in self._chains:
+            self._chains[key] = FallbackClient(
+                [self._models[i] for i in ids], cooldown_s=self._config.provider_cooldown_s
+            )
+        return self._chains[key]
+
     def for_tier(self, tier: Tier) -> ModelClient:
         return self.model(self._config.tiers[tier])
 
     def for_skill(self, skill: str) -> ModelClient:
-        """First configured model with this skill (e.g. 'vision')."""
+        """First configured model with this skill (e.g. 'vision'); never a
+        fallback-only model."""
         for m in self._config.models:
-            if m.skill == skill and m.id in self._models:
+            if m.skill == skill and not m.fallback_only and m.id in self._models:
                 return self._models[m.id]
         raise KeyError(f"no client with skill '{skill}'")
 
 
-def with_backups(config: AppConfig, chain: list[ModelClient]) -> ModelClient:
+def with_backups(config: AppConfig, model_id: str, chain: list[ModelClient]) -> ModelClient:
     """One client, or a FallbackClient over the model's provider chain (T-05.04)."""
     if len(chain) == 1:
         return chain[0]
-    return FallbackClient(chain, cooldown_s=config.provider_cooldown_s)
+    return FallbackClient(chain, cooldown_s=config.provider_cooldown_s, report_as=model_id)
 
 
 def _key(secret) -> str | None:
@@ -119,7 +136,7 @@ def build_registry(
     clients: dict[str, ModelClient] = {}
     for m in config.models:
         chain = [makers[m.provider](m.id)] + [makers[b.provider](b.id) for b in m.backups]
-        clients[m.id] = with_backups(config, chain)
+        clients[m.id] = with_backups(config, m.id, chain)
     web_search = TavilyClient(
         _key(secrets.tavily_api_key), timeout=config.tools.web_search_timeout_s, transport=transport
     )
@@ -173,6 +190,7 @@ def fake_registry(
     clients = {
         m.id: with_backups(
             config,
+            m.id,
             [
                 FakeModelClient(
                     m.id, scripts.get(m.id), default, provider=m.provider if backups else "fake"

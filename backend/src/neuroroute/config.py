@@ -62,6 +62,8 @@ class ModelSpec(_Strict):
     # None = provider default. Gemini 3 Flash can't switch thinking fully off.
     thinking_level: Literal["minimal", "low", "medium", "high"] | None = None
     backups: list[Backup] = []  # fallback providers, in order (T-05.04)
+    # Only used from a `fallbacks` chain: never a tier, second opinion or grader.
+    fallback_only: bool = False
 
     @model_validator(mode="after")
     def _backups_differ(self):
@@ -219,6 +221,8 @@ class AppConfig(_Strict):
         for tier, model_id in self.tiers.items():
             if model_id not in ids:
                 raise ValueError(f"tiers.{tier}: unknown model '{model_id}'")
+            if self.model(model_id).fallback_only:
+                raise ValueError(f"tiers.{tier}: '{model_id}' is fallback_only")
         for role, chain in self.fallbacks.items():
             for model_id in chain:
                 if model_id not in ids:
