@@ -96,7 +96,7 @@ def test_audio_mb(config):
 @needs_ffmpeg
 def test_audio_seconds(config):
     r = _call(config, {"audio": _b64(make_wav(2.0))}, audio_seconds=1)
-    _assert_413(r, "audio too long", "max 1 s")
+    _assert_413(r, "audio too long (max 1 seconds)")
 
 
 @pytest.mark.parametrize("field", ["text_chars", "image_mb", "audio_seconds", "document_mb"])

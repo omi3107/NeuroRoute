@@ -61,7 +61,7 @@ def test_audio_is_converted_to_16k_mono_wav(config):
 def test_too_long_audio_is_413(config):
     with pytest.raises(InputError) as e:
         clean_audio(_b64(make_wav(3.0)), limits=_limits(config, audio_seconds=2))
-    assert e.value.status_code == 413 and "max 2 s" in str(e.value)
+    assert e.value.status_code == 413 and "audio too long (max 2 seconds)" in str(e.value)
 
 
 @needs_ffmpeg
