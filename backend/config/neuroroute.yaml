@@ -9,17 +9,19 @@
 # Model ids are pinned (not *-latest aliases) so benchmarks stay reproducible.
 
 models:
-  # Small tier (user decision 5 Dec, D60): Gemma 4 26B A4B, free endpoint on
-  # OpenRouter (served by Google AI Studio). Shadow price = Google's paid endpoint
-  # for the same model on OpenRouter (checked 5 Dec 2026, /models/.../endpoints),
-  # so cost numbers stay honest. Cheaper than the large tier, unlike flash-lite.
-  - id: google/gemma-4-26b-a4b-it:free
-    provider: openrouter
+  # Small tier (user decision 5 Dec, D60): Gemma 4 26B A4B on the Gemini API
+  # (same key, free tier). Shadow price = Google's paid endpoint for this model on
+  # OpenRouter (checked 5 Dec 2026), never 0, so savings stay honest. Cheaper than
+  # the large tier, unlike flash-lite. Always thinks first (thinking level not
+  # supported), so it is not a checker and helpers use flash-lite (helper_model).
+  - id: gemma-4-26b-a4b-it
+    provider: gemini
     tier: small
     skill: general
     family: gemma
-    price_in_per_1m: 0.15    # Google endpoint on OpenRouter (paid)
+    price_in_per_1m: 0.15
     price_out_per_1m: 0.60
+    checker: false
   - id: gemini-3.5-flash-lite
     provider: gemini
     tier: small
@@ -90,9 +92,12 @@ embedding:
   dim: 768
   price_in_per_1m: 0.20   # Gemini API Standard paid tier
 
+# Short helper calls (judge, checks, extraction, notes): fast, no long thinking (D60).
+helper_model: gemini-3.5-flash-lite
+
 # Which model answers for each tier (D11).
 tiers:
-  small: google/gemma-4-26b-a4b-it:free
+  small: gemma-4-26b-a4b-it
   medium: openai/gpt-oss-20b
   large: openai/gpt-oss-120b
 
@@ -102,7 +107,6 @@ provider_cooldown_s: 30
 # Backup models per role, tried in order when the role's model fails (T-05.04):
 # generate uses the tier's list; vision tries vision models, then this list.
 fallbacks:
-  # free Gemma 429s often (D55 smoke test): paid flash-lite backs it up first
   small: [gemini-3.5-flash-lite, nvidia/nemotron-3-ultra-550b-a55b:free]
   medium: [nvidia/nemotron-3-ultra-550b-a55b:free, google/gemma-4-31b-it:free]
   large: [nvidia/nemotron-3-ultra-550b-a55b:free]

@@ -184,8 +184,8 @@ def test_api_trace_shows_judge_step_and_totals_include_it(config):
                 FakeReply(
                     _reply(complexity_score=0.5, confidence=0.97), tokens_in=100, tokens_out=30
                 ),
-                "Lyon",
             ],
+            "gemini-3.5-flash-lite": ["Lyon"],  # second opinion (other family, D60)
             medium: ["Lyon"],
         },
     )

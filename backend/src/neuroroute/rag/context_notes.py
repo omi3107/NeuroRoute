@@ -37,7 +37,7 @@ class ContextNoter:
     def __init__(self, config: AppConfig, registry: ProviderRegistry, cache_path: Path):
         self._config = config
         self._registry = registry
-        self.model_id = config.tiers["small"]  # Flash-Lite (cheap, ingestion only)
+        self.model_id = config.helper  # helper model (cheap, ingestion only)
         cache_path.parent.mkdir(parents=True, exist_ok=True)
         self._db = sqlite3.connect(cache_path)
         self._db.execute("CREATE TABLE IF NOT EXISTS notes (key TEXT PRIMARY KEY, note TEXT)")

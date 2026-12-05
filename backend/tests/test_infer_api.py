@@ -22,6 +22,9 @@ async def _fetch_one(url, sql, *args):
         await conn.close()
 
 
+LITE = "gemini-3.5-flash-lite"  # second opinion for gpt-oss answers (Gemma is not a checker, D60)
+
+
 def _post(app, body):
     with TestClient(app) as client:
         return client.post("/v1/infer", json=body)
@@ -169,8 +172,10 @@ def test_over_long_text_is_413(config, registry):
 
 def test_easy_and_hard_prompts_hit_different_tiers(config, registry):
     small, large = config.tiers["small"], config.tiers["large"]
-    # 2nd "large answer" for small = the second opinion on the hard prompt (agrees).
-    reg = fake_registry(config, {small: ["small answer", "large answer"], large: ["large answer"]})
+    # LITE = the second opinion on the hard (gpt-oss) answer, agrees (D60).
+    reg = fake_registry(
+        config, {small: ["small answer"], LITE: ["large answer"], large: ["large answer"]}
+    )
     app = no_db_app(config, reg)
     hard_text = (
         "Design a scalable architecture for a chat app and evaluate the trade-offs "
@@ -193,8 +198,8 @@ MEDIUM_TEXT = "Compare cats and dogs as pets, pros and cons"
 
 
 def test_agreeing_models_give_high_reliability_score(config):
-    medium, small = config.tiers["medium"], config.tiers["small"]
-    reg = fake_registry(config, {medium: ["Dogs"], small: ["dogs."]})
+    medium = config.tiers["medium"]
+    reg = fake_registry(config, {medium: ["Dogs"], LITE: ["dogs."]})
     r = _post(
         no_db_app(config, reg),
         {"app_id": "ar_assistant", "text": MEDIUM_TEXT},
@@ -206,15 +211,15 @@ def test_agreeing_models_give_high_reliability_score(config):
     assert "not a probability" in body["confidence_note"]
     check = body["trace"]["steps"][-1]
     assert check["output"]["kind"] == "reliability_score"
-    assert check["model_id"] == small  # second opinion from the other family
+    assert check["model_id"] == LITE  # second opinion from the other family
     assert check["cost_usd_est"] > 0  # the extra call is priced in the trace
 
 
 def test_disagreement_escalates_to_bigger_tier_then_stops(config):
     medium, small, large = (config.tiers[t] for t in ("medium", "small", "large"))
-    # plan 0: medium "Dogs" vs small 2nd opinion "Cats" -> disagree
-    # plan 1: large "Cats" vs small 2nd opinion "Cats" -> agree -> stop
-    reg = fake_registry(config, {medium: ["Dogs"], small: ["Cats", "Cats"], large: ["Cats"]})
+    # plan 0: medium "Dogs" vs flash-lite 2nd opinion "Cats" -> disagree
+    # plan 1: large "Cats" vs flash-lite 2nd opinion "Cats" -> agree -> stop
+    reg = fake_registry(config, {medium: ["Dogs"], LITE: ["Cats", "Cats"], large: ["Cats"]})
     r = _post(
         no_db_app(config, reg),
         {"app_id": "ar_assistant", "text": MEDIUM_TEXT},
@@ -252,8 +257,7 @@ def test_budget_exhausted_returns_best_answer_low_confidence(config):
 
 def test_loop_always_terminates_at_step_limit(config):
     # The second opinion never agrees, and the budget is huge: only the limits stop it.
-    small = config.tiers["small"]
-    reg = fake_registry(config, {small: ["Cats"] * 20}, default="Dogs")
+    reg = fake_registry(config, {LITE: ["Cats"] * 20}, default="Dogs")
     budget = {"max_cost_usd": 10, "max_ms": 600000}
     body = {"app_id": "ar_assistant", "text": MEDIUM_TEXT, "budget": budget}
     out = _post(no_db_app(config, reg), body).json()

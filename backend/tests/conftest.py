@@ -20,9 +20,16 @@ DOWN_DB_URL = "postgresql://nobody:nothing@127.0.0.1:1/none"
 def config() -> AppConfig:
     """The real config, with the semantic cache off: tests share one DB, so a
     repeat question would be answered from another test's cache entry.
-    Cache tests turn it back on (tests/test_semantic_cache.py)."""
+    Cache tests turn it back on (tests/test_semantic_cache.py).
+    Helper calls go to the small tier here (helper_model=None), as the fakes
+    were scripted before D60; tests/test_helper_model.py checks the real split."""
     cfg = load_config()
-    return cfg.model_copy(update={"cache": cfg.cache.model_copy(update={"enabled": False})})
+    return cfg.model_copy(
+        update={
+            "cache": cfg.cache.model_copy(update={"enabled": False}),
+            "helper_model": None,
+        }
+    )
 
 
 @pytest.fixture

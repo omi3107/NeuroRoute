@@ -46,7 +46,7 @@ async def test_fake_records_calls_and_raises_scripted_failures(config):
 
 def test_real_registry_builds_right_client_per_tier(config):
     reg = build_registry(config, Secrets(_env_file=None, gemini_api_key="g", groq_api_key="q"))
-    assert type(reg.for_tier("small")) is OpenRouterClient  # free Gemma (D60)
+    assert isinstance(reg.for_tier("small"), GeminiClient)  # Gemma on the Gemini API (D60)
     assert isinstance(reg.model("gemini-3.5-flash-lite"), GeminiClient)
     assert type(reg.for_tier("medium")) is GroqClient
     # role chain: the tier's model, then the free OpenRouter fallback (T-05.04)

@@ -66,7 +66,8 @@ def test_events_in_order_and_end_with_final(config):
 
 def test_escalation_events_and_final_payload(config):
     medium, small, large = (config.tiers[t] for t in ("medium", "small", "large"))
-    scripts = {medium: ["Dogs"], small: ["Cats", "Cats"], large: ["Cats"]}
+    lite = "gemini-3.5-flash-lite"  # second opinion for gpt-oss answers (D60)
+    scripts = {medium: ["Dogs"], lite: ["Cats", "Cats"], large: ["Cats"]}
     _, _, events = _events(_app(config, scripts), {"app_id": "ar_assistant", "text": MEDIUM_TEXT})
 
     names = [e for e, _ in events]
@@ -87,7 +88,8 @@ def test_escalation_events_and_final_payload(config):
 
 def test_final_equals_non_stream_response(config):
     medium, small, large = (config.tiers[t] for t in ("medium", "small", "large"))
-    scripts = {medium: ["Dogs"], small: ["Cats", "Cats"], large: ["Cats"]}
+    lite = "gemini-3.5-flash-lite"  # second opinion for gpt-oss answers (D60)
+    scripts = {medium: ["Dogs"], lite: ["Cats", "Cats"], large: ["Cats"]}
     body = {"app_id": "ar_assistant", "text": MEDIUM_TEXT}
     _, _, events = _events(_app(config, scripts), body)
     with TestClient(_app(config, scripts)) as client:

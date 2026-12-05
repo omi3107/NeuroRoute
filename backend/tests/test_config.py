@@ -18,7 +18,7 @@ def _good() -> dict:
 
 def test_default_config_loads_into_typed_objects():
     cfg = load_config()
-    assert cfg.tiers["small"] == "google/gemma-4-26b-a4b-it:free"
+    assert cfg.tiers["small"] == "gemma-4-26b-a4b-it"
     assert cfg.model(cfg.tiers["large"]).provider == "groq"
     assert cfg.thresholds.high > cfg.thresholds.low
     assert set(cfg.apps) == {"ar_assistant", "venturexr_tutor", "support_bot"}
@@ -32,6 +32,41 @@ def test_small_tier_is_cheaper_than_large():
     assert small.price_in_per_1m <= large.price_in_per_1m
     assert small.price_out_per_1m <= large.price_out_per_1m
     assert small.price_out_per_1m > 0  # shadow price set, not the free-tier 0
+
+
+def test_helpers_and_checkers_avoid_the_thinking_small_model():
+    """D60: Gemma always thinks first, so short helper/grader calls use flash-lite."""
+    from neuroroute.pipeline.models import other_family
+
+    cfg = load_config()
+    assert cfg.helper == "gemini-3.5-flash-lite" != cfg.tiers["small"]
+    for m in cfg.models:
+        if m.skill == "general" and not m.fallback_only:
+            for prefer in ("cheapest", "strongest"):
+                picked = other_family(cfg, m.id, prefer=prefer)
+                assert picked.checker and picked.family != m.family
+
+
+def test_helper_defaults_to_small_tier(tmp_path):
+    data = _good()
+    data.pop("helper_model")
+    p = tmp_path / "c.yaml"
+    p.write_text(yaml.safe_dump(data), encoding="utf-8")
+    cfg = load_config(p)
+    assert cfg.helper == cfg.tiers["small"]
+
+
+@pytest.mark.parametrize(
+    "value,match",
+    [("nope/model", "unknown model"), ("nvidia/nemotron-3-ultra-550b-a55b:free", "fallback_only")],
+)
+def test_bad_helper_model_rejected(tmp_path, value, match):
+    data = _good()
+    data["helper_model"] = value
+    p = tmp_path / "c.yaml"
+    p.write_text(yaml.safe_dump(data), encoding="utf-8")
+    with pytest.raises(ConfigError, match=match):
+        load_config(p)
 
 
 def test_adding_a_model_is_only_a_yaml_edit(tmp_path):

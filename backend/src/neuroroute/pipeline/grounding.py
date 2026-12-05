@@ -101,7 +101,7 @@ class GroundingChecker:
         call = await ask(
             self._config,
             self._registry,
-            self._config.tiers["small"],
+            self._config.helper,
             [
                 Message("system", GROUNDING_PROMPT),
                 Message("user", f"Sources:\n{blocks}\n\nSentences:\n{sentences}"),
@@ -151,7 +151,7 @@ async def rewrite_queries(
     call = await ask(
         config,
         registry,
-        config.tiers["small"],
+        config.helper,
         [Message("system", REWRITE_PROMPT), Message("user", f"Question: {question}{hint}")],
         max_tokens=200,
         temperature=0.0,

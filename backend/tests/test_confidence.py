@@ -99,6 +99,9 @@ def test_second_opinion_is_other_family(config):
 # --- checker with fake models ----------------------------------------------------
 
 
+LITE = "gemini-3.5-flash-lite"  # cheapest checker outside gpt-oss (Gemma is not a checker, D60)
+
+
 def _gen_step(model_id, logprob_avg=None):
     return StepResult(
         node_id="generate", type="generate", output="x", model_id=model_id, logprob_avg=logprob_avg
@@ -111,7 +114,7 @@ async def _check(config, reg, answer, steps, profile=MEDIUM_PROFILE, app="ar_ass
 
 
 async def test_agreeing_second_opinion_scores_high(config):
-    medium, small = config.tiers["medium"], config.tiers["small"]
+    medium, small = config.tiers["medium"], LITE  # second opinion: other family (D60)
     reg = fake_registry(config, {small: ["Paris."]})
     conf, calls = await _check(config, reg, "Paris", [_gen_step(medium)])
     assert conf.signals == {"agreement": 1.0}
@@ -122,7 +125,7 @@ async def test_agreeing_second_opinion_scores_high(config):
 
 
 async def test_disagreeing_second_opinion_scores_low(config):
-    medium, small = config.tiers["medium"], config.tiers["small"]
+    medium, small = config.tiers["medium"], LITE
     reg = fake_registry(config, {small: ["Lyon."]})
     conf, _ = await _check(config, reg, "Paris", [_gen_step(medium)])
     assert conf.score == 0.0
@@ -132,13 +135,14 @@ async def test_disagreeing_second_opinion_scores_low(config):
 
 @pytest.mark.parametrize(("verdict", "agreement"), [("YES", 1.0), ("NO", 0.0)])
 async def test_long_answers_use_small_llm_same_meaning(config, verdict, agreement):
-    large, small, medium = config.tiers["large"], config.tiers["small"], config.tiers["medium"]
+    large, medium = config.tiers["large"], config.tiers["medium"]
     long_a = "Photosynthesis turns light, water and carbon dioxide into sugar and oxygen in plants."
     long_b = (
         "Plants use sunlight to make glucose from CO2 and water, releasing oxygen as a by-product."
     )
-    # gen = large (gpt-oss) -> second opinion = cheapest gemini = small; judge = small too
-    reg = fake_registry(config, {small: [long_b, verdict]})
+    # gen = large (gpt-oss) -> second opinion = flash-lite (other family); the
+    # same-meaning judge = helper model (= small tier in the test config, D60)
+    reg = fake_registry(config, {LITE: [long_b], config.helper: [verdict]})
     conf, calls = await _check(config, reg, long_a, [_gen_step(large)])
     assert conf.signals["agreement"] == agreement
     assert conf.details["compare"] == "llm_same_meaning"
@@ -147,8 +151,8 @@ async def test_long_answers_use_small_llm_same_meaning(config, verdict, agreemen
 
 
 async def test_unclear_same_meaning_reply_drops_signal(config):
-    large, small = config.tiers["large"], config.tiers["small"]
-    reg = fake_registry(config, {small: ["a long different answer " * 4, "maybe?"]})
+    large = config.tiers["large"]
+    reg = fake_registry(config, {LITE: ["a long different answer " * 4], config.helper: ["maybe?"]})
     conf, _ = await _check(config, reg, "some long answer here " * 4, [_gen_step(large)])
     assert "agreement" not in conf.signals
     assert "compare_error" in conf.details
@@ -172,7 +176,7 @@ async def test_easy_but_unsure_does_not_skip(config):
 
 
 async def test_verifier_and_logprobs_signals_used(config):
-    medium, small = config.tiers["medium"], config.tiers["small"]
+    medium, small = config.tiers["medium"], LITE
     reg = fake_registry(config, {small: ["Paris"]})
     verify = StepResult(node_id="verify", type="verify", output={"score": 0.3, "reason": "weak"})
     steps = [_gen_step(medium, logprob_avg=-0.05), verify]
@@ -183,7 +187,7 @@ async def test_verifier_and_logprobs_signals_used(config):
 
 
 async def test_verify_from_an_earlier_answer_is_ignored(config):
-    medium, small = config.tiers["medium"], config.tiers["small"]
+    medium, small = config.tiers["medium"], LITE
     reg = fake_registry(config, {small: ["Paris"]})
     old_verify = StepResult(node_id="verify", type="verify", output={"score": 0.1})
     conf, _ = await _check(config, reg, "Paris", [old_verify, _gen_step(medium)])
@@ -191,7 +195,7 @@ async def test_verify_from_an_earlier_answer_is_ignored(config):
 
 
 async def test_second_opinion_failure_is_reported_not_raised(config):
-    medium, small = config.tiers["medium"], config.tiers["small"]
+    medium, small = config.tiers["medium"], LITE
     reg = fake_registry(config, {small: [Timeout("slow")]})
     conf, _ = await _check(config, reg, "Paris", [_gen_step(medium)])
     assert "slow" in conf.details["second_opinion_error"]

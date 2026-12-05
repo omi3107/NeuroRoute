@@ -295,7 +295,7 @@ class ConfidenceChecker:
         judge = await ask(
             self._config,
             self._registry,
-            self._config.tiers["small"],
+            self._config.helper,
             [
                 Message("system", SAME_MEANING_PROMPT),
                 Message(

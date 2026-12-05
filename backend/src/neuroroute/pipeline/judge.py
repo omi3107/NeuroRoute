@@ -125,7 +125,7 @@ class JudgeLayer:
 
         why = f"estimator confidence {profile.estimator_confidence:.2f} < {cut:.2f} → LLM judge"
         profile = profile.model_copy(update={"reasons": [*profile.reasons, why]})
-        model_id = self._config.tiers["small"]
+        model_id = self._config.helper
         start = time.perf_counter()
         call: ModelCall | None = None
         error: str | None = None

@@ -64,6 +64,9 @@ class ModelSpec(_Strict):
     backups: list[Backup] = []  # fallback providers, in order (T-05.04)
     # Only used from a `fallbacks` chain: never a tier, second opinion or grader.
     fallback_only: bool = False
+    # False = never a second opinion or grader (other_family). For models that
+    # always think first (Gemma 4): short-capped grading calls come back empty (D60).
+    checker: bool = True
 
     @model_validator(mode="after")
     def _backups_differ(self):
@@ -218,6 +221,15 @@ class AppConfig(_Strict):
     rag: RagConfig = RagConfig()
     cache: CacheConfig = CacheConfig()
     apps: dict[str, AppProfile] = Field(min_length=1)
+    # Model for short helper calls (estimator judge, same-meaning check, calculator
+    # extraction, grounding check, query rewrite, chunk notes). None = small tier.
+    # Kept apart from the small tier so a thinking model there can't starve the
+    # helpers' tight token caps (D60).
+    helper_model: str | None = None
+
+    @property
+    def helper(self) -> str:
+        return self.helper_model or self.tiers["small"]
 
     @model_validator(mode="after")
     def _references_exist(self):
@@ -233,6 +245,11 @@ class AppConfig(_Strict):
                 raise ValueError(f"tiers.{tier}: unknown model '{model_id}'")
             if self.model(model_id).fallback_only:
                 raise ValueError(f"tiers.{tier}: '{model_id}' is fallback_only")
+        if self.helper_model is not None:
+            if self.helper_model not in ids:
+                raise ValueError(f"helper_model: unknown model '{self.helper_model}'")
+            if self.model(self.helper_model).fallback_only:
+                raise ValueError(f"helper_model: '{self.helper_model}' is fallback_only")
         for role, chain in self.fallbacks.items():
             for model_id in chain:
                 if model_id not in ids:

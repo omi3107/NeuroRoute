@@ -761,7 +761,7 @@ async def _extract_with_model(ctx: NodeContext) -> tuple[str | None, ModelCall]:
     call = await ask(
         ctx.config,
         ctx.registry,
-        ctx.config.tiers["small"],
+        ctx.config.helper,
         [Message("system", EXTRACT_PROMPT), Message("user", ctx.request.text)],
         max_tokens=100,
         temperature=0.0,

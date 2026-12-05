@@ -69,7 +69,7 @@ def other_family(
     options = [
         m
         for m in config.models
-        if m.family != family and m.skill == "general" and not m.fallback_only
+        if m.family != family and m.skill == "general" and not m.fallback_only and m.checker
     ]
     if not options:
         raise ValueError(f"no general model outside family '{family}' in config")
