@@ -342,6 +342,7 @@ class ConfidenceChecker:
             ],
             max_tokens=5,
             temperature=0.0,
+            role="helper",  # helper fallbacks (D67)
         )
         calls.append(judge)
         verdict = judge.text.strip().upper()

@@ -108,6 +108,7 @@ class GroundingChecker:
             ],
             max_tokens=8 * len(claims) + 16,
             temperature=0.0,
+            role="helper",
         )
         verdicts = parse_verdicts(call.text, len(claims))
         if verdicts is None:
@@ -155,5 +156,6 @@ async def rewrite_queries(
         [Message("system", REWRITE_PROMPT), Message("user", f"Question: {question}{hint}")],
         max_tokens=200,
         temperature=0.0,
+        role="helper",
     )
     return _parse_queries(call.text) or [question], call

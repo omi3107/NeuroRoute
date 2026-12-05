@@ -654,12 +654,13 @@ VISION_TIMEOUT_S = 30.0  # whole vision chain, all fallbacks included
 
 def vision_chain(config: AppConfig, registry: ProviderRegistry) -> list[str]:
     """Vision models to try, in order: vision-skill models in config order, then
-    `fallbacks.vision`. Only ids the registry has a client for."""
+    `fallbacks.vision`. Only ids the registry has a client for, and only models
+    that take images (D67)."""
     ids = [m.id for m in config.models if m.skill == "vision" and not m.fallback_only]
     ids += config.fallbacks.get("vision", [])
     out: list[str] = []
     for mid in ids:
-        if mid in out:
+        if mid in out or not config.model(mid).takes_images:
             continue
         try:
             registry.model(mid)
@@ -777,6 +778,7 @@ async def _extract_with_model(ctx: NodeContext) -> tuple[str | None, ModelCall]:
         [Message("system", EXTRACT_PROMPT), Message("user", ctx.request.text)],
         max_tokens=100,
         temperature=0.0,
+        role="helper",
     )
     start = call.text.find("{")
     try:

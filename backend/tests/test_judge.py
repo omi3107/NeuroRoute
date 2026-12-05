@@ -152,7 +152,8 @@ async def test_bad_reply_keeps_rules_profile_and_says_why(config, bad):
 
 
 async def test_provider_error_keeps_rules_profile(config):
-    reg = fake_registry(config, {config.tiers["small"]: [RateLimited("429")]})
+    down = [config.tiers["small"], *config.fallbacks["helper"]]  # helper chain (D67)
+    reg = fake_registry(config, {m: [RateLimited("429")] for m in down})
     profile, (step,) = await JudgeLayer(config, reg).refine(REQ, UNSURE)
     assert "judge call failed" in profile.reasons[-1]
     assert "429" in step.error and step.cost_usd_est == 0

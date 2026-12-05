@@ -39,7 +39,7 @@ class _Strict(BaseModel):
     )
 
 
-Provider = Literal["gemini", "groq", "openrouter"]
+Provider = Literal["gemini", "groq", "openrouter", "nvidia_nim", "cloudflare"]
 
 
 class Backup(_Strict):
@@ -67,6 +67,13 @@ class ModelSpec(_Strict):
     # False = never a second opinion or grader (other_family). For models that
     # always think first (Gemma 4): short-capped grading calls come back empty (D60).
     checker: bool = True
+    # Takes image input (vision skill models always do). Only these may be listed
+    # in `fallbacks.vision` (D67).
+    images: bool = False
+
+    @property
+    def takes_images(self) -> bool:
+        return self.images or self.skill == "vision"
 
     @model_validator(mode="after")
     def _backups_differ(self):
@@ -217,12 +224,24 @@ class Pacing(_Strict):
     headroom: float = Field(default=0.9, gt=0, le=1)  # run at 90% of the published limit
     max_wait_s: float = Field(default=10.0, ge=0)  # live calls: wait this long, then 429
     limits: dict[str, int] = {}  # limit_key -> published requests per minute
+    # limit_key -> published tokens per minute / per day (Groq: 8K TPM, 200K TPD, D67).
+    # A call reserves prompt estimate + max_tokens, then settles to the real count.
+    token_limits: dict[str, int] = {}
+    daily_token_limits: dict[str, int] = {}
     # False (eval runs): time queued for a slot is left out of latency and budgets.
     count_wait_in_latency: bool = True
 
     def effective_rpm(self, key: str) -> int | None:
         rpm = self.limits.get(key)
         return None if rpm is None else max(1, int(rpm * self.headroom))
+
+    def effective_tpm(self, key: str) -> int | None:
+        tpm = self.token_limits.get(key)
+        return None if tpm is None else max(1, int(tpm * self.headroom))
+
+    def effective_tpd(self, key: str) -> int | None:
+        tpd = self.daily_token_limits.get(key)
+        return None if tpd is None else max(1, int(tpd * self.headroom))
 
 
 class Calibration(_Strict):
@@ -295,6 +314,8 @@ class AppConfig(_Strict):
             for model_id in chain:
                 if model_id not in ids:
                     raise ValueError(f"fallbacks.{role}: unknown model '{model_id}'")
+                if role == "vision" and not self.model(model_id).takes_images:
+                    raise ValueError(f"fallbacks.vision: '{model_id}' does not take images")
         return self
 
     def model(self, model_id: str) -> ModelSpec:
@@ -336,6 +357,9 @@ class Secrets(BaseSettings):
     gemini_api_key: SecretStr | None = None
     groq_api_key: SecretStr | None = None
     openrouter_api_key: SecretStr | None = None
+    nvidia_api_key: SecretStr | None = None
+    cloudflare_api_token: SecretStr | None = None
+    cloudflare_account_id: SecretStr | None = None
     tavily_api_key: SecretStr | None = None
     hf_token: SecretStr | None = None
     cohere_api_key: SecretStr | None = None
@@ -347,6 +371,9 @@ class Secrets(BaseSettings):
         "gemini_api_key",
         "groq_api_key",
         "openrouter_api_key",
+        "nvidia_api_key",
+        "cloudflare_api_token",
+        "cloudflare_account_id",
         "tavily_api_key",
         "hf_token",
         "cohere_api_key",

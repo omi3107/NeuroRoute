@@ -287,18 +287,20 @@ def test_text_routes_to_large_tier(config):
 
 def test_api_groq_429_free_model_answers_trace_shows_fallback(config):
     large = config.tiers["large"]
+    nim, cf = config.fallbacks["large"][:2]  # paid-tier fallbacks before the free one (D67)
     reg = fake_registry(
         config,
-        {large: [RateLimited("429")], FREE_LARGE: ["Monolith first."]},
+        {large: [RateLimited("429")], nim: [Timeout("slow")], cf: [ProviderError("down")],
+         FREE_LARGE: ["Monolith first."]},
         default="Monolith first.",
-    )
+    )  # fmt: skip
     r = _post(config, reg, TEXT)
     assert r.status_code == 200
     gen = next(s for s in r.json()["trace"]["steps"] if s["type"] == "generate")
     assert gen["model_id"] == FREE_LARGE and gen["error"] is None
     assert gen["cost_usd_est"] == 0  # free model, priced as itself
-    (fb,) = gen["fallbacks"]
-    assert (fb["model_id"], fb["reason"], fb["detail"]) == (large, "rate_limited", "429")
+    tried = [(f["model_id"], f["reason"]) for f in gen["fallbacks"]]
+    assert tried == [(large, "rate_limited"), (nim, "timeout"), (cf, "error")]
 
 
 def test_api_free_model_answer_graded_by_a_paid_other_family_model(config):
@@ -313,7 +315,8 @@ def test_api_all_models_fail_node_error_and_controller_replans(config):
     large = config.tiers["large"]
     reg = fake_registry(
         config,
-        {large: [RateLimited("429")], FREE_LARGE: [ProviderError("down")]},
+        {large: [RateLimited("429")], FREE_LARGE: [ProviderError("down")]}
+        | {m: [ProviderError("down")] for m in config.fallbacks["large"]},
         default="Monolith first.",
     )
     r = _post(config, reg, TEXT)

@@ -137,6 +137,7 @@ class JudgeLayer:
                 [Message("system", JUDGE_PROMPT), Message("user", req.text)],
                 max_tokens=200,
                 temperature=0.0,
+                role="helper",
             )
             new = merge(profile, parse_judge_reply(call.text), self._config, model_id)
         except (ProviderError, ValueError) as e:

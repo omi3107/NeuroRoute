@@ -18,7 +18,8 @@ def _good() -> dict:
 
 def test_default_config_loads_into_typed_objects():
     cfg = load_config()
-    assert cfg.tiers["small"] == "nvidia/nemotron-3.5-lightning:free"
+    assert cfg.tiers["small"] == "nvidia/nemotron-3.5-lightning-30b-a3b"  # NIM (D67)
+    assert cfg.model(cfg.tiers["small"]).provider == "nvidia_nim"
     assert cfg.model(cfg.tiers["large"]).provider == "groq"
     assert cfg.thresholds.high > cfg.thresholds.low
     assert set(cfg.apps) == {"ar_assistant", "venturexr_tutor", "support_bot"}

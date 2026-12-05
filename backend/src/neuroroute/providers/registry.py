@@ -27,15 +27,17 @@ from neuroroute.providers.fakes import (
 )
 from neuroroute.providers.fallback import FallbackClient
 from neuroroute.providers.http_clients import (
+    CloudflareClient,
     CohereReranker,
     GeminiClient,
     GeminiEmbedder,
     GroqClient,
     GroqWhisper,
+    NimClient,
     OpenRouterClient,
     TavilyClient,
 )
-from neuroroute.providers.pacing import Paced, RpmLimiter, limit_key
+from neuroroute.providers.pacing import Paced, RpmLimiter, TokenLimiter, limit_key
 from neuroroute.rag.rerank import LocalOnnxReranker
 
 Now = Callable[[], datetime]
@@ -133,8 +135,16 @@ def build_registry(
         "openrouter": lambda mid: OpenRouterClient(
             mid, _key(secrets.openrouter_api_key), transport=transport
         ),
+        "nvidia_nim": lambda mid: NimClient(mid, _key(secrets.nvidia_api_key), transport=transport),
+        "cloudflare": lambda mid: CloudflareClient(
+            mid,
+            _key(secrets.cloudflare_api_token),
+            account_id=_key(secrets.cloudflare_account_id),
+            transport=transport,
+        ),
     }
     limiters: dict[str, RpmLimiter] = {}
+    token_limiters: dict[str, TokenLimiter] = {}
 
     def pace(client, provider: str, model_id: str, methods: tuple[str, ...]):
         """Every real call takes a per-minute slot first (D65). One limiter per
@@ -145,7 +155,15 @@ def build_registry(
             raise ValueError(f"pacing: no per-minute limit in config for '{key}'")
         if key not in limiters:
             limiters[key] = RpmLimiter(rpm, max_wait_s=config.pacing.max_wait_s, name=key)
-        return Paced(client, limiters[key], methods)
+        tpm = config.pacing.effective_tpm(key)
+        if tpm is not None and key not in token_limiters:
+            token_limiters[key] = TokenLimiter(
+                tpm,
+                config.pacing.effective_tpd(key),
+                max_wait_s=config.pacing.max_wait_s,
+                name=key,
+            )
+        return Paced(client, limiters[key], methods, tokens=token_limiters.get(key))
 
     def model(provider: str, mid: str) -> ModelClient:
         return pace(makers[provider](mid), provider, mid, ("generate",))

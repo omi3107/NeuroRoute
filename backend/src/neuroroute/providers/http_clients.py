@@ -1,4 +1,5 @@
-"""Real Gemini, Groq and Tavily (web search) clients over plain HTTP (httpx), no vendor SDKs.
+"""Real model clients (Gemini, Groq, OpenRouter, NVIDIA NIM, Cloudflare) and Tavily
+(web search), Cohere, Whisper over plain HTTP (httpx), no vendor SDKs.
 
 Each call has a timeout and one retry on timeout / 5xx. A 429 is raised at
 once as RateLimited: retrying a used-up free quota straight away won't help,
@@ -235,11 +236,10 @@ class GroqClient(_HttpClient):
         )
 
 
-class OpenRouterClient(GroqClient):
-    """OpenRouter (T-05.04 fallback): also the OpenAI chat-completions format.
-    Images go on the last user message as base64 data URLs (vision fallback)."""
-
-    provider = "openrouter"
+class _OpenAIVisionClient(GroqClient):
+    """OpenAI chat-completions format that also takes images: they go on the last
+    user message as base64 data URLs (vision fallbacks). Only models that take
+    images are listed in `fallbacks.vision` (config checks it)."""
 
     def _messages(self, messages: list[Message], images: list[Image] | None) -> list[dict]:
         out: list[dict] = [{"role": m.role, "content": m.content} for m in messages]
@@ -255,10 +255,44 @@ class OpenRouterClient(GroqClient):
         out[last_user] = {"role": "user", "content": parts}
         return out
 
+
+class OpenRouterClient(_OpenAIVisionClient):
+    """OpenRouter (T-05.04 fallback): OpenAI chat-completions format."""
+
+    provider = "openrouter"
+
     def __init__(
         self, model_id, api_key, *, transport=None, base_url="https://openrouter.ai/api/v1"
     ):
         super().__init__(model_id, api_key, transport=transport, base_url=base_url)
+
+
+class NimClient(_OpenAIVisionClient):
+    """NVIDIA NIM API catalog (D67): OpenAI chat-completions format."""
+
+    provider = "nvidia_nim"
+
+    def __init__(
+        self, model_id, api_key, *, transport=None, base_url="https://integrate.api.nvidia.com/v1"
+    ):
+        super().__init__(model_id, api_key, transport=transport, base_url=base_url)
+
+
+class CloudflareClient(_OpenAIVisionClient):
+    """Cloudflare Workers AI (D67), its OpenAI-compatible endpoint. The URL holds
+    the account id, so a missing account id fails like a missing key."""
+
+    provider = "cloudflare"
+
+    def __init__(self, model_id, api_key, *, account_id: str | None, transport=None):
+        base_url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1"
+        super().__init__(model_id, api_key, transport=transport, base_url=base_url)
+        self._account_id = account_id
+
+    async def _post(self, url, headers, body, timeout, *, files=None):
+        if not self._account_id:
+            raise self._err(ProviderError, "CLOUDFLARE_ACCOUNT_ID not set (see .env.example)")
+        return await super()._post(url, headers, body, timeout, files=files)
 
 
 class TavilyClient(_HttpClient):

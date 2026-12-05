@@ -9,13 +9,12 @@
 # Model ids are pinned (not *-latest aliases) so benchmarks stay reproducible.
 
 models:
-  # Small tier (user decision 5 Dec, D64): Nemotron 3.5 Lightning, free on
-  # OpenRouter. Run #1 showed Gemma 4 (D60) too slow (30 s budget timeouts).
-  # Shadow price = its paid OpenRouter endpoint (checked 5 Dec 2026), never 0.
-  # Rate check 5 Dec: 20/20 calls ok (10 parallel), 1-2 s each, no 429.
-  # Reasons before answering, so not a checker (short-capped calls can be empty).
-  - id: nvidia/nemotron-3.5-lightning:free
-    provider: openrouter
+  # Final providers (D67, 6 Dec). Shadow price = the model's published paid price
+  # (never 0 for a main tier), so cost compares fairly with paid pipelines.
+  # Small tier: Nemotron 3.5 Lightning on NVIDIA NIM (free API catalog).
+  # Price = its paid OpenRouter endpoint. Reasons first: not a checker.
+  - id: nvidia/nemotron-3.5-lightning-30b-a3b
+    provider: nvidia_nim
     tier: small
     skill: general
     family: nemotron
@@ -52,17 +51,71 @@ models:
     price_out_per_1m: 3.75
     thinking_level: low      # default is medium; caps thinking for speed (D47)
 
-  # Free OpenRouter models (T-05.04, D55): only tried from a `fallbacks` chain when
-  # the main model fails (timeout / 429 / error). Never a tier, second opinion or
-  # grader. Free tier = tight rate limits; price 0 (not billed).
+  # Fallback-only models (D67): tried from a `fallbacks` chain when the main model
+  # fails (timeout / 429 / error). Never a tier, second opinion or grader.
+  # NVIDIA NIM (free API catalog); price = cheapest paid OpenRouter endpoint.
+  - id: nvidia/nemotron-3-ultra-550b-a55b
+    provider: nvidia_nim
+    tier: large
+    skill: general
+    family: nemotron
+    price_in_per_1m: 0.25
+    price_out_per_1m: 2.00
+    fallback_only: true
+  - id: nvidia/nemotron-3.5-super-vl-120b-a12b
+    provider: nvidia_nim
+    tier: large
+    skill: vision
+    family: nemotron
+    price_in_per_1m: 0.06
+    price_out_per_1m: 0.35
+    fallback_only: true
+  # Cloudflare Workers AI; price = Workers AI pricing page (checked 6 Dec).
+  # 10K free neurons/day; DeepSeek V4.1 Flash needs the Workers Paid plan.
+  - id: "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+    provider: cloudflare
+    tier: small
+    skill: general
+    family: deepseek
+    price_in_per_1m: 0.30
+    price_out_per_1m: 1.20
+    fallback_only: true
+  - id: "@cf/mistralai/mistral-small-3.1-24b-instruct"
+    provider: cloudflare
+    tier: medium
+    skill: general
+    family: mistral
+    price_in_per_1m: 0.351
+    price_out_per_1m: 0.555
+    fallback_only: true
+    images: true             # also a vision fallback
+  - id: "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+    provider: cloudflare
+    tier: large
+    skill: general
+    family: llama
+    price_in_per_1m: 0.293
+    price_out_per_1m: 2.253
+    fallback_only: true
+  # Free OpenRouter models (T-05.04): last in each chain. 50 req/day, 20 RPM
+  # shared; price 0 (not billed).
+  - id: nvidia/nemotron-3.5-lightning:free
+    provider: openrouter
+    tier: small
+    skill: general
+    family: nemotron
+    price_in_per_1m: 0
+    price_out_per_1m: 0
+    fallback_only: true
   - id: google/gemma-4-31b-it:free
     provider: openrouter
     tier: medium
-    skill: general           # also takes images (vision fallback)
+    skill: general
     family: gemma
     price_in_per_1m: 0
     price_out_per_1m: 0
     fallback_only: true
+    images: true
   - id: nvidia/nemotron-3-ultra-550b-a55b:free
     provider: openrouter
     tier: large
@@ -97,7 +150,7 @@ helper_model: gemini-3.5-flash-lite
 
 # Which model answers for each tier (D11).
 tiers:
-  small: nvidia/nemotron-3.5-lightning:free
+  small: nvidia/nemotron-3.5-lightning-30b-a3b
   medium: openai/gpt-oss-20b
   large: openai/gpt-oss-120b
 
@@ -107,10 +160,14 @@ provider_cooldown_s: 30
 # Backup models per role, tried in order when the role's model fails (T-05.04):
 # generate uses the tier's list; vision tries vision models, then this list.
 fallbacks:
-  small: [gemini-3.5-flash-lite, nvidia/nemotron-3-ultra-550b-a55b:free]
-  medium: [nvidia/nemotron-3-ultra-550b-a55b:free, google/gemma-4-31b-it:free]
-  large: [nvidia/nemotron-3-ultra-550b-a55b:free]
-  vision: [gemini-3.6-flash, nvidia/nemotron-3.5-super-vl:free, google/gemma-4-31b-it:free]
+  small: [gemini-3.5-flash-lite, "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+          nvidia/nemotron-3.5-lightning:free]
+  medium: ["@cf/mistralai/mistral-small-3.1-24b-instruct", google/gemma-4-31b-it:free]
+  large: [nvidia/nemotron-3-ultra-550b-a55b, "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+          nvidia/nemotron-3-ultra-550b-a55b:free]
+  vision: [gemini-3.6-flash, nvidia/nemotron-3.5-super-vl-120b-a12b,
+           "@cf/mistralai/mistral-small-3.1-24b-instruct", nvidia/nemotron-3.5-super-vl:free]
+  helper: ["@cf/mistralai/mistral-small-3.1-24b-instruct"]  # helper_model's backups
 
 # Confidence pass mark per risk level (hand-set; tuned from data later, D14).
 thresholds:
@@ -234,7 +291,7 @@ apps:
 pacing:
   headroom: 0.9
   max_wait_s: 10
-  limits:
+  limits:                                  # published requests per minute
     openrouter:free: 20
     groq:openai/gpt-oss-120b: 30
     groq:openai/gpt-oss-20b: 30
@@ -244,3 +301,18 @@ pacing:
     gemini:gemini-embedding-2: 100         # assumed
     cohere:rerank-v5.0-fast: 10
     tavily:search: 100                     # assumed
+    # NVIDIA NIM free catalog: ~40 RPM (community data, not published; D67)
+    nvidia_nim:nvidia/nemotron-3.5-lightning-30b-a3b: 40
+    nvidia_nim:nvidia/nemotron-3-ultra-550b-a55b: 40
+    nvidia_nim:nvidia/nemotron-3.5-super-vl-120b-a12b: 40
+    # Cloudflare Workers AI limits page: 300 RPM text generation; models that
+    # need the Workers Paid plan: 20 RPM per account per model.
+    cloudflare:@cf/deepseek-ai/deepseek-v4.1-flash-1017: 20
+    cloudflare:@cf/mistralai/mistral-small-3.1-24b-instruct: 300
+    cloudflare:@cf/meta/llama-3.3-70b-instruct-fp8-fast: 300
+  token_limits:                            # published tokens per minute (D67)
+    groq:openai/gpt-oss-120b: 8000
+    groq:openai/gpt-oss-20b: 8000
+  daily_token_limits:                      # published tokens per day (D67)
+    groq:openai/gpt-oss-120b: 200000
+    groq:openai/gpt-oss-20b: 200000
