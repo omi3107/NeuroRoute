@@ -23,6 +23,7 @@ from neuroroute.providers.base import (
     RateLimited,
     SearchHit,
     Timeout,
+    Transcript,
 )
 
 RETRY_DELAY_S = 0.5
@@ -56,7 +57,10 @@ class _HttpClient:
             model_id=self.model_id,
         )
 
-    async def _post(self, url: str, headers: dict, body: dict, timeout: float) -> dict[str, Any]:
+    async def _post(
+        self, url: str, headers: dict, body: dict, timeout: float, *, files: dict | None = None
+    ) -> dict[str, Any]:
+        """JSON body, or multipart form fields + `files` when files are given."""
         if not self._api_key:
             raise self._err(ProviderError, "API key not set (see .env.example)")
         last: ProviderError | None = None
@@ -67,7 +71,10 @@ class _HttpClient:
                 async with httpx.AsyncClient(
                     base_url=self._base_url, timeout=timeout, transport=self._transport
                 ) as http:
-                    resp = await http.post(url, headers=headers, json=body)
+                    if files:
+                        resp = await http.post(url, headers=headers, data=body, files=files)
+                    else:
+                        resp = await http.post(url, headers=headers, json=body)
             except httpx.TimeoutException:
                 last = self._err(Timeout, f"timed out after {timeout}s")
                 continue
@@ -360,3 +367,61 @@ class CohereReranker(_HttpClient):
         if any(s is None for s in scores):
             raise self._err(ProviderError, f"expected {len(docs)} scores")
         return [s for s in scores if s is not None]
+
+
+# Whisper's verbose_json gives the language as an English name ("english").
+_LANG_CODES = {
+    "english": "en",
+    "hindi": "hi",
+    "marathi": "mr",
+    "tamil": "ta",
+    "telugu": "te",
+    "bengali": "bn",
+    "gujarati": "gu",
+    "kannada": "kn",
+    "malayalam": "ml",
+    "punjabi": "pa",
+    "urdu": "ur",
+    "spanish": "es",
+    "french": "fr",
+    "german": "de",
+    "japanese": "ja",
+    "chinese": "zh",
+    "arabic": "ar",
+    "russian": "ru",
+    "portuguese": "pt",
+    "italian": "it",
+}
+
+
+class GroqWhisper(_HttpClient):
+    """Groq speech-to-text (OpenAI transcriptions format, multipart upload)."""
+
+    provider = "groq"
+
+    def __init__(
+        self, model_id, api_key, *, transport=None, base_url="https://api.groq.com/openai/v1"
+    ):
+        super().__init__(model_id, api_key, base_url=base_url, transport=transport)
+
+    async def transcribe(
+        self, audio: bytes, mime_type: str = "audio/wav", *, timeout: float = 30.0
+    ) -> Transcript:
+        data = await self._post(
+            "/audio/transcriptions",
+            {"Authorization": f"Bearer {self._api_key}"},
+            {"model": self.model_id, "response_format": "verbose_json", "temperature": "0"},
+            timeout,
+            files={"file": ("audio.wav", audio, mime_type)},
+        )
+        if not isinstance(data, dict) or not isinstance(data.get("text"), str):
+            raise self._err(ProviderError, f"unexpected response shape: {str(data)[:300]}")
+        lang = str(data.get("language") or "").strip().lower() or None
+        if lang and len(lang) > 2:
+            lang = _LANG_CODES.get(lang, lang)
+        duration = data.get("duration")
+        return Transcript(
+            text=data["text"].strip(),
+            language=lang,
+            duration_s=float(duration) if isinstance(duration, int | float) else None,
+        )

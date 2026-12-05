@@ -19,6 +19,7 @@ from neuroroute.providers.base import (
     ProviderError,
     RateLimited,
     SearchHit,
+    Transcript,
 )
 
 
@@ -174,3 +175,28 @@ class FakeReranker:
 
         q = stems(query)
         return [float(len(q & stems(d))) for d in docs]
+
+
+class FakeSpeechToText:
+    """Scripted transcripts (or exceptions to raise); then `default`. `calls`
+    records the audio bytes the code under test sent."""
+
+    provider = "fake"
+
+    def __init__(
+        self,
+        script: list[Transcript | Exception] | None = None,
+        default: Transcript | None = None,
+        model_id: str = "whisper-large-v3-turbo",
+    ):
+        self.model_id = model_id
+        self._script = list(script or [])
+        self._default = default or Transcript("ok", language="en")
+        self.calls: list[bytes] = []
+
+    async def transcribe(self, audio: bytes, mime_type: str = "audio/wav") -> Transcript:
+        self.calls.append(audio)
+        item = self._script.pop(0) if self._script else self._default
+        if isinstance(item, Exception):
+            raise item
+        return item

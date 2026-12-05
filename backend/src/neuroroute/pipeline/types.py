@@ -78,6 +78,15 @@ class DocMeta(_Model):
     has_pii: bool  # something in the text was masked
 
 
+class AudioMeta(_Model):
+    """What the audio cleaner + speech-to-text did (shown in the trace)."""
+
+    source_format: str  # what ffmpeg read (wav, mp3, ogg...)
+    duration_s: float
+    transcript: str  # PII-masked
+    audio_lang: str | None  # ISO 639-1 from the STT provider, if it said
+
+
 class NormalizedRequest(_Model):
     app_id: str
     text: str
@@ -89,6 +98,8 @@ class NormalizedRequest(_Model):
     image: ImageMeta | None = None
     # Cleaned image bytes for the vision node. Never dumped (trace, SSE, DB).
     image_data: bytes | None = Field(default=None, exclude=True, repr=False)
+    has_audio: bool = False
+    audio: AudioMeta | None = None
     has_doc: bool = False
     document: DocMeta | None = None
     # Cleaned (PII-masked) document for doc_read: a document_input.CleanDocument
@@ -154,7 +165,7 @@ class Plan(_Model):
 
 
 # A step is a plan node, or "judge": the estimator's LLM judge before any plan ran.
-StepType = NodeType | Literal["judge"]
+StepType = NodeType | Literal["judge", "stt"]
 
 
 class StepResult(_Model):

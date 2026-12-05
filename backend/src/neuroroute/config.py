@@ -58,6 +58,14 @@ class EmbeddingSpec(_Strict):
     price_in_per_1m: float = Field(ge=0)
 
 
+class SpeechToTextSpec(_Strict):
+    """Audio -> text (T-04.04). Groq bills per audio hour, min 10 s per request."""
+
+    model: str = "whisper-large-v3-turbo"
+    price_per_hour: float = Field(default=0.04, ge=0)
+    min_billed_s: float = Field(default=10.0, ge=0)
+
+
 class Thresholds(_Strict):
     low: float = Field(ge=0, le=1)
     high: float = Field(ge=0, le=1)
@@ -103,6 +111,7 @@ class Limits(_Strict):
     text_chars: int = Field(gt=0)
     image_mb: float = Field(gt=0)
     audio_seconds: int = Field(gt=0)
+    audio_mb: float = Field(default=25, gt=0)  # Groq free-tier file cap
     document_mb: float = Field(gt=0)
     document_pages: int = Field(gt=0)
     # Uploaded doc text cap: ~30 pages x 2,000 tokens. Bounds embedding calls (D48).
@@ -163,6 +172,7 @@ class RagConfig(_Strict):
 class AppConfig(_Strict):
     models: list[ModelSpec] = Field(min_length=1)
     embedding: EmbeddingSpec
+    speech_to_text: SpeechToTextSpec = Field(default_factory=SpeechToTextSpec)
     tiers: dict[Tier, str]
     fallbacks: dict[str, list[str]]
     thresholds: Thresholds

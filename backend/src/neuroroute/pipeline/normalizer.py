@@ -15,12 +15,13 @@ from functools import cache
 from py3langid.langid import MODEL_FILE, LanguageIdentifier
 
 from neuroroute.config import AppConfig
+from neuroroute.pipeline.audio_input import HeardAudio
 from neuroroute.pipeline.document_input import clean_document
 from neuroroute.pipeline.errors import InputError
 from neuroroute.pipeline.image_input import clean_image
-from neuroroute.pipeline.types import InferRequest, NormalizedRequest
+from neuroroute.pipeline.types import AudioMeta, InferRequest, NormalizedRequest
 
-NOT_YET = ("audio", "code")  # cleaners arrive in T-04.04, T-04.05
+NOT_YET = ("code",)  # cleaner arrives in T-04.05
 
 # Questions used when no text is sent, so every later stage has text to work on.
 IMAGE_ONLY_QUESTION = "What is in this image? Describe anything important."
@@ -129,17 +130,39 @@ class Normalizer:
         self._limits = config.limits
         self._max_chars = config.limits.text_chars
 
-    def normalize(self, req: InferRequest) -> NormalizedRequest:
+    def normalize(self, req: InferRequest, heard: HeardAudio | None = None) -> NormalizedRequest:
+        """`heard`: the cleaned + transcribed audio, when `req.audio` was given (the
+        pipeline transcribes first: that is an async provider call)."""
         given = [f for f in NOT_YET if getattr(req, f) is not None]
         if given:
             raise InputError(f"input type(s) not supported yet: {', '.join(given)}")
-        if req.image is None and req.document is None:
+        if req.audio is not None and heard is None:
+            raise InputError("audio must be transcribed before normalizing")
+        if req.image is None and req.document is None and heard is None:
             return self._text(req.app_id, req.text or "")
         # each content input goes to its own cleaner; results merge into one request
         update: dict = {}
         types: list[str] = []
-        if req.text is not None and req.text.strip():
-            out = self._text(req.app_id, req.text)
+        typed = req.text if req.text is not None and req.text.strip() else None
+        if heard is not None:
+            said = heard.transcript.text.strip()
+            if not said:
+                raise InputError("no speech heard in the audio")
+            # the transcript is the (rest of the) question; typed text comes first
+            out = self._text(req.app_id, f"{typed}\n\n{said}" if typed else said)
+            types += ["text", "audio"] if typed else ["audio"]
+            masked_said, _ = mask_pii(clean_text(said))
+            update |= {
+                "has_audio": True,
+                "audio": AudioMeta(
+                    source_format=heard.clip.source_format,
+                    duration_s=heard.clip.duration_s,
+                    transcript=masked_said,
+                    audio_lang=heard.transcript.language,
+                ),
+            }
+        elif typed is not None:
+            out = self._text(req.app_id, typed)
             types.append("text")
         else:
             question = DOC_ONLY_QUESTION if req.document is not None else IMAGE_ONLY_QUESTION

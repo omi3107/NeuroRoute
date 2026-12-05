@@ -41,6 +41,11 @@ models:
 
 # Embeddings (D28). dim fixes the pgvector column size in the DB schema;
 # changing it needs a new migration. 768 keeps HNSW indexes possible (max 2000).
+speech_to_text:          # audio -> text (T-04.04)
+  model: whisper-large-v3-turbo
+  price_per_hour: 0.04     # Groq on-demand, billed min 10 s per request
+  min_billed_s: 10
+
 embedding:
   model: gemini-embedding-2
   dim: 768
@@ -90,6 +95,7 @@ limits:
   text_chars: 8000
   image_mb: 5
   audio_seconds: 60
+  audio_mb: 25             # Groq free-tier upload cap
   document_mb: 10
   document_pages: 30
   document_tokens: 60000   # uploaded doc text cap (bounds embedding calls)

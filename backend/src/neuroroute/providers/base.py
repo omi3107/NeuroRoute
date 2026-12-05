@@ -115,5 +115,15 @@ class WebSearch(Protocol):
     async def search(self, query: str, max_results: int = 5) -> list[SearchHit]: ...
 
 
+@dataclass(frozen=True)
+class Transcript:
+    text: str
+    language: str | None = None  # ISO 639-1 code when the provider says
+    duration_s: float | None = None
+
+
 class SpeechToText(Protocol):
-    async def transcribe(self, audio: bytes, mime_type: str) -> str: ...
+    model_id: str
+    provider: str
+
+    async def transcribe(self, audio: bytes, mime_type: str = "audio/wav") -> Transcript: ...

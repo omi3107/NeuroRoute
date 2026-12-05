@@ -21,6 +21,7 @@ from neuroroute.providers.fakes import (
     FakeEmbedder,
     FakeModelClient,
     FakeReranker,
+    FakeSpeechToText,
     FakeWebSearch,
     ScriptItem,
 )
@@ -29,6 +30,7 @@ from neuroroute.providers.http_clients import (
     GeminiClient,
     GeminiEmbedder,
     GroqClient,
+    GroqWhisper,
     TavilyClient,
 )
 from neuroroute.rag.rerank import LocalOnnxReranker
@@ -130,6 +132,9 @@ def build_registry(
         reranker=reranker,
         local_reranker=LocalOnnxReranker(),
         web_search=web_search,
+        speech_to_text=GroqWhisper(
+            config.speech_to_text.model, _key(secrets.groq_api_key), transport=transport
+        ),
     )
 
 
@@ -142,6 +147,7 @@ def fake_registry(
     embedder: FakeEmbedder | None = None,
     reranker: FakeReranker | None = None,
     local_reranker: FakeReranker | None = None,
+    speech_to_text: FakeSpeechToText | None = None,
     now: Now | None = None,
 ) -> ProviderRegistry:
     """A FakeModelClient for every model in config. `scripts` maps model id
@@ -158,5 +164,6 @@ def fake_registry(
         reranker=reranker or FakeReranker(),
         local_reranker=local_reranker or FakeReranker(),
         web_search=web_search or FakeWebSearch(),
+        speech_to_text=speech_to_text or FakeSpeechToText(model_id=config.speech_to_text.model),
         now=now,
     )

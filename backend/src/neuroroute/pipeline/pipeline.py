@@ -5,6 +5,7 @@ Normalizer -> Estimator -> Planner -> [Executor -> Confidence (check node)
 between requests.
 """
 
+import asyncio
 import logging
 import time
 import uuid
@@ -12,6 +13,7 @@ import uuid
 from neuroroute.config import AppConfig, AppProfile
 from neuroroute.db.pool import Database
 from neuroroute.db.traces import save_request
+from neuroroute.pipeline.audio_input import HeardAudio, clean_audio
 from neuroroute.pipeline.confidence import ConfidenceChecker, cited_numbers
 from neuroroute.pipeline.controller import Controller
 from neuroroute.pipeline.estimator import Estimator
@@ -36,6 +38,7 @@ from neuroroute.pipeline.types import (
     Trace,
     Usage,
 )
+from neuroroute.providers.base import ProviderError
 from neuroroute.providers.registry import ProviderRegistry
 from neuroroute.rag.rerank import FallbackReranker
 from neuroroute.rag.retriever import Retriever
@@ -56,6 +59,7 @@ class Pipeline:
     def __init__(self, config: AppConfig, registry: ProviderRegistry, db: Database | None):
         self._config = config
         self._db = db
+        self._registry = registry
         self.normalizer = Normalizer(config)
         self.estimator = Estimator(config, layers=[JudgeLayer(config, registry)])
         self.checker = ConfidenceChecker(config, registry)
@@ -83,14 +87,45 @@ class Pipeline:
         app = self._config.apps.get(req.app_id)
         if app is None:
             raise InputError(f"unknown app_id '{req.app_id}'")
-        normalized = self.normalizer.normalize(req)
+        heard, pre_steps = (None, []) if req.audio is None else await self._hear(req.audio)
+        normalized = self.normalizer.normalize(req, heard)
         request_id = str(uuid.uuid4())
         try:
-            return await self._run(req, normalized, app, request_id, start, emit)
+            return await self._run(req, normalized, app, request_id, start, emit, pre_steps)
         finally:
             if normalized.has_doc and self._db is not None:
                 # the upload's temporary index lives only as long as its request
                 await remove_upload(self._db, request_id)
+
+    async def _hear(self, audio) -> tuple[HeardAudio, list[StepResult]]:
+        """Audio -> 16 kHz mono WAV (ffmpeg, in a thread) -> transcript (T-04.04).
+        Limits are checked before the paid STT call. STT failure -> 502."""
+        clip = await asyncio.to_thread(clean_audio, audio, limits=self._config.limits)
+        stt = self._registry.speech_to_text
+        spec = self._config.speech_to_text
+        if stt is None:
+            raise InputError("speech-to-text is not configured", status_code=503)
+        t0 = time.perf_counter()
+        try:
+            transcript = await stt.transcribe(clip.wav, "audio/wav")
+        except ProviderError as e:
+            raise InputError(f"speech-to-text failed: {e}"[:300], status_code=502) from None
+        billed_s = max(clip.duration_s, spec.min_billed_s)
+        step = StepResult(
+            plan_index=-1,
+            node_id="stt",
+            type="stt",
+            output={
+                "transcript_chars": len(transcript.text),
+                "audio_lang": transcript.language,
+                "duration_s": clip.duration_s,
+            },
+            cost_usd_est=round(billed_s / 3600 * spec.price_per_hour, 10),
+            ms=round((time.perf_counter() - t0) * 1000, 2),
+            provider=stt.provider,
+            model_id=spec.model,
+        )
+        return HeardAudio(clip=clip, transcript=transcript), [step]
 
     async def _run(
         self,
@@ -100,12 +135,15 @@ class Pipeline:
         request_id: str,
         start: float,
         emit: EventSink | None,
+        pre_steps: list[StepResult] | None = None,
     ) -> InferResponse:
         async def send(event: str, payload: dict) -> None:
             if emit:
                 await emit(event, payload)
 
         await send("normalized", normalized.model_dump(mode="json"))
+        for step in pre_steps or []:  # speech-to-text, if audio was sent
+            await send("node_end", step.model_dump(mode="json"))
         profile, estimate_steps = await self.estimator.estimate(normalized)
         for step in estimate_steps:  # the judge call, if it ran (no plan node -> no node_start)
             await send("node_end", step.model_dump(mode="json"))
@@ -113,7 +151,7 @@ class Pipeline:
         plan: Plan = self.planner.plan(profile, app, req.budget)
 
         plans: list[Plan] = []
-        steps: list[StepResult] = list(estimate_steps)  # judge call, if it ran
+        steps: list[StepResult] = [*(pre_steps or []), *estimate_steps]  # stt, judge
         escalations: list[dict] = []
         best: ExecutionResult | None = None
         decision: Decision = Stop(reason="no plan ran")
