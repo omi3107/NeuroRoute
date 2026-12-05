@@ -12,8 +12,6 @@
   them to the vision model for OCR and calls `with_ocr_text` (T-04.03).
 """
 
-import base64
-import binascii
 import io
 import re
 import zipfile
@@ -22,6 +20,7 @@ from dataclasses import dataclass
 from neuroroute.config import Limits
 from neuroroute.pipeline.errors import InputError
 from neuroroute.pipeline.types import DocMeta, DocumentIn
+from neuroroute.pipeline.upload_data import decode_upload
 from neuroroute.rag.chunking import count_tokens
 from neuroroute.rag.parsing import ParsedDoc, parse_markdown, pdf_pages_markdown
 
@@ -29,7 +28,6 @@ TYPES = {".pdf": "pdf", ".docx": "docx", ".txt": "txt", ".md": "md", ".markdown"
 MIN_PAGE_CHARS = 20  # a PDF page with less text than this counts as "no text layer"
 OCR_DPI = 150  # render size for scanned pages; long side capped at OCR_MAX_SIDE
 OCR_MAX_SIDE = 1536
-_DATA_URL = re.compile(r"^data:[\w/+.-]*;base64,", re.IGNORECASE)
 _HEADING_STYLE = re.compile(r"^Heading (\d)$")
 
 
@@ -76,7 +74,7 @@ def clean_document(doc: DocumentIn, *, limits: Limits) -> CleanDocument:
     kind = TYPES.get(ext)
     if kind is None:
         raise InputError(f"document type '{ext or name}' not allowed (use PDF, DOCX, TXT or MD)")
-    raw = _decode(doc.data, limits.document_mb)
+    raw = decode_upload(doc.data, limits.document_mb, "document")
 
     pages: int | None = None
     scanned = False
@@ -119,22 +117,6 @@ def clean_document(doc: DocumentIn, *, limits: Limits) -> CleanDocument:
             has_pii=has_pii,
         ),
     )
-
-
-def _decode(data: str, max_mb: float) -> bytes:
-    data = _DATA_URL.sub("", data.strip(), count=1)
-    max_bytes = int(max_mb * 1024 * 1024)
-    if len(data) > max_bytes * 4 // 3 + 4:
-        raise InputError(f"document too large (max {max_mb:g} MB)", status_code=413)
-    try:
-        raw = base64.b64decode(data, validate=True)
-    except (binascii.Error, ValueError):
-        raise InputError("document is not valid base64") from None
-    if not raw:
-        raise InputError("document is empty")
-    if len(raw) > max_bytes:
-        raise InputError(f"document too large (max {max_mb:g} MB)", status_code=413)
-    return raw
 
 
 def _pdf(raw: bytes, limits: Limits) -> tuple[list[str], list[tuple[int, bytes]]]:

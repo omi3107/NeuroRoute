@@ -6,10 +6,12 @@ type Props = {
   base: string;
   onText: (text: string) => void;
   lang?: string; // BCP-47, e.g. "en-IN", "hi-IN"
+  /** True while the question is being sent: listening stops, the mic is disabled. */
+  disabled?: boolean;
 };
 
 /** Mic button: live speech -> text in the question box (browser speech API). */
-export function VoiceInput({ base, onText, lang = "en-IN" }: Props) {
+export function VoiceInput({ base, onText, lang = "en-IN", disabled = false }: Props) {
   const Ctor = getRecognition(window);
   const rec = useRef<RecognitionLike | null>(null);
   const [listening, setListening] = useState(false);
@@ -17,6 +19,13 @@ export function VoiceInput({ base, onText, lang = "en-IN" }: Props) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => () => rec.current?.stop(), []); // stop on unmount
+  useEffect(() => {
+    // sent: words that arrive late must not change the question
+    if (disabled && rec.current) {
+      rec.current.onresult = null;
+      rec.current.stop();
+    }
+  }, [disabled]);
 
   if (!Ctor) return <small>Live voice needs Chrome or Edge.</small>;
 
@@ -38,8 +47,12 @@ export function VoiceInput({ base, onText, lang = "en-IN" }: Props) {
     };
     setError(null);
     rec.current = r;
-    r.start();
-    setListening(true);
+    try {
+      r.start();
+      setListening(true);
+    } catch {
+      setError("Could not start the microphone. Try again.");
+    }
   };
 
   return (
@@ -47,6 +60,7 @@ export function VoiceInput({ base, onText, lang = "en-IN" }: Props) {
       <button
         type="button"
         onClick={() => (listening ? rec.current?.stop() : start())}
+        disabled={disabled}
         aria-pressed={listening}
         title="Speak your question (live)"
       >

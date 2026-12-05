@@ -71,7 +71,7 @@ function Ask() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ app_id: app, text }),
       });
-      const body = await r.json();
+      const body = await r.json().catch(() => ({ detail: `HTTP ${r.status}` }));
       if (!r.ok) throw new Error(typeof body.detail === "string" ? body.detail : `HTTP ${r.status}`);
       setOut(body as Answer);
     } catch (e) {
@@ -100,7 +100,7 @@ function Ask() {
       <button type="button" onClick={send} disabled={busy || !text.trim()}>
         {busy ? "Thinking…" : "Send"}
       </button>{" "}
-      <VoiceInput base={text} onText={setText} />
+      <VoiceInput base={text} onText={setText} disabled={busy} />
       {err && <p style={{ color: "crimson" }}>{err}</p>}
       {out && (
         <div>

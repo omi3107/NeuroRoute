@@ -114,6 +114,7 @@ def test_audio_question_is_answered_via_transcript(config):
     assert audio["audio_lang"] == "en"
     assert audio["duration_s"] == pytest.approx(1.0, abs=0.1)
 
+    assert body["trace"]["profile"]["needs_audio"] is True
     stt_step = body["trace"]["steps"][0]
     assert stt_step["type"] == "stt" and stt_step["error"] is None
     assert stt_step["cost_usd_est"] > 0 and stt_step["model_id"] == config.speech_to_text.model
@@ -202,3 +203,17 @@ def test_groq_whisper_sends_multipart_and_maps_language():
     assert seen["url"].endswith("/audio/transcriptions")
     assert b"whisper-large-v3-turbo" in seen["body"] and b"RIFFwav" in seen["body"]
     assert (t.text, t.language, t.duration_s) == ("Namaste", "hi", 1.5)
+
+
+def test_groq_whisper_unknown_language_name_is_none():
+    import asyncio
+
+    import httpx
+
+    from neuroroute.providers.http_clients import GroqWhisper
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"text": "Jambo", "language": "swahili"})
+
+    client = GroqWhisper("whisper-large-v3-turbo", "k", transport=httpx.MockTransport(handler))
+    assert asyncio.run(client.transcribe(b"RIFF")).language is None

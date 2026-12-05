@@ -418,7 +418,7 @@ class GroqWhisper(_HttpClient):
             raise self._err(ProviderError, f"unexpected response shape: {str(data)[:300]}")
         lang = str(data.get("language") or "").strip().lower() or None
         if lang and len(lang) > 2:
-            lang = _LANG_CODES.get(lang, lang)
+            lang = _LANG_CODES.get(lang)  # unknown name -> None (field promises ISO 639-1)
         duration = data.get("duration")
         return Transcript(
             text=data["text"].strip(),

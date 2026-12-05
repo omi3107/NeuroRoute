@@ -25,7 +25,7 @@ from langgraph.graph import END, START, StateGraph
 from neuroroute.config import AppConfig, AppProfile
 from neuroroute.db.pool import Database
 from neuroroute.pipeline.confidence import ConfidenceChecker
-from neuroroute.pipeline.document_input import with_ocr_text
+from neuroroute.pipeline.document_input import CleanDocument, with_ocr_text
 from neuroroute.pipeline.grounding import rewrite_queries
 from neuroroute.pipeline.models import ModelCall, ask, other_family
 from neuroroute.pipeline.sources import numbered_sources, should_abstain
@@ -589,25 +589,30 @@ async def doc_read_handler(node: PlanNode, ctx: NodeContext) -> NodeOutput:
     )
 
 
-async def _ocr(doc: Any, ctx: NodeContext) -> tuple[dict, list[ModelCall], Any]:
+OCR_CONCURRENCY = 3  # parallel page calls; more invites 429s on free tiers
+
+
+async def _ocr(doc: CleanDocument, ctx: NodeContext) -> tuple[dict, list[ModelCall], CleanDocument]:
     """Scanned PDF pages -> text with the vision model (T-04.03): one call per
     page, in parallel; each page tries the vision chain in order. Returns the trace
     info, the calls (for cost) and the document with the text filled in."""
     chain = vision_chain(ctx.config, ctx.registry)
+    gate = asyncio.Semaphore(OCR_CONCURRENCY)
 
     async def read(page: int, png: bytes) -> tuple[int, ModelCall | None, str | None]:
         err = "no vision model configured"
         for model_id in chain:
             try:
-                call = await ask(
-                    ctx.config,
-                    ctx.registry,
-                    model_id,
-                    [Message("system", OCR_PROMPT), Message("user", f"Page {page}.")],
-                    images=[Image(data=png, mime_type="image/png")],
-                    max_tokens=4096,
-                    temperature=0.0,
-                )
+                async with gate:
+                    call = await ask(
+                        ctx.config,
+                        ctx.registry,
+                        model_id,
+                        [Message("system", OCR_PROMPT), Message("user", f"Page {page}.")],
+                        images=[Image(data=png, mime_type="image/png")],
+                        max_tokens=4096,
+                        temperature=0.0,
+                    )
             except ProviderError as e:
                 err = str(e)
                 continue

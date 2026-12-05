@@ -88,7 +88,8 @@ class Pipeline:
         if app is None:
             raise InputError(f"unknown app_id '{req.app_id}'")
         heard, pre_steps = (None, []) if req.audio is None else await self._hear(req.audio)
-        normalized = self.normalizer.normalize(req, heard)
+        # cleaners do CPU work (PDF render, image resize): keep the event loop free
+        normalized = await asyncio.to_thread(self.normalizer.normalize, req, heard)
         request_id = str(uuid.uuid4())
         try:
             return await self._run(req, normalized, app, request_id, start, emit, pre_steps)
@@ -97,7 +98,7 @@ class Pipeline:
                 # the upload's temporary index lives only as long as its request
                 await remove_upload(self._db, request_id)
 
-    async def _hear(self, audio) -> tuple[HeardAudio, list[StepResult]]:
+    async def _hear(self, audio: str) -> tuple[HeardAudio, list[StepResult]]:
         """Audio -> 16 kHz mono WAV (ffmpeg, in a thread) -> transcript (T-04.04).
         Limits are checked before the paid STT call. STT failure -> 502."""
         clip = await asyncio.to_thread(clean_audio, audio, limits=self._config.limits)

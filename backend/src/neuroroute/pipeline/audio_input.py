@@ -9,11 +9,8 @@
 - ffmpeg reads from stdin and writes to stdout: no temp files on disk.
 """
 
-import base64
-import binascii
 import io
 import json
-import re
 import shutil
 import subprocess
 import wave
@@ -21,10 +18,10 @@ from dataclasses import dataclass
 
 from neuroroute.config import Limits
 from neuroroute.pipeline.errors import InputError
+from neuroroute.pipeline.upload_data import decode_upload
 from neuroroute.providers.base import Transcript
 
 RATE = 16_000
-_DATA_URL = re.compile(r"^data:[\w/+.;=-]*;base64,", re.IGNORECASE)
 FFMPEG_TIMEOUT_S = 30
 
 
@@ -44,7 +41,7 @@ class HeardAudio:
 
 
 def clean_audio(data: str, *, limits: Limits) -> CleanAudio:
-    raw = _decode(data, limits.audio_mb)
+    raw = decode_upload(data, limits.audio_mb, "audio")
     ffmpeg = shutil.which("ffmpeg")
     if ffmpeg is None:
         raise InputError("audio input is not available on this server (no ffmpeg)", 503)
@@ -88,25 +85,7 @@ def clean_audio(data: str, *, limits: Limits) -> CleanAudio:
         raise InputError("audio is empty")
     if duration > limits.audio_seconds:
         raise InputError(f"audio too long: over {limits.audio_seconds} seconds", status_code=413)
-    return CleanAudio(wav=wav, duration_s=round(duration, 2), source_format=_format(ffmpeg, raw))
-
-
-def _decode(data: str, max_mb: float) -> bytes:
-    if not isinstance(data, str):
-        raise InputError("audio must be a base64 string")
-    data = _DATA_URL.sub("", data.strip(), count=1)
-    max_bytes = int(max_mb * 1024 * 1024)
-    if len(data) > max_bytes * 4 // 3 + 4:
-        raise InputError(f"audio too large (max {max_mb:g} MB)", status_code=413)
-    try:
-        raw = base64.b64decode(data, validate=True)
-    except (binascii.Error, ValueError):
-        raise InputError("audio is not valid base64") from None
-    if not raw:
-        raise InputError("audio is empty")
-    if len(raw) > max_bytes:
-        raise InputError(f"audio too large (max {max_mb:g} MB)", status_code=413)
-    return raw
+    return CleanAudio(wav=wav, duration_s=round(duration, 2), source_format=_format(raw))
 
 
 def _fix_header(out: bytes) -> bytes | None:
@@ -124,9 +103,11 @@ def _fix_header(out: bytes) -> bytes | None:
     return bytes(fixed)
 
 
-def _format(ffmpeg: str, raw: bytes) -> str:
+def _format(raw: bytes) -> str:
     """Container name ffprobe reports (trace only); 'unknown' if it can't say."""
-    ffprobe = shutil.which("ffprobe") or ffmpeg.replace("ffmpeg", "ffprobe")
+    ffprobe = shutil.which("ffprobe")
+    if ffprobe is None:
+        return "unknown"
     try:
         proc = subprocess.run(
             [ffprobe, "-v", "error", "-show_entries", "format=format_name", "-of", "json", "-"],
