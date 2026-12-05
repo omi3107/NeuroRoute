@@ -202,3 +202,30 @@ async def test_gemini_needs_a_non_system_message(config):
     with pytest.raises(ProviderError, match="no user message"):
         await reg.for_tier("small").generate([Message("system", "be nice")])
     assert calls == []  # failed before any network call
+
+
+async def test_gemini_sends_thinking_level_only_when_configured(config):
+    import json
+
+    bodies = {}
+
+    def handler(req: httpx.Request):
+        bodies[req.url.path] = json.loads(req.content)
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": "x"}]}}]})
+
+    reg = _registry(config, handler)
+    await reg.for_skill("vision").generate(HI)  # gemini-3.6-flash: thinking_level in config
+    await reg.for_tier("small").generate(HI)  # flash-lite: none set -> provider default
+    vision, small = (bodies[p] for p in sorted(bodies, key=lambda p: "lite" in p))
+    assert vision["generationConfig"]["thinkingConfig"] == {"thinkingLevel": "low"}
+    assert "thinkingConfig" not in small["generationConfig"]
+
+
+def test_thinking_level_must_be_known(config):
+    from pydantic import ValidationError
+
+    from neuroroute.config import ModelSpec
+
+    spec = config.model("gemini-3.6-flash").model_dump()
+    with pytest.raises(ValidationError):
+        ModelSpec.model_validate({**spec, "thinking_level": "off"})

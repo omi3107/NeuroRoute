@@ -37,6 +37,7 @@ models:
     family: gemini
     price_in_per_1m: 0.75    # Gemini API Standard, intro price to 31 Dec 2026
     price_out_per_1m: 3.75
+    thinking_level: low      # default is medium; caps thinking for speed (D47)
 
 # Embeddings (D28). dim fixes the pgvector column size in the DB schema;
 # changing it needs a new migration. 768 keeps HNSW indexes possible (max 2000).

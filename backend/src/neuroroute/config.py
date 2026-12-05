@@ -47,6 +47,9 @@ class ModelSpec(_Strict):
     family: str
     price_in_per_1m: float = Field(ge=0)
     price_out_per_1m: float = Field(ge=0)
+    # Gemini 3 thinking level (generationConfig.thinkingConfig.thinkingLevel).
+    # None = provider default. Gemini 3 Flash can't switch thinking fully off.
+    thinking_level: Literal["minimal", "low", "medium", "high"] | None = None
 
 
 class EmbeddingSpec(_Strict):

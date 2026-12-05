@@ -94,7 +94,12 @@ def build_registry(
     here (so the app can start without every key); that client fails with
     ProviderError when called."""
     makers: dict[str, Callable[[str], ModelClient]] = {
-        "gemini": lambda mid: GeminiClient(mid, _key(secrets.gemini_api_key), transport=transport),
+        "gemini": lambda mid: GeminiClient(
+            mid,
+            _key(secrets.gemini_api_key),
+            transport=transport,
+            thinking_level=config.model(mid).thinking_level,
+        ),
         "groq": lambda mid: GroqClient(mid, _key(secrets.groq_api_key), transport=transport),
     }
     clients: dict[str, ModelClient] = {}

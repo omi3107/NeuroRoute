@@ -102,8 +102,10 @@ class GeminiClient(_HttpClient):
         *,
         transport=None,
         base_url="https://generativelanguage.googleapis.com",
+        thinking_level: str | None = None,
     ):
         super().__init__(model_id, api_key, base_url=base_url, transport=transport)
+        self._thinking_level = thinking_level  # None = model default
 
     async def generate(
         self,
@@ -138,6 +140,8 @@ class GeminiClient(_HttpClient):
             "contents": contents,
             "generationConfig": {"maxOutputTokens": max_tokens, "temperature": temperature},
         }
+        if self._thinking_level:
+            body["generationConfig"]["thinkingConfig"] = {"thinkingLevel": self._thinking_level}
         if system:
             body["systemInstruction"] = {"parts": [{"text": "\n".join(system)}]}
 
