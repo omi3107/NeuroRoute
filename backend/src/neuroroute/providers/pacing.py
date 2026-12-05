@@ -9,7 +9,8 @@ share one account-wide limit (20 RPM for all free models together).
 Some providers also cap tokens (Groq gpt-oss: 8K per minute, 200K per day per
 model, D67): a `TokenLimiter` reserves prompt estimate + max_tokens before the
 call, then settles to the real count. Over the daily budget = RateLimited at once,
-so the fallback chain takes over instead of waiting until tomorrow.
+so the fallback chain takes over instead of waiting until tomorrow. Counts live
+in this process only (a restart starts at 0), and keep the same ~90% headroom.
 
 `max_wait_s`: live traffic waits at most this long, then gets RateLimited so the
 fallback chain can move on; eval / batch runs set it high and simply queue.
@@ -20,6 +21,7 @@ import time
 from collections import deque
 from collections.abc import Awaitable, Callable, Iterable
 from contextvars import ContextVar
+from dataclasses import dataclass
 from typing import Any
 
 from neuroroute.providers.base import RateLimited
@@ -94,6 +96,15 @@ def _utc_day() -> str:
     return time.strftime("%Y-%m-%d", time.gmtime())
 
 
+@dataclass
+class Reservation:
+    """Tokens a call counts for, from `stamp`, on UTC `day`."""
+
+    stamp: float
+    tokens: int
+    day: str
+
+
 class TokenLimiter:
     """At most `tpm` tokens in any rolling 60 s window and `tpd` per UTC day."""
 
@@ -112,12 +123,12 @@ class TokenLimiter:
             raise ValueError("token limits must be at least 1")
         self.tpm, self.tpd, self.name, self.max_wait_s = tpm, tpd, name, max_wait_s
         self._clock, self._sleep, self._day = clock, sleep, day
-        self._window: deque[list[float]] = deque()  # [stamp, tokens]
+        self._window: deque[Reservation] = deque()
         self._today, self.used_today = day(), 0
         self._lock = asyncio.Lock()
 
     def _purge(self, now: float) -> None:
-        while self._window and self._window[0][0] <= now - WINDOW_S:
+        while self._window and self._window[0].stamp <= now - WINDOW_S:
             self._window.popleft()
         if (today := self._day()) != self._today:
             self._today, self.used_today = today, 0
@@ -125,16 +136,16 @@ class TokenLimiter:
     def _wait_for(self, n: int, now: float) -> float:
         """Seconds until `n` more tokens fit. A call bigger than the whole minute
         budget goes alone, once the window is empty (else it would never run)."""
-        used = sum(t for _, t in self._window)
+        used = sum(r.tokens for r in self._window)
         if used + n <= self.tpm or not self._window:
             return 0.0
-        for stamp, tokens in self._window:
-            used -= tokens
+        for r in self._window:
+            used -= r.tokens
             if used + n <= self.tpm or used <= 0:
-                return max(0.0, stamp + WINDOW_S - now)
+                return max(0.0, r.stamp + WINDOW_S - now)
         return 0.0  # not reached: the last entry leaves the window empty
 
-    async def reserve(self, n: int) -> list[float]:
+    async def reserve(self, n: int) -> Reservation:
         """Wait until `n` tokens fit; returns the entry to `settle` afterwards."""
         n = max(0, int(n))
         async with self._lock:
@@ -158,16 +169,21 @@ class TokenLimiter:
                 self._purge(now)
             if total and (waits := _WAITS.get()) is not None:
                 waits.append(total)
-            entry = [self._clock(), float(n)]
+            entry = Reservation(self._clock(), n, self._today)
             self._window.append(entry)
             self.used_today += n
             return entry
 
-    def settle(self, entry: list[float], actual: int) -> None:
-        """Replace the reservation with the real token count."""
+    def settle(self, entry: Reservation, actual: int) -> None:
+        """Replace the reservation with the real token count (0 = refund).
+        Across a UTC day change the call counts fully for the new day."""
         actual = max(0, int(actual))
-        self.used_today = max(0, self.used_today + actual - int(entry[1]))
-        entry[1] = float(actual)
+        self._purge(self._clock())
+        if entry.day == self._today:
+            self.used_today = max(0, self.used_today + actual - entry.tokens)
+        else:
+            self.used_today += actual
+        entry.tokens = actual
 
 
 def estimate_tokens(args: tuple, kwargs: dict) -> int:
@@ -198,11 +214,18 @@ class Paced:
             return attr
 
         async def paced(*args: Any, **kwargs: Any) -> Any:
-            await self.limiter.acquire()
             if self.tokens is None or name != "generate":
+                await self.limiter.acquire()
                 return await attr(*args, **kwargs)
+            # tokens first: a full daily budget must not use up a request slot
             entry = await self.tokens.reserve(estimate_tokens(args, kwargs))
-            result = await attr(*args, **kwargs)  # on error the reservation stays
+            try:
+                await self.limiter.acquire()
+                result = await attr(*args, **kwargs)
+            except RateLimited:
+                self.tokens.settle(entry, 0)  # refused: the provider counted nothing
+                raise
+            # other errors (timeout, 5xx) keep the reservation: may have been counted
             self.tokens.settle(entry, result.tokens_in + result.tokens_out)
             return result
 

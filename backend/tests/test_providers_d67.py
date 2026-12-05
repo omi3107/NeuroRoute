@@ -320,14 +320,55 @@ async def test_paced_generate_reserves_estimate_then_settles_real_tokens():
     assert tok.used_today == 50  # 101 + 300 reserved, settled to 40 + 10
 
 
-async def test_failed_call_keeps_its_reservation():
+def _paced(c, script, tok, rpm=100):
+    inner = FakeModelClient("m", script)
+    lim = RpmLimiter(rpm, clock=c.now, sleep=c.sleep)
+    return Paced(inner, lim, ("generate",), tokens=tok), lim
+
+
+async def test_timeout_keeps_its_reservation():
     c = Clock()
-    inner = FakeModelClient("m", [RateLimited("429")])
     tok = tokens(5000, c)
-    client = Paced(inner, RpmLimiter(100, clock=c.now, sleep=c.sleep), ("generate",), tokens=tok)
+    client, _ = _paced(c, [Timeout("slow")], tok)
+    with pytest.raises(Timeout):
+        await client.generate(HI, max_tokens=100)
+    assert tok.used_today > 0  # conservative: the provider may have counted it
+
+
+async def test_429_refunds_the_reservation():
+    c = Clock()
+    tok = tokens(5000, c)
+    client, _ = _paced(c, [RateLimited("429")], tok)
     with pytest.raises(RateLimited):
         await client.generate(HI, max_tokens=100)
-    assert tok.used_today > 0  # conservative: provider may have counted it
+    assert tok.used_today == 0  # refused: nothing counted
+
+
+async def test_full_daily_budget_does_not_use_up_a_request_slot():
+    c = Clock()
+    tok = tokens(5000, c, tpd=10)
+    client, lim = _paced(c, ["a"], tok, rpm=1)
+    with pytest.raises(RateLimited, match="daily"):
+        await client.generate(HI, max_tokens=100)
+    await lim.acquire()  # the only slot is still free
+    assert c.slept == []
+
+
+async def test_settle_after_utc_day_change_counts_for_the_new_day():
+    c = Clock()
+    today = ["d1"]
+    tok = tokens(10_000, c, tpd=5000, day=lambda: today[0])
+    e = await tok.reserve(900)
+    today[0] = "d2"
+    tok.settle(e, 300)
+    assert tok.used_today == 300
+
+
+def test_daily_token_limit_needs_a_minute_limit():
+    from neuroroute.config import Pacing
+
+    with pytest.raises(ValueError, match="without token_limits"):
+        Pacing(daily_token_limits={"groq:x": 100})
 
 
 def test_registry_token_paces_groq_models_only(config):

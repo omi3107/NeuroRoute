@@ -231,17 +231,25 @@ class Pacing(_Strict):
     # False (eval runs): time queued for a slot is left out of latency and budgets.
     count_wait_in_latency: bool = True
 
+    @model_validator(mode="after")
+    def _daily_needs_minute(self):
+        # the token limiter is built from the per-minute limit; a day-only one is unused
+        if extra := sorted(set(self.daily_token_limits) - set(self.token_limits)):
+            raise ValueError(f"pacing.daily_token_limits without token_limits: {extra}")
+        return self
+
+    def _scaled(self, limits: dict[str, int], key: str) -> int | None:
+        v = limits.get(key)
+        return None if v is None else max(1, int(v * self.headroom))
+
     def effective_rpm(self, key: str) -> int | None:
-        rpm = self.limits.get(key)
-        return None if rpm is None else max(1, int(rpm * self.headroom))
+        return self._scaled(self.limits, key)
 
     def effective_tpm(self, key: str) -> int | None:
-        tpm = self.token_limits.get(key)
-        return None if tpm is None else max(1, int(tpm * self.headroom))
+        return self._scaled(self.token_limits, key)
 
     def effective_tpd(self, key: str) -> int | None:
-        tpd = self.daily_token_limits.get(key)
-        return None if tpd is None else max(1, int(tpd * self.headroom))
+        return self._scaled(self.daily_token_limits, key)
 
 
 class Calibration(_Strict):
