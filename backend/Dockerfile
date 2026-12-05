@@ -7,7 +7,8 @@ FROM python:3.12-slim
 COPY --from=ghcr.io/astral-sh/uv:0.13.12 /uv /usr/local/bin/uv
 
 # ffmpeg: converts uploaded audio to 16 kHz mono WAV for Whisper (T-04.04).
-RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg \n    && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg \
+    && rm -rf /var/lib/apt/lists/*
 
 # HF Spaces runs containers as uid 1000.
 RUN useradd -m -u 1000 app

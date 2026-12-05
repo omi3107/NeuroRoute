@@ -1,10 +1,23 @@
 import { useEffect, useState } from "react";
+import { VoiceInput } from "./voice/VoiceInput";
 
 // Backend URL is set per deploy (Vercel env var VITE_API_URL); local dev default.
 // Blank counts as unset; a trailing "/" is dropped so we never call "//health".
 const API_URL = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").trim().replace(/\/+$/, "");
 
 type Health = { status: string; version: string; config_loaded: boolean; db: string };
+type Answer = {
+  answer: string;
+  confidence: number;
+  low_confidence: boolean;
+  trace: { totals: { cost_usd_est: number; ms: number } };
+};
+
+const APPS = [
+  ["support_bot", "Support bot"],
+  ["ar_assistant", "AR assistant"],
+  ["venturexr_tutor", "VentureXR kids' tutor"],
+] as const;
 
 export function App() {
   const [health, setHealth] = useState<Health | null>(null);
@@ -21,7 +34,7 @@ export function App() {
   }, []);
 
   return (
-    <main style={{ fontFamily: "system-ui, sans-serif", maxWidth: 560, margin: "48px auto", padding: "0 16px" }}>
+    <main style={{ fontFamily: "system-ui, sans-serif", maxWidth: 640, margin: "48px auto", padding: "0 16px" }}>
       <h1>NeuroRoute</h1>
       <p>Self-optimizing AI inference gateway. Backend: <code>{API_URL}</code></p>
       {!health && !error && <p>Checking backend… (a sleeping free server can take ~1 min)</p>}
@@ -35,6 +48,70 @@ export function App() {
         </ul>
       )}
       {ms !== null && <p>Response time: {ms} ms</p>}
+      <Ask />
     </main>
+  );
+}
+
+/** Minimal ask box (the full chat UI is T-08.01): type or speak, then send. */
+function Ask() {
+  const [app, setApp] = useState<string>(APPS[0][0]);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [out, setOut] = useState<Answer | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+
+  const send = async () => {
+    setBusy(true);
+    setErr(null);
+    setOut(null);
+    try {
+      const r = await fetch(`${API_URL}/v1/infer`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ app_id: app, text }),
+      });
+      const body = await r.json();
+      if (!r.ok) throw new Error(typeof body.detail === "string" ? body.detail : `HTTP ${r.status}`);
+      setOut(body as Answer);
+    } catch (e) {
+      setErr((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section style={{ borderTop: "1px solid #ddd", paddingTop: 16 }}>
+      <h2>Ask</h2>
+      <select value={app} onChange={(e) => setApp(e.target.value)} aria-label="App">
+        {APPS.map(([id, name]) => (
+          <option key={id} value={id}>{name}</option>
+        ))}
+      </select>
+      <textarea
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        rows={3}
+        placeholder="Type or speak your question"
+        aria-label="Question"
+        style={{ display: "block", width: "100%", margin: "8px 0" }}
+      />
+      <button type="button" onClick={send} disabled={busy || !text.trim()}>
+        {busy ? "Thinking…" : "Send"}
+      </button>{" "}
+      <VoiceInput base={text} onText={setText} />
+      {err && <p style={{ color: "crimson" }}>{err}</p>}
+      {out && (
+        <div>
+          <p style={{ whiteSpace: "pre-wrap" }}>{out.answer}</p>
+          <small>
+            reliability {out.confidence.toFixed(2)}
+            {out.low_confidence ? " (low)" : ""} · ${out.trace.totals.cost_usd_est.toFixed(5)} ·{" "}
+            {Math.round(out.trace.totals.ms)} ms
+          </small>
+        </div>
+      )}
+    </section>
   );
 }
