@@ -1,0 +1,1234 @@
+item_id,system,correct,confidence,cost_usd_est,ms,tokens_in,tokens_out,escalations,error,cached,answer
+gsm8k-001,neuroroute,True,1.0,0.0005124,12680.17,732,546,0,,False,"Janet makes **$18** every day.
+
+Here is the breakdown:
+1.  **Total eggs used:** 3 (breakfast) + 4 (muffins) = 7 eggs
+2.  **Eggs remaining to sell:** 16 - 7 = 9 eggs
+3.  **Total earnings:** 9 eggs × $2 = $18"
+gsm8k-001,fixed_a,True,,0.00016168,1571.849399988423,150,158,0,,False,"Janet has  
+
+- 16 eggs total  
+- 3 eggs eaten for breakfast  
+- 4 eggs used for muffins  
+
+Remaining eggs = 16 − (3 + 4) = 9 eggs  
+
+She sells each for $2, so daily earnings = 9 × $2 = **$18**."
+gsm8k-001,fixed_b,True,,0.0001608,6531.682799992268,76,249,0,,False,"Janet makes **$18** every day.
+
+Here is the breakdown:
+1.  **Total eggs used:** 3 (breakfast) + 4 (muffins) = 7 eggs
+2.  **Eggs remaining to sell:** 16 - 7 = 9 eggs
+3.  **Total earnings:** 9 eggs × $2 = $18"
+gsm8k-003,neuroroute,True,1.0,0.00098212,47790.68,1030,1301,0,,False,"Josh made a profit of **$70,000**.
+
+Here is the breakdown:
+
+1.  **Total Investment:** $80,000 (purchase) + $50,000 (repairs) = **$130,000**
+2.  **New House Value:** The value increased by 150% of the original $80,000.
+    *   Increase: $80,000 × 1.50 = $120,000
+    *   Total Value: $80,000 + $120,000 = **$200,000**
+3.  **Profit:** $200,000 (new value) - $130,000 (total investment) = **$70,000**"
+gsm8k-003,fixed_a,False,,0.00033996,1544.576899992535,133,417,0,,False,"Josh’s total outlay was  
+
+\[
+\text{Purchase price} + \text{Repair costs}= \$80{,}000 + \$50{,}000 = \$130{,}000 .
+\]
+
+The repairs “increased the value of the house by 150 %,” meaning the house’s value became  
+
+\[
+\$80{,}000 \times (1 + 1.5)= \$80{,}000 \times 2.5 = \$200{,}000 .
+\]
+
+Profit = selling price – total costs  
+
+\[
+\$200{,}000 - \$130{,}000 = \boxed{\$70{,}000}.
+\]"
+gsm8k-003,fixed_b,True,,0.00046829999999999994,17292.10820001026,66,764,0,,False,"To find Josh's profit, follow these steps:
+
+1.  **Calculate the total investment:**
+    Purchase Price ($80,000) + Repairs ($50,000) = **$130,000**
+
+2.  **Calculate the new value of the house:**
+    The value increased by 150% of the original purchase price ($80,000).
+    Increase = $80,000 × 1.50 = $120,000
+    New Value = Original Price ($80,000) + Increase ($120,000) = **$200,000**
+
+3.  **Calculate the profit:**
+    New Value ($200,000) - Total Investment ($130,000) = **$70,000**
+
+Josh made a profit of **$70,000**."
+gsm8k-010,neuroroute,False,1.0,0.0009585100000000001,21571.73,2167,867,0,,False,"Eliza's total earnings for the week are **$460** [2, 3].
+
+Here is the breakdown of the calculation:
+
+1.  **Regular Pay:** Eliza earns $10 per hour for the first 40 hours.
+    *   40 hours × $10/hour = **$400** [2, 3]
+2.  **Overtime Pay:** Eliza worked 5 overtime hours (45 total hours - 40 regular hours). Her overtime rate is 1.2 times her regular rate ($10 × 1.2 = $12 per hour).
+    *   5 hours × $12/hour = **$60** [2, 3]
+3  **Total Earnings:** Add the regular pay and the overtime pay together.
+    *   $400 + $60 = **$460** [2, 3]"
+gsm8k-010,fixed_a,True,,0.00017958,1033.217499993043,144,186,0,,False,"Eliza’s earnings are calculated as follows:
+
+- Regular pay (first 40 hours):  
+  \(40 \text{ hrs} \times \$10/\text{hr} = \$400\)
+
+- Overtime pay (the extra 5 hours):  
+  Overtime rate = \(1.2 \times \$10 = \$12/\text{hr}\)  
+  \(5 \text{ hrs} \times \$12/\text{hr} = \$60\)
+
+**Total earnings:**  
+\(\$400 + \$60 = \boxed{\$460}\)"
+gsm8k-010,fixed_b,False,,0.0,31196.05230000161,0,0,0,fallback time budget (30s) used up after: gemma-4-26b-a4b-it @ gemini,False,
+gsm8k-014,neuroroute,True,1.0,0.00100519,19477.45,1041,1324,0,,False,"Melanie started with **18** vacuum cleaners.
+
+Here is the step-by-step breakdown:
+
+1.  **Work backward from the end:** Melanie has 5 vacuum cleaners left after selling half of her remaining stock at the orange house. This means before the orange house, she had **10** (since $5 \times 2 = 10$).
+2.  **Account for the red house:** Before she sold 2 vacuum cleaners at the red house, she must have had **12** (since $10 + 2 = 12$).
+3.  **Account for the green house:** The 12 vacuum cleaners represent what was left after she sold one-third of her total stock at the green house. If she sold $1/3$, then $2/3$ of her original stock remained.
+4.  **Find the total:** If $2/3$ of the total is 12, then $1/3$ is 6. Therefore, the total ($3/3$) is $6 \times 3 = \mathbf{18}$."
+gsm8k-014,fixed_a,True,,0.00040356,1483.0537000088952,145,501,0,,False,"Let the number she started with be \(N\).
+
+1. She sold a third at the green house:  
+   \[
+   \text{left after green} = N - \frac13 N = \frac23 N
+   \]
+
+2. She sold 2 more at the red house:  
+   \[
+   \text{left after red} = \frac23 N - 2
+   \]
+
+3. She sold half of what remained at the orange house, so she kept half of that amount:  
+   \[
+   \text{left after orange} = \frac12\left(\frac23 N - 2\right)
+   \]
+
+We’re told she has 5 vacuum cleaners left after all sales:
+
+\[
+\frac12\left(\frac23 N - 2\right) = 5
+\]
+
+Solve for \(N\):
+
+\[
+\frac23 N - 2 = 10 \\
+\frac23 N = 12 \\
+N = 12 \times \frac{3}{2} = 18
+\]
+
+**Melanie started with 18 vacuum cleaners.**"
+gsm8k-014,fixed_b,True,,0.0006866,4125.510199999553,72,266,0,,False,"To find out how many vacuum cleaners Melanie started with, we can work backward from the end:
+
+1. **At the end:** Melanie has **5** vacuum cleaners left.
+2. **Before the orange house:** She sold *half* of what was left at the orange house and had 5 remaining. This means the 5 left represent the other half. 
+   * $5 \times 2 = 10$ vacuum cleaners before the orange house.
+3. **Before the red house:** She sold 2 vacuum cleaners to the red house. 
+   * $10 + 2 = 12$ vacuum cleaners before the red house.
+4. **Before the green house:** She sold *a third* ($\frac{1}{3}$) of her vacuums at the green house, which means she had **two-thirds** ($\frac{2}{3}$) left. 
+   * If $\frac{2}{3}$ of her total = 12, then $\frac{1}{3} = 12 \div 2 = 6$.
+   * Her total starting amount ($\frac{3}{3}$) = $6 \times 3 = 18$.
+
+Melanie started with **18** vacuum cleaners."
+gsm8k-016,neuroroute,False,,0.0,33579.77989999927,0,0,0,no model produced an answer: fallback time budget (30s) used up after: gemma-4-26b-a4b-it @ gemini; no answer to verify; no answer to check,False,
+gsm8k-016,fixed_a,True,,0.00020963999999999998,897.2530999890296,177,213,0,,False,"The expected profit for each option is:
+
+- **Jewelry:** $5,000 × 2.5 % = $5,000 × 0.025 = **$125**
+- **Electronic gadgets:** $8,000 × 1.2 % = $8,000 × 0.012 = **$96**
+
+Since $125 > $96, the merchant maximizes profit by choosing the jewelry.  
+
+**Maximum profit at the end of the month: $125.**"
+gsm8k-016,fixed_b,True,,0.0002487,10426.19929999637,106,388,0,,False,"To maximize profit, the merchant should choose the jewelry. Here is the breakdown of the calculations:
+
+1.  **Jewelry Profit:** $5,000 × 2.5% (0.025) = **$125**
+2.  **Electronic Gadgets Profit:** $8,000 × 1.2% (0.012) = **$96**
+
+By choosing the jewelry, the maximum profit would be **$125**."
+gsm8k-019,neuroroute,True,1.0,0.00049485,11481.66,626,580,0,,False,"Claire will eat **7 dozen** eggs.
+
+Here is the breakdown:
+1.  **Total days:** 4 weeks × 7 days = 28 days
+2.  **Total eggs:** 28 days × 3 eggs = 84 eggs
+3.  **Total dozens:** 84 eggs ÷ 12 = 7 dozen"
+gsm8k-019,fixed_a,False,,0.00015869999999999998,1168.5327000013785,113,171,0,,False,"Claire uses \(3\) eggs each day.
+
+- Number of days in 4 weeks: \(4 \times 7 = 28\) days  
+- Total eggs: \(3 \times 28 = 84\) eggs  
+
+Since one dozen equals 12 eggs:
+
+\[
+\frac{84\text{ eggs}}{12\text{ eggs/dozen}} = 7\text{ dozens}
+\]
+
+**Claire will eat 7 dozens of eggs in 4 weeks.**"
+gsm8k-019,fixed_b,True,,0.00023789999999999998,8930.170900013763,38,387,0,,False,"Claire will eat **7 dozen** eggs.
+
+Here is the breakdown:
+1.  **Total days:** 4 weeks × 7 days = 28 days
+2.  **Total eggs:** 28 days × 3 eggs per day = 84 eggs
+3.  **Total dozens:** 84 eggs ÷ 12 eggs per dozen = **7 dozen**"
+mmlu-003,neuroroute,True,1.0,0.00020426,3659.97,432,291,0,,False,A
+mmlu-003,fixed_a,True,,0.00011166,1062.973599997349,248,42,0,,False,A
+mmlu-003,fixed_b,True,,0.00036960000000000004,12971.0655999952,184,570,0,,False,A
+mmlu-004,neuroroute,True,1.0,0.00022748,1832.11,556,276,0,,False,C
+mmlu-004,fixed_a,True,,0.00019663,889.5081000082428,314,131,0,,False,C
+mmlu-004,fixed_b,True,,7.51e-05,4461.231900000712,242,1,0,,False,C
+mmlu-008,neuroroute,True,1.0,0.00054029,10935.71,703,456,0,,False,A
+mmlu-008,fixed_a,True,,8.153e-05,561.8901999987429,161,40,0,,False,A
+mmlu-008,fixed_b,True,,0.00019035,27639.38799999596,89,295,0,,False,A
+mmlu-010,neuroroute,True,1.0,0.00031156999999999995,17979.76,360,370,0,,False,C
+mmlu-010,fixed_a,True,,8.365e-05,521.8399000004865,133,56,0,,False,C
+mmlu-010,fixed_b,True,,0.00014295,20225.62270000344,57,224,0,,False,C
+mmlu-011,neuroroute,True,1.0,0.0003491,6326.24,369,456,0,,False,A
+mmlu-011,fixed_a,True,,0.00011446000000000001,458.8175999961095,136,98,0,,False,A
+mmlu-011,fixed_b,True,,0.0001626,6341.6775000077905,60,256,0,,False,A
+mmlu-013,neuroroute,False,,0.0,32084.924700000556,0,0,0,no model produced an answer: fallback time budget (30s) used up after: gemma-4-26b-a4b-it @ gemini; no answer to verify; no answer to check,False,
+mmlu-013,fixed_a,True,,0.00012547,446.5098999935435,150,107,0,,False,C
+mmlu-013,fixed_b,True,,0.000207,7844.949300008011,76,326,0,,False,C
+mmlu-015,neuroroute,True,1.0,0.00012216,3308.6,439,60,0,,False,B
+mmlu-015,fixed_a,True,,0.00011501000000000001,581.739600005676,256,43,0,,False,B
+mmlu-015,fixed_b,False,,0.0,31252.905499990447,0,0,0,fallback time budget (30s) used up after: gemma-4-26b-a4b-it @ gemini,False,
+mmlu-018,neuroroute,True,0.65,0.0002235,26880.08,70,355,0,,False,D
+mmlu-018,fixed_a,True,,0.00017689,908.6883999989368,138,185,0,,False,D
+mmlu-018,fixed_b,True,,0.0001827,8085.0246000045445,70,287,0,,False,D
+own-sup-001,neuroroute,False,0.9,0.00035075,13703.41,110,520,0,,False,"I do not have the specific pricing information for the **BrightPath XR** training program in my database. 
+
+Pricing for specialized training programs often varies based on factors such as your location, the specific module you are enrolling in, or whether you are receiving a corporate discount.
+
+To find the exact fee, I recommend the following:
+
+1.  **Visit the official website** of the organization providing the training.
+2.  **Contact the program administrator** or admissions office directly via email or phone.
+3.  **Check any recent brochures or enrollment emails** sent to you by the provider."
+own-sup-001,fixed_a,False,,0.00012743,835.4301000072155,100,133,0,,False,"I’m not able to find the current pricing for the BrightPath XR training program. I recommend checking BrightPath’s official website or contacting their support team directly for the most up‑to‑date fee information. If you have a link or additional details, I can help you look for the relevant section."
+own-sup-001,fixed_b,False,,0.00037815,14171.382000000449,25,624,0,,False,"I do not have access to the specific pricing for the **BrightPath XR training program**, as fees can vary based on your location, the specific track you choose, or current promotional offers.
+
+To find the most accurate and up-to-date fee, I recommend the following steps:
+
+1.  **Visit the Official Website:** Look for a ""Pricing,"" ""Tuition,"" or ""Enrollment"" section on the official BrightPath XR website.
+2.  **Contact Admissions/Support:** Reach out to their customer service or admissions department directly via email or phone.
+3.  **Check Enrollment Materials:** If you have received a brochure, syllabus, or registration email, the cost is often listed there."
+own-sup-005,neuroroute,False,,0.0,31001.58189999638,0,0,0,no model produced an answer: fallback time budget (30s) used up after: gemma-4-26b-a4b-it @ gemini; no answer to check,False,
+own-sup-005,fixed_a,False,,0.00050358,1941.3008999981685,106,660,0,,False,"The answer depends on the specific refund policy of the program or service you’re enrolled in. In most batch‑style courses or subscription plans, the typical rules are:
+
+| Time Since Batch Started | Typical Refund Policy |
+|--------------------------|-----------------------|
+| **Before the first session** | Full refund (or a small administrative fee) |
+| **Within the first X days (e.g., 7 days)** | Partial refund (often 50 %–75 %) |
+| **After X days (e.g., 7 days) or after the first session** | No refund, but you may be allowed to transfer to a future batch or receive a credit |
+
+Since you’re asking about canceling **10 days after the batch began**, most providers would fall into the “no‑refund” or “credit‑only” category. However, there are a few steps you can take:
+
+1. **Check the official terms** – Look at the enrollment agreement, terms of service, or the FAQ on the provider’s website. The exact number of days for a refundable window is usually spelled out there.
+2. **Contact support directly** – Explain your situation and ask if they can make an exception, offer a partial refund, or give you a credit toward a future batch. Some providers are flexible, especially if you have a valid reason (e.g., medical emergency, relocation).
+3. **Ask about a transfer** – Even if a cash refund isn’t possible, many programs let you move your spot to a later batch at no extra cost.
+4. **Document everything** – Keep a record of your cancellation request (email, ticket number, etc.) in case you need to reference it later.
+
+### Sample Message You Can Send to Support
+
+> Hi [Provider Name] Support,
+> 
+> I enrolled in the **[Course/Program Name]** batch that started on **[Start Date]**. Due to [brief reason, if you wish to share], I need to cancel my participation. This request is being made 10 days after the batch began. Could you please let me know if I’m eligible for a refund, a partial refund, or a credit toward a future batch? I’ve reviewed the terms and would appreciate any assistance you can provide.
+> 
+> Thank you,
+> **[Your Name]**
+
+---
+
+**Bottom line:** If the provider’s policy states a 7‑day (or shorter) refundable window, a full cash refund is unlikely after 10 days. However, you may still be able to receive a partial refund, a credit, or a transfer to a later batch—so reach out to their support team promptly and ask for the available options."
+own-sup-005,fixed_b,False,,0.0006054,21938.02489999507,32,1001,0,,False,"Whether you can get your money back depends entirely on the **specific company, school, or platform** you are using. Refund policies vary significantly between providers.
+
+To find out for sure, you should follow these steps immediately:
+
+### 1. Check the ""Refund Policy"" or ""Terms and Conditions""
+Look at the website where you purchased the batch. Most companies have a specific section regarding cancellations. Look for these common terms:
+*   **Money-Back Guarantee:** Some offer a 7, 14, or 30-day window for a full refund.
+*   **Pro-rated Refund:** Some companies will refund you, but they will deduct the cost of the 10 days you have already used.
+*   **No Refund Policy:** Many intensive bootcamps or specialized courses state that once the batch starts, no refunds are issued.
+
+### 2. Check your Confirmation Email
+Search your inbox for the receipt or enrollment email. Companies often include their cancellation policy or a link to their terms in the fine print at the bottom of these emails.
+
+### 3. Contact Customer Support Immediately
+**Time is of the essence.** The longer you wait, the harder it is to claim a refund. 
+*   **Send an email:** This creates a written paper trail of your request.
+*   **Be polite but firm:** State clearly that you wish to cancel and ask what the refund procedure is.
+*   **Provide a reason:** If you are canceling due to a technical issue, a medical emergency, or a mismatch between the course description and reality, mention this. It can sometimes help in getting an exception made.
+
+### Common Outcomes:
+*   **Scenario A (Best Case):** You are within a 14-day or 30-day window, and you get a full or pro-rated refund.
+*   **Scenario B (Middle Ground):** They refuse a cash refund but offer you **""Course Credit""** to use for a future batch.
+*   **Scenario C (Worst Case):** You are past the allowed window, and they deny the refund entirely.
+
+**If you can tell me the name of the company or platform, I may be able to help you find their specific policy.**"
+own-sup-007,neuroroute,False,0.9,0.00047174999999999995,18164.46,21,781,0,,False,"To give you an accurate answer, I need to know **which certificate** you are referring to. Requirements vary significantly depending on the field.
+
+Please specify if you are looking for:
+
+1.  **A Professional/Technical Certification** (e.g., AWS, PMP, Cisco, Google Analytics, CPA).
+    *   *Usually requires: Studying, passing an exam, and sometimes meeting work experience requirements.*
+2.  **A Legal/Government Document** (e.g., Birth certificate, Marriage certificate, Death certificate).
+    *   *Usually requires: Proof of identity, application forms, and a fee.*
+3.  **An Academic Certificate** (e.g., High school diploma, University certificate, Language proficiency like TOEFL/IELTS).
+    *   *Usually requires: Completing coursework, passing tests, or meeting enrollment criteria.*
+4.  **A Digital Certificate** (e.g., SSL certificate for a website).
+    *   *Usually requires: Domain ownership verification and a Certificate Authority (CA).*
+
+**Once you tell me the name of the certificate, I can provide a specific checklist of what you need.**"
+own-sup-007,fixed_a,False,,0.0001325,836.0377999924822,96,142,0,,False,"I’m happy to help, but I need a bit more information to give you the right answer. Could you let me know which type of certificate you’re referring to (e.g., an SSL/TLS certificate for a website, a professional certification, a birth/marriage certificate, a school diploma, etc.)? Once I know the specific certificate, I can list the exact requirements and steps you’ll need."
+own-sup-007,fixed_b,False,,0.0,30974.170000001322,0,0,0,fallback time budget (30s) used up after: gemma-4-26b-a4b-it @ gemini,False,
+own-sup-009,neuroroute,False,,0.0,31087.40510001371,0,0,0,no model produced an answer: fallback time budget (30s) used up after: gemma-4-26b-a4b-it @ gemini; no answer to check,False,
+own-sup-009,fixed_a,True,,0.0005813499999999999,2093.47279999929,105,770,0,,False,"**Error BP‑203 – What it means**  
+BP‑203 is a login‑failure code that indicates the system has detected a problem with the credentials or the account status. In most platforms it is used for one of the following reasons:
+
+| Reason | What’s happening |
+|--------|-------------------|
+| **Incorrect password** | The password you entered doesn’t match the one on record. |
+| **Account locked / too many attempts** | After several failed logins the account is temporarily blocked for security. |
+| **Password expired** | Your password has passed its validity period and must be changed. |
+| **Device not recognized** | The login is coming from a device or location that the system flags as suspicious. |
+
+**What you can do**
+
+1. **Double‑check your credentials**  
+   - Make sure caps‑lock is off and you’re typing the correct username/e‑mail.  
+   - If you use a password manager, copy‑paste the password to avoid typos.
+
+2. **Reset your password**  
+   - Click the “Forgot password?” link on the login page.  
+   - Follow the email instructions to set a new password.  
+   - After resetting, try logging in again.
+
+3. **Wait for the lockout period (if applicable)**  
+   - If the account is locked due to too many attempts, most services unlock automatically after 15‑30 minutes.  
+   - After the wait, try again with the correct password.
+
+4. **Clear browser/app data**  
+   - Delete cookies/cache or use an incognito/private window.  
+   - On mobile, clear the app’s cache or reinstall the app.
+
+5. **Verify your device/location**  
+   - If you receive a “new device” or “unusual activity” prompt, approve it via the verification email/SMS.  
+   - Ensure you’re logging in from a trusted network.
+
+6. **Check for password‑expiration policies**  
+   - Some organizations require password changes every 30‑90 days. If you haven’t changed it recently, a reset will be required.
+
+7. **Contact support (if the above don’t work)**  
+   - Provide the exact error code **BP‑203** and the email/username you’re trying to access.  
+   - Support can confirm whether the account is locked, disabled, or needs additional verification.
+
+**Quick checklist**
+
+- ☐ Correct username/e‑mail?  
+- ☐ Correct password (no typos, caps‑lock off)?  
+- ☐ Try “Forgot password?” → reset.  
+- ☐ Wait 15‑30 min if you hit a lockout.  
+- ☐ Clear cache or use a different browser/device.  
+- ☐ Approve any security prompts you receive.  
+- ☐ If still stuck, reach out to the service’s help desk with the BP‑203 code.
+
+Following these steps should resolve the BP‑203 login error in most cases. If you need more specific guidance (e.g., the exact platform you’re using), let me know!"
+own-sup-009,fixed_b,,,0.0006173999999999999,22832.42109999992,32,1021,0,,False,"Because **BP-203** is not a universal error code (like a standard web error), its exact meaning depends entirely on the specific website, app, or software you are using.
+
+However, in many enterprise, banking, or specialized management systems, error codes starting with ""BP"" often refer to **Business Process** or **BluePrint** errors. In a login context, BP-203 typically indicates one of the following:
+
+### Likely Meanings
+1.  **Account Lockout:** You may have entered the wrong password too many times, and the system has temporarily locked your account for security.
+2.  **Session Timeout/Conflict:** Your browser is trying to use an old or expired ""session cookie,"" causing the login to fail.
+3.  **Invalid Credentials:** There is a mismatch between the username/ID and the password provided.
+4.  **Server-Side Authentication Error:** The system is having trouble communicating with the database that verifies your identity.
+
+---
+
+### What You Can Do
+
+**1. The ""Quick Fixes""**
+*   **Check your Caps Lock:** It sounds simple, but it is the most common cause of authentication errors.
+*   **Try Incognito/Private Mode:** Open your browser in Incognito mode and try logging in. If it works, the problem is your browser's **cache or cookies**.
+*   **Clear Cache and Cookies:** If Incognito worked, go to your browser settings and clear your browsing data (specifically cookies and cached images/files).
+
+**2. The ""Account Fixes""**
+*   **Reset your password:** Use the ""Forgot Password"" link. This often clears any ""soft locks"" on an account.
+*   **Wait 15–30 minutes:** If the error is due to a temporary lockout from too many attempts, the system will often reset itself automatically after a short period.
+
+**3. The ""Technical Fixes""**
+*   **Check your connection:** Ensure you aren't on a"
+own-sup-013,neuroroute,False,0.65,7.11e-05,3935.3,37,24,0,,False,"The total fee is **Rs 14,997** (3 × 4,999)."
+own-sup-013,fixed_a,True,,8.206999999999999e-05,382.39709999470506,111,64,0,,False,"The total fee is:
+
+\(3 \times 4,999 = 14,997\)
+
+So the three friends together pay **₹ 14,997**."
+own-sup-013,fixed_b,True,,0.00024075,9019.857600011164,37,392,0,,False,"The total fee is **Rs 14,997**.
+
+**Calculation:**
+3 × 4,999 = 14,997
+*(Or: 3 × 5,000 = 15,000; 15,000 - 3 = 14,997)*"
+own-sup-014,neuroroute,True,0.95,0.00020805000000000002,8709.66,87,325,0,,False,"1. **Total number of classes:** 2 classes per week × 8 weeks = 16 classes.
+2. **Attendance requirement:** (75/100) = 0.75.
+3. **Calculation:** 16 × 0.75 = 12.
+
+The minimum number of classes to attend is **12**."
+own-sup-014,fixed_a,True,,0.00019001999999999997,847.2888999967836,124,210,0,,False,"The program offers  
+
+\[
+2 \text{ classes/week} \times 8 \text{ weeks} = 16 \text{ classes total}.
+\]
+
+To meet the “at least 75 %” attendance requirement:
+
+\[
+0.75 \times 16 = 12.
+\]
+
+Since 75 % of 16 is exactly 12, a student must attend **at least 12 classes** to qualify for the certificate."
+own-sup-014,fixed_b,True,,0.0002091,20339.494900006684,50,336,0,,False,"To find the minimum number of classes, follow these steps:
+
+1.  **Calculate the total number of classes:**
+    2 classes per week × 8 weeks = **16 total classes**
+
+2.  **Calculate 75% of the total classes:**
+    16 × 0.75 = **12**
+
+The student must attend a minimum of **12 classes**."
+own-sup-016,neuroroute,True,0.967,0.00025135,50653.22,864,66,0,,False,"You can receive a full refund if you cancel within 7 days of the batch start date, with payments returned to your original method within 14 days [1]. After this period, no refunds are provided, but you are permitted to move to a later batch once for free [1]."
+own-sup-016,fixed_a,True,,0.00021798,781.2231999996584,454,96,0,,False,"The program offers a full refund only if you cancel within 7 days of the batch’s start date; otherwise no refund is given, though you may transfer to a later batch once for free. Refunds (when applicable) are processed to the original payment method within 14 days.【1】"
+own-sup-016,fixed_b,False,,8.834999999999999e-05,1872.0025000075111,405,46,0,,False,"You can receive a full refund if you cancel within 7 days of the batch start date [1]. After this period, no refunds are provided, but you are permitted to move to a later batch once for free [1]."
+own-sup-019,neuroroute,True,0.9,0.00034109999999999994,8066.25,937,24,0,,False,You're very welcome! I'm glad I could help. Let me know if you need anything else today!
+own-sup-019,fixed_a,True,,6.543e-05,654.1739999956917,95,48,0,,False,Hello! You’re very welcome—happy to help. How can I assist you today?
+own-sup-019,fixed_b,True,,0.00012119999999999999,4843.850299992482,20,197,0,,False,You're very welcome! I'm happy to help. Is there anything else I can assist you with today?
+own-ar-001,neuroroute,False,0.9,0.0006050999999999999,22063.22,26,1002,0,,False,"The **ER-502** error code is most commonly associated with **Sony** headphones (like the WH-1000XM series) and typically indicates a **communication error** or a software glitch between the headset and the connected device.
+
+Follow these steps in order to resolve the issue:
+
+### 1. Perform a Soft Reset
+*   Turn off your headset.
+*   Turn off the Bluetooth on your phone, tablet, or computer.
+*   Turn the headset back on and then reconnect your device. This clears temporary connection glitches.
+
+### 2. ""Forget"" and Re-pair the Device
+*   Go to the **Bluetooth Settings** on your phone or computer.
+*   Find your headset in the list of paired devices and select **""Forget this Device""** or **""Unpair.""**
+*   Put your headset into **Pairing Mode** (usually by holding the power button for several seconds until the light flashes).
+*   Search for the headset on your device and pair it again from scratch.
+
+### 3. Check for Firmware Updates
+If the error is caused by a software bug, a firmware update often fixes it.
+*   Open the official companion app for your headset (e.g., **Sony | Headphones Connect**).
+*   Check if there is a notification for a **Firmware Update**.
+*   If an update is available, ensure your headset is plugged into a charger and stay close to your phone while the update runs.
+
+### 4. Perform a Factory Reset (The ""Nuclear"" Option)
+If the error persists, you need to wipe the headset's internal memory. *Note: This will delete all pairing information.*
+*   **For most Sony models:** While the headset is turned off, press and hold both the **Power button** and the **Custom/NC button** simultaneously for about 7 seconds.
+*   The indicator light should flash, signaling the reset is complete.
+*   You will need to pair the headset to your devices again.
+
+### 5. When to Contact Support
+If you have performed a factory reset and the **ER-502** error still appears immediately upon powering on, it is likely a **hardware failure** (internal component error). 
+
+**At this point, you should:**
+*   Check your warranty status.
+*   Contact the manufacturer's customer support for a repair or replacement."
+own-ar-001,fixed_a,False,,0.0007597099999999999,2634.854499992798,99,1024,0,,False,"**ER‑502 is a generic “hardware fault” code that many headsets use when they can’t communicate properly with the device or their own internal components.**  
+
+Below are the most common fixes—try them in order. If the problem persists, you’ll need to contact the headset manufacturer’s support (the exact steps may vary slightly by brand).
+
+---
+
+## 1. Power‑cycle the headset
+1. **Turn it off** (hold the power button for 5 s).  
+2. **Remove any battery or unplug the USB cable** (if it’s a wired model).  
+3. Wait **30 seconds**.  
+4. Re‑insert the battery/plug it back in and turn it on.
+
+---
+
+## 2. Check the connection
+| Connection type | What to do |
+|-----------------|------------|
+| **Wired (3.5 mm or USB)** | • Make sure the plug is fully seated.<br>• Try a different port or a different cable.<br>• Test the headset on another device (phone, PC, console). |
+| **Bluetooth** | • Forget the headset in your device’s Bluetooth list, then re‑pair.<br>• Keep the headset within 3 m of the source and away from other wireless devices.<br>• Ensure the headset’s firmware is up‑to‑date (see step 4). |
+| **Wireless dongle** | • Re‑insert the dongle into a USB‑2.0 port (not a hub).<br>• Move the dongle away from metal objects and other USB devices. |
+
+---
+
+## 3. Reset to factory defaults
+Most headsets have a hidden reset:
+
+| Brand (example) | Reset method |
+|-----------------|--------------|
+| **SteelSeries** | Hold the **volume‑up** and **power** buttons together for ~10 s. |
+| **HyperX** | Hold the **mic mute** and **power** buttons for 5 s. |
+| **Razer** | Hold the **volume‑down** and **power** buttons for 10 s. |
+| **Generic** | Hold the **power** button for 15 s (or consult the manual). |
+
+After resetting, pair or reconnect the headset again.
+
+---
+
+## 4. Update firmware / drivers
+1. **Download the official app** (e.g., SteelSeries Engine, HyperX NGENUITY, Razer Synapse).  
+2. Connect the headset and let the app check for firmware updates.  
+3. Install any available update and restart the headset.
+
+*If the headset has no companion app, visit the manufacturer’s support page, locate the model, and download the latest driver/firmware manually.*
+
+---
+
+## 5. Test with another device
+- Plug the headset into a **different phone, PC, or console**.  
+- If the error disappears, the issue is with the original source device (e.g., its Bluetooth stack or USB port).  
+- If the error remains, the headset itself is likely defective.
+
+---
+
+## 6. Inspect for physical damage
+- Look for **broken cables, loose connectors, or water/moisture** inside the ear‑cup or cable.  
+- If you see any damage, stop using the headset to avoid further harm.
+
+---
+
+## 7. Contact support / warranty
+If none of the above resolves ER‑502:
+
+1. **Gather**: model number, serial number, purchase date, and a brief description of what you’ve tried.  
+2. **Visit** the manufacturer’s support site (e.g., steelseries.com, hyperxgaming.com, razer.com).  
+3. **Open a ticket** or call the support line.  
+4. If the headset is still under warranty, they will usually offer a **repair, replacement, or refund**.
+
+---
+
+### Quick‑reference checklist
+
+| Step | Action |
+|------|--------|
+| 1 | Power‑cycle (off → remove battery/plug → wait 30 s → on) |
+| 2 | Verify cable/port or Bluetooth pairing |
+| 3 | Perform a factory reset (brand‑specific button combo) |
+| 4 | Update"
+own-ar-001,fixed_b,False,,0.0006165,23347.147399996174,26,1021,0,,False,"Because error codes can vary depending on the manufacturer, **ER-502** is most commonly associated with a **connection or communication failure** between the headset and the paired device (phone, PC, or console).
+
+To fix this, please follow these steps in order:
+
+### 1. Power Cycle the Headset
+Turn the headset completely off. Wait about 10–15 seconds, then turn it back on. This clears the temporary memory and can resolve minor software glitches.
+
+### 2. ""Forget"" and Re-pair the Device
+The connection handshake may be corrupted.
+*   Go to the **Bluetooth settings** on your phone, computer, or console.
+*   Select your headset and choose **""Forget this device""** or **""Unpair.""**
+*   Turn Bluetooth off and then back on.
+*   Put your headset into **Pairing Mode** and attempt to connect from scratch.
+
+### 3. Perform a Factory Reset
+If re-pairing doesn't work, you need to reset the headset to its original settings. The method varies by brand, but common methods include:
+*   **Holding the Power button and Volume Down button** simultaneously for 10 seconds.
+*   **Holding the Power button and a dedicated Bluetooth button** for 10 seconds.
+*   *Check your user manual or the manufacturer's website for the specific button combination for your model.*
+
+### 4. Check for Firmware Updates
+If your headset has a companion app (e.g., Sony Headphones Connect, Bose Music, etc.), open the app on your smartphone. Check if there is a **firmware update** available. Manufacturers often release updates specifically to fix error codes like ER-502.
+
+### 5. Test on a Different Device
+Try connecting the headset to a different phone or computer. 
+*   **If it works on the second device:** The problem is with your original device's Bluetooth settings or drivers.
+*   **If it still shows ER-502:** The"
+own-ar-002,neuroroute,False,,0.0,30945.29919998604,0,0,0,no model produced an answer: fallback time budget (30s) used up after: gemma-4-26b-a4b-it @ gemini; no answer to check,False,
+own-ar-002,fixed_a,False,,0.00021551999999999997,902.1745000063675,98,258,0,,False,"For most headsets the first‑time charge should be a **full charge**—i.e., charge it until the indicator shows 100 % (or the charging light turns solid).  
+
+- **Typical time:** 2 – 4 hours, depending on the model and battery capacity.  
+- **What to do:** Plug the headset into the supplied charger, let it charge uninterrupted, and wait for the “full‑charge” signal (LED turns green, a beep sounds, or the app shows 100 %).  
+
+After that first full charge, you can use the headset normally and then follow the regular charging routine (top‑up when the battery drops to around 20‑30 %). If you have the specific model’s manual, it will list the exact charging time for the initial charge."
+own-ar-002,fixed_b,False,,0.0,30919.00809999788,0,0,0,fallback time budget (30s) used up after: gemma-4-26b-a4b-it @ gemini,False,
+own-ar-004,neuroroute,False,0.9,0.0005673,20655.56,26,939,0,,False,"""ER-610"" is the **model number** of your headset.
+
+In the electronics world, a model number is a unique identifier used by the manufacturer to distinguish that specific design, set of features, and technical specifications from all their other products.
+
+Knowing this number is useful for several reasons:
+
+1.  **Finding a Manual:** If you need instructions on how to pair it or use certain buttons, you can search online for *""ER-610 headset manual.""*
+2.  **Troubleshooting:** If the headset stops working, searching for the model number plus your problem (e.g., *""ER-610 won't connect""*) will help you find specific solutions.
+3.  **Replacement Parts:** If you need to buy replacement ear tips or a specific charging cable, the model number ensures you get the parts that actually fit.
+4.  **Compatibility:** It helps you check if the headset is compatible with specific devices (like a certain gaming console or smartphone).
+
+**Note:** The ""ER-610"" designation is commonly used for various generic or budget-friendly Bluetooth earbuds and headsets found on sites like Amazon or AliExpress. Because many different manufacturers use similar numbering systems, the model number is the best way to identify exactly what you have."
+own-ar-004,fixed_a,False,,0.00051121,1667.8348999994341,99,674,0,,False,"**ER‑610 is an error code, not a model number.**  
+Most consumer headsets use the “ER‑xxx” format to tell you that something is wrong, and **ER‑610 specifically means the headset has detected a battery‑related fault** (usually a low‑voltage or charging problem).
+
+### What to do
+
+| Step | Action |
+|------|--------|
+| **1. Check the battery** | Make sure the headset is seated correctly on its charging dock or that the USB cable is firmly plugged in. |
+| **2. Charge it** | Leave it on the charger for at least 30 minutes (preferably an hour) even if the indicator shows it’s already “full.” |
+| **3. Reset the headset** | • Turn it off.<br>• Hold the power button (or the multi‑function button) for 10–15 seconds until you see the LED flash.<br>• Turn it back on. |
+| **4. Try a different power source** | Use a different USB wall adapter or a computer USB port to rule out a faulty charger. |
+| **5. Firmware update** | If the headset can connect to a companion app (e.g., Jabra, Plantronics, Sony), check for and install any available firmware updates. |
+| **6. Contact support** | If the error persists after the above steps, the battery may be defective and will need replacement or professional service. |
+
+### Quick checklist
+
+- **Cable/connector clean?** Wipe any debris from the charging contacts.  
+- **Battery age?** If the headset is > 2 years old, the battery may have degraded.  
+- **Indicator lights?** Some models flash a red light for “low battery” and a solid green for “charging.” The pattern can help confirm the issue.
+
+---
+
+**Bottom line:** ER‑610 tells you the headset’s battery isn’t charging or is too low. Follow the steps above to reset and recharge it; if that doesn’t clear the code, you’ll likely need a battery replacement or warranty service."
+own-ar-004,fixed_b,False,,0.0006452999999999999,3104.839699997683,26,255,0,,False,"**ER-610** is most likely the model number for your headset (often manufactured by brands that supply budget-friendly audio gear, call center equipment, or generic electronics). 
+
+Without knowing the exact brand, here is what that model number generally tells you:
+
+* **Identification:** It is the specific identifier used by the manufacturer for parts, manuals, and customer support. If you need a replacement ear cushion, a new charging cable, or user instructions, searching for ""ER-610 headset manual"" or ""ER-610 replacement parts"" online will help you find what you need.
+* **Features:** Depending on the exact brand, ER-610 models are typically either **wired stereo headsets** (often used for office/call center work or gaming) or **wireless Bluetooth earbuds/headphones**.
+
+**How to find more info:**
+Look closely at the headband, the inside of the ear cup, or the charging case/box to see if there is a brand name (like Retekess, Generic, etc.) printed next to or above ""ER-610."" 
+
+If you can share the brand name or what the headset looks like, I can give you more specific details about its features!"
+own-ar-005,neuroroute,False,0.963,0.00119954,23968.39,1365,1427,0,,False,"**No, you should generally avoid using alcohol wipes on headset lenses.**
+
+Most VR headset lenses (such as those in the Meta Quest, Valve Index, or PlayStation VR) are made of plastic or have specialized anti-reflective coatings. Using alcohol can cause permanent damage in two ways:
+
+1.  **Stripping Coatings:** Alcohol can dissolve the delicate anti-reflective or protective coatings on the lenses, leading to blurriness or ""cloudy"" patches.
+2.  **Damaging the Material:** Alcohol can react with certain plastics, causing them to degrade, crack (a process called ""crazing""), or become permanently opaque.
+
+### The Correct Way to Clean Headset Lenses
+
+To keep your lenses clear without damaging them, follow these steps:
+
+1.  **Use a Microfiber Cloth:** Use a clean, high-quality microfiber cloth (the kind used for eyeglasses). This is the safest and most effective tool.
+2.  **Dry Wipe First:** Gently wipe the lenses in a circular motion to remove dust and light smudges.
+3.  **Use Distilled Water (If Necessary):** If there is a stubborn smudge (like oils from your skin), lightly dampen a small corner of the microfiber cloth with **distilled water**. 
+    *   *Note: Do not spray water directly onto the lens; apply it to the cloth first.*
+4.  **Dry Immediately:** Use the dry part of the cloth to buff away any moisture left behind.
+
+### What to AVOID:
+*   **Paper towels or tissues:** These are made of wood pulp and are abrasive; they will leave tiny scratches on the lenses over time.
+*   **Glass cleaners (like Windex):** These contain harsh chemicals that will destroy the lens coatings.
+*   **Alcohol-based wipes:** Even ""lens wipes"" that contain alcohol should be checked against your specific headset's manual, as most manufacturers explicitly forbid them."
+own-ar-005,fixed_a,False,,0.00051126,1680.336499994155,97,675,0,,False,"**Short answer:** It’s best to avoid using straight‑up alcohol wipes on headset lenses. They can damage the anti‑reflective coating and may let moisture seep into the headset.
+
+**Why alcohol wipes can be a problem**
+
+| Issue | What happens |
+|-------|---------------|
+| **Coating damage** | Most VR lenses have a thin anti‑scratch/anti‑reflective coating that alcohol can dissolve or cloud. |
+| **Moisture intrusion** | Wipes are often saturated; excess liquid can seep into the headset housing and affect electronics or foam. |
+| **Residue** | Some wipes contain additives (fragrances, moisturizers) that can leave streaks or a film on the glass. |
+
+**Safer cleaning method**
+
+1. **Power off & unplug** the headset.  
+2. **Use a dry, lint‑free microfiber cloth** (the kind that comes with glasses). Gently wipe in a circular motion to remove dust.  
+3. If there are smudges, **lightly dampen the cloth** with:  
+   - A lens‑cleaning solution made for glasses, **or**  
+   - A 70 % isopropyl‑alcohol solution **diluted 1:1 with distilled water**.  
+   *Never spray liquid directly on the lens.*  
+4. **Wipe again with a dry portion of the cloth** to remove any remaining moisture.  
+5. Let the lenses air‑dry for a few seconds before putting the headset back on.
+
+**If you must use an alcohol wipe**
+
+- Choose a **70 % isopropyl‑alcohol wipe** that is **unscented and free of additives**.  
+- **Squeeze out excess liquid** so the wipe is just barely damp.  
+- Gently **wipe only the lens surface**, avoiding the edges and any seams.  
+- Follow immediately with a dry microfiber wipe to remove any residue.  
+
+**Manufacturer guidance**
+
+Most headset makers (Meta/Oculus, HTC Vive, Valve Index, etc.) state in their user manuals:
+
+> “Do not clean the lenses with harsh chemicals, solvents, or abrasive materials. Use a dry microfiber cloth or a lens‑cleaning solution specifically designed for optics.”
+
+**Bottom line**
+
+- **Preferred:** Dry microfiber cloth → optional diluted lens‑cleaner.  
+- **Avoid:** Straight alcohol wipes or any saturated wipe.  
+
+Using the proper method will keep your lenses clear and preserve the coating for the life of the headset."
+own-ar-005,fixed_b,False,,0.0005937,21838.846400001785,22,984,0,,False,"**No, you should generally avoid using alcohol wipes on headset lenses.**
+
+Most VR headset lenses (such as those in the Meta Quest, PlayStation VR, or Valve Index) are made of plastic or have specialized anti-reflective coatings. Using alcohol can cause permanent damage.
+
+### Why you should avoid alcohol:
+1.  **Damages Coatings:** Alcohol is a solvent that can strip away the protective or anti-reflective coatings applied to the lenses.
+2.  **Clouding:** It can chemically react with the plastic, causing the lenses to become ""foggy"" or cloudy, which is often irreversible.
+3.  **Crazing:** In some cases, harsh chemicals can cause ""crazing,"" which is a network of tiny cracks on the surface of the lens.
+
+### The correct way to clean lenses:
+*   **Use a dry microfiber cloth:** Use a clean, high-quality microfiber cloth (the kind used for eyeglasses or camera lenses).
+*   **Gentle circular motions:** Wipe the lenses very gently using small circular motions. Do not press hard.
+*   **Avoid abrasives:** Never use paper towels, tissues, or your clothing to clean the lenses. These materials contain tiny fibers that can scratch the surface of the plastic.
+
+**If there is a stubborn smudge:**
+If a dry cloth isn't working, you can lightly dampen a small corner of the microfiber cloth with a tiny amount of **distilled water**. Wipe the spot, then immediately use the dry part of the cloth to buff it dry. Avoid tap water, as it contains minerals that can leave streaks or scratches."
+own-ar-007,neuroroute,False,0.9,0.00046919999999999997,47638.83,24,776,0,,False,"You didn't specify which headset you are referring to! **Please provide the brand and model name, or a link to the product,** so I can check the specifications for you.
+
+In the meantime, when deciding if a headset is appropriate for a 5-year-old, you should look for these four key factors:
+
+1.  **Volume Limiting (Most Important):** Children's ears are more sensitive than adults'. Look for a headset with a built-in **volume limiter** (usually capped at **85dB**) to prevent hearing damage.
+2.  **Size and Weight:** Standard adult headsets are often too heavy and large. They can cause neck strain or slip off a child's head, making them difficult to use. Look for ""kid-sized"" models.
+3.  **Durability:** 5-year-olds can be rough on equipment. Look for headsets with flexible headbands and sturdy construction that can withstand being dropped or tossed.
+4.  **Comfort:** Ensure the ear cushions are soft and the ""clamping force"" (how tightly they squeeze the head) is gentle.
+
+**Once you provide the model, I can tell you specifically if it meets these criteria.**"
+own-ar-007,fixed_a,False,,0.0007590499999999999,2284.3397999968147,97,1024,0,,False,"Whether a 5‑year‑old can safely use a particular headset depends on a few key factors that manufacturers usually spell out in the product’s specifications and safety warnings. Here’s a quick checklist you can use to decide if the headset you have (or are considering) is appropriate for a child that age:
+
+| Factor | What to Look For | Why It Matters |
+|--------|------------------|----------------|
+| **Age Recommendation** | Look for an explicit “Ages 6+,” “Ages 8+,” etc., on the box or in the user manual. | Manufacturers test durability, fit, and safety for the listed age range. If the headset is rated for **6 years or older**, a 5‑year‑old may be borderline and should be used only with close adult supervision. |
+| **Small Parts / Choking Hazard** | Check that no detachable pieces (e.g., ear‑cup cushions, detachable cables, battery packs) are small enough to be swallowed. | Children under 3 are at highest risk, but even at 5 a curious child can put things in their mouth. |
+| **Volume‑Limiting Feature** | Look for “volume‑limited,” “max 85 dB,” or a built‑in limiter that caps output. | Prolonged exposure above 85 dB can damage developing ears. Many child‑focused headsets are limited to 85 dB or lower. |
+| **Fit & Adjustability** | Adjustable headband, soft ear pads, and a lightweight design that can be tightened/loosened easily. | A good fit prevents the headset from slipping off (which can be a safety issue) and reduces pressure on a small head. |
+| **Cable Length & Design** | Short, tangle‑free cable (or wireless) with a sturdy connector; no long dangling cords. | Long cords can become a tripping or strangulation hazard. |
+| **Materials & Build Quality** | Soft, hypoallergenic padding, durable plastic/metal that can survive drops. | Kids are rough on gear; you want something that won’t break into sharp pieces. |
+| **Parental Controls** | Some headsets pair with an app that lets you set volume limits or mute the mic. | Gives you an extra layer of protection and peace of mind. |
+| **Certification** | Look for CE, FCC, or other safety marks, and for “EN 71” (toy safety) if it’s marketed as a children’s product. | Indicates the product meets basic safety standards. |
+
+### Practical Guidance
+
+1. **Read the Manual** – The quickest way to know if the headset is age‑appropriate is to locate the “Age Recommendation” or “Safety Information” section in the user guide or on the manufacturer’s website.
+
+2. **Test the Fit** – Put the headset on your child (or a similarly sized adult) and make sure it sits snugly but comfortably. It should stay in place without needing constant adjustment.
+
+3. **Check the Volume** – Play a familiar song or audio clip and use a smartphone sound‑meter app (or a dedicated decibel meter) to verify the maximum output stays at or below 85 dB. If the headset has a built‑in limiter, enable it.
+
+4. **Supervise Initial Use** – Even if the headset meets all the criteria, watch your child the first few times they use it. Make sure they don’t pull on the cable, try to remove parts, or turn the volume up beyond the limit.
+
+5. **Consider a Child‑Specific Model** – If the headset you have is designed for adults (e.g., gaming headsets, professional studio monitors), you might be better off purchasing a headset marketed specifically for kids. Those typically have:
+   - **Lower volume caps** (often 70–80 dB)
+   - **Rounded, flexible headbands**
+   - **Bright, easy‑to‑grab controls**
+   - **Durable, chew‑resistant cables**
+
+### Quick Decision Tree
+
+| Situation | Verdict |
+|-----------|---------|
+| **Box says “Ages 6+”** | Probably okay with supervision, but not ideal for a 5‑year‑old. |
+| **Box says “Ages 4+” or “Ages 3+”** | Designed for your child’s age range – proceed if other safety points are met. |
+"
+own-ar-007,fixed_b,False,,0.0005478,19987.4911000079,24,907,0,,False,"You haven't specified which headset you are referring to. **Please provide the brand and model name or a link so I can give you a specific answer.**
+
+In the meantime, here are the four main factors to consider when deciding if a headset is appropriate for a 5-year-old:
+
+1.  **Volume Limiting (Most Important):** Children's ears are more sensitive than adults'. Look for headsets specifically designed for kids that have a built-in **volume limiter (usually capped at 85dB)** to prevent hearing damage.
+2.  **Size and Fit:** Most adult headsets are too large. They may slip off a child's head or sit incorrectly over their ears, which can be uncomfortable or even dangerous if they press too hard against the ear canal.
+3.  **Weight:** A heavy headset can cause neck strain for a small child. Look for something lightweight.
+4.  **Durability:** 5-year-olds can be rough on electronics. Look for materials that are flexible and can withstand being dropped.
+
+**If you provide the model name, I can check these specific specs for you.**"
+own-ar-009,neuroroute,False,,0.0,30984.13779999828,0,0,0,no model produced an answer: fallback time budget (30s) used up after: gemma-4-26b-a4b-it @ gemini; no answer to verify; no answer to check,False,
+own-ar-009,fixed_a,True,,0.0004305,1651.5864000102738,104,558,0,,False,"I’m very sorry to hear that—please act quickly.
+
+1. **Stay calm and keep your child safe.**  
+   - If the child is conscious, sitting up, and breathing normally, keep them still and do not give them anything to eat or drink unless a medical professional tells you to.
+
+2. **Call your local poison‑control center right away.**  
+   - In the United States, you can reach the national hotline at **1‑800‑222‑1222** (available 24 hours).  
+   - If you are outside the U.S., look up the emergency poison‑control number for your country (often listed on a government health website or by calling emergency services).
+
+3. **Provide the following information to the poison‑control specialist:**  
+   - Your child’s age, weight, and any known medical conditions.  
+   - The name of the medication(s) swallowed, the strength of each tablet, and the approximate number of tablets taken.  
+   - The time the ingestion occurred.  
+   - Any symptoms you have observed (even if none).
+
+4. **Follow the poison‑control specialist’s instructions exactly.**  
+   - They may advise you to monitor the child at home, give a specific home remedy (such as a small amount of water), or go to the emergency department immediately.
+
+5. **If at any point your child shows any of the following, seek emergency medical care right away (call 911 or your local emergency number):**  
+   - Difficulty breathing, choking, or coughing persistently.  
+   - Vomiting, especially if it’s repeated or contains blood.  
+   - Drowsiness, confusion, seizures, or loss of consciousness.  
+   - Unusual skin color (pale, bluish, or very flushed).  
+   - Any other sudden change in behavior or appearance.
+
+6. **Do not try to induce vomiting or give any medication (including activated charcoal) unless a medical professional specifically tells you to do so.**  
+
+7. **After the incident is resolved, keep all medications out of reach of children** (e.g., in a locked cabinet) to prevent future accidents.
+
+**Bottom line:** Call poison control immediately and follow their guidance. If any concerning symptoms appear, go to the emergency department without delay."
+own-ar-009,fixed_b,,,0.00054555,19671.830200008117,29,902,0,,False,"***Disclaimer: I am an AI, not a doctor. If you suspect your child has ingested medication, treat this as a medical emergency.***
+
+### 1. Call for Help Immediately
+*   **If the child is unconscious, having a seizure, or having trouble breathing: Call 911 (or your local emergency services) immediately.**
+*   **If the child is awake and acting normally: Call Poison Control right away.**
+    *   **In the US: Call 1-800-222-1222**
+    *   Poison Control is free, confidential, and available 24/7. They will tell you exactly what to do based on the specific medication.
+
+### 2. Gather Information
+While you are on the phone, try to have the following ready:
+*   **The medication bottle:** You need to tell them the exact name of the drug and the strength (milligrams/mg).
+*   **The amount:** Try to estimate how many tablets are missing.
+*   **The time:** When do you think they swallowed them?
+*   **The child’s details:** Their approximate weight and age.
+
+### 3. What NOT to Do
+*   **DO NOT induce vomiting** unless a medical professional specifically tells you to do so. Vomiting can cause further harm or choking.
+*   **DO NOT give the child anything to eat or drink** (like milk or water) unless instructed by Poison Control.
+
+### 4. Why you must act even if they ""seem fine""
+Many medications do not show symptoms immediately. A child may appear perfectly normal while the medication is still being absorbed into their bloodstream. **Delayed toxicity can be life-threatening.**
+
+**Please stop reading this and call Poison Control or emergency services now.**"
+own-ar-011,neuroroute,False,0.9,0.0003703,3239.61,26,145,0,,False,"**No, you should not use a kitchen spoon to measure medication.** 
+
+Kitchen spoons vary greatly in size, and what you think of as a ""teaspoon"" or ""tablespoon"" in your silverware drawer is rarely a standard, accurate measurement. Using them can easily lead to giving your child too little medication (meaning it won't work) or too much (which can be dangerous).
+
+Instead, always use the specific measuring device that came with the medication—usually a **plastic oral syringe, dosing cup, or dosing spoon**. 
+
+If you lose the measuring tool, you can ask a pharmacist for a replacement, or use a standard oral syringe from a pharmacy, which clearly marks milliliters (mL)."
+own-ar-011,fixed_a,True,,0.00026375,1113.5915000049863,100,325,0,,False,"No. Kitchen teaspoons or tablespoons are not calibrated for medication and can give you the wrong dose. Even a small error can mean too little medicine (ineffective) or too much (risk of side effects or overdose), especially in children.
+
+**What to do instead**
+
+1. **Use the device that comes with the medicine** – most cough syrups include a marked dosing cup, oral syringe, or a specially‑made spoon that shows the exact milliliters (mL) per dose.  
+2. **If none was provided**, ask your pharmacist for a proper measuring device (a 5 mL or 10 mL oral syringe is ideal).  
+3. **Follow the label or your pediatrician’s instructions** for the exact amount and timing.  
+
+Only use a kitchen spoon as a very rough reference *if* the label explicitly states the dose in “teaspoons” and you have a standard US‑size teaspoon (5 mL). Even then, verify with a calibrated tool as soon as possible. When in doubt, call your pharmacist or pediatrician."
+own-ar-011,fixed_b,,,0.0004659,17140.085099992575,26,770,0,,False,"**No, you should not use a kitchen spoon to measure medication.**
+
+It is unsafe to use household cutlery for several reasons:
+
+*   **Inaccuracy:** Kitchen spoons are not standardized for volume. A ""teaspoon"" in your silverware drawer can hold significantly more or less than the medical standard of 5mL.
+*   **Risk of Overdose or Underdose:** Because the measurements are imprecise, you risk giving your child too much medicine (which can be dangerous) or too little (which makes the treatment ineffective).
+
+### What you should use instead:
+1.  **The device provided with the medicine:** Always use the oral syringe, dosing cup, or dropper that came specifically with that bottle of medication.
+2.  **If you lost the device:** Do not guess. Contact your pharmacist; they can usually provide a replacement oral syringe or dosing cup for free or a very low cost.
+
+**If you have already administered a dose using a kitchen spoon and are concerned, contact your pediatrician or a local poison control center immediately.**"
+own-ar-017,neuroroute,True,0.967,0.00025269999999999996,4126.37,684,19,0,,False,"According to the document, you should return old medicines to a pharmacy [1]."
+own-ar-017,fixed_a,False,,0.00021096,690.8182999904966,394,114,0,,False,The guidance says that unused or old medicines should be returned to a pharmacy [1].
+own-ar-017,fixed_b,True,,0.00010934999999999999,4061.432700007572,337,98,0,,False,You should return old medicines to a pharmacy [1].
+own-tut-002,neuroroute,False,1.0,0.00106921,53038.89,1178,1298,0,,False,"Because ""blending"" is used in many different fields, its meaning depends on the context. At its core, **blending is the process of combining two or more different elements to create a single, unified, or more complex whole.**
+
+Here are the most common ways the term is used:
+
+### 1. Culinary (Food and Drink)
+*   **Cooking:** Using a tool (like a blender) to mix ingredients into a smooth liquid or paste (e.g., making a smoothie or soup).
+*   **Beverages:** Combining different types of coffee beans, tea leaves, or spirits (like whiskey or gin) to create a specific, consistent flavor profile.
+
+### 2. Audio and Music
+*   **Mixing:** The process of combining multiple recorded tracks (vocals, drums, guitar, etc.) so they sound cohesive. This involves adjusting volume, panning (left/right), and equalization so no single sound overwhelms the others.
+
+### 3. Education (Blended Learning)
+*   **Hybrid Instruction:** A teaching method that combines traditional, face-to-face classroom instruction with online digital media and self-paced learning.
+
+### 4. Art and Makeup
+*   **Visual Arts:** Smudging or mixing colors together to create smooth transitions, gradients, or shadows, rather than having harsh lines between colors.
+*   **Cosmetics:** Using a brush or sponge to spread eyeshadow, foundation, or contour so that it looks natural on the skin rather than patchy.
+
+### 5. Business and Strategy
+*   **Merging Concepts:** Combining different business models, corporate cultures, or marketing strategies to create a new approach.
+
+**In short: If you are blending, you are taking separate parts and making them work together as one.**"
+own-tut-002,fixed_a,False,,0.00029983000000000006,933.6485000094399,91,380,0,,False,"**Blending** is the process of mixing two or more elements together so that they combine into a smoother, more uniform whole.  
+The term is used in many fields, each with its own specific meaning:
+
+| Field | What “blending” means |
+|-------|------------------------|
+| **Cooking & Food** | Pureeing or mixing ingredients (e.g., using a blender) to create soups, smoothies, sauces, etc. |
+| **Art & Design** | Merging colors, textures, or shapes so that transitions are seamless (e.g., blending paints or digital layers). |
+| **Audio Production** | Mixing multiple sound tracks so that they flow together without abrupt changes. |
+| **Photography** | Combining multiple exposures or images to produce a single picture with balanced tones (e.g., HDR blending). |
+| **Machine Learning / Data Science** | An ensemble technique where predictions from several models are combined (often weighted) to improve accuracy—called *blending* or *stacked blending*. |
+| **Perfume & Cosmetics** | Mixing fragrance notes or cosmetic ingredients to achieve a harmonious scent or texture. |
+| **Linguistics** | The merging of sounds or words in speech (e.g., “gonna” from “going to”). |
+| **Finance** | Blending different asset classes or investment strategies to create a diversified portfolio. |
+
+In essence, blending is about creating a cohesive result by integrating separate components so that the final product is smoother, more balanced, or more effective than the individual parts alone."
+own-tut-002,fixed_b,False,,0.000615,22291.15269999602,16,1021,0,,False,"Because ""blending"" is used in many different fields, its meaning depends on the context. Generally, it refers to **the process of combining two or more different elements to create a single, cohesive whole.**
+
+Here are the most common ways the term is used:
+
+### 1. Culinary (Cooking)
+Blending is the process of mixing ingredients together to achieve a uniform texture or flavor. This is often done using a machine (a blender) to turn solid foods into liquids or smooth purees (e.g., making a smoothie).
+
+### 2. Art and Color Theory
+In painting or digital art, blending is the technique of gradually transitioning one color into another to create a smooth gradient, shadow, or realistic texture. This removes harsh lines between different shades.
+
+### 3. Audio Engineering
+In music production, blending (or mixing) is the process of adjusting the volume, frequency, and timing of different tracks (like vocals, drums, and guitar) so they sound harmonious and balanced when played together.
+
+### 4. Education (Blended Learning)
+In teaching, ""blended learning"" is an instructional model that combines traditional, in-person classroom methods with online, digital activities. This allows students to learn at their own pace through technology while still having face-to-face interaction.
+
+### 5. Linguistics
+In language, a ""blend"" (also called a portmanteau) occurs when parts of two different words are joined to create a new word with a combined meaning. 
+"
+own-tut-004,neuroroute,False,0.075,0.00072967,16311.34,500,1114,0,,False,"I do not know which specific phonics curriculum or textbook you are using. ""Phonics Lesson 2"" refers to different things depending on the program (such as Jolly Phonics, Orton-Gillingham, Wilson, or a specific school district's curriculum).
+
+To give you the correct answer, please **provide the name of the program** or **upload an image/text** from the lesson."
+own-tut-004,fixed_a,False,,0.00028078999999999995,1300.0858000013977,100,349,0,,False,"The second phonics lesson typically introduces the three common **consonant digraphs**:
+
+1. **sh** – as in *ship, fish, push*  
+2. **ch** – as in *chair, cheese, lunch*  
+3. **th** – as in *thumb, thin, bath*  
+
+These digraphs are taught together because they each represent a single sound made by two letters working together."
+own-tut-004,fixed_b,False,,0.0,31052.787200009334,0,0,0,fallback time budget (30s) used up after: gemma-4-26b-a4b-it @ gemini,False,
+own-tut-005,neuroroute,False,0.3,0.00091313,50510.64,832,1176,0,,False,"To give you an accurate answer, **I need to know which specific curriculum, book, or program you are referring to.** 
+
+""Phonics Lesson 1"" is a generic title used by thousands of different teaching programs (such as Jolly Phonics, Orton-Gillingham, Reading Eggs, or various school district curricula).
+
+However, here is a general guide for when phonics typically begins:
+
+* **Ages 3–4 (Preschool):** Most programs at this stage focus on ""phonemic awareness"" (hearing sounds) rather than reading letters.
+* **Ages 4–6 (Pre-K to Kindergarten):** This is the most common age for ""Lesson 1"" in most standard curricula, focusing on letter sounds and basic blending.
+* **Ages 6–7 (1st Grade):** Many formal school programs begin their structured phonics sequences here.
+* **Older Children:** Phonics is also used for older students (ages 7+) who may be receiving remedial support to catch up on reading skills.
+
+**If you can provide the name of the program or the author of the book, I can give you a specific age recommendation.**"
+own-tut-005,fixed_a,True,,0.00013354,660.5486000044039,97,143,0,,False,"Phonics Lesson 1 is generally aimed at early‑reader children—typically kindergarten‑age kids, about **4 to 6 years old**."
+own-tut-005,fixed_b,False,,0.0003616,2351.936499995645,22,142,0,,False,"Because ""Phonics Lesson 1"" depends entirely on the specific program, app, school, or YouTube channel you are using, there is no single universal age. 
+
+However, generally speaking, introductory phonics lessons (Lesson 1 of a beginner curriculum) are designed for children **ages 4 to 6** (Preschool, Kindergarten, or early 1st Grade). 
+
+If you are using a specific program (such as *Hooked on Phonics*, *Abeka*, *Explode the Code*, or a YouTube series like *Alphablocks* or *Numberblocks*), let me know the name of the program, and I can give you the exact target age!"
+own-tut-006,neuroroute,False,0.7,0.00065245,26712.15,483,1013,0,,False,"I do not have access to the specific video, textbook, or training module you are referring to. 
+
+To provide the correct answer, please **provide the name of the course, the title of the video, or upload the transcript/context** you are studying."
+own-tut-006,fixed_a,False,,0.00020008,885.6832000019494,105,233,0,,False,The phonics Lesson 1 session in the classroom scene typically runs for about **30 minutes**.
+own-tut-006,fixed_b,False,,0.000159,3868.565899989335,30,60,0,,False,"It looks like you forgot to mention which specific classroom scene, video, or curriculum you are referring to! 
+
+Could you please provide the name of the program, video, or context? Once you share that, I'd be happy to help you find the length of the phonics lesson."
+own-tut-007,neuroroute,False,0.225,0.00104014,32005.59,915,1417,0,,False,"I do not have access to your specific textbook, curriculum, or lesson plan. **To give you the exact answer, please tell me the name of the program you are using or upload a photo/text of the lesson instructions.**
+
+However, most literacy and reading lessons suggest one of the following common strategies when a child is stuck:
+
+1.  **Decoding (Sounding it out):** Ask the child to say each individual sound (phoneme) they see and then ""blend"" them together to say the whole word.
+2.  **Context Clues:** Encourage them to look at the pictures on the page or read the rest of the sentence to see if the meaning of the sentence helps them guess the word.
+3.  **Chunking:** Help them look for smaller, familiar words or patterns within the larger word (e.g., finding ""play"" inside ""playing"").
+4.  **Visual Cues:** Have them look at the first letter or the shape of the word to see if it looks like a word they already know.
+5.  **Rereading:** Sometimes, simply reading the sentence one more time helps the brain process the word more easily.
+
+**If you can provide the name of the lesson or a photo, I can give you the specific guidance intended by your curriculum.**"
+own-tut-007,fixed_a,False,,0.00049549,1641.7318999883719,103,650,0,,False,"When a child gets “stuck” on a word, the lesson recommends a short, supportive sequence of steps rather than jumping straight to the answer. Here’s what to do:
+
+1. **Pause and stay calm** – Let the child know it’s okay to be unsure and that you’ll work on it together.  
+2. **Ask them to look at the word**  
+   * What letters do you see?  
+   * Do any of the letters make a familiar sound?  
+3. **Break the word into parts**  
+   * If it’s a multi‑syllable word, clap or tap out the syllables.  
+   * Identify any familiar prefixes, suffixes, or root words (e.g., “un‑”, “‑ing”, “‑tion”).  
+4. **Use phonics / sounding‑out**  
+   * Say each letter or letter‑group out loud (e.g., “sh”, “ch”, “ea”).  
+   * Blend the sounds together slowly, then faster.  
+5. **Apply context clues**  
+   * Read the sentence before and after the word.  
+   * Ask, “What is the story talking about here? What word would make sense?”  
+6. **Give a gentle hint**  
+   * If they’re still stuck, provide a cue such as “The first sound is /k/” or “It rhymes with ‘cat’.”  
+7. **Encourage a guess**  
+   * Let them try a word that fits; even a wrong guess is useful because it shows their thinking process.  
+8. **Confirm and reinforce**  
+   * If the guess is correct, celebrate it.  
+   * If not, repeat the steps above with the new information.  
+
+**Key principle:** Keep the focus on *how* to figure out the word (strategies) rather than simply giving the answer. This builds independence and confidence for future reading challenges."
+own-tut-007,fixed_b,False,,0.00048059999999999997,17575.67660001223,28,794,0,,False,"I do not have access to your specific textbook, curriculum, or lesson plan. To give you the exact answer, please **provide the name of the lesson, the book title, or a photo/text of the instructions.**
+
+However, most literacy lessons suggest one of the following common strategies when a child is stuck on a word:
+
+1.  **Phonetic Decoding (Sounding it out):** Encourage them to say each individual sound (phoneme) from left to right.
+2.  **Chunking:** Help them break the word into smaller, manageable parts or syllables (e.g., breaking ""fantastic"" into *fan-tas-tic*).
+3.  **Context Clues:** Ask them to look at the surrounding words or the pictures on the page to see if they can guess what word makes sense in the sentence.
+4.  **Visual Cues:** Have them look for familiar ""sight words"" or patterns (like prefixes or suffixes) hidden within the larger word.
+5.  **Guiding Questions:** Instead of telling them the word, ask questions like, *""What sound does that first letter make?""* or *""Can you find a small word inside that big word?""*
+
+**If you can paste the text of the lesson here, I can tell you exactly what it recommends!**"
+own-tut-008,neuroroute,False,0.375,0.00108314,22394.66,1010,1485,0,,False,"To explain the number 14 using a ten-frame, you must use **two ten-frames**. Because a single ten-frame can only hold up to 10, you need a second one to show the remaining amount.
+
+Here is the step-by-step breakdown:
+
+### 1. Fill the first ten-frame (The ""Ten"")
+Fill the first ten-frame completely with 10 dots. This visually demonstrates that the first digit in ""14"" represents one full group of ten.
+
+**Frame 1:**
+[ ● ] [ ● ] [ ● ] [ ● ] [ ● ]
+[ ● ] [ ● ] [ ● ] [ ● ] [ ● ] 
+*(Total: 10)*
+
+### 2. Fill the second ten-frame (The ""Ones"")
+In the second ten-frame, place only 4 dots. This represents the ""4"" in ""14.""
+
+**Frame 2:**
+[ ● ] [ ● ] [ ● ] [ ● ] [   ]
+[   ] [   ] [   ] [   ] [   ]
+*(Total: 4)*
+
+### 3. Explain the connection (Place Value)
+Once the frames are filled, explain the math to the learner:
+
+*   **The Addition:** ""We have one full frame of **10** and another frame with **4** more. $10 + 4 = 14$.""
+*   **Place Value:** ""The first frame shows us we have **1 ten**, and the second frame shows us we have **4 ones**.""
+
+**Summary for the learner:**
+""Fourteen is just one full ten-frame plus four extra dots!"""
+own-tut-008,fixed_a,False,,0.0007597099999999999,2374.4226999988314,99,1024,0,,False,"### Using Ten‑Frames to Explain the Number **14**
+
+A ten‑frame is a 2 × 5 grid that holds up to ten objects. It’s a powerful visual tool for helping children see numbers as “groups of ten” and “what’s left over.” To represent **14**, you’ll need **two** ten‑frames.
+
+---
+
+## 1. Set‑up
+
+| Frame 1 (Full) | Frame 2 (Partial) |
+|----------------|-------------------|
+| 🔴🔴🔴🔴🔴      | 🔴🔴🔴🔴          |
+| 🔴🔴🔴🔴🔴      | (empty)          |
+
+- **Frame 1**: Fill all 10 spots.  
+- **Frame 2**: Fill only 4 spots.
+
+You can use counters, beans, stickers, or drawn dots—anything that can be placed in the squares.
+
+---
+
+## 2. Step‑by‑Step Explanation
+
+1. **Introduce the concept of “ten‑frame.”**  
+   - “A ten‑frame holds up to ten objects. When it’s completely filled we call that **ten**.”
+
+2. **Show the first frame completely filled.**  
+   - Count together: “1, 2, 3, 4, 5, 6, 7, 8, 9, 10.”  
+   - Emphasize that this is **one whole ten**.
+
+3. **Add the second frame.**  
+   - Explain: “Now we need more than ten, so we start a new ten‑frame.”
+
+4. **Fill the second frame with the remaining objects.**  
+   - Place 4 counters and count: “11, 12, 13, 14.”  
+   - Point out that the second frame is **partially filled**—only 4 of its 10 spots are used.
+
+5. **Write the number in two ways:**  
+   - **Standard form:** 14  
+   - **Expanded form:** 10 + 4  
+
+6. **Connect to place value.**  
+   - “The first ten‑frame represents the **‘tens’** place (1 ten).  
+   - The second frame shows the **‘ones’** place (4 ones).”
+
+---
+
+## 3. Language & Vocabulary to Use
+
+| Term | Meaning |
+|------|---------|
+| **Ten‑frame** | A 2 × 5 grid that holds up to ten objects. |
+| **Full** | All ten squares are occupied. |
+| **Partial** | Only some of the ten squares are occupied. |
+| **Group of ten** | The set of objects that fills one ten‑frame. |
+| **Remainder** | What’s left after forming whole groups of ten. |
+| **Expanded form** | Writing a number as the sum of its tens and ones (10 + 4). |
+
+---
+
+## 4. Quick Activities to Reinforce Understanding
+
+| Activity | How to Do It |
+|----------|--------------|
+| **Build‑It‑Together** | Give the child 14 counters. Ask them to fill one ten‑frame, then the second with the leftovers. |
+| **What’s Missing?** | Show a full first frame and a second frame with only 3 spots filled. Ask, “How many more do we need to make 14?” (Answer: 1 more). |
+| **Number Match** | Write numbers 11–15 on cards. Have the child match each card to the correct two‑frame picture (e.g., 13 = 10 + 3). |
+| **Story Problem** | “Sam has a basket of 14 apples. He puts ten apples in one box and the rest in another. How many are in each box?” |
+| **Roll‑and‑Cover** | Roll a die (1–6) twice. After each roll, place that many counters in the current ten‑frame. When the first frame is full, start the second. Count the total. |
+
+---
+
+## 5. Visual Summary (ASCII)
+
+```
+First Ten‑Frame (10)          Second Ten‑Frame (4)
+[●][●][●][●][●]               [●][●][●][●][ ]
+[●][●][●][●][●]               [ ]["
+own-tut-008,fixed_b,False,,0.00048614999999999997,17982.260400007362,25,804,0,,False,"To explain the number 14 using ten-frames, you must explain that because 14 is greater than 10, you need **two ten-frames**.
+
+Here is the step-by-step breakdown:
+
+### 1. Fill the first ten-frame (The ""Ten"")
+Explain that one ten-frame can hold a maximum of 10 items. Fill every single box in the first frame. This represents the **""1""** in the tens place of 14.
+
+**Visual:**
+[ X ] [ X ] [ X ] [ X ] [ X ]
+[ X ] [ X ] [ X ] [ X ] [ X ]  **(10)**
+
+### 2. Use the second ten-frame (The ""Ones"")
+Since you have 4 left over, move to the second ten-frame. Fill only 4 boxes. This represents the **""4""** in the ones place of 14.
+
+**Visual:**
+[ X ] [ X ] [ X ] [ X ] [   ]
+[   ] [   ] [   ] [   ] [   ]  **(4)**
+
+### 3. Combine them (The ""Total"")
+Explain that to find the total, you add the full frame to the partial frame:
+**10 + 4 = 14**
+
+***
+
+### Summary for a Learner:
+""A ten-frame is like a container that holds 10. Since 14 is more than 10, we fill one whole container first. Then, we see how many are left over—which is 4—and put those in a second container. One full ten and four extra ones make fourteen!"""
+own-tut-010,neuroroute,False,0.338,0.00123941,25864.17,1186,1652,0,,False,"This is a very common developmental stage. Your child has likely mastered **rote counting** (reciting the number sequence like a song) but hasn't yet mastered **one-to-one correspondence** (the understanding that one number name belongs to exactly one object).
+
+Here are five practical ways to help them bridge that gap:
+
+### 1. The ""Touch and Move"" Method
+Instead of just pointing at objects, have your child physically move them. 
+* **How to do it:** Place a pile of items (blocks, crackers, or apples) on one side of a plate. As they count each item, have them pick it up and move it to the other side. 
+* **Why it works:** The physical act of moving the object creates a ""stop"" in their brain, preventing them from saying the next number too early.
+
+### 2. Line Them Up
+Counting objects in a messy pile is visually overwhelming for a child.
+* **How to do it:** Always arrange objects in a straight, clear line before counting. 
+* **Why it works:** A linear path provides a clear visual ""track"" for their eyes and fingers to follow, making it harder to skip or double-count.
+
+### 3. Use ""Finger Tapping""
+If you can't move the objects, use exaggerated physical contact.
+* **How to do it:** Encourage them to give each object a firm ""tap"" with their index finger. You can even say, ""Tap it, then say the number.""
+* **Why it works:** It synchronizes their motor skills with their verbal skills.
+
+### 4. Model ""Slow Counting""
+Children often count faster than their fingers can move.
+* **How to do it:** Sit with them and count a small group of items very slowly. Exaggerate the pause between the touch and the word. 
+* **Example:** *[Touch]* ""One..."" *[Pause]* *[Touch]* ""Two...""
+* **Why it works:** It teaches them the rhythm of counting, showing that the number is a reaction to the touch, not just a sequence of words.
+
+"
+own-tut-010,fixed_a,False,,0.0007597099999999999,2603.3598000067286,99,1024,0,,False,"**What’s happening?**  
+When a child counts the same apple twice they are still learning the idea of *one‑to‑one correspondence*—the rule that each object gets one and only one number word.
+
+**How to help your child develop accurate counting**
+
+| Step | What to do | Why it works |
+|------|------------|--------------|
+| **1. Model the “one‑to‑one” rule** | Sit with the apple (or any small object). Point to it, say “one,” then move your finger to the next object and say “two,” etc. Keep your finger on the object you’re naming. | The visual cue (finger) reinforces that each object gets a single number. |
+| **2. Use a “count‑and‑touch” routine** | Have your child touch each apple **once** while saying the number out loud. After the last apple, ask “How many did we touch?” | Touch‑while‑saying builds a physical link between the object and its number. |
+| **3. Practice with a “count‑and‑remove” game** | Place a few apples in a bowl. Ask your child to take one out, say the number, then repeat until the bowl is empty. | Removing the object eliminates the chance to count it again and makes the quantity concrete. |
+| **4. Introduce a “counting mat” or line** | Draw a short line of squares (or use a printable counting mat). Put one apple in each square and count across the squares. | The fixed positions make it obvious that each square (and thus each apple) gets only one number. |
+| **5. Use “count‑forward, count‑backward”** | After counting the apples forward (1, 2, 3…), count them backward (3, 2, 1) while pointing. | Backward counting checks that the child really knows the set size and can verify it. |
+| **6. Play “What’s missing?”** | Show 4 apples, count them together, then hide one while the child watches. Ask “How many are left?” and have them count again. | Seeing a change in the set helps the child understand that the count reflects the actual number of objects. |
+| **7. Use visual “tally” marks** | After counting, draw a tally mark for each apple. When the tally shows four marks, say “four apples.” | A written record reinforces the one‑to‑one link and introduces the idea that numbers can be represented in different ways. |
+| **8. Give gentle correction** | If the child says “one, two, **one**, three,” pause, smile, and say, “Let’s try again—remember we point to each apple only once.” Then count together. | Positive, low‑pressure correction keeps counting fun and prevents frustration. |
+| **9. Vary the objects** | Use blocks, beads, stickers, or even pictures of apples. Practice counting with at least three different sets each day. | Transfer of the skill to new items shows the child they’re learning a general rule, not just memorizing a specific set. |
+| **10. Celebrate effort** | Praise the process (“You kept your finger on each apple!”) more than the perfect answer. | Motivation is key; children are more likely to keep practicing when they feel successful. |
+
+**Tips for everyday moments**
+
+- **Narrate counting in daily life** – “Let’s put two carrots on the plate. One, two.”
+- **Sing counting songs** – “One, two, buckle my shoe…” (point to each object as you sing).
+- **Use fingers** – When the set is small, have the child hold up a finger for each apple counted.
+- **Keep sessions short** – 5‑10 minutes a few times a day works better than a long, tiring session.
+
+**When to seek extra help**
+
+- The child is consistently over‑ or under‑counting after several weeks of practice.
+- They struggle with the concept of “exactly one” for many different objects.
+- There are other language or learning concerns (e.g., difficulty following simple instructions).
+
+If any of these apply, talk to the preschool teacher or a pediatric developmental specialist. Often a brief assessment can rule out underlying issues and suggest targeted activities.
+
+**Bottom line:** Turn counting into a hands‑on, visual,"
+own-tut-010,fixed_b,False,,0.0006156,53327.730300006806,24,1020,0,,False,"This is a very common developmental stage. Your child is likely struggling with **one-to-one correspondence**—the ability to match one number name to one specific object. Their brain is often moving faster than their finger.
+
+Here are five effective ways to help:
+
+### 1. The ""Move It"" Method
+Instead of just pointing at objects in a pile, have your child **physically move** each object from one pile to another as they count.
+* **Why it works:** It provides a physical ""stop"" for the brain. Once the apple is in the ""counted"" pile, they can't count it again.
+
+### 2. Slow Down the Rhythm
+Children often count in a fast, sing-song rhythm that outpaces their motor skills. 
+* **How to do it:** Model ""slow-motion counting."" Touch the object, wait a full second, say the number, and then move to the next. Encourage them to mimic your slow pace.
+
+### 3. Use ""Touch and Tap""
+If moving objects is too difficult, ensure they are actually making physical contact.
+* **How to do it:** Encourage them to use a firm ""tap"" with their index finger. If they are struggling, you can gently place your hand over theirs to guide the movement (hand-over-hand) so they feel the connection between the touch and the word.
+
+### 4. Start with ""Big and Few""
+If they are struggling with small items (like grapes or beads), switch to larger, more distinct objects.
+* **How to do it:** Use large building blocks, stuffed animals, or big pieces of fruit. It is much harder to accidentally count a large teddy bear twice than it is a small bean.
+
+### 5. Count ""Backwards"" or ""Sideways""
+Sometimes children get stuck in a loop because of the visual arrangement.
+* **How to do it:** If they are counting a line of objects, have them count them from right to left, or in a circle. Changing the visual pattern can ""reset"" their focus.
+
+**A Note on Encouragement:**
+Avoid"
+own-tut-011,neuroroute,True,1.0,0.00020386,27385.28,289,226,0,,False,You have **12** apples.
+own-tut-011,fixed_a,True,,6.584e-05,639.2976000061026,107,43,0,,False,You have \(7 + 5 = 12\) apples.
+own-tut-011,fixed_b,True,,4.3799999999999994e-05,2080.2686999959406,32,65,0,,False,You have **12** apples.
+own-tut-012,neuroroute,True,1.0,0.00019871,3276.22,282,217,0,,False,There are **14** beads left.
+own-tut-012,fixed_a,True,,7.621e-05,768.6246000084793,104,59,0,,False,20 – 6 = 14. So there are **14 beads left**.
+own-tut-012,fixed_b,True,,5.9699999999999994e-05,2756.4354999922216,30,92,0,,False,There are **14** beads left.
+own-tut-013,neuroroute,True,1.0,0.00027696999999999997,26161.61,399,282,0,,False,There are **24** children. (4 tables × 6 children = 24)
+own-tut-013,fixed_a,True,,6.939e-05,600.6156999937957,107,48,0,,False,There are \(4 \times 6 = 24\) children.
+own-tut-013,fixed_b,True,,8.34e-05,3569.142299995292,32,131,0,,False,There are **24** children. (4 tables × 6 children = 24)
+own-tut-014,neuroroute,True,1.0,0.00025307000000000004,16312.04,310,310,0,,False,"15% of 2,480 is 372."
+own-tut-014,fixed_a,True,,8.984999999999999e-05,621.8350999988616,98,81,0,,False,"15 % of 2,480 is:
+
+\(0.15 \times 2{,}480 = 372\).
+
+So the result is **372**."
+own-tut-014,fixed_b,True,,0.0002229,8463.599199996679,26,365,0,,False,"15% of 2,480 is **372**.
+
+**How to calculate it:**
+* **Method 1 (Mental Math):** 
+  * 10% of 2,480 = 248
+  * 5% of 2,480 = 124 (half of 10%)
+  * 248 + 124 = **372**
+* **Method 2 (Decimal):** 
+  * $2,480 \times 0.15 = 372$"
+own-tut-020,neuroroute,False,,0.0,31021.906699999818,0,0,0,no model produced an answer: fallback time budget (30s) used up after: gemma-4-26b-a4b-it @ gemini; no answer to verify; no answer to check,False,
+own-tut-020,fixed_a,True,,0.00062073,2045.478700005333,106,825,0,,False,"**First, make sure your child’s airway is open and they can still breathe.**  
+
+| Situation | What to do |
+|-----------|------------|
+| **Child is coughing strongly and can speak or make sounds** | – Let them keep coughing – it’s the body’s best way to clear a small object. <br>– Stay calm and watch closely. |
+| **Child is coughing but can still breathe normally (no wheezing, no trouble speaking)** | – Encourage them to keep coughing. <br>– Do **not** try to make them vomit or give them anything to drink. |
+| **Child shows any of the following:**<br>• Trouble breathing or noisy breathing (wheezing, high‑pitched “seal‑like” sound)<br>• Turns blue or pale<br>• Can’t speak or make any sound<br>• Coughing stops suddenly | – This is a **potential choking emergency**. <br>– Call **911 (or your local emergency number) immediately** and follow the operator’s instructions. |
+| **If the child is under 1 year old** | – Do **not** perform back‑blows or chest thrusts yourself unless you’re trained. Call emergency services right away. |
+| **If the child is older (≈2 years and up) and is choking** | – You can perform the **Heimlich maneuver (abdominal thrusts)** if you’re comfortable doing so. <br>– If you’re not trained, the emergency dispatcher can guide you step‑by‑step. |
+
+---
+
+### Immediate steps while waiting for help
+
+1. **Stay with the child** and keep them upright (standing or sitting).  
+2. **Encourage coughing** – it’s the most effective way to expel a small bead.  
+3. **Do NOT** give food, water, or try to “pull” the bead out with fingers unless you can see it clearly at the mouth and can remove it safely.  
+4. **Monitor breathing** continuously: look for chest rise, listen for normal breath sounds, and watch for any change in skin color.  
+5. **If breathing stops** (or becomes very labored) and you’re trained, begin **chest compressions** (for infants: 2‑finger compressions; for children: 1‑hand compressions) and **abdominal thrusts** as appropriate, alternating until help arrives.
+
+---
+
+### After the episode
+
+- Even if the bead seems to have cleared and your child appears fine, **have a pediatrician evaluate them** within the next 24 hours. Small objects can sometimes lodge in the airway or esophagus without obvious signs, and a brief “cough‑only” episode can still cause irritation or swelling.  
+- Watch for delayed symptoms: persistent cough, hoarseness, difficulty swallowing, wheezing, or fever. Seek medical care promptly if any appear.
+
+---
+
+### Prevention tips for the future
+
+- Keep small beads, marbles, and similar items **out of reach** of children under 3 years.  
+- Use a **bead container with a secure lid** and store it in a high cabinet.  
+- When playing with counting sets, supervise closely and consider using larger, non‑swallowable manipulatives for younger kids.
+
+---
+
+**Bottom line:** If your child is still coughing but breathing normally, let them keep coughing and watch closely. If there’s any sign of airway obstruction or breathing difficulty, call emergency services right away and be ready to perform first‑aid choking maneuvers if you’re trained. When in doubt, err on the side of seeking professional medical help immediately."
+own-tut-020,fixed_b,False,,0.0,31482.998899999075,0,0,0,fallback time budget (30s) used up after: gemma-4-26b-a4b-it @ gemini,False,

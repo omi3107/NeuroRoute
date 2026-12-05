@@ -49,3 +49,6 @@ backend/.cache/
 # Eval runner (T-06.02): response cache + dry-run outputs
 eval/cache/
 eval/results/dry-run/
+
+# eval run logs
+eval/results/*.log

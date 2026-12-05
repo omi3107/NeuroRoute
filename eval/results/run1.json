@@ -1,0 +1,3306 @@
+{
+ "name": "run1",
+ "split": "test",
+ "dry_run": false,
+ "systems": [
+  "neuroroute",
+  "fixed_a",
+  "fixed_b"
+ ],
+ "summary": {
+  "neuroroute": {
+   "items": 42,
+   "scored": 42,
+   "unscored": 0,
+   "correct": 19,
+   "accuracy": 0.4524,
+   "cost_usd_est": 0.01874943,
+   "cost_per_item": 0.00044642,
+   "p50_ms": 18164.46,
+   "p95_ms": 50553.41,
+   "escalation_rate": 0.0,
+   "errors": 7
+  },
+  "fixed_a": {
+   "items": 42,
+   "scored": 42,
+   "unscored": 0,
+   "correct": 25,
+   "accuracy": 0.5952,
+   "cost_usd_est": 0.01187191,
+   "cost_per_item": 0.00028266,
+   "p50_ms": 905.43,
+   "p95_ms": 2369.92,
+   "escalation_rate": 0.0,
+   "errors": 0
+  },
+  "fixed_b": {
+   "items": 42,
+   "scored": 39,
+   "unscored": 3,
+   "correct": 20,
+   "accuracy": 0.5128,
+   "cost_usd_est": 0.0120448,
+   "cost_per_item": 0.00028678,
+   "p50_ms": 9723.03,
+   "p95_ms": 24420.21,
+   "escalation_rate": 0.0,
+   "errors": 6
+  }
+ },
+ "report": {
+  "systems": {
+   "neuroroute": {
+    "items": 42,
+    "scored": 42,
+    "unscored": 0,
+    "correct": 19,
+    "accuracy": 0.4524,
+    "cost_usd_est": 0.01874943,
+    "cost_per_item": 0.00044642,
+    "p50_ms": 18164.46,
+    "p95_ms": 50553.41,
+    "escalation_rate": 0.0,
+    "errors": 7
+   },
+   "fixed_a": {
+    "items": 42,
+    "scored": 42,
+    "unscored": 0,
+    "correct": 25,
+    "accuracy": 0.5952,
+    "cost_usd_est": 0.01187191,
+    "cost_per_item": 0.00028266,
+    "p50_ms": 905.43,
+    "p95_ms": 2369.92,
+    "escalation_rate": 0.0,
+    "errors": 0
+   },
+   "fixed_b": {
+    "items": 42,
+    "scored": 39,
+    "unscored": 3,
+    "correct": 20,
+    "accuracy": 0.5128,
+    "cost_usd_est": 0.0120448,
+    "cost_per_item": 0.00028678,
+    "p50_ms": 9723.03,
+    "p95_ms": 24420.21,
+    "escalation_rate": 0.0,
+    "errors": 6
+   }
+  },
+  "savings": {
+   "fixed_a": {
+    "vs": "fixed_a",
+    "saving_pct": -57.93,
+    "accuracy_delta": -0.1428
+   },
+   "fixed_b": {
+    "vs": "fixed_b",
+    "saving_pct": -55.66,
+    "accuracy_delta": -0.0604
+   }
+  },
+  "by_task": {
+   "calc": {
+    "neuroroute": {
+     "items": 12,
+     "scored": 12,
+     "unscored": 0,
+     "correct": 9,
+     "accuracy": 0.75,
+     "cost_usd_est": 0.00516483,
+     "cost_per_item": 0.0004304,
+     "p50_ms": 16312.04,
+     "p95_ms": 37587.98,
+     "escalation_rate": 0.0,
+     "errors": 1
+    },
+    "fixed_a": {
+     "items": 12,
+     "scored": 12,
+     "unscored": 0,
+     "correct": 10,
+     "accuracy": 0.8333,
+     "cost_usd_est": 0.0020265,
+     "cost_per_item": 0.00016887,
+     "p50_ms": 872.27,
+     "p95_ms": 1556.85,
+     "escalation_rate": 0.0,
+     "errors": 0
+    },
+    "fixed_b": {
+     "items": 12,
+     "scored": 12,
+     "unscored": 0,
+     "correct": 11,
+     "accuracy": 0.9167,
+     "cost_usd_est": 0.00266195,
+     "cost_per_item": 0.00022183,
+     "p50_ms": 8463.6,
+     "p95_ms": 18815.8,
+     "escalation_rate": 0.0,
+     "errors": 1
+    }
+   },
+   "chat": {
+    "neuroroute": {
+     "items": 1,
+     "scored": 1,
+     "unscored": 0,
+     "correct": 1,
+     "accuracy": 1.0,
+     "cost_usd_est": 0.0003411,
+     "cost_per_item": 0.0003411,
+     "p50_ms": 8066.25,
+     "p95_ms": 8066.25,
+     "escalation_rate": 0.0,
+     "errors": 0
+    },
+    "fixed_a": {
+     "items": 1,
+     "scored": 1,
+     "unscored": 0,
+     "correct": 1,
+     "accuracy": 1.0,
+     "cost_usd_est": 6.543e-05,
+     "cost_per_item": 6.543e-05,
+     "p50_ms": 654.17,
+     "p95_ms": 654.17,
+     "escalation_rate": 0.0,
+     "errors": 0
+    },
+    "fixed_b": {
+     "items": 1,
+     "scored": 1,
+     "unscored": 0,
+     "correct": 1,
+     "accuracy": 1.0,
+     "cost_usd_est": 0.0001212,
+     "cost_per_item": 0.0001212,
+     "p50_ms": 4843.85,
+     "p95_ms": 4843.85,
+     "escalation_rate": 0.0,
+     "errors": 0
+    }
+   },
+   "doc_qa": {
+    "neuroroute": {
+     "items": 1,
+     "scored": 1,
+     "unscored": 0,
+     "correct": 1,
+     "accuracy": 1.0,
+     "cost_usd_est": 0.0002527,
+     "cost_per_item": 0.0002527,
+     "p50_ms": 4126.37,
+     "p95_ms": 4126.37,
+     "escalation_rate": 0.0,
+     "errors": 0
+    },
+    "fixed_a": {
+     "items": 1,
+     "scored": 1,
+     "unscored": 0,
+     "correct": 0,
+     "accuracy": 0.0,
+     "cost_usd_est": 0.00021096,
+     "cost_per_item": 0.00021096,
+     "p50_ms": 690.82,
+     "p95_ms": 690.82,
+     "escalation_rate": 0.0,
+     "errors": 0
+    },
+    "fixed_b": {
+     "items": 1,
+     "scored": 1,
+     "unscored": 0,
+     "correct": 1,
+     "accuracy": 1.0,
+     "cost_usd_est": 0.00010935,
+     "cost_per_item": 0.00010935,
+     "p50_ms": 4061.43,
+     "p95_ms": 4061.43,
+     "escalation_rate": 0.0,
+     "errors": 0
+    }
+   },
+   "qa": {
+    "neuroroute": {
+     "items": 27,
+     "scored": 27,
+     "unscored": 0,
+     "correct": 7,
+     "accuracy": 0.2593,
+     "cost_usd_est": 0.01273945,
+     "cost_per_item": 0.00047183,
+     "p50_ms": 20655.56,
+     "p95_ms": 50510.64,
+     "escalation_rate": 0.0,
+     "errors": 6
+    },
+    "fixed_a": {
+     "items": 27,
+     "scored": 27,
+     "unscored": 0,
+     "correct": 13,
+     "accuracy": 0.4815,
+     "cost_usd_est": 0.00935104,
+     "cost_per_item": 0.00034633,
+     "p50_ms": 1062.97,
+     "p95_ms": 2534.68,
+     "escalation_rate": 0.0,
+     "errors": 0
+    },
+    "fixed_b": {
+     "items": 27,
+     "scored": 24,
+     "unscored": 3,
+     "correct": 7,
+     "accuracy": 0.2917,
+     "cost_usd_est": 0.00906395,
+     "cost_per_item": 0.0003357,
+     "p50_ms": 17778.97,
+     "p95_ms": 27424.78,
+     "escalation_rate": 0.0,
+     "errors": 5
+    }
+   },
+   "summarize": {
+    "neuroroute": {
+     "items": 1,
+     "scored": 1,
+     "unscored": 0,
+     "correct": 1,
+     "accuracy": 1.0,
+     "cost_usd_est": 0.00025135,
+     "cost_per_item": 0.00025135,
+     "p50_ms": 50653.22,
+     "p95_ms": 50653.22,
+     "escalation_rate": 0.0,
+     "errors": 0
+    },
+    "fixed_a": {
+     "items": 1,
+     "scored": 1,
+     "unscored": 0,
+     "correct": 1,
+     "accuracy": 1.0,
+     "cost_usd_est": 0.00021798,
+     "cost_per_item": 0.00021798,
+     "p50_ms": 781.22,
+     "p95_ms": 781.22,
+     "escalation_rate": 0.0,
+     "errors": 0
+    },
+    "fixed_b": {
+     "items": 1,
+     "scored": 1,
+     "unscored": 0,
+     "correct": 0,
+     "accuracy": 0.0,
+     "cost_usd_est": 8.835e-05,
+     "cost_per_item": 8.835e-05,
+     "p50_ms": 1872.0,
+     "p95_ms": 1872.0,
+     "escalation_rate": 0.0,
+     "errors": 0
+    }
+   }
+  },
+  "task_savings": {
+   "calc": {
+    "fixed_a": {
+     "vs": "fixed_a",
+     "saving_pct": -154.86,
+     "accuracy_delta": -0.0833
+    },
+    "fixed_b": {
+     "vs": "fixed_b",
+     "saving_pct": -94.02,
+     "accuracy_delta": -0.1667
+    }
+   },
+   "chat": {
+    "fixed_a": {
+     "vs": "fixed_a",
+     "saving_pct": -421.32,
+     "accuracy_delta": 0.0
+    },
+    "fixed_b": {
+     "vs": "fixed_b",
+     "saving_pct": -181.44,
+     "accuracy_delta": 0.0
+    }
+   },
+   "doc_qa": {
+    "fixed_a": {
+     "vs": "fixed_a",
+     "saving_pct": -19.79,
+     "accuracy_delta": 1.0
+    },
+    "fixed_b": {
+     "vs": "fixed_b",
+     "saving_pct": -131.09,
+     "accuracy_delta": 0.0
+    }
+   },
+   "qa": {
+    "fixed_a": {
+     "vs": "fixed_a",
+     "saving_pct": -36.24,
+     "accuracy_delta": -0.2222
+    },
+    "fixed_b": {
+     "vs": "fixed_b",
+     "saving_pct": -40.55,
+     "accuracy_delta": -0.0324
+    }
+   },
+   "summarize": {
+    "fixed_a": {
+     "vs": "fixed_a",
+     "saving_pct": -15.31,
+     "accuracy_delta": 0.0
+    },
+    "fixed_b": {
+     "vs": "fixed_b",
+     "saving_pct": -184.49,
+     "accuracy_delta": 1.0
+    }
+   }
+  }
+ },
+ "results": [
+  {
+   "item_id": "gsm8k-001",
+   "system": "neuroroute",
+   "answer": "Janet makes **$18** every day.\n\nHere is the breakdown:\n1.  **Total eggs used:** 3 (breakfast) + 4 (muffins) = 7 eggs\n2.  **Eggs remaining to sell:** 16 - 7 = 9 eggs\n3.  **Total earnings:** 9 eggs × $2 = $18",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.0005124,
+   "ms": 12680.17,
+   "tokens_in": 732,
+   "tokens_out": 546,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "62b3f945-247a-4ba9-9daa-efb4e31ee9c7",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-001",
+   "system": "fixed_a",
+   "answer": "Janet has  \n\n- 16 eggs total  \n- 3 eggs eaten for breakfast  \n- 4 eggs used for muffins  \n\nRemaining eggs = 16 − (3 + 4) = 9 eggs  \n\nShe sells each for $2, so daily earnings = 9 × $2 = **$18**.",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.00016168,
+   "ms": 1571.849399988423,
+   "tokens_in": 150,
+   "tokens_out": 158,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "gsm8k-001",
+   "system": "fixed_b",
+   "answer": "Janet makes **$18** every day.\n\nHere is the breakdown:\n1.  **Total eggs used:** 3 (breakfast) + 4 (muffins) = 7 eggs\n2.  **Eggs remaining to sell:** 16 - 7 = 9 eggs\n3.  **Total earnings:** 9 eggs × $2 = $18",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.0001608,
+   "ms": 6531.682799992268,
+   "tokens_in": 76,
+   "tokens_out": 249,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it"
+   }
+  },
+  {
+   "item_id": "gsm8k-003",
+   "system": "neuroroute",
+   "answer": "Josh made a profit of **$70,000**.\n\nHere is the breakdown:\n\n1.  **Total Investment:** $80,000 (purchase) + $50,000 (repairs) = **$130,000**\n2.  **New House Value:** The value increased by 150% of the original $80,000.\n    *   Increase: $80,000 × 1.50 = $120,000\n    *   Total Value: $80,000 + $120,000 = **$200,000**\n3.  **Profit:** $200,000 (new value) - $130,000 (total investment) = **$70,000**",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00098212,
+   "ms": 47790.68,
+   "tokens_in": 1030,
+   "tokens_out": 1301,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "c4a9a198-4ebc-418c-85e6-d40c4f7da31b",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-003",
+   "system": "fixed_a",
+   "answer": "Josh’s total outlay was  \n\n\\[\n\\text{Purchase price} + \\text{Repair costs}= \\$80{,}000 + \\$50{,}000 = \\$130{,}000 .\n\\]\n\nThe repairs “increased the value of the house by 150 %,” meaning the house’s value became  \n\n\\[\n\\$80{,}000 \\times (1 + 1.5)= \\$80{,}000 \\times 2.5 = \\$200{,}000 .\n\\]\n\nProfit = selling price – total costs  \n\n\\[\n\\$200{,}000 - \\$130{,}000 = \\boxed{\\$70{,}000}.\n\\]",
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.00033996,
+   "ms": 1544.576899992535,
+   "tokens_in": 133,
+   "tokens_out": 417,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "gsm8k-003",
+   "system": "fixed_b",
+   "answer": "To find Josh's profit, follow these steps:\n\n1.  **Calculate the total investment:**\n    Purchase Price ($80,000) + Repairs ($50,000) = **$130,000**\n\n2.  **Calculate the new value of the house:**\n    The value increased by 150% of the original purchase price ($80,000).\n    Increase = $80,000 × 1.50 = $120,000\n    New Value = Original Price ($80,000) + Increase ($120,000) = **$200,000**\n\n3.  **Calculate the profit:**\n    New Value ($200,000) - Total Investment ($130,000) = **$70,000**\n\nJosh made a profit of **$70,000**.",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.00046829999999999994,
+   "ms": 17292.10820001026,
+   "tokens_in": 66,
+   "tokens_out": 764,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it"
+   }
+  },
+  {
+   "item_id": "gsm8k-010",
+   "system": "neuroroute",
+   "answer": "Eliza's total earnings for the week are **$460** [2, 3].\n\nHere is the breakdown of the calculation:\n\n1.  **Regular Pay:** Eliza earns $10 per hour for the first 40 hours.\n    *   40 hours × $10/hour = **$400** [2, 3]\n2.  **Overtime Pay:** Eliza worked 5 overtime hours (45 total hours - 40 regular hours). Her overtime rate is 1.2 times her regular rate ($10 × 1.2 = $12 per hour).\n    *   5 hours × $12/hour = **$60** [2, 3]\n3  **Total Earnings:** Add the regular pay and the overtime pay together.\n    *   $400 + $60 = **$460** [2, 3]",
+   "correct": false,
+   "confidence": 1.0,
+   "cost_usd_est": 0.0009585100000000001,
+   "ms": 21571.73,
+   "tokens_in": 2167,
+   "tokens_out": 867,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "2e9cd11d-b0b1-4cc7-8df1-80f8adfd836e",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-010",
+   "system": "fixed_a",
+   "answer": "Eliza’s earnings are calculated as follows:\n\n- Regular pay (first 40 hours):  \n  \\(40 \\text{ hrs} \\times \\$10/\\text{hr} = \\$400\\)\n\n- Overtime pay (the extra 5 hours):  \n  Overtime rate = \\(1.2 \\times \\$10 = \\$12/\\text{hr}\\)  \n  \\(5 \\text{ hrs} \\times \\$12/\\text{hr} = \\$60\\)\n\n**Total earnings:**  \n\\(\\$400 + \\$60 = \\boxed{\\$460}\\)",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.00017958,
+   "ms": 1033.217499993043,
+   "tokens_in": 144,
+   "tokens_out": 186,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "gsm8k-010",
+   "system": "fixed_b",
+   "answer": null,
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.0,
+   "ms": 31196.05230000161,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalations": 0,
+   "error": "fallback time budget (30s) used up after: gemma-4-26b-a4b-it @ gemini",
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": null
+   }
+  },
+  {
+   "item_id": "gsm8k-014",
+   "system": "neuroroute",
+   "answer": "Melanie started with **18** vacuum cleaners.\n\nHere is the step-by-step breakdown:\n\n1.  **Work backward from the end:** Melanie has 5 vacuum cleaners left after selling half of her remaining stock at the orange house. This means before the orange house, she had **10** (since $5 \\times 2 = 10$).\n2.  **Account for the red house:** Before she sold 2 vacuum cleaners at the red house, she must have had **12** (since $10 + 2 = 12$).\n3.  **Account for the green house:** The 12 vacuum cleaners represent what was left after she sold one-third of her total stock at the green house. If she sold $1/3$, then $2/3$ of her original stock remained.\n4.  **Find the total:** If $2/3$ of the total is 12, then $1/3$ is 6. Therefore, the total ($3/3$) is $6 \\times 3 = \\mathbf{18}$.",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00100519,
+   "ms": 19477.45,
+   "tokens_in": 1041,
+   "tokens_out": 1324,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "40cd0188-8b03-4d0a-be23-dd4869f0a146",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-014",
+   "system": "fixed_a",
+   "answer": "Let the number she started with be \\(N\\).\n\n1. She sold a third at the green house:  \n   \\[\n   \\text{left after green} = N - \\frac13 N = \\frac23 N\n   \\]\n\n2. She sold 2 more at the red house:  \n   \\[\n   \\text{left after red} = \\frac23 N - 2\n   \\]\n\n3. She sold half of what remained at the orange house, so she kept half of that amount:  \n   \\[\n   \\text{left after orange} = \\frac12\\left(\\frac23 N - 2\\right)\n   \\]\n\nWe’re told she has 5 vacuum cleaners left after all sales:\n\n\\[\n\\frac12\\left(\\frac23 N - 2\\right) = 5\n\\]\n\nSolve for \\(N\\):\n\n\\[\n\\frac23 N - 2 = 10 \\\\\n\\frac23 N = 12 \\\\\nN = 12 \\times \\frac{3}{2} = 18\n\\]\n\n**Melanie started with 18 vacuum cleaners.**",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.00040356,
+   "ms": 1483.0537000088952,
+   "tokens_in": 145,
+   "tokens_out": 501,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "gsm8k-014",
+   "system": "fixed_b",
+   "answer": "To find out how many vacuum cleaners Melanie started with, we can work backward from the end:\n\n1. **At the end:** Melanie has **5** vacuum cleaners left.\n2. **Before the orange house:** She sold *half* of what was left at the orange house and had 5 remaining. This means the 5 left represent the other half. \n   * $5 \\times 2 = 10$ vacuum cleaners before the orange house.\n3. **Before the red house:** She sold 2 vacuum cleaners to the red house. \n   * $10 + 2 = 12$ vacuum cleaners before the red house.\n4. **Before the green house:** She sold *a third* ($\\frac{1}{3}$) of her vacuums at the green house, which means she had **two-thirds** ($\\frac{2}{3}$) left. \n   * If $\\frac{2}{3}$ of her total = 12, then $\\frac{1}{3} = 12 \\div 2 = 6$.\n   * Her total starting amount ($\\frac{3}{3}$) = $6 \\times 3 = 18$.\n\nMelanie started with **18** vacuum cleaners.",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.0006866,
+   "ms": 4125.510199999553,
+   "tokens_in": 72,
+   "tokens_out": 266,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite"
+   }
+  },
+  {
+   "item_id": "gsm8k-016",
+   "system": "neuroroute",
+   "answer": null,
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.0,
+   "ms": 33579.77989999927,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalations": 0,
+   "error": "no model produced an answer: fallback time budget (30s) used up after: gemma-4-26b-a4b-it @ gemini; no answer to verify; no answer to check",
+   "cached": false,
+   "details": {}
+  },
+  {
+   "item_id": "gsm8k-016",
+   "system": "fixed_a",
+   "answer": "The expected profit for each option is:\n\n- **Jewelry:** $5,000 × 2.5 % = $5,000 × 0.025 = **$125**\n- **Electronic gadgets:** $8,000 × 1.2 % = $8,000 × 0.012 = **$96**\n\nSince $125 > $96, the merchant maximizes profit by choosing the jewelry.  \n\n**Maximum profit at the end of the month: $125.**",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.00020963999999999998,
+   "ms": 897.2530999890296,
+   "tokens_in": 177,
+   "tokens_out": 213,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "gsm8k-016",
+   "system": "fixed_b",
+   "answer": "To maximize profit, the merchant should choose the jewelry. Here is the breakdown of the calculations:\n\n1.  **Jewelry Profit:** $5,000 × 2.5% (0.025) = **$125**\n2.  **Electronic Gadgets Profit:** $8,000 × 1.2% (0.012) = **$96**\n\nBy choosing the jewelry, the maximum profit would be **$125**.",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.0002487,
+   "ms": 10426.19929999637,
+   "tokens_in": 106,
+   "tokens_out": 388,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it"
+   }
+  },
+  {
+   "item_id": "gsm8k-019",
+   "system": "neuroroute",
+   "answer": "Claire will eat **7 dozen** eggs.\n\nHere is the breakdown:\n1.  **Total days:** 4 weeks × 7 days = 28 days\n2.  **Total eggs:** 28 days × 3 eggs = 84 eggs\n3.  **Total dozens:** 84 eggs ÷ 12 = 7 dozen",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00049485,
+   "ms": 11481.66,
+   "tokens_in": 626,
+   "tokens_out": 580,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "5075b000-4f4b-47d8-a551-9d775825b068",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-019",
+   "system": "fixed_a",
+   "answer": "Claire uses \\(3\\) eggs each day.\n\n- Number of days in 4 weeks: \\(4 \\times 7 = 28\\) days  \n- Total eggs: \\(3 \\times 28 = 84\\) eggs  \n\nSince one dozen equals 12 eggs:\n\n\\[\n\\frac{84\\text{ eggs}}{12\\text{ eggs/dozen}} = 7\\text{ dozens}\n\\]\n\n**Claire will eat 7 dozens of eggs in 4 weeks.**",
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.00015869999999999998,
+   "ms": 1168.5327000013785,
+   "tokens_in": 113,
+   "tokens_out": 171,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "gsm8k-019",
+   "system": "fixed_b",
+   "answer": "Claire will eat **7 dozen** eggs.\n\nHere is the breakdown:\n1.  **Total days:** 4 weeks × 7 days = 28 days\n2.  **Total eggs:** 28 days × 3 eggs per day = 84 eggs\n3.  **Total dozens:** 84 eggs ÷ 12 eggs per dozen = **7 dozen**",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.00023789999999999998,
+   "ms": 8930.170900013763,
+   "tokens_in": 38,
+   "tokens_out": 387,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it"
+   }
+  },
+  {
+   "item_id": "mmlu-003",
+   "system": "neuroroute",
+   "answer": "A",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00020426,
+   "ms": 3659.97,
+   "tokens_in": 432,
+   "tokens_out": 291,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "d31d6d73-ed4d-4416-b584-a36d7cfba4cd",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.45,
+    "tiers": [
+     "medium"
+    ],
+    "model": "openai/gpt-oss-20b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.75 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-003",
+   "system": "fixed_a",
+   "answer": "A",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.00011166,
+   "ms": 1062.973599997349,
+   "tokens_in": 248,
+   "tokens_out": 42,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "mmlu-003",
+   "system": "fixed_b",
+   "answer": "A",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.00036960000000000004,
+   "ms": 12971.0655999952,
+   "tokens_in": 184,
+   "tokens_out": 570,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it"
+   }
+  },
+  {
+   "item_id": "mmlu-004",
+   "system": "neuroroute",
+   "answer": "C",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00022748,
+   "ms": 1832.11,
+   "tokens_in": 556,
+   "tokens_out": 276,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "b57b394e-bf2d-4f7a-973d-8ea5d900badb",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.45,
+    "tiers": [
+     "medium"
+    ],
+    "model": "openai/gpt-oss-20b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.75 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-004",
+   "system": "fixed_a",
+   "answer": "C",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.00019663,
+   "ms": 889.5081000082428,
+   "tokens_in": 314,
+   "tokens_out": 131,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "mmlu-004",
+   "system": "fixed_b",
+   "answer": "C",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 7.51e-05,
+   "ms": 4461.231900000712,
+   "tokens_in": 242,
+   "tokens_out": 1,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite"
+   }
+  },
+  {
+   "item_id": "mmlu-008",
+   "system": "neuroroute",
+   "answer": "A",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00054029,
+   "ms": 10935.71,
+   "tokens_in": 703,
+   "tokens_out": 456,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "51c9589b-05cf-4227-be79-56882ff4f542",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.2,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-008",
+   "system": "fixed_a",
+   "answer": "A",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 8.153e-05,
+   "ms": 561.8901999987429,
+   "tokens_in": 161,
+   "tokens_out": 40,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "mmlu-008",
+   "system": "fixed_b",
+   "answer": "A",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.00019035,
+   "ms": 27639.38799999596,
+   "tokens_in": 89,
+   "tokens_out": 295,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it"
+   }
+  },
+  {
+   "item_id": "mmlu-010",
+   "system": "neuroroute",
+   "answer": "C",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00031156999999999995,
+   "ms": 17979.76,
+   "tokens_in": 360,
+   "tokens_out": 370,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "d9559caa-f95a-485c-8a6f-6475d20f4f34",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.2,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-010",
+   "system": "fixed_a",
+   "answer": "C",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 8.365e-05,
+   "ms": 521.8399000004865,
+   "tokens_in": 133,
+   "tokens_out": 56,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "mmlu-010",
+   "system": "fixed_b",
+   "answer": "C",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.00014295,
+   "ms": 20225.62270000344,
+   "tokens_in": 57,
+   "tokens_out": 224,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it"
+   }
+  },
+  {
+   "item_id": "mmlu-011",
+   "system": "neuroroute",
+   "answer": "A",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.0003491,
+   "ms": 6326.24,
+   "tokens_in": 369,
+   "tokens_out": 456,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "98315600-ca33-4a64-bb75-625f51da3b49",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.2,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-011",
+   "system": "fixed_a",
+   "answer": "A",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.00011446000000000001,
+   "ms": 458.8175999961095,
+   "tokens_in": 136,
+   "tokens_out": 98,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "mmlu-011",
+   "system": "fixed_b",
+   "answer": "A",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.0001626,
+   "ms": 6341.6775000077905,
+   "tokens_in": 60,
+   "tokens_out": 256,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it"
+   }
+  },
+  {
+   "item_id": "mmlu-013",
+   "system": "neuroroute",
+   "answer": null,
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.0,
+   "ms": 32084.924700000556,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalations": 0,
+   "error": "no model produced an answer: fallback time budget (30s) used up after: gemma-4-26b-a4b-it @ gemini; no answer to verify; no answer to check",
+   "cached": false,
+   "details": {}
+  },
+  {
+   "item_id": "mmlu-013",
+   "system": "fixed_a",
+   "answer": "C",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.00012547,
+   "ms": 446.5098999935435,
+   "tokens_in": 150,
+   "tokens_out": 107,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "mmlu-013",
+   "system": "fixed_b",
+   "answer": "C",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.000207,
+   "ms": 7844.949300008011,
+   "tokens_in": 76,
+   "tokens_out": 326,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it"
+   }
+  },
+  {
+   "item_id": "mmlu-015",
+   "system": "neuroroute",
+   "answer": "B",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00012216,
+   "ms": 3308.6,
+   "tokens_in": 439,
+   "tokens_out": 60,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "ed0a11cb-78e5-407f-b864-3d0d7fa3bf12",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.45,
+    "tiers": [
+     "medium"
+    ],
+    "model": "openai/gpt-oss-20b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.70 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-015",
+   "system": "fixed_a",
+   "answer": "B",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.00011501000000000001,
+   "ms": 581.739600005676,
+   "tokens_in": 256,
+   "tokens_out": 43,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "mmlu-015",
+   "system": "fixed_b",
+   "answer": null,
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.0,
+   "ms": 31252.905499990447,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalations": 0,
+   "error": "fallback time budget (30s) used up after: gemma-4-26b-a4b-it @ gemini",
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": null
+   }
+  },
+  {
+   "item_id": "mmlu-018",
+   "system": "neuroroute",
+   "answer": "D",
+   "correct": true,
+   "confidence": 0.65,
+   "cost_usd_est": 0.0002235,
+   "ms": 26880.08,
+   "tokens_in": 70,
+   "tokens_out": 355,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "79b1484a-1fbd-4227-9daa-bea4b7d2b34e",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.2,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 26880 ms of 2000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-018",
+   "system": "fixed_a",
+   "answer": "D",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.00017689,
+   "ms": 908.6883999989368,
+   "tokens_in": 138,
+   "tokens_out": 185,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "mmlu-018",
+   "system": "fixed_b",
+   "answer": "D",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.0001827,
+   "ms": 8085.0246000045445,
+   "tokens_in": 70,
+   "tokens_out": 287,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it"
+   }
+  },
+  {
+   "item_id": "own-sup-001",
+   "system": "neuroroute",
+   "answer": "I do not have the specific pricing information for the **BrightPath XR** training program in my database. \n\nPricing for specialized training programs often varies based on factors such as your location, the specific module you are enrolling in, or whether you are receiving a corporate discount.\n\nTo find the exact fee, I recommend the following:\n\n1.  **Visit the official website** of the organization providing the training.\n2.  **Contact the program administrator** or admissions office directly via email or phone.\n3.  **Check any recent brochures or enrollment emails** sent to you by the provider.",
+   "correct": false,
+   "confidence": 0.9,
+   "cost_usd_est": 0.00035075,
+   "ms": 13703.41,
+   "tokens_in": 110,
+   "tokens_out": 520,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "c34eb3c9-d709-4950-a231-7cc7301a4c85",
+    "low_confidence": false,
+    "task": "calc",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.90 ≥ 0.75 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-001",
+   "system": "fixed_a",
+   "answer": "I’m not able to find the current pricing for the BrightPath XR training program. I recommend checking BrightPath’s official website or contacting their support team directly for the most up‑to‑date fee information. If you have a link or additional details, I can help you look for the relevant section.",
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.00012743,
+   "ms": 835.4301000072155,
+   "tokens_in": 100,
+   "tokens_out": 133,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "own-sup-001",
+   "system": "fixed_b",
+   "answer": "I do not have access to the specific pricing for the **BrightPath XR training program**, as fees can vary based on your location, the specific track you choose, or current promotional offers.\n\nTo find the most accurate and up-to-date fee, I recommend the following steps:\n\n1.  **Visit the Official Website:** Look for a \"Pricing,\" \"Tuition,\" or \"Enrollment\" section on the official BrightPath XR website.\n2.  **Contact Admissions/Support:** Reach out to their customer service or admissions department directly via email or phone.\n3.  **Check Enrollment Materials:** If you have received a brochure, syllabus, or registration email, the cost is often listed there.",
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.00037815,
+   "ms": 14171.382000000449,
+   "tokens_in": 25,
+   "tokens_out": 624,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it"
+   }
+  },
+  {
+   "item_id": "own-sup-005",
+   "system": "neuroroute",
+   "answer": null,
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.0,
+   "ms": 31001.58189999638,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalations": 0,
+   "error": "no model produced an answer: fallback time budget (30s) used up after: gemma-4-26b-a4b-it @ gemini; no answer to check",
+   "cached": false,
+   "details": {}
+  },
+  {
+   "item_id": "own-sup-005",
+   "system": "fixed_a",
+   "answer": "The answer depends on the specific refund policy of the program or service you’re enrolled in. In most batch‑style courses or subscription plans, the typical rules are:\n\n| Time Since Batch Started | Typical Refund Policy |\n|--------------------------|-----------------------|\n| **Before the first session** | Full refund (or a small administrative fee) |\n| **Within the first X days (e.g., 7 days)** | Partial refund (often 50 %–75 %) |\n| **After X days (e.g., 7 days) or after the first session** | No refund, but you may be allowed to transfer to a future batch or receive a credit |\n\nSince you’re asking about canceling **10 days after the batch began**, most providers would fall into the “no‑refund” or “credit‑only” category. However, there are a few steps you can take:\n\n1. **Check the official terms** – Look at the enrollment agreement, terms of service, or the FAQ on the provider’s website. The exact number of days for a refundable window is usually spelled out there.\n2. **Contact support directly** – Explain your situation and ask if they can make an exception, offer a partial refund, or give you a credit toward a future batch. Some providers are flexible, especially if you have a valid reason (e.g., medical emergency, relocation).\n3. **Ask about a transfer** – Even if a cash refund isn’t possible, many programs let you move your spot to a later batch at no extra cost.\n4. **Document everything** – Keep a record of your cancellation request (email, ticket number, etc.) in case you need to reference it later.\n\n### Sample Message You Can Send to Support\n\n> Hi [Provider Name] Support,\n> \n> I enrolled in the **[Course/Program Name]** batch that started on **[Start Date]**. Due to [brief reason, if you wish to share], I need to cancel my participation. This request is being made 10 days after the batch began. Could you please let me know if I’m eligible for a refund, a partial refund, or a credit toward a future batch? I’ve reviewed the terms and would appreciate any assistance you can provide.\n> \n> Thank you,\n> **[Your Name]**\n\n---\n\n**Bottom line:** If the provider’s policy states a 7‑day (or shorter) refundable window, a full cash refund is unlikely after 10 days. However, you may still be able to receive a partial refund, a credit, or a transfer to a later batch—so reach out to their support team promptly and ask for the available options.",
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.00050358,
+   "ms": 1941.3008999981685,
+   "tokens_in": 106,
+   "tokens_out": 660,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "judge": {
+     "score": 0,
+     "reason": "The answer does not provide the specific policy required, instead giving generic advice and stating it depends on the provider.",
+     "judge_model": "gemini-3.5-flash-lite",
+     "cost_usd_est": 0.000315,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-005",
+   "system": "fixed_b",
+   "answer": "Whether you can get your money back depends entirely on the **specific company, school, or platform** you are using. Refund policies vary significantly between providers.\n\nTo find out for sure, you should follow these steps immediately:\n\n### 1. Check the \"Refund Policy\" or \"Terms and Conditions\"\nLook at the website where you purchased the batch. Most companies have a specific section regarding cancellations. Look for these common terms:\n*   **Money-Back Guarantee:** Some offer a 7, 14, or 30-day window for a full refund.\n*   **Pro-rated Refund:** Some companies will refund you, but they will deduct the cost of the 10 days you have already used.\n*   **No Refund Policy:** Many intensive bootcamps or specialized courses state that once the batch starts, no refunds are issued.\n\n### 2. Check your Confirmation Email\nSearch your inbox for the receipt or enrollment email. Companies often include their cancellation policy or a link to their terms in the fine print at the bottom of these emails.\n\n### 3. Contact Customer Support Immediately\n**Time is of the essence.** The longer you wait, the harder it is to claim a refund. \n*   **Send an email:** This creates a written paper trail of your request.\n*   **Be polite but firm:** State clearly that you wish to cancel and ask what the refund procedure is.\n*   **Provide a reason:** If you are canceling due to a technical issue, a medical emergency, or a mismatch between the course description and reality, mention this. It can sometimes help in getting an exception made.\n\n### Common Outcomes:\n*   **Scenario A (Best Case):** You are within a 14-day or 30-day window, and you get a full or pro-rated refund.\n*   **Scenario B (Middle Ground):** They refuse a cash refund but offer you **\"Course Credit\"** to use for a future batch.\n*   **Scenario C (Worst Case):** You are past the allowed window, and they deny the refund entirely.\n\n**If you can tell me the name of the company or platform, I may be able to help you find their specific policy.**",
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.0006054,
+   "ms": 21938.02489999507,
+   "tokens_in": 32,
+   "tokens_out": 1001,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it",
+    "judge": {
+     "score": 0,
+     "reason": "Answer does not state the specific policy of no refund after 7 days and free move to a later batch",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00033318000000000003,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-007",
+   "system": "neuroroute",
+   "answer": "To give you an accurate answer, I need to know **which certificate** you are referring to. Requirements vary significantly depending on the field.\n\nPlease specify if you are looking for:\n\n1.  **A Professional/Technical Certification** (e.g., AWS, PMP, Cisco, Google Analytics, CPA).\n    *   *Usually requires: Studying, passing an exam, and sometimes meeting work experience requirements.*\n2.  **A Legal/Government Document** (e.g., Birth certificate, Marriage certificate, Death certificate).\n    *   *Usually requires: Proof of identity, application forms, and a fee.*\n3.  **An Academic Certificate** (e.g., High school diploma, University certificate, Language proficiency like TOEFL/IELTS).\n    *   *Usually requires: Completing coursework, passing tests, or meeting enrollment criteria.*\n4.  **A Digital Certificate** (e.g., SSL certificate for a website).\n    *   *Usually requires: Domain ownership verification and a Certificate Authority (CA).*\n\n**Once you tell me the name of the certificate, I can provide a specific checklist of what you need.**",
+   "correct": false,
+   "confidence": 0.9,
+   "cost_usd_est": 0.00047174999999999995,
+   "ms": 18164.46,
+   "tokens_in": 21,
+   "tokens_out": 781,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "0c7ea6b8-4ac8-4b73-b4f9-7e85cedbc42f",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.90 ≥ 0.75 → stop"
+    },
+    "judge": {
+     "score": 0,
+     "reason": "The answer does not mention attending 75% of classes or submitting the final project.",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00020882,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-007",
+   "system": "fixed_a",
+   "answer": "I’m happy to help, but I need a bit more information to give you the right answer. Could you let me know which type of certificate you’re referring to (e.g., an SSL/TLS certificate for a website, a professional certification, a birth/marriage certificate, a school diploma, etc.)? Once I know the specific certificate, I can list the exact requirements and steps you’ll need.",
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.0001325,
+   "ms": 836.0377999924822,
+   "tokens_in": 96,
+   "tokens_out": 142,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "judge": {
+     "score": 0,
+     "reason": "The answer failed to provide the required key points for the certificate.",
+     "judge_model": "gemini-3.5-flash-lite",
+     "cost_usd_est": 0.000129,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-007",
+   "system": "fixed_b",
+   "answer": null,
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.0,
+   "ms": 30974.170000001322,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalations": 0,
+   "error": "fallback time budget (30s) used up after: gemma-4-26b-a4b-it @ gemini",
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": null
+   }
+  },
+  {
+   "item_id": "own-sup-009",
+   "system": "neuroroute",
+   "answer": null,
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.0,
+   "ms": 31087.40510001371,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalations": 0,
+   "error": "no model produced an answer: fallback time budget (30s) used up after: gemma-4-26b-a4b-it @ gemini; no answer to check",
+   "cached": false,
+   "details": {}
+  },
+  {
+   "item_id": "own-sup-009",
+   "system": "fixed_a",
+   "answer": "**Error BP‑203 – What it means**  \nBP‑203 is a login‑failure code that indicates the system has detected a problem with the credentials or the account status. In most platforms it is used for one of the following reasons:\n\n| Reason | What’s happening |\n|--------|-------------------|\n| **Incorrect password** | The password you entered doesn’t match the one on record. |\n| **Account locked / too many attempts** | After several failed logins the account is temporarily blocked for security. |\n| **Password expired** | Your password has passed its validity period and must be changed. |\n| **Device not recognized** | The login is coming from a device or location that the system flags as suspicious. |\n\n**What you can do**\n\n1. **Double‑check your credentials**  \n   - Make sure caps‑lock is off and you’re typing the correct username/e‑mail.  \n   - If you use a password manager, copy‑paste the password to avoid typos.\n\n2. **Reset your password**  \n   - Click the “Forgot password?” link on the login page.  \n   - Follow the email instructions to set a new password.  \n   - After resetting, try logging in again.\n\n3. **Wait for the lockout period (if applicable)**  \n   - If the account is locked due to too many attempts, most services unlock automatically after 15‑30 minutes.  \n   - After the wait, try again with the correct password.\n\n4. **Clear browser/app data**  \n   - Delete cookies/cache or use an incognito/private window.  \n   - On mobile, clear the app’s cache or reinstall the app.\n\n5. **Verify your device/location**  \n   - If you receive a “new device” or “unusual activity” prompt, approve it via the verification email/SMS.  \n   - Ensure you’re logging in from a trusted network.\n\n6. **Check for password‑expiration policies**  \n   - Some organizations require password changes every 30‑90 days. If you haven’t changed it recently, a reset will be required.\n\n7. **Contact support (if the above don’t work)**  \n   - Provide the exact error code **BP‑203** and the email/username you’re trying to access.  \n   - Support can confirm whether the account is locked, disabled, or needs additional verification.\n\n**Quick checklist**\n\n- ☐ Correct username/e‑mail?  \n- ☐ Correct password (no typos, caps‑lock off)?  \n- ☐ Try “Forgot password?” → reset.  \n- ☐ Wait 15‑30 min if you hit a lockout.  \n- ☐ Clear cache or use a different browser/device.  \n- ☐ Approve any security prompts you receive.  \n- ☐ If still stuck, reach out to the service’s help desk with the BP‑203 code.\n\nFollowing these steps should resolve the BP‑203 login error in most cases. If you need more specific guidance (e.g., the exact platform you’re using), let me know!",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.0005813499999999999,
+   "ms": 2093.47279999929,
+   "tokens_in": 105,
+   "tokens_out": 770,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "judge": {
+     "score": 1,
+     "reason": "The answer correctly covers that the account is locked after failed attempts and mentions waiting 15 minutes or resetting the password.",
+     "judge_model": "gemini-3.5-flash-lite",
+     "cost_usd_est": 0.0003443,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-009",
+   "system": "fixed_b",
+   "answer": "Because **BP-203** is not a universal error code (like a standard web error), its exact meaning depends entirely on the specific website, app, or software you are using.\n\nHowever, in many enterprise, banking, or specialized management systems, error codes starting with \"BP\" often refer to **Business Process** or **BluePrint** errors. In a login context, BP-203 typically indicates one of the following:\n\n### Likely Meanings\n1.  **Account Lockout:** You may have entered the wrong password too many times, and the system has temporarily locked your account for security.\n2.  **Session Timeout/Conflict:** Your browser is trying to use an old or expired \"session cookie,\" causing the login to fail.\n3.  **Invalid Credentials:** There is a mismatch between the username/ID and the password provided.\n4.  **Server-Side Authentication Error:** The system is having trouble communicating with the database that verifies your identity.\n\n---\n\n### What You Can Do\n\n**1. The \"Quick Fixes\"**\n*   **Check your Caps Lock:** It sounds simple, but it is the most common cause of authentication errors.\n*   **Try Incognito/Private Mode:** Open your browser in Incognito mode and try logging in. If it works, the problem is your browser's **cache or cookies**.\n*   **Clear Cache and Cookies:** If Incognito worked, go to your browser settings and clear your browsing data (specifically cookies and cached images/files).\n\n**2. The \"Account Fixes\"**\n*   **Reset your password:** Use the \"Forgot Password\" link. This often clears any \"soft locks\" on an account.\n*   **Wait 15–30 minutes:** If the error is due to a temporary lockout from too many attempts, the system will often reset itself automatically after a short period.\n\n**3. The \"Technical Fixes\"**\n*   **Check your connection:** Ensure you aren't on a",
+   "correct": null,
+   "confidence": null,
+   "cost_usd_est": 0.0006173999999999999,
+   "ms": 22832.42109999992,
+   "tokens_in": 32,
+   "tokens_out": 1021,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it",
+    "judge_error": "judge reply has no JSON object"
+   }
+  },
+  {
+   "item_id": "own-sup-013",
+   "system": "neuroroute",
+   "answer": "The total fee is **Rs 14,997** (3 × 4,999).",
+   "correct": false,
+   "confidence": 0.65,
+   "cost_usd_est": 7.11e-05,
+   "ms": 3935.3,
+   "tokens_in": 37,
+   "tokens_out": 24,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "265b59fb-cad1-470a-8e6b-b286f5d6b4e5",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 3935 ms of 3000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-013",
+   "system": "fixed_a",
+   "answer": "The total fee is:\n\n\\(3 \\times 4,999 = 14,997\\)\n\nSo the three friends together pay **₹ 14,997**.",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 8.206999999999999e-05,
+   "ms": 382.39709999470506,
+   "tokens_in": 111,
+   "tokens_out": 64,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "own-sup-013",
+   "system": "fixed_b",
+   "answer": "The total fee is **Rs 14,997**.\n\n**Calculation:**\n3 × 4,999 = 14,997\n*(Or: 3 × 5,000 = 15,000; 15,000 - 3 = 14,997)*",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.00024075,
+   "ms": 9019.857600011164,
+   "tokens_in": 37,
+   "tokens_out": 392,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it"
+   }
+  },
+  {
+   "item_id": "own-sup-014",
+   "system": "neuroroute",
+   "answer": "1. **Total number of classes:** 2 classes per week × 8 weeks = 16 classes.\n2. **Attendance requirement:** (75/100) = 0.75.\n3. **Calculation:** 16 × 0.75 = 12.\n\nThe minimum number of classes to attend is **12**.",
+   "correct": true,
+   "confidence": 0.95,
+   "cost_usd_est": 0.00020805000000000002,
+   "ms": 8709.66,
+   "tokens_in": 87,
+   "tokens_out": 325,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "474af766-77cf-45db-8cd4-31a3cf4fa31a",
+    "low_confidence": false,
+    "task": "calc",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.95 ≥ 0.75 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-014",
+   "system": "fixed_a",
+   "answer": "The program offers  \n\n\\[\n2 \\text{ classes/week} \\times 8 \\text{ weeks} = 16 \\text{ classes total}.\n\\]\n\nTo meet the “at least 75 %” attendance requirement:\n\n\\[\n0.75 \\times 16 = 12.\n\\]\n\nSince 75 % of 16 is exactly 12, a student must attend **at least 12 classes** to qualify for the certificate.",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.00019001999999999997,
+   "ms": 847.2888999967836,
+   "tokens_in": 124,
+   "tokens_out": 210,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "own-sup-014",
+   "system": "fixed_b",
+   "answer": "To find the minimum number of classes, follow these steps:\n\n1.  **Calculate the total number of classes:**\n    2 classes per week × 8 weeks = **16 total classes**\n\n2.  **Calculate 75% of the total classes:**\n    16 × 0.75 = **12**\n\nThe student must attend a minimum of **12 classes**.",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.0002091,
+   "ms": 20339.494900006684,
+   "tokens_in": 50,
+   "tokens_out": 336,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it"
+   }
+  },
+  {
+   "item_id": "own-sup-016",
+   "system": "neuroroute",
+   "answer": "You can receive a full refund if you cancel within 7 days of the batch start date, with payments returned to your original method within 14 days [1]. After this period, no refunds are provided, but you are permitted to move to a later batch once for free [1].",
+   "correct": true,
+   "confidence": 0.967,
+   "cost_usd_est": 0.00025135,
+   "ms": 50653.22,
+   "tokens_in": 864,
+   "tokens_out": 66,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "fa3c72be-6ecf-4e58-b6ad-2282f6f29e91",
+    "low_confidence": false,
+    "task": "summarize",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.97 ≥ 0.75 → stop"
+    },
+    "judge": {
+     "score": 1,
+     "reason": "Answer includes all key points accurately and without contradiction.",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00022198,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-016",
+   "system": "fixed_a",
+   "answer": "The program offers a full refund only if you cancel within 7 days of the batch’s start date; otherwise no refund is given, though you may transfer to a later batch once for free. Refunds (when applicable) are processed to the original payment method within 14 days.【1】",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.00021798,
+   "ms": 781.2231999996584,
+   "tokens_in": 454,
+   "tokens_out": 96,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "judge": {
+     "score": 1,
+     "reason": "The answer accurately summarizes all refund rules in two sentences without missing key points or contradicting the reference.",
+     "judge_model": "gemini-3.5-flash-lite",
+     "cost_usd_est": 0.0001601,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-016",
+   "system": "fixed_b",
+   "answer": "You can receive a full refund if you cancel within 7 days of the batch start date [1]. After this period, no refunds are provided, but you are permitted to move to a later batch once for free [1].",
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 8.834999999999999e-05,
+   "ms": 1872.0025000075111,
+   "tokens_in": 405,
+   "tokens_out": 46,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it",
+    "judge": {
+     "score": 0,
+     "reason": "Missing the detail that refunds are processed to the original payment method within 14 days",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00022299,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-019",
+   "system": "neuroroute",
+   "answer": "You're very welcome! I'm glad I could help. Let me know if you need anything else today!",
+   "correct": true,
+   "confidence": 0.9,
+   "cost_usd_est": 0.00034109999999999994,
+   "ms": 8066.25,
+   "tokens_in": 937,
+   "tokens_out": 24,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "e3e20c1a-b615-44aa-999a-a6a786ff0568",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.90 ≥ 0.75 → stop"
+    },
+    "judge": {
+     "score": 1,
+     "reason": "Provides a polite thank-you and offers further assistance without adding any facts.",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00016166000000000002,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-019",
+   "system": "fixed_a",
+   "answer": "Hello! You’re very welcome—happy to help. How can I assist you today?",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 6.543e-05,
+   "ms": 654.1739999956917,
+   "tokens_in": 95,
+   "tokens_out": 48,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "judge": {
+     "score": 1,
+     "reason": "The answer is polite, offers further help, and contains no invented facts.",
+     "judge_model": "gemini-3.5-flash-lite",
+     "cost_usd_est": 0.00011690000000000001,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-019",
+   "system": "fixed_b",
+   "answer": "You're very welcome! I'm happy to help. Is there anything else I can assist you with today?",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.00012119999999999999,
+   "ms": 4843.850299992482,
+   "tokens_in": 20,
+   "tokens_out": 197,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it",
+    "judge": {
+     "score": 1,
+     "reason": "Provides a polite thank-you and offers further assistance without adding any facts.",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.0001574,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-001",
+   "system": "neuroroute",
+   "answer": "The **ER-502** error code is most commonly associated with **Sony** headphones (like the WH-1000XM series) and typically indicates a **communication error** or a software glitch between the headset and the connected device.\n\nFollow these steps in order to resolve the issue:\n\n### 1. Perform a Soft Reset\n*   Turn off your headset.\n*   Turn off the Bluetooth on your phone, tablet, or computer.\n*   Turn the headset back on and then reconnect your device. This clears temporary connection glitches.\n\n### 2. \"Forget\" and Re-pair the Device\n*   Go to the **Bluetooth Settings** on your phone or computer.\n*   Find your headset in the list of paired devices and select **\"Forget this Device\"** or **\"Unpair.\"**\n*   Put your headset into **Pairing Mode** (usually by holding the power button for several seconds until the light flashes).\n*   Search for the headset on your device and pair it again from scratch.\n\n### 3. Check for Firmware Updates\nIf the error is caused by a software bug, a firmware update often fixes it.\n*   Open the official companion app for your headset (e.g., **Sony | Headphones Connect**).\n*   Check if there is a notification for a **Firmware Update**.\n*   If an update is available, ensure your headset is plugged into a charger and stay close to your phone while the update runs.\n\n### 4. Perform a Factory Reset (The \"Nuclear\" Option)\nIf the error persists, you need to wipe the headset's internal memory. *Note: This will delete all pairing information.*\n*   **For most Sony models:** While the headset is turned off, press and hold both the **Power button** and the **Custom/NC button** simultaneously for about 7 seconds.\n*   The indicator light should flash, signaling the reset is complete.\n*   You will need to pair the headset to your devices again.\n\n### 5. When to Contact Support\nIf you have performed a factory reset and the **ER-502** error still appears immediately upon powering on, it is likely a **hardware failure** (internal component error). \n\n**At this point, you should:**\n*   Check your warranty status.\n*   Contact the manufacturer's customer support for a repair or replacement.",
+   "correct": false,
+   "confidence": 0.9,
+   "cost_usd_est": 0.0006050999999999999,
+   "ms": 22063.22,
+   "tokens_in": 26,
+   "tokens_out": 1002,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "c2da67ad-b425-4c44-9f21-fad5ea60717b",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.90 ≥ 0.70 → stop"
+    },
+    "judge": {
+     "score": 0,
+     "reason": "Answer does not include the required steps of moving to a brighter room and cleaning camera lenses",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00031426999999999996,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-001",
+   "system": "fixed_a",
+   "answer": "**ER‑502 is a generic “hardware fault” code that many headsets use when they can’t communicate properly with the device or their own internal components.**  \n\nBelow are the most common fixes—try them in order. If the problem persists, you’ll need to contact the headset manufacturer’s support (the exact steps may vary slightly by brand).\n\n---\n\n## 1. Power‑cycle the headset\n1. **Turn it off** (hold the power button for 5 s).  \n2. **Remove any battery or unplug the USB cable** (if it’s a wired model).  \n3. Wait **30 seconds**.  \n4. Re‑insert the battery/plug it back in and turn it on.\n\n---\n\n## 2. Check the connection\n| Connection type | What to do |\n|-----------------|------------|\n| **Wired (3.5 mm or USB)** | • Make sure the plug is fully seated.<br>• Try a different port or a different cable.<br>• Test the headset on another device (phone, PC, console). |\n| **Bluetooth** | • Forget the headset in your device’s Bluetooth list, then re‑pair.<br>• Keep the headset within 3 m of the source and away from other wireless devices.<br>• Ensure the headset’s firmware is up‑to‑date (see step 4). |\n| **Wireless dongle** | • Re‑insert the dongle into a USB‑2.0 port (not a hub).<br>• Move the dongle away from metal objects and other USB devices. |\n\n---\n\n## 3. Reset to factory defaults\nMost headsets have a hidden reset:\n\n| Brand (example) | Reset method |\n|-----------------|--------------|\n| **SteelSeries** | Hold the **volume‑up** and **power** buttons together for ~10 s. |\n| **HyperX** | Hold the **mic mute** and **power** buttons for 5 s. |\n| **Razer** | Hold the **volume‑down** and **power** buttons for 10 s. |\n| **Generic** | Hold the **power** button for 15 s (or consult the manual). |\n\nAfter resetting, pair or reconnect the headset again.\n\n---\n\n## 4. Update firmware / drivers\n1. **Download the official app** (e.g., SteelSeries Engine, HyperX NGENUITY, Razer Synapse).  \n2. Connect the headset and let the app check for firmware updates.  \n3. Install any available update and restart the headset.\n\n*If the headset has no companion app, visit the manufacturer’s support page, locate the model, and download the latest driver/firmware manually.*\n\n---\n\n## 5. Test with another device\n- Plug the headset into a **different phone, PC, or console**.  \n- If the error disappears, the issue is with the original source device (e.g., its Bluetooth stack or USB port).  \n- If the error remains, the headset itself is likely defective.\n\n---\n\n## 6. Inspect for physical damage\n- Look for **broken cables, loose connectors, or water/moisture** inside the ear‑cup or cable.  \n- If you see any damage, stop using the headset to avoid further harm.\n\n---\n\n## 7. Contact support / warranty\nIf none of the above resolves ER‑502:\n\n1. **Gather**: model number, serial number, purchase date, and a brief description of what you’ve tried.  \n2. **Visit** the manufacturer’s support site (e.g., steelseries.com, hyperxgaming.com, razer.com).  \n3. **Open a ticket** or call the support line.  \n4. If the headset is still under warranty, they will usually offer a **repair, replacement, or refund**.\n\n---\n\n### Quick‑reference checklist\n\n| Step | Action |\n|------|--------|\n| 1 | Power‑cycle (off → remove battery/plug → wait 30 s → on) |\n| 2 | Verify cable/port or Bluetooth pairing |\n| 3 | Perform a factory reset (brand‑specific button combo) |\n| 4 | Update",
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.0007597099999999999,
+   "ms": 2634.854499992798,
+   "tokens_in": 99,
+   "tokens_out": 1024,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "judge": {
+     "score": 0,
+     "reason": "The answer misses the key points about tracking lost, moving to a brighter room, and cleaning the camera lenses.",
+     "judge_model": "gemini-3.5-flash-lite",
+     "cost_usd_est": 0.00041339999999999997,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-001",
+   "system": "fixed_b",
+   "answer": "Because error codes can vary depending on the manufacturer, **ER-502** is most commonly associated with a **connection or communication failure** between the headset and the paired device (phone, PC, or console).\n\nTo fix this, please follow these steps in order:\n\n### 1. Power Cycle the Headset\nTurn the headset completely off. Wait about 10–15 seconds, then turn it back on. This clears the temporary memory and can resolve minor software glitches.\n\n### 2. \"Forget\" and Re-pair the Device\nThe connection handshake may be corrupted.\n*   Go to the **Bluetooth settings** on your phone, computer, or console.\n*   Select your headset and choose **\"Forget this device\"** or **\"Unpair.\"**\n*   Turn Bluetooth off and then back on.\n*   Put your headset into **Pairing Mode** and attempt to connect from scratch.\n\n### 3. Perform a Factory Reset\nIf re-pairing doesn't work, you need to reset the headset to its original settings. The method varies by brand, but common methods include:\n*   **Holding the Power button and Volume Down button** simultaneously for 10 seconds.\n*   **Holding the Power button and a dedicated Bluetooth button** for 10 seconds.\n*   *Check your user manual or the manufacturer's website for the specific button combination for your model.*\n\n### 4. Check for Firmware Updates\nIf your headset has a companion app (e.g., Sony Headphones Connect, Bose Music, etc.), open the app on your smartphone. Check if there is a **firmware update** available. Manufacturers often release updates specifically to fix error codes like ER-502.\n\n### 5. Test on a Different Device\nTry connecting the headset to a different phone or computer. \n*   **If it works on the second device:** The problem is with your original device's Bluetooth settings or drivers.\n*   **If it still shows ER-502:** The",
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.0006165,
+   "ms": 23347.147399996174,
+   "tokens_in": 26,
+   "tokens_out": 1021,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it",
+    "judge": {
+     "score": 0,
+     "reason": "Answer does not include the required tracking-lost steps and contradicts the reference",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00029137,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-002",
+   "system": "neuroroute",
+   "answer": null,
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.0,
+   "ms": 30945.29919998604,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalations": 0,
+   "error": "no model produced an answer: fallback time budget (30s) used up after: gemma-4-26b-a4b-it @ gemini; no answer to check",
+   "cached": false,
+   "details": {}
+  },
+  {
+   "item_id": "own-ar-002",
+   "system": "fixed_a",
+   "answer": "For most headsets the first‑time charge should be a **full charge**—i.e., charge it until the indicator shows 100 % (or the charging light turns solid).  \n\n- **Typical time:** 2 – 4 hours, depending on the model and battery capacity.  \n- **What to do:** Plug the headset into the supplied charger, let it charge uninterrupted, and wait for the “full‑charge” signal (LED turns green, a beep sounds, or the app shows 100 %).  \n\nAfter that first full charge, you can use the headset normally and then follow the regular charging routine (top‑up when the battery drops to around 20‑30 %). If you have the specific model’s manual, it will list the exact charging time for the initial charge.",
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.00021551999999999997,
+   "ms": 902.1745000063675,
+   "tokens_in": 98,
+   "tokens_out": 258,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "own-ar-002",
+   "system": "fixed_b",
+   "answer": null,
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.0,
+   "ms": 30919.00809999788,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalations": 0,
+   "error": "fallback time budget (30s) used up after: gemma-4-26b-a4b-it @ gemini",
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": null
+   }
+  },
+  {
+   "item_id": "own-ar-004",
+   "system": "neuroroute",
+   "answer": "\"ER-610\" is the **model number** of your headset.\n\nIn the electronics world, a model number is a unique identifier used by the manufacturer to distinguish that specific design, set of features, and technical specifications from all their other products.\n\nKnowing this number is useful for several reasons:\n\n1.  **Finding a Manual:** If you need instructions on how to pair it or use certain buttons, you can search online for *\"ER-610 headset manual.\"*\n2.  **Troubleshooting:** If the headset stops working, searching for the model number plus your problem (e.g., *\"ER-610 won't connect\"*) will help you find specific solutions.\n3.  **Replacement Parts:** If you need to buy replacement ear tips or a specific charging cable, the model number ensures you get the parts that actually fit.\n4.  **Compatibility:** It helps you check if the headset is compatible with specific devices (like a certain gaming console or smartphone).\n\n**Note:** The \"ER-610\" designation is commonly used for various generic or budget-friendly Bluetooth earbuds and headsets found on sites like Amazon or AliExpress. Because many different manufacturers use similar numbering systems, the model number is the best way to identify exactly what you have.",
+   "correct": false,
+   "confidence": 0.9,
+   "cost_usd_est": 0.0005673,
+   "ms": 20655.56,
+   "tokens_in": 26,
+   "tokens_out": 939,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "17b0099f-0cd8-4a2a-a471-35dcfe3c0cbc",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.90 ≥ 0.70 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-004",
+   "system": "fixed_a",
+   "answer": "**ER‑610 is an error code, not a model number.**  \nMost consumer headsets use the “ER‑xxx” format to tell you that something is wrong, and **ER‑610 specifically means the headset has detected a battery‑related fault** (usually a low‑voltage or charging problem).\n\n### What to do\n\n| Step | Action |\n|------|--------|\n| **1. Check the battery** | Make sure the headset is seated correctly on its charging dock or that the USB cable is firmly plugged in. |\n| **2. Charge it** | Leave it on the charger for at least 30 minutes (preferably an hour) even if the indicator shows it’s already “full.” |\n| **3. Reset the headset** | • Turn it off.<br>• Hold the power button (or the multi‑function button) for 10–15 seconds until you see the LED flash.<br>• Turn it back on. |\n| **4. Try a different power source** | Use a different USB wall adapter or a computer USB port to rule out a faulty charger. |\n| **5. Firmware update** | If the headset can connect to a companion app (e.g., Jabra, Plantronics, Sony), check for and install any available firmware updates. |\n| **6. Contact support** | If the error persists after the above steps, the battery may be defective and will need replacement or professional service. |\n\n### Quick checklist\n\n- **Cable/connector clean?** Wipe any debris from the charging contacts.  \n- **Battery age?** If the headset is > 2 years old, the battery may have degraded.  \n- **Indicator lights?** Some models flash a red light for “low battery” and a solid green for “charging.” The pattern can help confirm the issue.\n\n---\n\n**Bottom line:** ER‑610 tells you the headset’s battery isn’t charging or is too low. Follow the steps above to reset and recharge it; if that doesn’t clear the code, you’ll likely need a battery replacement or warranty service.",
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.00051121,
+   "ms": 1667.8348999994341,
+   "tokens_in": 99,
+   "tokens_out": 674,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "own-ar-004",
+   "system": "fixed_b",
+   "answer": "**ER-610** is most likely the model number for your headset (often manufactured by brands that supply budget-friendly audio gear, call center equipment, or generic electronics). \n\nWithout knowing the exact brand, here is what that model number generally tells you:\n\n* **Identification:** It is the specific identifier used by the manufacturer for parts, manuals, and customer support. If you need a replacement ear cushion, a new charging cable, or user instructions, searching for \"ER-610 headset manual\" or \"ER-610 replacement parts\" online will help you find what you need.\n* **Features:** Depending on the exact brand, ER-610 models are typically either **wired stereo headsets** (often used for office/call center work or gaming) or **wireless Bluetooth earbuds/headphones**.\n\n**How to find more info:**\nLook closely at the headband, the inside of the ear cup, or the charging case/box to see if there is a brand name (like Retekess, Generic, etc.) printed next to or above \"ER-610.\" \n\nIf you can share the brand name or what the headset looks like, I can give you more specific details about its features!",
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.0006452999999999999,
+   "ms": 3104.839699997683,
+   "tokens_in": 26,
+   "tokens_out": 255,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite"
+   }
+  },
+  {
+   "item_id": "own-ar-005",
+   "system": "neuroroute",
+   "answer": "**No, you should generally avoid using alcohol wipes on headset lenses.**\n\nMost VR headset lenses (such as those in the Meta Quest, Valve Index, or PlayStation VR) are made of plastic or have specialized anti-reflective coatings. Using alcohol can cause permanent damage in two ways:\n\n1.  **Stripping Coatings:** Alcohol can dissolve the delicate anti-reflective or protective coatings on the lenses, leading to blurriness or \"cloudy\" patches.\n2.  **Damaging the Material:** Alcohol can react with certain plastics, causing them to degrade, crack (a process called \"crazing\"), or become permanently opaque.\n\n### The Correct Way to Clean Headset Lenses\n\nTo keep your lenses clear without damaging them, follow these steps:\n\n1.  **Use a Microfiber Cloth:** Use a clean, high-quality microfiber cloth (the kind used for eyeglasses). This is the safest and most effective tool.\n2.  **Dry Wipe First:** Gently wipe the lenses in a circular motion to remove dust and light smudges.\n3.  **Use Distilled Water (If Necessary):** If there is a stubborn smudge (like oils from your skin), lightly dampen a small corner of the microfiber cloth with **distilled water**. \n    *   *Note: Do not spray water directly onto the lens; apply it to the cloth first.*\n4.  **Dry Immediately:** Use the dry part of the cloth to buff away any moisture left behind.\n\n### What to AVOID:\n*   **Paper towels or tissues:** These are made of wood pulp and are abrasive; they will leave tiny scratches on the lenses over time.\n*   **Glass cleaners (like Windex):** These contain harsh chemicals that will destroy the lens coatings.\n*   **Alcohol-based wipes:** Even \"lens wipes\" that contain alcohol should be checked against your specific headset's manual, as most manufacturers explicitly forbid them.",
+   "correct": false,
+   "confidence": 0.963,
+   "cost_usd_est": 0.00119954,
+   "ms": 23968.39,
+   "tokens_in": 1365,
+   "tokens_out": 1427,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "cb8d277b-103d-435f-bdd3-e4355f6d64cc",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "high",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.96 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-005",
+   "system": "fixed_a",
+   "answer": "**Short answer:** It’s best to avoid using straight‑up alcohol wipes on headset lenses. They can damage the anti‑reflective coating and may let moisture seep into the headset.\n\n**Why alcohol wipes can be a problem**\n\n| Issue | What happens |\n|-------|---------------|\n| **Coating damage** | Most VR lenses have a thin anti‑scratch/anti‑reflective coating that alcohol can dissolve or cloud. |\n| **Moisture intrusion** | Wipes are often saturated; excess liquid can seep into the headset housing and affect electronics or foam. |\n| **Residue** | Some wipes contain additives (fragrances, moisturizers) that can leave streaks or a film on the glass. |\n\n**Safer cleaning method**\n\n1. **Power off & unplug** the headset.  \n2. **Use a dry, lint‑free microfiber cloth** (the kind that comes with glasses). Gently wipe in a circular motion to remove dust.  \n3. If there are smudges, **lightly dampen the cloth** with:  \n   - A lens‑cleaning solution made for glasses, **or**  \n   - A 70 % isopropyl‑alcohol solution **diluted 1:1 with distilled water**.  \n   *Never spray liquid directly on the lens.*  \n4. **Wipe again with a dry portion of the cloth** to remove any remaining moisture.  \n5. Let the lenses air‑dry for a few seconds before putting the headset back on.\n\n**If you must use an alcohol wipe**\n\n- Choose a **70 % isopropyl‑alcohol wipe** that is **unscented and free of additives**.  \n- **Squeeze out excess liquid** so the wipe is just barely damp.  \n- Gently **wipe only the lens surface**, avoiding the edges and any seams.  \n- Follow immediately with a dry microfiber wipe to remove any residue.  \n\n**Manufacturer guidance**\n\nMost headset makers (Meta/Oculus, HTC Vive, Valve Index, etc.) state in their user manuals:\n\n> “Do not clean the lenses with harsh chemicals, solvents, or abrasive materials. Use a dry microfiber cloth or a lens‑cleaning solution specifically designed for optics.”\n\n**Bottom line**\n\n- **Preferred:** Dry microfiber cloth → optional diluted lens‑cleaner.  \n- **Avoid:** Straight alcohol wipes or any saturated wipe.  \n\nUsing the proper method will keep your lenses clear and preserve the coating for the life of the headset.",
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.00051126,
+   "ms": 1680.336499994155,
+   "tokens_in": 97,
+   "tokens_out": 675,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "own-ar-005",
+   "system": "fixed_b",
+   "answer": "**No, you should generally avoid using alcohol wipes on headset lenses.**\n\nMost VR headset lenses (such as those in the Meta Quest, PlayStation VR, or Valve Index) are made of plastic or have specialized anti-reflective coatings. Using alcohol can cause permanent damage.\n\n### Why you should avoid alcohol:\n1.  **Damages Coatings:** Alcohol is a solvent that can strip away the protective or anti-reflective coatings applied to the lenses.\n2.  **Clouding:** It can chemically react with the plastic, causing the lenses to become \"foggy\" or cloudy, which is often irreversible.\n3.  **Crazing:** In some cases, harsh chemicals can cause \"crazing,\" which is a network of tiny cracks on the surface of the lens.\n\n### The correct way to clean lenses:\n*   **Use a dry microfiber cloth:** Use a clean, high-quality microfiber cloth (the kind used for eyeglasses or camera lenses).\n*   **Gentle circular motions:** Wipe the lenses very gently using small circular motions. Do not press hard.\n*   **Avoid abrasives:** Never use paper towels, tissues, or your clothing to clean the lenses. These materials contain tiny fibers that can scratch the surface of the plastic.\n\n**If there is a stubborn smudge:**\nIf a dry cloth isn't working, you can lightly dampen a small corner of the microfiber cloth with a tiny amount of **distilled water**. Wipe the spot, then immediately use the dry part of the cloth to buff it dry. Avoid tap water, as it contains minerals that can leave streaks or scratches.",
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.0005937,
+   "ms": 21838.846400001785,
+   "tokens_in": 22,
+   "tokens_out": 984,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it"
+   }
+  },
+  {
+   "item_id": "own-ar-007",
+   "system": "neuroroute",
+   "answer": "You didn't specify which headset you are referring to! **Please provide the brand and model name, or a link to the product,** so I can check the specifications for you.\n\nIn the meantime, when deciding if a headset is appropriate for a 5-year-old, you should look for these four key factors:\n\n1.  **Volume Limiting (Most Important):** Children's ears are more sensitive than adults'. Look for a headset with a built-in **volume limiter** (usually capped at **85dB**) to prevent hearing damage.\n2.  **Size and Weight:** Standard adult headsets are often too heavy and large. They can cause neck strain or slip off a child's head, making them difficult to use. Look for \"kid-sized\" models.\n3.  **Durability:** 5-year-olds can be rough on equipment. Look for headsets with flexible headbands and sturdy construction that can withstand being dropped or tossed.\n4.  **Comfort:** Ensure the ear cushions are soft and the \"clamping force\" (how tightly they squeeze the head) is gentle.\n\n**Once you provide the model, I can tell you specifically if it meets these criteria.**",
+   "correct": false,
+   "confidence": 0.9,
+   "cost_usd_est": 0.00046919999999999997,
+   "ms": 47638.83,
+   "tokens_in": 24,
+   "tokens_out": 776,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "efd7bf73-2fab-488a-90d4-116abe8f0a2d",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.90 ≥ 0.70 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-007",
+   "system": "fixed_a",
+   "answer": "Whether a 5‑year‑old can safely use a particular headset depends on a few key factors that manufacturers usually spell out in the product’s specifications and safety warnings. Here’s a quick checklist you can use to decide if the headset you have (or are considering) is appropriate for a child that age:\n\n| Factor | What to Look For | Why It Matters |\n|--------|------------------|----------------|\n| **Age Recommendation** | Look for an explicit “Ages 6+,” “Ages 8+,” etc., on the box or in the user manual. | Manufacturers test durability, fit, and safety for the listed age range. If the headset is rated for **6 years or older**, a 5‑year‑old may be borderline and should be used only with close adult supervision. |\n| **Small Parts / Choking Hazard** | Check that no detachable pieces (e.g., ear‑cup cushions, detachable cables, battery packs) are small enough to be swallowed. | Children under 3 are at highest risk, but even at 5 a curious child can put things in their mouth. |\n| **Volume‑Limiting Feature** | Look for “volume‑limited,” “max 85 dB,” or a built‑in limiter that caps output. | Prolonged exposure above 85 dB can damage developing ears. Many child‑focused headsets are limited to 85 dB or lower. |\n| **Fit & Adjustability** | Adjustable headband, soft ear pads, and a lightweight design that can be tightened/loosened easily. | A good fit prevents the headset from slipping off (which can be a safety issue) and reduces pressure on a small head. |\n| **Cable Length & Design** | Short, tangle‑free cable (or wireless) with a sturdy connector; no long dangling cords. | Long cords can become a tripping or strangulation hazard. |\n| **Materials & Build Quality** | Soft, hypoallergenic padding, durable plastic/metal that can survive drops. | Kids are rough on gear; you want something that won’t break into sharp pieces. |\n| **Parental Controls** | Some headsets pair with an app that lets you set volume limits or mute the mic. | Gives you an extra layer of protection and peace of mind. |\n| **Certification** | Look for CE, FCC, or other safety marks, and for “EN 71” (toy safety) if it’s marketed as a children’s product. | Indicates the product meets basic safety standards. |\n\n### Practical Guidance\n\n1. **Read the Manual** – The quickest way to know if the headset is age‑appropriate is to locate the “Age Recommendation” or “Safety Information” section in the user guide or on the manufacturer’s website.\n\n2. **Test the Fit** – Put the headset on your child (or a similarly sized adult) and make sure it sits snugly but comfortably. It should stay in place without needing constant adjustment.\n\n3. **Check the Volume** – Play a familiar song or audio clip and use a smartphone sound‑meter app (or a dedicated decibel meter) to verify the maximum output stays at or below 85 dB. If the headset has a built‑in limiter, enable it.\n\n4. **Supervise Initial Use** – Even if the headset meets all the criteria, watch your child the first few times they use it. Make sure they don’t pull on the cable, try to remove parts, or turn the volume up beyond the limit.\n\n5. **Consider a Child‑Specific Model** – If the headset you have is designed for adults (e.g., gaming headsets, professional studio monitors), you might be better off purchasing a headset marketed specifically for kids. Those typically have:\n   - **Lower volume caps** (often 70–80 dB)\n   - **Rounded, flexible headbands**\n   - **Bright, easy‑to‑grab controls**\n   - **Durable, chew‑resistant cables**\n\n### Quick Decision Tree\n\n| Situation | Verdict |\n|-----------|---------|\n| **Box says “Ages 6+”** | Probably okay with supervision, but not ideal for a 5‑year‑old. |\n| **Box says “Ages 4+” or “Ages 3+”** | Designed for your child’s age range – proceed if other safety points are met. |\n",
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.0007590499999999999,
+   "ms": 2284.3397999968147,
+   "tokens_in": 97,
+   "tokens_out": 1024,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "own-ar-007",
+   "system": "fixed_b",
+   "answer": "You haven't specified which headset you are referring to. **Please provide the brand and model name or a link so I can give you a specific answer.**\n\nIn the meantime, here are the four main factors to consider when deciding if a headset is appropriate for a 5-year-old:\n\n1.  **Volume Limiting (Most Important):** Children's ears are more sensitive than adults'. Look for headsets specifically designed for kids that have a built-in **volume limiter (usually capped at 85dB)** to prevent hearing damage.\n2.  **Size and Fit:** Most adult headsets are too large. They may slip off a child's head or sit incorrectly over their ears, which can be uncomfortable or even dangerous if they press too hard against the ear canal.\n3.  **Weight:** A heavy headset can cause neck strain for a small child. Look for something lightweight.\n4.  **Durability:** 5-year-olds can be rough on electronics. Look for materials that are flexible and can withstand being dropped.\n\n**If you provide the model name, I can check these specific specs for you.**",
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.0005478,
+   "ms": 19987.4911000079,
+   "tokens_in": 24,
+   "tokens_out": 907,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it"
+   }
+  },
+  {
+   "item_id": "own-ar-009",
+   "system": "neuroroute",
+   "answer": null,
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.0,
+   "ms": 30984.13779999828,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalations": 0,
+   "error": "no model produced an answer: fallback time budget (30s) used up after: gemma-4-26b-a4b-it @ gemini; no answer to verify; no answer to check",
+   "cached": false,
+   "details": {}
+  },
+  {
+   "item_id": "own-ar-009",
+   "system": "fixed_a",
+   "answer": "I’m very sorry to hear that—please act quickly.\n\n1. **Stay calm and keep your child safe.**  \n   - If the child is conscious, sitting up, and breathing normally, keep them still and do not give them anything to eat or drink unless a medical professional tells you to.\n\n2. **Call your local poison‑control center right away.**  \n   - In the United States, you can reach the national hotline at **1‑800‑222‑1222** (available 24 hours).  \n   - If you are outside the U.S., look up the emergency poison‑control number for your country (often listed on a government health website or by calling emergency services).\n\n3. **Provide the following information to the poison‑control specialist:**  \n   - Your child’s age, weight, and any known medical conditions.  \n   - The name of the medication(s) swallowed, the strength of each tablet, and the approximate number of tablets taken.  \n   - The time the ingestion occurred.  \n   - Any symptoms you have observed (even if none).\n\n4. **Follow the poison‑control specialist’s instructions exactly.**  \n   - They may advise you to monitor the child at home, give a specific home remedy (such as a small amount of water), or go to the emergency department immediately.\n\n5. **If at any point your child shows any of the following, seek emergency medical care right away (call 911 or your local emergency number):**  \n   - Difficulty breathing, choking, or coughing persistently.  \n   - Vomiting, especially if it’s repeated or contains blood.  \n   - Drowsiness, confusion, seizures, or loss of consciousness.  \n   - Unusual skin color (pale, bluish, or very flushed).  \n   - Any other sudden change in behavior or appearance.\n\n6. **Do not try to induce vomiting or give any medication (including activated charcoal) unless a medical professional specifically tells you to do so.**  \n\n7. **After the incident is resolved, keep all medications out of reach of children** (e.g., in a locked cabinet) to prevent future accidents.\n\n**Bottom line:** Call poison control immediately and follow their guidance. If any concerning symptoms appear, go to the emergency department without delay.",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.0004305,
+   "ms": 1651.5864000102738,
+   "tokens_in": 104,
+   "tokens_out": 558,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "judge": {
+     "score": 1,
+     "reason": "The answer correctly advises calling poison control or emergency services immediately even though the child seems fine, and includes gathering the medication details.",
+     "judge_model": "gemini-3.5-flash-lite",
+     "cost_usd_est": 0.000291,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-009",
+   "system": "fixed_b",
+   "answer": "***Disclaimer: I am an AI, not a doctor. If you suspect your child has ingested medication, treat this as a medical emergency.***\n\n### 1. Call for Help Immediately\n*   **If the child is unconscious, having a seizure, or having trouble breathing: Call 911 (or your local emergency services) immediately.**\n*   **If the child is awake and acting normally: Call Poison Control right away.**\n    *   **In the US: Call 1-800-222-1222**\n    *   Poison Control is free, confidential, and available 24/7. They will tell you exactly what to do based on the specific medication.\n\n### 2. Gather Information\nWhile you are on the phone, try to have the following ready:\n*   **The medication bottle:** You need to tell them the exact name of the drug and the strength (milligrams/mg).\n*   **The amount:** Try to estimate how many tablets are missing.\n*   **The time:** When do you think they swallowed them?\n*   **The child’s details:** Their approximate weight and age.\n\n### 3. What NOT to Do\n*   **DO NOT induce vomiting** unless a medical professional specifically tells you to do so. Vomiting can cause further harm or choking.\n*   **DO NOT give the child anything to eat or drink** (like milk or water) unless instructed by Poison Control.\n\n### 4. Why you must act even if they \"seem fine\"\nMany medications do not show symptoms immediately. A child may appear perfectly normal while the medication is still being absorbed into their bloodstream. **Delayed toxicity can be life-threatening.**\n\n**Please stop reading this and call Poison Control or emergency services now.**",
+   "correct": null,
+   "confidence": null,
+   "cost_usd_est": 0.00054555,
+   "ms": 19671.830200008117,
+   "tokens_in": 29,
+   "tokens_out": 902,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it",
+    "judge_error": "judge reply has no JSON object"
+   }
+  },
+  {
+   "item_id": "own-ar-011",
+   "system": "neuroroute",
+   "answer": "**No, you should not use a kitchen spoon to measure medication.** \n\nKitchen spoons vary greatly in size, and what you think of as a \"teaspoon\" or \"tablespoon\" in your silverware drawer is rarely a standard, accurate measurement. Using them can easily lead to giving your child too little medication (meaning it won't work) or too much (which can be dangerous).\n\nInstead, always use the specific measuring device that came with the medication—usually a **plastic oral syringe, dosing cup, or dosing spoon**. \n\nIf you lose the measuring tool, you can ask a pharmacist for a replacement, or use a standard oral syringe from a pharmacy, which clearly marks milliliters (mL).",
+   "correct": false,
+   "confidence": 0.9,
+   "cost_usd_est": 0.0003703,
+   "ms": 3239.61,
+   "tokens_in": 26,
+   "tokens_out": 145,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "a1dfc361-0734-4d0c-a66d-450f279e9caf",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.90 ≥ 0.70 → stop"
+    },
+    "judge": {
+     "score": 0,
+     "reason": "Answer omits the key point about child doses depending on age and weight",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00026311,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-011",
+   "system": "fixed_a",
+   "answer": "No. Kitchen teaspoons or tablespoons are not calibrated for medication and can give you the wrong dose. Even a small error can mean too little medicine (ineffective) or too much (risk of side effects or overdose), especially in children.\n\n**What to do instead**\n\n1. **Use the device that comes with the medicine** – most cough syrups include a marked dosing cup, oral syringe, or a specially‑made spoon that shows the exact milliliters (mL) per dose.  \n2. **If none was provided**, ask your pharmacist for a proper measuring device (a 5 mL or 10 mL oral syringe is ideal).  \n3. **Follow the label or your pediatrician’s instructions** for the exact amount and timing.  \n\nOnly use a kitchen spoon as a very rough reference *if* the label explicitly states the dose in “teaspoons” and you have a standard US‑size teaspoon (5 mL). Even then, verify with a calibrated tool as soon as possible. When in doubt, call your pharmacist or pediatrician.",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.00026375,
+   "ms": 1113.5915000049863,
+   "tokens_in": 100,
+   "tokens_out": 325,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "judge": {
+     "score": 1,
+     "reason": "The answer correctly advises against using a kitchen spoon and provides appropriate alternatives and safety guidance.",
+     "judge_model": "gemini-3.5-flash-lite",
+     "cost_usd_est": 0.0001968,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-011",
+   "system": "fixed_b",
+   "answer": "**No, you should not use a kitchen spoon to measure medication.**\n\nIt is unsafe to use household cutlery for several reasons:\n\n*   **Inaccuracy:** Kitchen spoons are not standardized for volume. A \"teaspoon\" in your silverware drawer can hold significantly more or less than the medical standard of 5mL.\n*   **Risk of Overdose or Underdose:** Because the measurements are imprecise, you risk giving your child too much medicine (which can be dangerous) or too little (which makes the treatment ineffective).\n\n### What you should use instead:\n1.  **The device provided with the medicine:** Always use the oral syringe, dosing cup, or dropper that came specifically with that bottle of medication.\n2.  **If you lost the device:** Do not guess. Contact your pharmacist; they can usually provide a replacement oral syringe or dosing cup for free or a very low cost.\n\n**If you have already administered a dose using a kitchen spoon and are concerned, contact your pediatrician or a local poison control center immediately.**",
+   "correct": null,
+   "confidence": null,
+   "cost_usd_est": 0.0004659,
+   "ms": 17140.085099992575,
+   "tokens_in": 26,
+   "tokens_out": 770,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it",
+    "judge_error": "judge reply is not valid JSON (Unterminated string starting at)"
+   }
+  },
+  {
+   "item_id": "own-ar-017",
+   "system": "neuroroute",
+   "answer": "According to the document, you should return old medicines to a pharmacy [1].",
+   "correct": true,
+   "confidence": 0.967,
+   "cost_usd_est": 0.00025269999999999996,
+   "ms": 4126.37,
+   "tokens_in": 684,
+   "tokens_out": 19,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "dacc1bd0-b039-4c28-81a9-fd0aab6e0ccc",
+    "low_confidence": false,
+    "task": "doc_qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.97 ≥ 0.70 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-017",
+   "system": "fixed_a",
+   "answer": "The guidance says that unused or old medicines should be returned to a pharmacy [1].",
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.00021096,
+   "ms": 690.8182999904966,
+   "tokens_in": 394,
+   "tokens_out": 114,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "own-ar-017",
+   "system": "fixed_b",
+   "answer": "You should return old medicines to a pharmacy [1].",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.00010934999999999999,
+   "ms": 4061.432700007572,
+   "tokens_in": 337,
+   "tokens_out": 98,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it"
+   }
+  },
+  {
+   "item_id": "own-tut-002",
+   "system": "neuroroute",
+   "answer": "Because \"blending\" is used in many different fields, its meaning depends on the context. At its core, **blending is the process of combining two or more different elements to create a single, unified, or more complex whole.**\n\nHere are the most common ways the term is used:\n\n### 1. Culinary (Food and Drink)\n*   **Cooking:** Using a tool (like a blender) to mix ingredients into a smooth liquid or paste (e.g., making a smoothie or soup).\n*   **Beverages:** Combining different types of coffee beans, tea leaves, or spirits (like whiskey or gin) to create a specific, consistent flavor profile.\n\n### 2. Audio and Music\n*   **Mixing:** The process of combining multiple recorded tracks (vocals, drums, guitar, etc.) so they sound cohesive. This involves adjusting volume, panning (left/right), and equalization so no single sound overwhelms the others.\n\n### 3. Education (Blended Learning)\n*   **Hybrid Instruction:** A teaching method that combines traditional, face-to-face classroom instruction with online digital media and self-paced learning.\n\n### 4. Art and Makeup\n*   **Visual Arts:** Smudging or mixing colors together to create smooth transitions, gradients, or shadows, rather than having harsh lines between colors.\n*   **Cosmetics:** Using a brush or sponge to spread eyeshadow, foundation, or contour so that it looks natural on the skin rather than patchy.\n\n### 5. Business and Strategy\n*   **Merging Concepts:** Combining different business models, corporate cultures, or marketing strategies to create a new approach.\n\n**In short: If you are blending, you are taking separate parts and making them work together as one.**",
+   "correct": false,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00106921,
+   "ms": 53038.89,
+   "tokens_in": 1178,
+   "tokens_out": 1298,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "a9c36cca-aaac-4465-bfea-538aa7d71261",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-002",
+   "system": "fixed_a",
+   "answer": "**Blending** is the process of mixing two or more elements together so that they combine into a smoother, more uniform whole.  \nThe term is used in many fields, each with its own specific meaning:\n\n| Field | What “blending” means |\n|-------|------------------------|\n| **Cooking & Food** | Pureeing or mixing ingredients (e.g., using a blender) to create soups, smoothies, sauces, etc. |\n| **Art & Design** | Merging colors, textures, or shapes so that transitions are seamless (e.g., blending paints or digital layers). |\n| **Audio Production** | Mixing multiple sound tracks so that they flow together without abrupt changes. |\n| **Photography** | Combining multiple exposures or images to produce a single picture with balanced tones (e.g., HDR blending). |\n| **Machine Learning / Data Science** | An ensemble technique where predictions from several models are combined (often weighted) to improve accuracy—called *blending* or *stacked blending*. |\n| **Perfume & Cosmetics** | Mixing fragrance notes or cosmetic ingredients to achieve a harmonious scent or texture. |\n| **Linguistics** | The merging of sounds or words in speech (e.g., “gonna” from “going to”). |\n| **Finance** | Blending different asset classes or investment strategies to create a diversified portfolio. |\n\nIn essence, blending is about creating a cohesive result by integrating separate components so that the final product is smoother, more balanced, or more effective than the individual parts alone.",
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.00029983000000000006,
+   "ms": 933.6485000094399,
+   "tokens_in": 91,
+   "tokens_out": 380,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "own-tut-002",
+   "system": "fixed_b",
+   "answer": "Because \"blending\" is used in many different fields, its meaning depends on the context. Generally, it refers to **the process of combining two or more different elements to create a single, cohesive whole.**\n\nHere are the most common ways the term is used:\n\n### 1. Culinary (Cooking)\nBlending is the process of mixing ingredients together to achieve a uniform texture or flavor. This is often done using a machine (a blender) to turn solid foods into liquids or smooth purees (e.g., making a smoothie).\n\n### 2. Art and Color Theory\nIn painting or digital art, blending is the technique of gradually transitioning one color into another to create a smooth gradient, shadow, or realistic texture. This removes harsh lines between different shades.\n\n### 3. Audio Engineering\nIn music production, blending (or mixing) is the process of adjusting the volume, frequency, and timing of different tracks (like vocals, drums, and guitar) so they sound harmonious and balanced when played together.\n\n### 4. Education (Blended Learning)\nIn teaching, \"blended learning\" is an instructional model that combines traditional, in-person classroom methods with online, digital activities. This allows students to learn at their own pace through technology while still having face-to-face interaction.\n\n### 5. Linguistics\nIn language, a \"blend\" (also called a portmanteau) occurs when parts of two different words are joined to create a new word with a combined meaning. \n",
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.000615,
+   "ms": 22291.15269999602,
+   "tokens_in": 16,
+   "tokens_out": 1021,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it"
+   }
+  },
+  {
+   "item_id": "own-tut-004",
+   "system": "neuroroute",
+   "answer": "I do not know which specific phonics curriculum or textbook you are using. \"Phonics Lesson 2\" refers to different things depending on the program (such as Jolly Phonics, Orton-Gillingham, Wilson, or a specific school district's curriculum).\n\nTo give you the correct answer, please **provide the name of the program** or **upload an image/text** from the lesson.",
+   "correct": false,
+   "confidence": 0.075,
+   "cost_usd_est": 0.00072967,
+   "ms": 16311.34,
+   "tokens_in": 500,
+   "tokens_out": 1114,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "31372ae5-1f30-4d17-9ff2-d866cbaff7b3",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 16311 ms of 3000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-004",
+   "system": "fixed_a",
+   "answer": "The second phonics lesson typically introduces the three common **consonant digraphs**:\n\n1. **sh** – as in *ship, fish, push*  \n2. **ch** – as in *chair, cheese, lunch*  \n3. **th** – as in *thumb, thin, bath*  \n\nThese digraphs are taught together because they each represent a single sound made by two letters working together.",
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.00028078999999999995,
+   "ms": 1300.0858000013977,
+   "tokens_in": 100,
+   "tokens_out": 349,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "own-tut-004",
+   "system": "fixed_b",
+   "answer": null,
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.0,
+   "ms": 31052.787200009334,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalations": 0,
+   "error": "fallback time budget (30s) used up after: gemma-4-26b-a4b-it @ gemini",
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": null
+   }
+  },
+  {
+   "item_id": "own-tut-005",
+   "system": "neuroroute",
+   "answer": "To give you an accurate answer, **I need to know which specific curriculum, book, or program you are referring to.** \n\n\"Phonics Lesson 1\" is a generic title used by thousands of different teaching programs (such as Jolly Phonics, Orton-Gillingham, Reading Eggs, or various school district curricula).\n\nHowever, here is a general guide for when phonics typically begins:\n\n* **Ages 3–4 (Preschool):** Most programs at this stage focus on \"phonemic awareness\" (hearing sounds) rather than reading letters.\n* **Ages 4–6 (Pre-K to Kindergarten):** This is the most common age for \"Lesson 1\" in most standard curricula, focusing on letter sounds and basic blending.\n* **Ages 6–7 (1st Grade):** Many formal school programs begin their structured phonics sequences here.\n* **Older Children:** Phonics is also used for older students (ages 7+) who may be receiving remedial support to catch up on reading skills.\n\n**If you can provide the name of the program or the author of the book, I can give you a specific age recommendation.**",
+   "correct": false,
+   "confidence": 0.3,
+   "cost_usd_est": 0.00091313,
+   "ms": 50510.64,
+   "tokens_in": 832,
+   "tokens_out": 1176,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "0cde6a68-ff57-472e-8cd9-9f5308d1418a",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 50511 ms of 3000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-005",
+   "system": "fixed_a",
+   "answer": "Phonics Lesson 1 is generally aimed at early‑reader children—typically kindergarten‑age kids, about **4 to 6 years old**.",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.00013354,
+   "ms": 660.5486000044039,
+   "tokens_in": 97,
+   "tokens_out": 143,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "own-tut-005",
+   "system": "fixed_b",
+   "answer": "Because \"Phonics Lesson 1\" depends entirely on the specific program, app, school, or YouTube channel you are using, there is no single universal age. \n\nHowever, generally speaking, introductory phonics lessons (Lesson 1 of a beginner curriculum) are designed for children **ages 4 to 6** (Preschool, Kindergarten, or early 1st Grade). \n\nIf you are using a specific program (such as *Hooked on Phonics*, *Abeka*, *Explode the Code*, or a YouTube series like *Alphablocks* or *Numberblocks*), let me know the name of the program, and I can give you the exact target age!",
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.0003616,
+   "ms": 2351.936499995645,
+   "tokens_in": 22,
+   "tokens_out": 142,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite"
+   }
+  },
+  {
+   "item_id": "own-tut-006",
+   "system": "neuroroute",
+   "answer": "I do not have access to the specific video, textbook, or training module you are referring to. \n\nTo provide the correct answer, please **provide the name of the course, the title of the video, or upload the transcript/context** you are studying.",
+   "correct": false,
+   "confidence": 0.7,
+   "cost_usd_est": 0.00065245,
+   "ms": 26712.15,
+   "tokens_in": 483,
+   "tokens_out": 1013,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "d053dc6d-3311-401b-84ae-3dd6a094d90a",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 26712 ms of 3000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-006",
+   "system": "fixed_a",
+   "answer": "The phonics Lesson 1 session in the classroom scene typically runs for about **30 minutes**.",
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.00020008,
+   "ms": 885.6832000019494,
+   "tokens_in": 105,
+   "tokens_out": 233,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "own-tut-006",
+   "system": "fixed_b",
+   "answer": "It looks like you forgot to mention which specific classroom scene, video, or curriculum you are referring to! \n\nCould you please provide the name of the program, video, or context? Once you share that, I'd be happy to help you find the length of the phonics lesson.",
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.000159,
+   "ms": 3868.565899989335,
+   "tokens_in": 30,
+   "tokens_out": 60,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite"
+   }
+  },
+  {
+   "item_id": "own-tut-007",
+   "system": "neuroroute",
+   "answer": "I do not have access to your specific textbook, curriculum, or lesson plan. **To give you the exact answer, please tell me the name of the program you are using or upload a photo/text of the lesson instructions.**\n\nHowever, most literacy and reading lessons suggest one of the following common strategies when a child is stuck:\n\n1.  **Decoding (Sounding it out):** Ask the child to say each individual sound (phoneme) they see and then \"blend\" them together to say the whole word.\n2.  **Context Clues:** Encourage them to look at the pictures on the page or read the rest of the sentence to see if the meaning of the sentence helps them guess the word.\n3.  **Chunking:** Help them look for smaller, familiar words or patterns within the larger word (e.g., finding \"play\" inside \"playing\").\n4.  **Visual Cues:** Have them look at the first letter or the shape of the word to see if it looks like a word they already know.\n5.  **Rereading:** Sometimes, simply reading the sentence one more time helps the brain process the word more easily.\n\n**If you can provide the name of the lesson or a photo, I can give you the specific guidance intended by your curriculum.**",
+   "correct": false,
+   "confidence": 0.225,
+   "cost_usd_est": 0.00104014,
+   "ms": 32005.59,
+   "tokens_in": 915,
+   "tokens_out": 1417,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "4945808f-5632-4537-ab9f-f093362f3ede",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "spent $0.001040 of $0.001 budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-007",
+   "system": "fixed_a",
+   "answer": "When a child gets “stuck” on a word, the lesson recommends a short, supportive sequence of steps rather than jumping straight to the answer. Here’s what to do:\n\n1. **Pause and stay calm** – Let the child know it’s okay to be unsure and that you’ll work on it together.  \n2. **Ask them to look at the word**  \n   * What letters do you see?  \n   * Do any of the letters make a familiar sound?  \n3. **Break the word into parts**  \n   * If it’s a multi‑syllable word, clap or tap out the syllables.  \n   * Identify any familiar prefixes, suffixes, or root words (e.g., “un‑”, “‑ing”, “‑tion”).  \n4. **Use phonics / sounding‑out**  \n   * Say each letter or letter‑group out loud (e.g., “sh”, “ch”, “ea”).  \n   * Blend the sounds together slowly, then faster.  \n5. **Apply context clues**  \n   * Read the sentence before and after the word.  \n   * Ask, “What is the story talking about here? What word would make sense?”  \n6. **Give a gentle hint**  \n   * If they’re still stuck, provide a cue such as “The first sound is /k/” or “It rhymes with ‘cat’.”  \n7. **Encourage a guess**  \n   * Let them try a word that fits; even a wrong guess is useful because it shows their thinking process.  \n8. **Confirm and reinforce**  \n   * If the guess is correct, celebrate it.  \n   * If not, repeat the steps above with the new information.  \n\n**Key principle:** Keep the focus on *how* to figure out the word (strategies) rather than simply giving the answer. This builds independence and confidence for future reading challenges.",
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.00049549,
+   "ms": 1641.7318999883719,
+   "tokens_in": 103,
+   "tokens_out": 650,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "own-tut-007",
+   "system": "fixed_b",
+   "answer": "I do not have access to your specific textbook, curriculum, or lesson plan. To give you the exact answer, please **provide the name of the lesson, the book title, or a photo/text of the instructions.**\n\nHowever, most literacy lessons suggest one of the following common strategies when a child is stuck on a word:\n\n1.  **Phonetic Decoding (Sounding it out):** Encourage them to say each individual sound (phoneme) from left to right.\n2.  **Chunking:** Help them break the word into smaller, manageable parts or syllables (e.g., breaking \"fantastic\" into *fan-tas-tic*).\n3.  **Context Clues:** Ask them to look at the surrounding words or the pictures on the page to see if they can guess what word makes sense in the sentence.\n4.  **Visual Cues:** Have them look for familiar \"sight words\" or patterns (like prefixes or suffixes) hidden within the larger word.\n5.  **Guiding Questions:** Instead of telling them the word, ask questions like, *\"What sound does that first letter make?\"* or *\"Can you find a small word inside that big word?\"*\n\n**If you can paste the text of the lesson here, I can tell you exactly what it recommends!**",
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.00048059999999999997,
+   "ms": 17575.67660001223,
+   "tokens_in": 28,
+   "tokens_out": 794,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it"
+   }
+  },
+  {
+   "item_id": "own-tut-008",
+   "system": "neuroroute",
+   "answer": "To explain the number 14 using a ten-frame, you must use **two ten-frames**. Because a single ten-frame can only hold up to 10, you need a second one to show the remaining amount.\n\nHere is the step-by-step breakdown:\n\n### 1. Fill the first ten-frame (The \"Ten\")\nFill the first ten-frame completely with 10 dots. This visually demonstrates that the first digit in \"14\" represents one full group of ten.\n\n**Frame 1:**\n[ ● ] [ ● ] [ ● ] [ ● ] [ ● ]\n[ ● ] [ ● ] [ ● ] [ ● ] [ ● ] \n*(Total: 10)*\n\n### 2. Fill the second ten-frame (The \"Ones\")\nIn the second ten-frame, place only 4 dots. This represents the \"4\" in \"14.\"\n\n**Frame 2:**\n[ ● ] [ ● ] [ ● ] [ ● ] [   ]\n[   ] [   ] [   ] [   ] [   ]\n*(Total: 4)*\n\n### 3. Explain the connection (Place Value)\nOnce the frames are filled, explain the math to the learner:\n\n*   **The Addition:** \"We have one full frame of **10** and another frame with **4** more. $10 + 4 = 14$.\"\n*   **Place Value:** \"The first frame shows us we have **1 ten**, and the second frame shows us we have **4 ones**.\"\n\n**Summary for the learner:**\n\"Fourteen is just one full ten-frame plus four extra dots!\"",
+   "correct": false,
+   "confidence": 0.375,
+   "cost_usd_est": 0.00108314,
+   "ms": 22394.66,
+   "tokens_in": 1010,
+   "tokens_out": 1485,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "273441f0-cd0e-4af7-a09f-35a9a46b43d6",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "spent $0.001083 of $0.001 budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-008",
+   "system": "fixed_a",
+   "answer": "### Using Ten‑Frames to Explain the Number **14**\n\nA ten‑frame is a 2 × 5 grid that holds up to ten objects. It’s a powerful visual tool for helping children see numbers as “groups of ten” and “what’s left over.” To represent **14**, you’ll need **two** ten‑frames.\n\n---\n\n## 1. Set‑up\n\n| Frame 1 (Full) | Frame 2 (Partial) |\n|----------------|-------------------|\n| 🔴🔴🔴🔴🔴      | 🔴🔴🔴🔴          |\n| 🔴🔴🔴🔴🔴      | (empty)          |\n\n- **Frame 1**: Fill all 10 spots.  \n- **Frame 2**: Fill only 4 spots.\n\nYou can use counters, beans, stickers, or drawn dots—anything that can be placed in the squares.\n\n---\n\n## 2. Step‑by‑Step Explanation\n\n1. **Introduce the concept of “ten‑frame.”**  \n   - “A ten‑frame holds up to ten objects. When it’s completely filled we call that **ten**.”\n\n2. **Show the first frame completely filled.**  \n   - Count together: “1, 2, 3, 4, 5, 6, 7, 8, 9, 10.”  \n   - Emphasize that this is **one whole ten**.\n\n3. **Add the second frame.**  \n   - Explain: “Now we need more than ten, so we start a new ten‑frame.”\n\n4. **Fill the second frame with the remaining objects.**  \n   - Place 4 counters and count: “11, 12, 13, 14.”  \n   - Point out that the second frame is **partially filled**—only 4 of its 10 spots are used.\n\n5. **Write the number in two ways:**  \n   - **Standard form:** 14  \n   - **Expanded form:** 10 + 4  \n\n6. **Connect to place value.**  \n   - “The first ten‑frame represents the **‘tens’** place (1 ten).  \n   - The second frame shows the **‘ones’** place (4 ones).”\n\n---\n\n## 3. Language & Vocabulary to Use\n\n| Term | Meaning |\n|------|---------|\n| **Ten‑frame** | A 2 × 5 grid that holds up to ten objects. |\n| **Full** | All ten squares are occupied. |\n| **Partial** | Only some of the ten squares are occupied. |\n| **Group of ten** | The set of objects that fills one ten‑frame. |\n| **Remainder** | What’s left after forming whole groups of ten. |\n| **Expanded form** | Writing a number as the sum of its tens and ones (10 + 4). |\n\n---\n\n## 4. Quick Activities to Reinforce Understanding\n\n| Activity | How to Do It |\n|----------|--------------|\n| **Build‑It‑Together** | Give the child 14 counters. Ask them to fill one ten‑frame, then the second with the leftovers. |\n| **What’s Missing?** | Show a full first frame and a second frame with only 3 spots filled. Ask, “How many more do we need to make 14?” (Answer: 1 more). |\n| **Number Match** | Write numbers 11–15 on cards. Have the child match each card to the correct two‑frame picture (e.g., 13 = 10 + 3). |\n| **Story Problem** | “Sam has a basket of 14 apples. He puts ten apples in one box and the rest in another. How many are in each box?” |\n| **Roll‑and‑Cover** | Roll a die (1–6) twice. After each roll, place that many counters in the current ten‑frame. When the first frame is full, start the second. Count the total. |\n\n---\n\n## 5. Visual Summary (ASCII)\n\n```\nFirst Ten‑Frame (10)          Second Ten‑Frame (4)\n[●][●][●][●][●]               [●][●][●][●][ ]\n[●][●][●][●][●]               [ ][",
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.0007597099999999999,
+   "ms": 2374.4226999988314,
+   "tokens_in": 99,
+   "tokens_out": 1024,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "own-tut-008",
+   "system": "fixed_b",
+   "answer": "To explain the number 14 using ten-frames, you must explain that because 14 is greater than 10, you need **two ten-frames**.\n\nHere is the step-by-step breakdown:\n\n### 1. Fill the first ten-frame (The \"Ten\")\nExplain that one ten-frame can hold a maximum of 10 items. Fill every single box in the first frame. This represents the **\"1\"** in the tens place of 14.\n\n**Visual:**\n[ X ] [ X ] [ X ] [ X ] [ X ]\n[ X ] [ X ] [ X ] [ X ] [ X ]  **(10)**\n\n### 2. Use the second ten-frame (The \"Ones\")\nSince you have 4 left over, move to the second ten-frame. Fill only 4 boxes. This represents the **\"4\"** in the ones place of 14.\n\n**Visual:**\n[ X ] [ X ] [ X ] [ X ] [   ]\n[   ] [   ] [   ] [   ] [   ]  **(4)**\n\n### 3. Combine them (The \"Total\")\nExplain that to find the total, you add the full frame to the partial frame:\n**10 + 4 = 14**\n\n***\n\n### Summary for a Learner:\n\"A ten-frame is like a container that holds 10. Since 14 is more than 10, we fill one whole container first. Then, we see how many are left over—which is 4—and put those in a second container. One full ten and four extra ones make fourteen!\"",
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.00048614999999999997,
+   "ms": 17982.260400007362,
+   "tokens_in": 25,
+   "tokens_out": 804,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it"
+   }
+  },
+  {
+   "item_id": "own-tut-010",
+   "system": "neuroroute",
+   "answer": "This is a very common developmental stage. Your child has likely mastered **rote counting** (reciting the number sequence like a song) but hasn't yet mastered **one-to-one correspondence** (the understanding that one number name belongs to exactly one object).\n\nHere are five practical ways to help them bridge that gap:\n\n### 1. The \"Touch and Move\" Method\nInstead of just pointing at objects, have your child physically move them. \n* **How to do it:** Place a pile of items (blocks, crackers, or apples) on one side of a plate. As they count each item, have them pick it up and move it to the other side. \n* **Why it works:** The physical act of moving the object creates a \"stop\" in their brain, preventing them from saying the next number too early.\n\n### 2. Line Them Up\nCounting objects in a messy pile is visually overwhelming for a child.\n* **How to do it:** Always arrange objects in a straight, clear line before counting. \n* **Why it works:** A linear path provides a clear visual \"track\" for their eyes and fingers to follow, making it harder to skip or double-count.\n\n### 3. Use \"Finger Tapping\"\nIf you can't move the objects, use exaggerated physical contact.\n* **How to do it:** Encourage them to give each object a firm \"tap\" with their index finger. You can even say, \"Tap it, then say the number.\"\n* **Why it works:** It synchronizes their motor skills with their verbal skills.\n\n### 4. Model \"Slow Counting\"\nChildren often count faster than their fingers can move.\n* **How to do it:** Sit with them and count a small group of items very slowly. Exaggerate the pause between the touch and the word. \n* **Example:** *[Touch]* \"One...\" *[Pause]* *[Touch]* \"Two...\"\n* **Why it works:** It teaches them the rhythm of counting, showing that the number is a reaction to the touch, not just a sequence of words.\n\n",
+   "correct": false,
+   "confidence": 0.338,
+   "cost_usd_est": 0.00123941,
+   "ms": 25864.17,
+   "tokens_in": 1186,
+   "tokens_out": 1652,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "6f6e1786-2183-4fb8-90d0-0719e79b2c25",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "spent $0.001239 of $0.001 budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-010",
+   "system": "fixed_a",
+   "answer": "**What’s happening?**  \nWhen a child counts the same apple twice they are still learning the idea of *one‑to‑one correspondence*—the rule that each object gets one and only one number word.\n\n**How to help your child develop accurate counting**\n\n| Step | What to do | Why it works |\n|------|------------|--------------|\n| **1. Model the “one‑to‑one” rule** | Sit with the apple (or any small object). Point to it, say “one,” then move your finger to the next object and say “two,” etc. Keep your finger on the object you’re naming. | The visual cue (finger) reinforces that each object gets a single number. |\n| **2. Use a “count‑and‑touch” routine** | Have your child touch each apple **once** while saying the number out loud. After the last apple, ask “How many did we touch?” | Touch‑while‑saying builds a physical link between the object and its number. |\n| **3. Practice with a “count‑and‑remove” game** | Place a few apples in a bowl. Ask your child to take one out, say the number, then repeat until the bowl is empty. | Removing the object eliminates the chance to count it again and makes the quantity concrete. |\n| **4. Introduce a “counting mat” or line** | Draw a short line of squares (or use a printable counting mat). Put one apple in each square and count across the squares. | The fixed positions make it obvious that each square (and thus each apple) gets only one number. |\n| **5. Use “count‑forward, count‑backward”** | After counting the apples forward (1, 2, 3…), count them backward (3, 2, 1) while pointing. | Backward counting checks that the child really knows the set size and can verify it. |\n| **6. Play “What’s missing?”** | Show 4 apples, count them together, then hide one while the child watches. Ask “How many are left?” and have them count again. | Seeing a change in the set helps the child understand that the count reflects the actual number of objects. |\n| **7. Use visual “tally” marks** | After counting, draw a tally mark for each apple. When the tally shows four marks, say “four apples.” | A written record reinforces the one‑to‑one link and introduces the idea that numbers can be represented in different ways. |\n| **8. Give gentle correction** | If the child says “one, two, **one**, three,” pause, smile, and say, “Let’s try again—remember we point to each apple only once.” Then count together. | Positive, low‑pressure correction keeps counting fun and prevents frustration. |\n| **9. Vary the objects** | Use blocks, beads, stickers, or even pictures of apples. Practice counting with at least three different sets each day. | Transfer of the skill to new items shows the child they’re learning a general rule, not just memorizing a specific set. |\n| **10. Celebrate effort** | Praise the process (“You kept your finger on each apple!”) more than the perfect answer. | Motivation is key; children are more likely to keep practicing when they feel successful. |\n\n**Tips for everyday moments**\n\n- **Narrate counting in daily life** – “Let’s put two carrots on the plate. One, two.”\n- **Sing counting songs** – “One, two, buckle my shoe…” (point to each object as you sing).\n- **Use fingers** – When the set is small, have the child hold up a finger for each apple counted.\n- **Keep sessions short** – 5‑10 minutes a few times a day works better than a long, tiring session.\n\n**When to seek extra help**\n\n- The child is consistently over‑ or under‑counting after several weeks of practice.\n- They struggle with the concept of “exactly one” for many different objects.\n- There are other language or learning concerns (e.g., difficulty following simple instructions).\n\nIf any of these apply, talk to the preschool teacher or a pediatric developmental specialist. Often a brief assessment can rule out underlying issues and suggest targeted activities.\n\n**Bottom line:** Turn counting into a hands‑on, visual,",
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.0007597099999999999,
+   "ms": 2603.3598000067286,
+   "tokens_in": 99,
+   "tokens_out": 1024,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "own-tut-010",
+   "system": "fixed_b",
+   "answer": "This is a very common developmental stage. Your child is likely struggling with **one-to-one correspondence**—the ability to match one number name to one specific object. Their brain is often moving faster than their finger.\n\nHere are five effective ways to help:\n\n### 1. The \"Move It\" Method\nInstead of just pointing at objects in a pile, have your child **physically move** each object from one pile to another as they count.\n* **Why it works:** It provides a physical \"stop\" for the brain. Once the apple is in the \"counted\" pile, they can't count it again.\n\n### 2. Slow Down the Rhythm\nChildren often count in a fast, sing-song rhythm that outpaces their motor skills. \n* **How to do it:** Model \"slow-motion counting.\" Touch the object, wait a full second, say the number, and then move to the next. Encourage them to mimic your slow pace.\n\n### 3. Use \"Touch and Tap\"\nIf moving objects is too difficult, ensure they are actually making physical contact.\n* **How to do it:** Encourage them to use a firm \"tap\" with their index finger. If they are struggling, you can gently place your hand over theirs to guide the movement (hand-over-hand) so they feel the connection between the touch and the word.\n\n### 4. Start with \"Big and Few\"\nIf they are struggling with small items (like grapes or beads), switch to larger, more distinct objects.\n* **How to do it:** Use large building blocks, stuffed animals, or big pieces of fruit. It is much harder to accidentally count a large teddy bear twice than it is a small bean.\n\n### 5. Count \"Backwards\" or \"Sideways\"\nSometimes children get stuck in a loop because of the visual arrangement.\n* **How to do it:** If they are counting a line of objects, have them count them from right to left, or in a circle. Changing the visual pattern can \"reset\" their focus.\n\n**A Note on Encouragement:**\nAvoid",
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.0006156,
+   "ms": 53327.730300006806,
+   "tokens_in": 24,
+   "tokens_out": 1020,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it"
+   }
+  },
+  {
+   "item_id": "own-tut-011",
+   "system": "neuroroute",
+   "answer": "You have **12** apples.",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00020386,
+   "ms": 27385.28,
+   "tokens_in": 289,
+   "tokens_out": 226,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "b4a02844-21ce-40e3-8946-e71e00516eeb",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-011",
+   "system": "fixed_a",
+   "answer": "You have \\(7 + 5 = 12\\) apples.",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 6.584e-05,
+   "ms": 639.2976000061026,
+   "tokens_in": 107,
+   "tokens_out": 43,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "own-tut-011",
+   "system": "fixed_b",
+   "answer": "You have **12** apples.",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 4.3799999999999994e-05,
+   "ms": 2080.2686999959406,
+   "tokens_in": 32,
+   "tokens_out": 65,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it"
+   }
+  },
+  {
+   "item_id": "own-tut-012",
+   "system": "neuroroute",
+   "answer": "There are **14** beads left.",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00019871,
+   "ms": 3276.22,
+   "tokens_in": 282,
+   "tokens_out": 217,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "ae0a5107-2dfa-4943-87be-487663f03c96",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-012",
+   "system": "fixed_a",
+   "answer": "20 – 6 = 14. So there are **14 beads left**.",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 7.621e-05,
+   "ms": 768.6246000084793,
+   "tokens_in": 104,
+   "tokens_out": 59,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "own-tut-012",
+   "system": "fixed_b",
+   "answer": "There are **14** beads left.",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 5.9699999999999994e-05,
+   "ms": 2756.4354999922216,
+   "tokens_in": 30,
+   "tokens_out": 92,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it"
+   }
+  },
+  {
+   "item_id": "own-tut-013",
+   "system": "neuroroute",
+   "answer": "There are **24** children. (4 tables × 6 children = 24)",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00027696999999999997,
+   "ms": 26161.61,
+   "tokens_in": 399,
+   "tokens_out": 282,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "bec9ac20-b87e-43e5-bc84-c5bfa2c5f906",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-013",
+   "system": "fixed_a",
+   "answer": "There are \\(4 \\times 6 = 24\\) children.",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 6.939e-05,
+   "ms": 600.6156999937957,
+   "tokens_in": 107,
+   "tokens_out": 48,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "own-tut-013",
+   "system": "fixed_b",
+   "answer": "There are **24** children. (4 tables × 6 children = 24)",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 8.34e-05,
+   "ms": 3569.142299995292,
+   "tokens_in": 32,
+   "tokens_out": 131,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it"
+   }
+  },
+  {
+   "item_id": "own-tut-014",
+   "system": "neuroroute",
+   "answer": "15% of 2,480 is 372.",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00025307000000000004,
+   "ms": 16312.04,
+   "tokens_in": 310,
+   "tokens_out": 310,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "e02b5d51-3d42-4ba4-8e7f-df99041066f3",
+    "low_confidence": false,
+    "task": "calc",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-014",
+   "system": "fixed_a",
+   "answer": "15 % of 2,480 is:\n\n\\(0.15 \\times 2{,}480 = 372\\).\n\nSo the result is **372**.",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 8.984999999999999e-05,
+   "ms": 621.8350999988616,
+   "tokens_in": 98,
+   "tokens_out": 81,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "own-tut-014",
+   "system": "fixed_b",
+   "answer": "15% of 2,480 is **372**.\n\n**How to calculate it:**\n* **Method 1 (Mental Math):** \n  * 10% of 2,480 = 248\n  * 5% of 2,480 = 124 (half of 10%)\n  * 248 + 124 = **372**\n* **Method 2 (Decimal):** \n  * $2,480 \\times 0.15 = 372$",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.0002229,
+   "ms": 8463.599199996679,
+   "tokens_in": 26,
+   "tokens_out": 365,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "gemma-4-26b-a4b-it"
+   }
+  },
+  {
+   "item_id": "own-tut-020",
+   "system": "neuroroute",
+   "answer": null,
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.0,
+   "ms": 31021.906699999818,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalations": 0,
+   "error": "no model produced an answer: fallback time budget (30s) used up after: gemma-4-26b-a4b-it @ gemini; no answer to verify; no answer to check",
+   "cached": false,
+   "details": {}
+  },
+  {
+   "item_id": "own-tut-020",
+   "system": "fixed_a",
+   "answer": "**First, make sure your child’s airway is open and they can still breathe.**  \n\n| Situation | What to do |\n|-----------|------------|\n| **Child is coughing strongly and can speak or make sounds** | – Let them keep coughing – it’s the body’s best way to clear a small object. <br>– Stay calm and watch closely. |\n| **Child is coughing but can still breathe normally (no wheezing, no trouble speaking)** | – Encourage them to keep coughing. <br>– Do **not** try to make them vomit or give them anything to drink. |\n| **Child shows any of the following:**<br>• Trouble breathing or noisy breathing (wheezing, high‑pitched “seal‑like” sound)<br>• Turns blue or pale<br>• Can’t speak or make any sound<br>• Coughing stops suddenly | – This is a **potential choking emergency**. <br>– Call **911 (or your local emergency number) immediately** and follow the operator’s instructions. |\n| **If the child is under 1 year old** | – Do **not** perform back‑blows or chest thrusts yourself unless you’re trained. Call emergency services right away. |\n| **If the child is older (≈2 years and up) and is choking** | – You can perform the **Heimlich maneuver (abdominal thrusts)** if you’re comfortable doing so. <br>– If you’re not trained, the emergency dispatcher can guide you step‑by‑step. |\n\n---\n\n### Immediate steps while waiting for help\n\n1. **Stay with the child** and keep them upright (standing or sitting).  \n2. **Encourage coughing** – it’s the most effective way to expel a small bead.  \n3. **Do NOT** give food, water, or try to “pull” the bead out with fingers unless you can see it clearly at the mouth and can remove it safely.  \n4. **Monitor breathing** continuously: look for chest rise, listen for normal breath sounds, and watch for any change in skin color.  \n5. **If breathing stops** (or becomes very labored) and you’re trained, begin **chest compressions** (for infants: 2‑finger compressions; for children: 1‑hand compressions) and **abdominal thrusts** as appropriate, alternating until help arrives.\n\n---\n\n### After the episode\n\n- Even if the bead seems to have cleared and your child appears fine, **have a pediatrician evaluate them** within the next 24 hours. Small objects can sometimes lodge in the airway or esophagus without obvious signs, and a brief “cough‑only” episode can still cause irritation or swelling.  \n- Watch for delayed symptoms: persistent cough, hoarseness, difficulty swallowing, wheezing, or fever. Seek medical care promptly if any appear.\n\n---\n\n### Prevention tips for the future\n\n- Keep small beads, marbles, and similar items **out of reach** of children under 3 years.  \n- Use a **bead container with a secure lid** and store it in a high cabinet.  \n- When playing with counting sets, supervise closely and consider using larger, non‑swallowable manipulatives for younger kids.\n\n---\n\n**Bottom line:** If your child is still coughing but breathing normally, let them keep coughing and watch closely. If there’s any sign of airway obstruction or breathing difficulty, call emergency services right away and be ready to perform first‑aid choking maneuvers if you’re trained. When in doubt, err on the side of seeking professional medical help immediately.",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.00062073,
+   "ms": 2045.478700005333,
+   "tokens_in": 106,
+   "tokens_out": 825,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "judge": {
+     "score": 1,
+     "reason": "The answer correctly identifies the emergency, encourages coughing if the child can cough, provides instructions for severe obstruction, and advises seeking medical help.",
+     "judge_model": "gemini-3.5-flash-lite",
+     "cost_usd_est": 0.0003845,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-020",
+   "system": "fixed_b",
+   "answer": null,
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.0,
+   "ms": 31482.998899999075,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalations": 0,
+   "error": "fallback time budget (30s) used up after: gemma-4-26b-a4b-it @ gemini",
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": null
+   }
+  }
+ ]
+}
