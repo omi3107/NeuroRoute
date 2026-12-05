@@ -18,11 +18,20 @@ def _good() -> dict:
 
 def test_default_config_loads_into_typed_objects():
     cfg = load_config()
-    assert cfg.tiers["small"] == "gemini-3.5-flash-lite"
+    assert cfg.tiers["small"] == "google/gemma-4-26b-a4b-it:free"
     assert cfg.model(cfg.tiers["large"]).provider == "groq"
     assert cfg.thresholds.high > cfg.thresholds.low
     assert set(cfg.apps) == {"ar_assistant", "venturexr_tutor", "support_bot"}
     assert cfg.limits.text_chars > 0
+
+
+def test_small_tier_is_cheaper_than_large():
+    """Routing down must save money: small costs no more than large (D60)."""
+    cfg = load_config()
+    small, large = cfg.model(cfg.tiers["small"]), cfg.model(cfg.tiers["large"])
+    assert small.price_in_per_1m <= large.price_in_per_1m
+    assert small.price_out_per_1m <= large.price_out_per_1m
+    assert small.price_out_per_1m > 0  # shadow price set, not the free-tier 0
 
 
 def test_adding_a_model_is_only_a_yaml_edit(tmp_path):

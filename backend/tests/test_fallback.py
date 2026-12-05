@@ -179,9 +179,10 @@ def _cfg_file(tmp_path, mutate):
 )
 def test_bad_backups_rejected(tmp_path, backups):
     def mutate(d):
-        d["models"][1]["backups"] = backups
+        i = next(n for n, m in enumerate(d["models"]) if m["id"] == "openai/gpt-oss-20b")
+        d["models"][i]["backups"] = backups
 
-    with pytest.raises(ConfigError, match="models.1"):
+    with pytest.raises(ConfigError, match=r"models\.\d"):
         load_config(_cfg_file(tmp_path, mutate))
 
 
@@ -192,7 +193,8 @@ def test_negative_cooldown_rejected(tmp_path):
 
 def test_tier_cannot_be_a_fallback_only_model(tmp_path):
     def mutate(d):
-        d["models"][0]["fallback_only"] = True  # gemini-3.5-flash-lite = small tier
+        small = next(m for m in d["models"] if m["id"] == d["tiers"]["small"])
+        small["fallback_only"] = True
 
     with pytest.raises(ConfigError, match="tiers.small"):
         load_config(_cfg_file(tmp_path, mutate))

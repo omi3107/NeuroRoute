@@ -12,6 +12,8 @@ from neuroroute.providers.fallback import FallbackClient
 from neuroroute.providers.http_clients import GeminiClient, GroqClient, OpenRouterClient
 from neuroroute.providers.registry import build_registry, fake_registry
 
+LITE = "gemini-3.5-flash-lite"  # the Gemini client under test (no longer a tier, D60)
+
 HI = [Message("user", "hi")]
 
 
@@ -44,7 +46,8 @@ async def test_fake_records_calls_and_raises_scripted_failures(config):
 
 def test_real_registry_builds_right_client_per_tier(config):
     reg = build_registry(config, Secrets(_env_file=None, gemini_api_key="g", groq_api_key="q"))
-    assert isinstance(reg.for_tier("small"), GeminiClient)
+    assert type(reg.for_tier("small")) is OpenRouterClient  # free Gemma (D60)
+    assert isinstance(reg.model("gemini-3.5-flash-lite"), GeminiClient)
     assert type(reg.for_tier("medium")) is GroqClient
     # role chain: the tier's model, then the free OpenRouter fallback (T-05.04)
     chain = reg.chain(config.tiers["large"], "large")
@@ -99,7 +102,7 @@ async def test_gemini_parses_reply_and_counts_thinking_tokens(config):
             },
         )
 
-    res = await _registry(config, handler).for_tier("small").generate(HI)
+    res = await _registry(config, handler).model(LITE).generate(HI)
     assert (res.text, res.tokens_in, res.tokens_out) == ("Paris", 9, 32)
 
 
@@ -123,7 +126,7 @@ async def test_timeout_maps_to_timeout_after_one_retry(config):
         raise httpx.ReadTimeout("slow", request=req)
 
     with pytest.raises(Timeout):
-        await _registry(config, handler).for_tier("small").generate(HI)
+        await _registry(config, handler).model(LITE).generate(HI)
     assert len(calls) == 2  # first try + one retry
 
 
@@ -145,7 +148,7 @@ async def test_4xx_and_missing_key_are_provider_errors(config):
         )
     reg = build_registry(config, Secrets(_env_file=None))
     with pytest.raises(ProviderError, match="API key not set"):
-        await reg.for_tier("small").generate(HI)
+        await reg.model(LITE).generate(HI)
 
 
 def test_only_the_registry_constructs_provider_clients():
@@ -175,40 +178,28 @@ async def test_null_usage_counts_as_zero_tokens(config):
         "candidates": [{"content": {"parts": [{"text": "hi"}]}}],
         "usageMetadata": {"promptTokenCount": 4, "thoughtsTokenCount": None},
     }
-    res = (
-        await _registry(config, lambda r: httpx.Response(200, json=gem))
-        .for_tier("small")
-        .generate(HI)
-    )
+    res = await _registry(config, lambda r: httpx.Response(200, json=gem)).model(LITE).generate(HI)
     assert (res.tokens_in, res.tokens_out) == (4, 0)
 
 
 async def test_gemini_blocked_prompt_names_the_reason(config):
     body = {"promptFeedback": {"blockReason": "SAFETY"}, "usageMetadata": {}}
     with pytest.raises(ProviderError, match="blocked.*SAFETY"):
-        await (
-            _registry(config, lambda r: httpx.Response(200, json=body))
-            .for_tier("small")
-            .generate(HI)
-        )
+        await _registry(config, lambda r: httpx.Response(200, json=body)).model(LITE).generate(HI)
 
 
 async def test_gemini_no_text_names_the_finish_reason(config):
     # Thinking used the whole output budget: candidate has no parts.
     body = {"candidates": [{"content": {"role": "model"}, "finishReason": "MAX_TOKENS"}]}
     with pytest.raises(ProviderError, match="no answer.*MAX_TOKENS"):
-        await (
-            _registry(config, lambda r: httpx.Response(200, json=body))
-            .for_tier("small")
-            .generate(HI)
-        )
+        await _registry(config, lambda r: httpx.Response(200, json=body)).model(LITE).generate(HI)
 
 
 async def test_gemini_needs_a_non_system_message(config):
     calls = []
     reg = _registry(config, lambda r: calls.append(r) or httpx.Response(500))
     with pytest.raises(ProviderError, match="no user message"):
-        await reg.for_tier("small").generate([Message("system", "be nice")])
+        await reg.model(LITE).generate([Message("system", "be nice")])
     assert calls == []  # failed before any network call
 
 
@@ -223,7 +214,7 @@ async def test_gemini_sends_thinking_level_only_when_configured(config):
 
     reg = _registry(config, handler)
     await reg.for_skill("vision").generate(HI)  # gemini-3.6-flash: thinking_level in config
-    await reg.for_tier("small").generate(HI)  # flash-lite: none set -> provider default
+    await reg.model(LITE).generate(HI)  # flash-lite: none set -> provider default
     vision, small = (bodies[p] for p in sorted(bodies, key=lambda p: "lite" in p))
     assert vision["generationConfig"]["thinkingConfig"] == {"thinkingLevel": "low"}
     assert "thinkingConfig" not in small["generationConfig"]

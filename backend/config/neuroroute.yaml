@@ -9,6 +9,17 @@
 # Model ids are pinned (not *-latest aliases) so benchmarks stay reproducible.
 
 models:
+  # Small tier (user decision 5 Dec, D60): Gemma 4 26B A4B, free endpoint on
+  # OpenRouter (served by Google AI Studio). Shadow price = Google's paid endpoint
+  # for the same model on OpenRouter (checked 5 Dec 2026, /models/.../endpoints),
+  # so cost numbers stay honest. Cheaper than the large tier, unlike flash-lite.
+  - id: google/gemma-4-26b-a4b-it:free
+    provider: openrouter
+    tier: small
+    skill: general
+    family: gemma
+    price_in_per_1m: 0.15    # Google endpoint on OpenRouter (paid)
+    price_out_per_1m: 0.60
   - id: gemini-3.5-flash-lite
     provider: gemini
     tier: small
@@ -42,14 +53,6 @@ models:
   # Free OpenRouter models (T-05.04, D55): only tried from a `fallbacks` chain when
   # the main model fails (timeout / 429 / error). Never a tier, second opinion or
   # grader. Free tier = tight rate limits; price 0 (not billed).
-  - id: google/gemma-4-26b-a4b-it:free
-    provider: openrouter
-    tier: small
-    skill: general
-    family: gemma
-    price_in_per_1m: 0
-    price_out_per_1m: 0
-    fallback_only: true
   - id: google/gemma-4-31b-it:free
     provider: openrouter
     tier: medium
@@ -89,7 +92,7 @@ embedding:
 
 # Which model answers for each tier (D11).
 tiers:
-  small: gemini-3.5-flash-lite
+  small: google/gemma-4-26b-a4b-it:free
   medium: openai/gpt-oss-20b
   large: openai/gpt-oss-120b
 
@@ -99,7 +102,8 @@ provider_cooldown_s: 30
 # Backup models per role, tried in order when the role's model fails (T-05.04):
 # generate uses the tier's list; vision tries vision models, then this list.
 fallbacks:
-  small: [nvidia/nemotron-3-ultra-550b-a55b:free, google/gemma-4-26b-a4b-it:free]
+  # free Gemma 429s often (D55 smoke test): paid flash-lite backs it up first
+  small: [gemini-3.5-flash-lite, nvidia/nemotron-3-ultra-550b-a55b:free]
   medium: [nvidia/nemotron-3-ultra-550b-a55b:free, google/gemma-4-31b-it:free]
   large: [nvidia/nemotron-3-ultra-550b-a55b:free]
   vision: [gemini-3.6-flash, nvidia/nemotron-3.5-super-vl:free, google/gemma-4-31b-it:free]
