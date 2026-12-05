@@ -50,7 +50,7 @@ def test_passed_confidence_stops(config):
     ("failed", "available", "rung", "says"),
     [
         ("disagreement", SPEC01, "large", "models disagree → bigger model medium → large"),
-        ("grounding_failed", ALL, "medium+retrieve", "retrieve again"),
+        ("grounding_failed", ALL, "medium+retrieve", "retrieved again"),
         ("tool_disagreement", ALL, "medium", "rerun the tool"),
         ("verifier_low", ALL, "medium+web_search", "add web search"),
         # unbuilt node -> rule falls through to the default ladder (medium -> large)

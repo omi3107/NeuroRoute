@@ -67,7 +67,8 @@ def test_chunk_full_text_column_is_generated(db_url):
                     doc,
                 )
                 hit = await conn.fetchval(
-                    "SELECT count(*) FROM chunks WHERE tsv @@ plainto_tsquery('english', 'blend')"
+                    "SELECT count(*) FROM chunks WHERE app_id = 't' "
+                    "AND tsv @@ plainto_tsquery('english', 'blend')"
                 )
                 raise _Rollback(hit)
         finally:

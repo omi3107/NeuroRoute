@@ -152,7 +152,7 @@ class Controller:
                 return (
                     current.tier,
                     extras | {"retrieve"},
-                    "claim not in the docs → retrieve again",
+                    "claim not in the docs → retrieved again",
                 ), ""
             return None, "grounding failed but 'retrieve' not built yet"
         if failed == "tool_disagreement":

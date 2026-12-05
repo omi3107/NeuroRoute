@@ -34,7 +34,7 @@ MEDIUM_PROFILE = TaskProfile(difficulty="medium", complexity_score=0.5)
         ({"agreement": 1.0, "tool_agreement": 0.0}, 0.333, "tool_disagreement"),
         ({"prior": 0.95, "tool_agreement": 0.0}, 0.475, "tool_disagreement"),
         ({"prior": 0.9, "tool_agreement": 1.0}, 0.95, None),
-        ({"agreement": 1.0, "grounding": 0.1}, 0.6625, "grounding_failed"),
+        ({"agreement": 1.0, "grounding": 0.1}, 0.4, "grounding_failed"),  # D41: fails alone
     ],
 )
 def test_combine(signals, score, failed):

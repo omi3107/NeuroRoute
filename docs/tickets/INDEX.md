@@ -55,7 +55,7 @@ Core alone is ~63 h of work against ~2 days left (REVIEW-01-vs-02 §5). Keep the
 | 33 | [T-03.07](SPEC-03/T-03.07-sample-knowledge-base.md) Sample knowledge base for 3 apps | power-up | 03.01 | 2.5 h | todo |
 | 34 | [T-03.02](SPEC-03/T-03.02-retrieve-hybrid-rrf-citations.md) Retrieve node: hybrid search + RRF + citations | power-up | 03.01, 01.06 | 2.5 h | done |
 | 35 | [T-03.03](SPEC-03/T-03.03-reranker-onnx-hf.md) Re-ranker: local ONNX MiniLM + HF API main | power-up | 03.02 | 2.5 h | done |
-| 36 | [T-03.04](SPEC-03/T-03.04-grounding-redo-retrieval.md) Grounding signal + "redo retrieval" re-plan | power-up | 03.02 | 2.5 h | todo |
+| 36 | [T-03.04](SPEC-03/T-03.04-grounding-redo-retrieval.md) Grounding signal + "redo retrieval" re-plan | power-up | 03.02 | 2.5 h | done |
 | 37 | [T-03.05](SPEC-03/T-03.05-corrective-rag.md) Corrective check (CRAG) | power-up | 03.04 (soft: 02.02) | 2 h | todo |
 | 38 | [T-03.06](SPEC-03/T-03.06-contextual-chunk-notes.md) Contextual chunk notes | power-up | 03.01 | 1.5 h | todo |
 | 39 | [T-04.01](SPEC-04/T-04.01-image-input-vision-node.md) Normalizer dispatcher + image input + vision node | power-up | 01.06 | 3 h | todo |

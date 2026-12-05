@@ -13,7 +13,9 @@ probability until SPEC-06's calibration plot validates it):
   answer (1.0) or not (0.0). Weighs as much as the prior: exact maths beats opinion.
 - `citations` (T-02.02, T-03.02): every [n] in the answer is a real source (doc or web, 1.0) or
   one is made up (0.0). Only when there were sources and the answer cites.
-- `grounding`: slot filled by SPEC-03.
+- `grounding` (T-03.04): fraction of answer sentences a small model finds in the
+  doc sources. Only when the answer had doc sources. Weighs like citations: a claim
+  not in the docs fails the check alone, and the controller retrieves again.
 - `prior`: when the second opinion is skipped, the estimator's own confidence.
 
 The worst signal below its pass mark is reported as `failed_signal`, so the
@@ -23,6 +25,7 @@ controller (T-01.06) can pick a targeted fix.
 import re
 
 from neuroroute.config import AppConfig, AppProfile
+from neuroroute.pipeline.grounding import GroundingChecker
 from neuroroute.pipeline.models import ModelCall, ask, other_family, prob_from_logprob
 from neuroroute.pipeline.sources import numbered_sources
 from neuroroute.pipeline.types import Confidence, StepResult, TaskProfile
@@ -35,7 +38,7 @@ WEIGHTS = {
     "verifier": 0.3,
     "tool_agreement": 1.0,  # exact result: a wrong number must fail the check alone
     "citations": 1.0,  # a made-up source number is a made-up fact: fails alone
-    "grounding": 0.3,
+    "grounding": 1.0,  # claim not in the docs = made-up fact: fails alone (D41)
     "logprobs": 0.1,
     "prior": 1.0,  # only present when no second opinion ran
 }
@@ -147,12 +150,10 @@ def cited_numbers(answer: str) -> set[int]:
     return {int(n) for m in _CITATION.finditer(answer) for n in m[1].split(",")}
 
 
-def _source_count(steps: list[StepResult], plan_index: int) -> int:
-    """How many sources (doc sections + web results) this plan's answer was given."""
-    return len(
-        numbered_sources(
-            s.output for s in steps if s.plan_index == plan_index and s.type in ("retrieve", "tool")
-        )
+def _plan_sources(steps: list[StepResult], plan_index: int) -> list[dict]:
+    """Sources (doc sections + web results) this plan's answer was given."""
+    return numbered_sources(
+        s.output for s in steps if s.plan_index == plan_index and s.type in ("retrieve", "tool")
     )
 
 
@@ -164,6 +165,7 @@ class ConfidenceChecker:
     def __init__(self, config: AppConfig, registry: ProviderRegistry):
         self._config = config
         self._registry = registry
+        self._grounding = GroundingChecker(config, registry)
 
     def skips_second_opinion(self, profile: TaskProfile) -> bool:
         """Easy, low-risk requests the estimator is sure about don't pay for a 2nd model."""
@@ -207,12 +209,25 @@ class ConfidenceChecker:
 
         # -- citations: every [n] must be one of the sources given (no signal
         #    if there were no sources or the answer cites nothing)
-        count = _source_count(steps, gen.plan_index) if gen is not None else 0
+        sources = _plan_sources(steps, gen.plan_index) if gen is not None else []
+        count = len(sources)
         if count and (cited := cited_numbers(answer)):
             bad = sorted(n for n in cited if not 1 <= n <= count)
             signals["citations"] = 0.0 if bad else 1.0
             if bad:
                 details["bad_citations"] = bad
+
+        # -- grounding: are the answer's sentences in the doc sources?
+        docs = [s for s in sources if s["kind"] == "doc"]
+        if docs:
+            try:
+                g = await self._grounding.check(answer, docs)
+                calls += g.calls
+                details.update(g.details)
+                if g.score is not None:
+                    signals["grounding"] = g.score
+            except ProviderError as e:
+                details["grounding_error"] = str(e)
 
         # -- logprobs from the answering model
         if gen is not None and gen.logprob_avg is not None:

@@ -23,6 +23,7 @@ from langgraph.graph import END, START, StateGraph
 
 from neuroroute.config import AppConfig, AppProfile
 from neuroroute.pipeline.confidence import ConfidenceChecker
+from neuroroute.pipeline.grounding import rewrite_queries
 from neuroroute.pipeline.models import ModelCall, ask, other_family
 from neuroroute.pipeline.sources import numbered_sources
 from neuroroute.pipeline.types import (
@@ -37,7 +38,7 @@ from neuroroute.pipeline.types import (
 from neuroroute.providers.base import Message, ProviderError
 from neuroroute.providers.registry import ProviderRegistry
 from neuroroute.rag.chunking import count_tokens
-from neuroroute.rag.retriever import Retriever
+from neuroroute.rag.retriever import Retriever, SearchResult
 from neuroroute.tools import default_tools
 from neuroroute.tools.base import Tool, ToolRegistry
 from neuroroute.tools.calculator import extract_expression
@@ -214,15 +215,30 @@ def _source_notes(sources: list[dict]) -> list[str]:
 
 async def retrieve_handler(node: PlanNode, ctx: NodeContext) -> NodeOutput:
     """Hybrid search over the app's documents (T-03.02). Query = the user's
-    PII-masked text. Nothing found = a handled error; `generate` still answers."""
+    PII-masked text. Nothing found = a handled error; `generate` still answers.
+
+    Retrieving again (T-03.04: an earlier plan already retrieved, and grounding
+    failed): a small model first rewrites the question into 1-3 queries, using
+    the claims that were not found; their results are merged."""
     if ctx.retriever is None:
         raise ProviderError("retrieve: no database")
-    result = await ctx.retriever.search(ctx.request.app_id, ctx.request.text)
+    calls: list[ModelCall] = []
+    redo = any(s.type == "retrieve" for s in ctx.steps)
+    queries = [ctx.request.text]
+    if redo:
+        queries, call = await rewrite_queries(
+            ctx.config, ctx.registry, ctx.request.text, _unsupported_claims(ctx.steps)
+        )
+        calls.append(call)
+    results = [await ctx.retriever.search(ctx.request.app_id, q) for q in queries]
+    result = _merge_results(results, ctx.config.rag.max_sources)
     embedder = ctx.retriever.embedder
-    tokens = count_tokens(result.query)
+    tokens = sum(count_tokens(q) for q in queries)
     output = {
         "node": "retrieve",
         "query": result.query,
+        "redo": redo,
+        "queries": queries,
         "sources": result.sources,
         "hits": [
             {
@@ -238,13 +254,46 @@ async def retrieve_handler(node: PlanNode, ctx: NodeContext) -> NodeOutput:
         "rerank": result.rerank,
         "error": None if result.sources else "retrieve: no matching documents",
     }
+    rewrite = NodeOutput.from_calls(None, calls)
     return NodeOutput(
         output=output,
-        tokens_in=tokens,
-        cost_usd_est=tokens * ctx.config.embedding.price_in_per_1m / 1_000_000,
+        tokens_in=tokens + rewrite.tokens_in,
+        tokens_out=rewrite.tokens_out,
+        cost_usd_est=tokens * ctx.config.embedding.price_in_per_1m / 1_000_000
+        + rewrite.cost_usd_est,
         provider=getattr(embedder, "provider", None),
         model_id=embedder.model_id,
         error=output["error"],
+    )
+
+
+def _unsupported_claims(steps: list[StepResult]) -> list[str]:
+    """Claims the last grounding check could not find in the docs."""
+    for s in reversed(steps):
+        if s.type == "check" and isinstance(s.output, dict):
+            return list(s.output.get("details", {}).get("grounding_unsupported", []))
+    return []
+
+
+def _merge_results(results: list[SearchResult], max_sources: int) -> SearchResult:
+    """One query: as is. Several: take sources in turns (best of each query first),
+    one per parent section, renumbered 1..n; hits de-duplicated."""
+    if len(results) == 1:
+        return results[0]
+    sources: list[dict] = []
+    seen: set = set()
+    for rank in range(max(len(r.sources) for r in results)):
+        for r in results:
+            if rank < len(r.sources) and r.sources[rank]["parent_id"] not in seen:
+                seen.add(r.sources[rank]["parent_id"])
+                sources.append(r.sources[rank])
+    sources = [{**s, "n": i} for i, s in enumerate(sources[:max_sources], 1)]
+    hits = list({h.chunk_id: h for r in results for h in r.hits}.values())
+    return SearchResult(
+        query=" | ".join(r.query for r in results),
+        hits=hits,
+        sources=sources,
+        rerank=next((r.rerank for r in results if r.rerank), None),
     )
 
 
