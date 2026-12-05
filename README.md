@@ -21,6 +21,7 @@ Needs [uv](https://docs.astral.sh/uv/). uv installs Python 3.12 itself.
 cp .env.example .env   # then fill in your keys; .env is gitignored
 cd backend
 uv sync                # install deps into backend/.venv
+uv run python scripts/download_models.py   # local fallback re-ranker (~23 MB, not in Git)
 ```
 
 ## Database
@@ -65,4 +66,4 @@ uv run ruff format --check .
 - Live: https://frontend-swart-xi-44.vercel.app
 
 ## Third-party disclosures
-Full list of APIs, models and datasets will be added here (hackathon rule). So far: FastAPI, Uvicorn, pytest, Ruff, httpx2, Pydantic, pydantic-settings, PyYAML, pytest-asyncio, asyncpg, LangGraph, py3langid (language detect), NumPy (open-source libraries). APIs: Google Gemini API, Groq API, Tavily Search API (web search tool). Libraries: SymPy (calculator tool), tzdata (timezone data for the clock tool), PyMuPDF + PyMuPDF4LLM (PDF parsing for RAG ingestion; AGPL-3.0, pulls in ONNX Runtime), tiktoken (token counting for chunk sizes). Model: Gemini `gemini-embedding-2` (RAG embeddings). Docker image: pgvector/pgvector (Postgres + pgvector). Frontend: React, Vite, TypeScript. Hosting: Render, Vercel, Neon.
+Full list of APIs, models and datasets will be added here (hackathon rule). So far: FastAPI, Uvicorn, pytest, Ruff, httpx2, Pydantic, pydantic-settings, PyYAML, pytest-asyncio, asyncpg, LangGraph, py3langid (language detect), NumPy (open-source libraries). APIs: Google Gemini API, Groq API, Tavily Search API (web search tool). Libraries: SymPy (calculator tool), tzdata (timezone data for the clock tool), PyMuPDF + PyMuPDF4LLM (PDF parsing for RAG ingestion; AGPL-3.0, pulls in ONNX Runtime), tiktoken (token counting for chunk sizes), ONNX Runtime + Hugging Face tokenizers (local re-ranker). Models: `BAAI/bge-reranker-v2-m3` via the Hugging Face Inference API (RAG re-ranker), `cross-encoder/ms-marco-MiniLM-L6-v2` as ONNX int8 from `Xenova/ms-marco-MiniLM-L-6-v2` (local fallback re-ranker, Apache-2.0). Model: Gemini `gemini-embedding-2` (RAG embeddings). Docker image: pgvector/pgvector (Postgres + pgvector). Frontend: React, Vite, TypeScript. Hosting: Render, Vercel, Neon.

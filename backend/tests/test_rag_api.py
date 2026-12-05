@@ -132,3 +132,24 @@ def test_without_a_database_retrieve_is_skipped_and_the_answer_still_comes(confi
     reasons = " ".join(body["trace"]["plans"][0]["reasons"])
     assert "needs app content → retrieve: 'retrieve' not built yet → skipped" in reasons
     assert body["sources"] == []
+
+
+def test_hf_rate_limited_falls_back_to_local_and_trace_says_so(config, db_url, tmp_path, small):
+    from neuroroute.providers.base import RateLimited
+    from neuroroute.providers.fakes import FakeReranker
+
+    local = FakeReranker()
+    reg = fake_registry(
+        config,
+        {small: ["Blending [1]."]},
+        reranker=FakeReranker([RateLimited("hf: rate limited (429)")]),
+        local_reranker=local,
+    )
+    asyncio.run(_load(db_url, tmp_path, reg))
+    body = _post(create_app(config, reg, Database(db_url)), QUESTION).json()
+    rerank = body["trace"]["steps"][0]["output"]["rerank"]
+    assert rerank["used"] == "local"
+    assert "429" in rerank["fallback_reason"]
+    assert rerank["ms"] >= 0
+    assert len(local.calls) == 1
+    assert body["answer"] == "Blending [1]."

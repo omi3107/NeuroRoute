@@ -231,9 +231,11 @@ async def retrieve_handler(node: PlanNode, ctx: NodeContext) -> NodeOutput:
                 "score": round(h.score, 6),
                 "vector_rank": h.vector_rank,
                 "keyword_rank": h.keyword_rank,
+                "rerank_score": h.rerank_score,
             }
             for h in result.hits
         ],
+        "rerank": result.rerank,
         "error": None if result.sources else "retrieve: no matching documents",
     }
     return NodeOutput(

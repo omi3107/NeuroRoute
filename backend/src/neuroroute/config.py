@@ -140,6 +140,10 @@ class RagConfig(_Strict):
     candidates: int = Field(default=30, ge=1, le=200)
     rrf_k: int = Field(default=60, ge=1)
     max_sources: int = Field(default=5, ge=1, le=20)
+    # Re-ranker (D27): HF Inference API main with a short timeout, local ONNX fallback.
+    rerank: bool = True
+    reranker_hf_model: str = "BAAI/bge-reranker-v2-m3"
+    reranker_timeout_s: float = Field(default=2.0, gt=0)
 
 
 class AppConfig(_Strict):

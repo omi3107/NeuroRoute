@@ -319,3 +319,44 @@ class GeminiEmbedder(_HttpClient):
 def _normalise(v: list[float]) -> list[float]:
     norm = math.sqrt(sum(x * x for x in v))
     return [x / norm for x in v] if norm else v
+
+
+class HFReranker(_HttpClient):
+    """Cross-encoder re-ranker on the Hugging Face Inference API (D27), e.g.
+    BAAI/bge-reranker-v2-m3 (text-classification on hf-inference). One request
+    scores all (query, doc) pairs. The pair input shape is not in HF's task docs
+    (checked 5 Dec 2026); any surprise is a ProviderError, and the caller falls
+    back to the local re-ranker."""
+
+    provider = "hf"
+
+    def __init__(
+        self,
+        model_id: str,
+        api_key: str | None,
+        *,
+        timeout: float = 2.0,
+        transport=None,
+        base_url="https://router.huggingface.co",
+    ):
+        super().__init__(model_id, api_key, base_url=base_url, transport=transport)
+        self._timeout = timeout
+
+    async def rerank(self, query: str, docs: list[str]) -> list[float]:
+        body = {"inputs": [{"text": query, "text_pair": d} for d in docs]}
+        data = await self._post(
+            f"/hf-inference/models/{self.model_id}",
+            {"Authorization": f"Bearer {self._api_key}"},
+            body,
+            self._timeout,
+        )
+        try:
+            # One {label, score} per pair, or a list of them per pair (top label first).
+            scores = [
+                float((item[0] if isinstance(item, list) else item)["score"]) for item in data
+            ]
+        except (KeyError, IndexError, TypeError, ValueError) as e:
+            raise self._err(ProviderError, f"unexpected response shape: {str(data)[:300]}") from e
+        if len(scores) != len(docs):
+            raise self._err(ProviderError, f"expected {len(docs)} scores, got {len(scores)}")
+        return scores

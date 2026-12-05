@@ -37,6 +37,7 @@ from neuroroute.pipeline.types import (
     Usage,
 )
 from neuroroute.providers.registry import ProviderRegistry
+from neuroroute.rag.rerank import FallbackReranker
 from neuroroute.rag.retriever import Retriever
 
 log = logging.getLogger(__name__)
@@ -58,7 +59,16 @@ class Pipeline:
         self.estimator = Estimator(config, layers=[JudgeLayer(config, registry)])
         self.checker = ConfidenceChecker(config, registry)
         retriever = (
-            Retriever(db, registry.embedder, config.rag)
+            Retriever(
+                db,
+                registry.embedder,
+                config.rag,
+                FallbackReranker(
+                    registry.reranker,
+                    registry.local_reranker,
+                    timeout_s=config.rag.reranker_timeout_s,
+                ),
+            )
             if db is not None and registry.embedder is not None
             else None
         )

@@ -5,6 +5,7 @@ a `FakeReply`, a plain string (reply with default token counts), or an
 exception instance (raised, e.g. `Timeout("...")` or `RateLimited("...")`).
 """
 
+import asyncio
 import hashlib
 import math
 import re
@@ -136,3 +137,32 @@ class FakeEmbedder:
 
     async def embed_query(self, text: str) -> list[float]:
         return self._call([f"query: {text}"])[0]
+
+
+RerankScriptItem = list[float] | Exception
+
+
+class FakeReranker:
+    """Scripted re-ranker (no HF quota, D25). Each call takes the next item: a list
+    of scores, or an exception to raise. Unscripted calls score by shared words.
+    `delay_s` makes every call slow (to test the short timeout)."""
+
+    provider = "fake"
+    model_id = "fake-reranker"
+
+    def __init__(self, script: list[RerankScriptItem] | None = None, *, delay_s: float = 0):
+        self._script = list(script or [])
+        self._delay = delay_s
+        self.calls: list[tuple[str, list[str]]] = []
+
+    async def rerank(self, query: str, docs: list[str]) -> list[float]:
+        self.calls.append((query, list(docs)))
+        if self._delay:
+            await asyncio.sleep(self._delay)
+        if self._script:
+            item = self._script.pop(0)
+            if isinstance(item, Exception):
+                raise item
+            return list(item)
+        q = set(re.findall(r"\w+", query.lower()))
+        return [float(len(q & set(re.findall(r"\w+", d.lower())))) for d in docs]

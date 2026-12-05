@@ -17,13 +17,21 @@ from neuroroute.providers.base import (
     SpeechToText,
     WebSearch,
 )
-from neuroroute.providers.fakes import FakeEmbedder, FakeModelClient, FakeWebSearch, ScriptItem
+from neuroroute.providers.fakes import (
+    FakeEmbedder,
+    FakeModelClient,
+    FakeReranker,
+    FakeWebSearch,
+    ScriptItem,
+)
 from neuroroute.providers.http_clients import (
     GeminiClient,
     GeminiEmbedder,
     GroqClient,
+    HFReranker,
     TavilyClient,
 )
+from neuroroute.rag.rerank import LocalOnnxReranker
 
 Now = Callable[[], datetime]
 
@@ -40,6 +48,7 @@ class ProviderRegistry:
         *,
         embedder: Embedder | None = None,
         reranker: Reranker | None = None,
+        local_reranker: Reranker | None = None,
         web_search: WebSearch | None = None,
         speech_to_text: SpeechToText | None = None,
         now: Now | None = None,
@@ -47,7 +56,8 @@ class ProviderRegistry:
         self._config = config
         self._models = dict(models)
         self.embedder = embedder
-        self.reranker = reranker
+        self.reranker = reranker  # main: HF Inference API (D27)
+        self.local_reranker = local_reranker  # fallback: local ONNX MiniLM
         self.web_search = web_search
         self.speech_to_text = speech_to_text
         # The clock tool's time source: real UTC time; tests freeze it here (D30).
@@ -102,7 +112,20 @@ def build_registry(
         dim=config.embedding.dim,
         transport=transport,
     )
-    return ProviderRegistry(config, clients, embedder=embedder, web_search=web_search)
+    reranker = HFReranker(
+        config.rag.reranker_hf_model,
+        _key(secrets.hf_token),
+        timeout=config.rag.reranker_timeout_s,
+        transport=transport,
+    )
+    return ProviderRegistry(
+        config,
+        clients,
+        embedder=embedder,
+        reranker=reranker,
+        local_reranker=LocalOnnxReranker(),
+        web_search=web_search,
+    )
 
 
 def fake_registry(
@@ -112,18 +135,23 @@ def fake_registry(
     default: ScriptItem | None = "ok",
     web_search: FakeWebSearch | None = None,
     embedder: FakeEmbedder | None = None,
+    reranker: FakeReranker | None = None,
+    local_reranker: FakeReranker | None = None,
     now: Now | None = None,
 ) -> ProviderRegistry:
     """A FakeModelClient for every model in config. `scripts` maps model id
     to its scripted replies; unscripted calls answer `default`. Web search is
     always a fake (no hits unless scripted): tests never reach Tavily (D25).
-    Embeddings are a FakeEmbedder (hashed bag of words) unless one is passed."""
+    Embeddings are a FakeEmbedder (hashed bag of words) and both re-rankers are
+    FakeRerankers (shared-word scores) unless passed."""
     scripts = scripts or {}
     clients = {m.id: FakeModelClient(m.id, scripts.get(m.id), default) for m in config.models}
     return ProviderRegistry(
         config,
         clients,
         embedder=embedder or FakeEmbedder(config.embedding.model, config.embedding.dim),
+        reranker=reranker or FakeReranker(),
+        local_reranker=local_reranker or FakeReranker(),
         web_search=web_search or FakeWebSearch(),
         now=now,
     )

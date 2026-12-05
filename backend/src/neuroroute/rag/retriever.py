@@ -6,7 +6,8 @@ Both sides search **children** of one app only (metadata filter by `app_id`;
 temporary upload chunks excluded). RRF score = sum over the sides that found a
 chunk of 1 / (rrf_k + rank), so a chunk both sides like rises to the top. The
 best children are then grouped by parent: the model reads parent sections,
-numbered [1], [2]... as sources. Re-ranking (03.03) slots in between later.
+numbered [1], [2]... as sources. Between the two, a cross-encoder re-ranks the
+candidates (T-03.03, `rag/rerank.py`); if no re-ranker works, RRF order is kept.
 """
 
 from dataclasses import dataclass, field
@@ -17,6 +18,7 @@ import asyncpg
 from neuroroute.config import RagConfig
 from neuroroute.db.pool import Database
 from neuroroute.providers.base import Embedder, ProviderError
+from neuroroute.rag.rerank import FallbackReranker
 
 SNIPPET_CHARS = 300
 
@@ -78,6 +80,7 @@ class Hit:
     score: float
     vector_rank: int | None
     keyword_rank: int | None
+    rerank_score: float | None = None
 
 
 @dataclass
@@ -85,6 +88,8 @@ class SearchResult:
     query: str
     hits: list[Hit] = field(default_factory=list)
     sources: list[dict[str, Any]] = field(default_factory=list)
+    # which re-ranker ran: {"used": hf|local|none, "model_id", "ms", "fallback_reason"}
+    rerank: dict[str, Any] | None = None
 
 
 def _vector(v: list[float]) -> str:
@@ -123,7 +128,8 @@ def to_sources(hits: list[Hit], max_sources: int) -> list[dict[str, Any]]:
                 "text": h.parent_content or h.content,
                 "chunk_id": h.chunk_id,
                 "parent_id": h.parent_id,
-                "score": round(h.score, 6),
+                "score": round(h.score, 6),  # RRF
+                "rerank_score": None if h.rerank_score is None else round(h.rerank_score, 4),
             }
         )
         if len(sources) == max_sources:
@@ -132,10 +138,17 @@ def to_sources(hits: list[Hit], max_sources: int) -> list[dict[str, Any]]:
 
 
 class Retriever:
-    def __init__(self, db: Database, embedder: Embedder, config: RagConfig):
+    def __init__(
+        self,
+        db: Database,
+        embedder: Embedder,
+        config: RagConfig,
+        reranker: FallbackReranker | None = None,
+    ):
         self._db = db
         self._embedder = embedder
         self._config = config
+        self._reranker = reranker if config.rerank else None
 
     @property
     def embedder(self) -> Embedder:
@@ -180,5 +193,18 @@ class Retriever:
             )
             for r in rows
         ]
+        if self._reranker is not None and result.hits:
+            rr = await self._reranker.rerank(query, [h.content for h in result.hits])
+            result.rerank = {
+                "used": rr.used,
+                "model_id": rr.model_id,
+                "ms": rr.ms,
+                "fallback_reason": rr.fallback_reason,
+            }
+            if rr.scores is not None:
+                for h, s in zip(result.hits, rr.scores, strict=True):
+                    h.rerank_score = s
+                # stable sort: equal scores keep their RRF order
+                result.hits.sort(key=lambda h: h.rerank_score, reverse=True)
         result.sources = to_sources(result.hits, self._config.max_sources)
         return result

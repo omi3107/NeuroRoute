@@ -140,3 +140,29 @@ async def test_database_down_is_a_provider_error(embedder):
 
     with pytest.raises(ProviderError, match="database"):
         await _retriever(Database(DOWN_DB_URL), embedder).search(APP, "blend")
+
+
+async def test_reranker_reorders_hits_and_is_recorded(db, embedder):
+    from neuroroute.providers.fakes import FakeReranker
+    from neuroroute.rag.rerank import FallbackReranker
+
+    plain = await _retriever(db, embedder).search(APP, "letter sounds apple cat")
+    n = len(plain.hits)
+    # main scores the last RRF hit highest
+    main = FakeReranker([[float(i) for i in range(n)]])
+    rr = FallbackReranker(main, FakeReranker(), timeout_s=1)
+    result = await Retriever(db, embedder, RagConfig(), rr).search(APP, "letter sounds apple cat")
+    assert result.hits[0].chunk_id == plain.hits[-1].chunk_id
+    assert result.sources[0]["chunk_id"] == plain.hits[-1].chunk_id
+    assert result.sources[0]["rerank_score"] == n - 1
+    assert result.rerank["used"] == "hf" and result.rerank["ms"] >= 0
+
+
+async def test_rerank_off_in_config_keeps_rrf_order(db, embedder):
+    from neuroroute.providers.fakes import FakeReranker
+    from neuroroute.rag.rerank import FallbackReranker
+
+    main = FakeReranker()
+    rr = FallbackReranker(main, FakeReranker(), timeout_s=1)
+    result = await Retriever(db, embedder, RagConfig(rerank=False), rr).search(APP, "beads")
+    assert result.rerank is None and main.calls == []

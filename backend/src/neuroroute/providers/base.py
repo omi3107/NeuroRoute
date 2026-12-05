@@ -97,6 +97,10 @@ class Embedder(Protocol):
 
 
 class Reranker(Protocol):
+    """Scores how relevant each doc is to the query (higher = better), one per doc."""
+
+    model_id: str
+
     async def rerank(self, query: str, docs: list[str]) -> list[float]: ...
 
 
