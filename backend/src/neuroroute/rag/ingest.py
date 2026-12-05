@@ -63,27 +63,35 @@ async def _store(
     parents: list[Parent],
     vectors: list[list[float]],
     notes: list[str],
+    upload_id: str | None = None,
 ) -> None:
+    """`upload_id` set = a temporary upload (T-04.02): rows are marked ephemeral
+    with that id and nothing older is replaced."""
     license_ = doc_meta.get("license")
+    ephemeral = upload_id is not None
     async with conn.transaction():
-        # Replace: the old version of this file (same path) or the same content
-        # stored under another path (UNIQUE app_id, content_hash).
-        await conn.execute(
-            """DELETE FROM documents WHERE app_id = $1 AND NOT ephemeral
-               AND (source = $2 OR content_hash = $3)""",
-            app_id,
-            source,
-            content_hash,
-        )
+        if not ephemeral:
+            # Replace: the old version of this file (same path) or the same content
+            # stored under another path (UNIQUE app_id, content_hash).
+            await conn.execute(
+                """DELETE FROM documents WHERE app_id = $1 AND NOT ephemeral
+                   AND (source = $2 OR content_hash = $3)""",
+                app_id,
+                source,
+                content_hash,
+            )
         doc_id = await conn.fetchval(
-            """INSERT INTO documents (app_id, title, source, license, content_hash, metadata)
-               VALUES ($1, $2, $3, $4, $5, $6) RETURNING id""",
+            """INSERT INTO documents
+                   (app_id, title, source, license, content_hash, metadata, ephemeral, request_id)
+               VALUES ($1, $2, $3, $4, $5, $6, $7, $8::uuid) RETURNING id""",
             app_id,
             title,
             source,
             str(license_) if license_ is not None else None,
             content_hash,
             json.dumps(strip_nul(doc_meta)),
+            ephemeral,
+            upload_id,
         )
         vec = iter(vectors)
         note = iter(notes)
@@ -91,17 +99,21 @@ async def _store(
         for p in parents:
             meta = {**chunk_meta, "section": p.section}
             parent_id = await conn.fetchval(
-                """INSERT INTO chunks (document_id, app_id, content, metadata)
-                   VALUES ($1, $2, $3, $4) RETURNING id""",
+                """INSERT INTO chunks
+                       (document_id, app_id, content, metadata, ephemeral, request_id)
+                   VALUES ($1, $2, $3, $4, $5, $6::uuid) RETURNING id""",
                 doc_id,
                 app_id,
                 strip_nul(p.content),
                 json.dumps({**meta, "kind": "parent", "position": position}),
+                ephemeral,
+                upload_id,
             )
             position += 1
             await conn.executemany(
-                """INSERT INTO chunks (document_id, parent_id, app_id, content, embedding, metadata)
-                   VALUES ($1, $2, $3, $4, $5::vector, $6)""",
+                """INSERT INTO chunks (document_id, parent_id, app_id, content, embedding,
+                                      metadata, ephemeral, request_id)
+                   VALUES ($1, $2, $3, $4, $5::vector, $6, $7, $8::uuid)""",
                 [
                     (
                         doc_id,
@@ -117,6 +129,8 @@ async def _store(
                                 **({"context_note": n} if (n := next(note)) else {}),
                             }
                         ),
+                        ephemeral,
+                        upload_id,
                     )
                     for i, child in enumerate(p.children)
                 ],

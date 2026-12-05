@@ -155,15 +155,21 @@ def _drop_headers_footers(pages: list[str]) -> list[str]:
     return out
 
 
+def pdf_pages_markdown(pdf) -> list[str]:
+    """An open pymupdf Document -> Markdown per page, running headers/footers dropped."""
+    import pymupdf4llm  # local: slow import, only needed for PDFs
+
+    pages = [c["text"] for c in pymupdf4llm.to_markdown(pdf, page_chunks=True)]
+    return _drop_headers_footers(pages)
+
+
 def _parse_pdf(path: Path) -> ParsedDoc:
     import pymupdf
-    import pymupdf4llm  # local: slow import, only needed for PDFs
 
     with pymupdf.open(path) as pdf:
         meta_title = (pdf.metadata or {}).get("title") or None
-        pages = [c["text"] for c in pymupdf4llm.to_markdown(pdf, page_chunks=True)]
-    text = "\n\n".join(_drop_headers_footers(pages))
-    return parse_markdown(text, title=meta_title or path.stem)
+        pages = pdf_pages_markdown(pdf)
+    return parse_markdown("\n\n".join(pages), title=meta_title or path.stem)
 
 
 def parse_file(path: Path) -> ParsedDoc:

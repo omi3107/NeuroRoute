@@ -26,6 +26,14 @@ class BudgetIn(_Model):
     max_ms: int | None = Field(default=None, gt=0)
 
 
+class DocumentIn(_Model):
+    """An uploaded document: base64 bytes + file name (the extension picks the
+    reader: .pdf / .docx / .txt / .md; the bytes must match it)."""
+
+    data: str
+    filename: str = Field(min_length=1, max_length=255)
+
+
 class InferRequest(_Model):
     """Body of POST /v1/infer. At least one content input. `image` = base64
     JPEG/PNG/WebP (a `data:image/...;base64,` prefix is allowed)."""
@@ -34,7 +42,7 @@ class InferRequest(_Model):
     text: str | None = None
     image: str | None = None
     audio: Any = None
-    document: Any = None
+    document: DocumentIn | None = None
     code: Any = None
     budget: BudgetIn | None = None
 
@@ -58,6 +66,18 @@ class ImageMeta(_Model):
     exif_removed: bool  # True if the upload carried EXIF (it is always dropped)
 
 
+class DocMeta(_Model):
+    """What the document cleaner found (shown in the trace; never the text)."""
+
+    filename: str
+    type: Literal["pdf", "docx", "txt", "md"]
+    bytes: int
+    pages: int | None  # PDF only
+    is_scanned: bool  # PDF: most pages have no text layer
+    doc_tokens: int  # tokens of the extracted text (o200k_base)
+    has_pii: bool  # something in the text was masked
+
+
 class NormalizedRequest(_Model):
     app_id: str
     text: str
@@ -69,6 +89,11 @@ class NormalizedRequest(_Model):
     image: ImageMeta | None = None
     # Cleaned image bytes for the vision node. Never dumped (trace, SSE, DB).
     image_data: bytes | None = Field(default=None, exclude=True, repr=False)
+    has_doc: bool = False
+    document: DocMeta | None = None
+    # Cleaned (PII-masked) document for doc_read: a document_input.CleanDocument
+    # (whole text + parsed sections). Never dumped.
+    doc_content: Any = Field(default=None, exclude=True, repr=False)
 
 
 # --- [2] Estimator output ----------------------------------------------------

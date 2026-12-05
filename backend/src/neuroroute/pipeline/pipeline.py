@@ -9,7 +9,7 @@ import logging
 import time
 import uuid
 
-from neuroroute.config import AppConfig
+from neuroroute.config import AppConfig, AppProfile
 from neuroroute.db.pool import Database
 from neuroroute.db.traces import save_request
 from neuroroute.pipeline.confidence import ConfidenceChecker, cited_numbers
@@ -19,7 +19,7 @@ from neuroroute.pipeline.executor import EventSink, Executor
 from neuroroute.pipeline.judge import JudgeLayer
 from neuroroute.pipeline.normalizer import InputError, Normalizer
 from neuroroute.pipeline.planner import Planner
-from neuroroute.pipeline.sources import numbered_sources
+from neuroroute.pipeline.sources import EVIDENCE_STEPS, numbered_sources
 from neuroroute.pipeline.types import (
     BudgetStop,
     Confidence,
@@ -39,6 +39,7 @@ from neuroroute.pipeline.types import (
 from neuroroute.providers.registry import ProviderRegistry
 from neuroroute.rag.rerank import FallbackReranker
 from neuroroute.rag.retriever import Retriever
+from neuroroute.rag.upload import remove_upload
 
 log = logging.getLogger(__name__)
 
@@ -72,7 +73,7 @@ class Pipeline:
             if db is not None and registry.embedder is not None
             else None
         )
-        self.executor = Executor(config, registry, self.checker, retriever=retriever)
+        self.executor = Executor(config, registry, self.checker, retriever=retriever, db=db)
         self.planner = Planner(config, available=self.executor.node_types)
         self.controller = Controller(config, self.planner)
 
@@ -84,7 +85,22 @@ class Pipeline:
             raise InputError(f"unknown app_id '{req.app_id}'")
         normalized = self.normalizer.normalize(req)
         request_id = str(uuid.uuid4())
+        try:
+            return await self._run(req, normalized, app, request_id, start, emit)
+        finally:
+            if normalized.has_doc and self._db is not None:
+                # the upload's temporary index lives only as long as its request
+                await remove_upload(self._db, request_id)
 
+    async def _run(
+        self,
+        req: InferRequest,
+        normalized: NormalizedRequest,
+        app: AppProfile,
+        request_id: str,
+        start: float,
+        emit: EventSink | None,
+    ) -> InferResponse:
         async def send(event: str, payload: dict) -> None:
             if emit:
                 await emit(event, payload)
@@ -111,6 +127,7 @@ class Pipeline:
                 app,
                 plan_index=len(plans) - 1,
                 prior_steps=steps,
+                request_id=request_id,
                 emit=emit,
             )
             steps += result.steps
@@ -215,7 +232,7 @@ def _sources(steps: list[StepResult], answer: str) -> list[dict]:
     cited = cited_numbers(answer)
     return [
         {**{k: v for k, v in src.items() if k != "text"}, "cited": src["n"] in cited}
-        for src in numbered_sources(s.output for s in steps if s.type in ("retrieve", "tool"))
+        for src in numbered_sources(s.output for s in steps if s.type in EVIDENCE_STEPS)
     ]
 
 

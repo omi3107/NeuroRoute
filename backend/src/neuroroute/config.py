@@ -105,6 +105,8 @@ class Limits(_Strict):
     audio_seconds: int = Field(gt=0)
     document_mb: float = Field(gt=0)
     document_pages: int = Field(gt=0)
+    # Uploaded doc text cap: ~30 pages x 2,000 tokens. Bounds embedding calls (D48).
+    document_tokens: int = Field(default=60_000, gt=0)
     code_lines: int = Field(gt=0)
 
 

@@ -15,14 +15,16 @@ from functools import cache
 from py3langid.langid import MODEL_FILE, LanguageIdentifier
 
 from neuroroute.config import AppConfig
+from neuroroute.pipeline.document_input import clean_document
 from neuroroute.pipeline.errors import InputError
 from neuroroute.pipeline.image_input import clean_image
 from neuroroute.pipeline.types import InferRequest, NormalizedRequest
 
-NOT_YET = ("audio", "document", "code")  # cleaners arrive in T-04.02-04.05
+NOT_YET = ("audio", "code")  # cleaners arrive in T-04.04, T-04.05
 
-# Question used when only an image is sent, so every later stage has text to work on.
+# Questions used when no text is sent, so every later stage has text to work on.
 IMAGE_ONLY_QUESTION = "What is in this image? Describe anything important."
+DOC_ONLY_QUESTION = "Summarize this document: its main points, in short."
 
 # Below this detector confidence the language is reported as "und" (undetermined):
 # very short or mixed text (e.g. "hi", "2+2?", Hinglish) can't be told reliably.
@@ -131,25 +133,26 @@ class Normalizer:
         given = [f for f in NOT_YET if getattr(req, f) is not None]
         if given:
             raise InputError(f"input type(s) not supported yet: {', '.join(given)}")
-        if req.image is None:
+        if req.image is None and req.document is None:
             return self._text(req.app_id, req.text or "")
-        image = clean_image(req.image, max_mb=self._limits.image_mb)
+        # each content input goes to its own cleaner; results merge into one request
+        update: dict = {}
+        types: list[str] = []
         if req.text is not None and req.text.strip():
             out = self._text(req.app_id, req.text)
-            types = ["text", "image"]
+            types.append("text")
         else:
-            out = NormalizedRequest(
-                app_id=req.app_id, text=IMAGE_ONLY_QUESTION, length=0, lang="und"
-            )
-            types = ["image"]
-        return out.model_copy(
-            update={
-                "input_types": types,
-                "has_image": True,
-                "image": image.meta,
-                "image_data": image.data,
-            }
-        )
+            question = DOC_ONLY_QUESTION if req.document is not None else IMAGE_ONLY_QUESTION
+            out = NormalizedRequest(app_id=req.app_id, text=question, length=0, lang="und")
+        if req.image is not None:
+            image = clean_image(req.image, max_mb=self._limits.image_mb)
+            types.append("image")
+            update |= {"has_image": True, "image": image.meta, "image_data": image.data}
+        if req.document is not None:
+            doc = clean_document(req.document, limits=self._limits)
+            types.append("document")
+            update |= {"has_doc": True, "document": doc.meta, "doc_content": doc}
+        return out.model_copy(update={"input_types": types, **update})
 
     def _text(self, app_id: str, raw: str) -> NormalizedRequest:
         if len(raw) > self._max_chars * RAW_LIMIT_FACTOR:

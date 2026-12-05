@@ -27,7 +27,7 @@ import re
 from neuroroute.config import AppConfig, AppProfile
 from neuroroute.pipeline.grounding import GroundingChecker
 from neuroroute.pipeline.models import ModelCall, ask, other_family, prob_from_logprob
-from neuroroute.pipeline.sources import abstained, numbered_sources
+from neuroroute.pipeline.sources import EVIDENCE_STEPS, numbered_sources, should_abstain
 from neuroroute.pipeline.types import Confidence, StepResult, TaskProfile
 from neuroroute.providers.base import Message, ProviderError
 from neuroroute.providers.registry import ProviderRegistry
@@ -155,12 +155,12 @@ def cited_numbers(answer: str) -> set[int]:
 def _plan_sources(steps: list[StepResult], plan_index: int) -> list[dict]:
     """Sources (doc sections + web results) this plan's answer was given."""
     return numbered_sources(
-        s.output for s in steps if s.plan_index == plan_index and s.type in ("retrieve", "tool")
+        s.output for s in steps if s.plan_index == plan_index and s.type in EVIDENCE_STEPS
     )
 
 
 def _abstained(steps: list[StepResult], plan_index: int) -> bool:
-    return any(abstained(s.output) for s in steps if s.plan_index == plan_index)
+    return should_abstain(s.output for s in steps if s.plan_index == plan_index)
 
 
 def _words_len(text: str) -> int:

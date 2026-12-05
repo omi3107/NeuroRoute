@@ -3,7 +3,8 @@
     query -> embed -> [pgvector cosine top-K] + [full-text top-K] -> RRF -> parents
 
 Both sides search **children** of one app only (metadata filter by `app_id`;
-temporary upload chunks excluded). RRF score = sum over the sides that found a
+temporary upload chunks excluded, unless an `upload_id` asks for exactly that
+upload's chunks, T-04.02). RRF score = sum over the sides that found a
 chunk of 1 / (rrf_k + rank), so a chunk both sides like rises to the top. The
 best children are then grouped by parent: the model reads parent sections,
 numbered [1], [2]... as sources. Between the two, a cross-encoder re-ranks the
@@ -33,14 +34,16 @@ WITH q AS (
 vec AS (
     SELECT c.id, row_number() OVER (ORDER BY c.embedding <=> q.v, c.id) AS r
     FROM chunks c, q
-    WHERE c.app_id = $1 AND NOT c.ephemeral AND c.embedding IS NOT NULL
+    WHERE c.app_id = $1 AND c.embedding IS NOT NULL
+      AND c.ephemeral = ($6::uuid IS NOT NULL) AND ($6::uuid IS NULL OR c.request_id = $6::uuid)
     ORDER BY c.embedding <=> q.v, c.id
     LIMIT $4
 ),
 kw AS (
     SELECT c.id, row_number() OVER (ORDER BY ts_rank_cd(c.tsv, q.tq) DESC, c.id) AS r
     FROM chunks c, q
-    WHERE c.app_id = $1 AND NOT c.ephemeral AND c.embedding IS NOT NULL
+    WHERE c.app_id = $1 AND c.embedding IS NOT NULL
+      AND c.ephemeral = ($6::uuid IS NOT NULL) AND ($6::uuid IS NULL OR c.request_id = $6::uuid)
       AND q.tq IS NOT NULL AND c.tsv @@ q.tq
     ORDER BY ts_rank_cd(c.tsv, q.tq) DESC, c.id
     LIMIT $4
@@ -154,7 +157,9 @@ class Retriever:
     def embedder(self) -> Embedder:
         return self._embedder
 
-    async def search(self, app_id: str, query: str) -> SearchResult:
+    async def search(
+        self, app_id: str, query: str, *, upload_id: str | None = None
+    ) -> SearchResult:
         """Hybrid search over one app's chunks. Raises ProviderError if the
         embedder or the database fails."""
         query = " ".join(query.split())
@@ -174,6 +179,7 @@ class Retriever:
                 query,
                 self._config.candidates,
                 self._config.rrf_k,
+                upload_id,
             )
         except (asyncpg.PostgresError, OSError) as e:
             raise ProviderError(f"retrieve: database error ({type(e).__name__})") from e

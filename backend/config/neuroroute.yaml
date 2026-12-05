@@ -92,6 +92,7 @@ limits:
   audio_seconds: 60
   document_mb: 10
   document_pages: 30
+  document_tokens: 60000   # uploaded doc text cap (bounds embedding calls)
   code_lines: 400
 
 # Built-in tools (SPEC-02, D15). Web search = Tavily free tier (TAVILY_API_KEY in .env).
