@@ -5,7 +5,6 @@ import asyncio
 import pytest
 
 from neuroroute.db.pool import Database
-from neuroroute.main import create_app
 from neuroroute.pipeline.executor import _grade_all, _grounding_failed_last, _merge_results
 from neuroroute.pipeline.grounding import GroundingChecker, claim_sentences
 from neuroroute.pipeline.types import StepResult
@@ -15,6 +14,7 @@ from neuroroute.providers.registry import fake_registry
 from neuroroute.rag.context_notes import ContextNoter
 from neuroroute.rag.ingest import main
 from neuroroute.rag.retriever import Hit, SearchResult
+from tests.conftest import open_app
 from tests.test_crag import RETRY, UNRELATED, _retrieve
 from tests.test_rag_api import _load, _post
 
@@ -130,7 +130,7 @@ def test_trace_has_ms_and_cost_per_rag_substep(config, db_url, tmp_path):
     web = FakeWebSearch([[SearchHit("Mars", "https://news.example/mars", "Olympus Mons")]])
     reg = fake_registry(config, {small: [RETRY, "Olympus Mons [1]."]}, web_search=web)
     asyncio.run(_load(db_url, tmp_path, reg))
-    body = _post(create_app(config, reg, Database(db_url)), UNRELATED).json()
+    body = _post(open_app(config, reg, Database(db_url)), UNRELATED).json()
     step = next(s for s in body["trace"]["steps"] if s["type"] == "retrieve")
     subs = step["output"]["substeps"]
     assert [s["step"] for s in subs] == ["search", "crag_retry", "search", "web_search"]

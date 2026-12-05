@@ -6,6 +6,9 @@
   HTTP response). Events: normalized, profile, plan, node_start, node_end,
   confidence, escalate, final, error. Payloads are the same objects as in the
   trace; `final` is exactly the /v1/infer response body.
+
+Both need an app API key (T-05.02, `gateway.py`): 401 no/bad key, 403 key for
+another app, 429 over the app's per-minute limit, 503 key store down.
 """
 
 import asyncio
@@ -18,6 +21,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 
+from neuroroute.gateway import resolve_app
 from neuroroute.pipeline.normalizer import InputError
 from neuroroute.pipeline.pipeline import Pipeline, PipelineError
 from neuroroute.pipeline.types import InferRequest, InferResponse
@@ -32,6 +36,7 @@ _DONE = object()  # end-of-stream marker on the queue
 @router.post("/v1/infer", response_model=InferResponse)
 async def infer(body: InferRequest, request: Request):
     pipeline: Pipeline = request.app.state.pipeline
+    body = body.model_copy(update={"app_id": await resolve_app(request, body.app_id)})
     try:
         return await pipeline.run(body)
     except InputError as e:
@@ -49,6 +54,7 @@ def sse(event: str, data: Any, event_id: int) -> str:
 @router.post("/v1/infer/stream")
 async def infer_stream(body: InferRequest, request: Request):
     pipeline: Pipeline = request.app.state.pipeline
+    body = body.model_copy(update={"app_id": await resolve_app(request, body.app_id)})
     queue: asyncio.Queue = asyncio.Queue()
 
     async def emit(event: str, payload: dict) -> None:

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { authHeaders } from "./api/demoKeys";
 import { VoiceInput } from "./voice/VoiceInput";
 
 // Backend URL is set per deploy (Vercel env var VITE_API_URL); local dev default.
@@ -68,7 +69,7 @@ function Ask() {
     try {
       const r = await fetch(`${API_URL}/v1/infer`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: authHeaders(app),
         body: JSON.stringify({ app_id: app, text }),
       });
       const body = await r.json().catch(() => ({ detail: `HTTP ${r.status}` }));

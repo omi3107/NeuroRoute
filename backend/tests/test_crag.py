@@ -8,12 +8,12 @@ import pytest
 
 from neuroroute.config import RagConfig
 from neuroroute.db.pool import Database
-from neuroroute.main import create_app
 from neuroroute.pipeline.executor import NOT_IN_KNOWLEDGE
 from neuroroute.providers.base import SearchHit
 from neuroroute.providers.fakes import FakeReranker, FakeWebSearch
 from neuroroute.providers.registry import fake_registry
 from neuroroute.rag.rerank import relevance
+from tests.conftest import open_app
 from tests.test_rag_api import (
     APP,
     QUESTION,
@@ -61,7 +61,7 @@ def test_unrelated_question_without_web_search_says_not_in_my_knowledge(config, 
     reg = fake_registry(config, {small: [RETRY]}, default="Olympus Mons erupts [1].")
     reg.web_search = None  # no web search available
     asyncio.run(_load(db_url, tmp_path, reg))
-    body = _post(create_app(config, reg, Database(db_url)), UNRELATED).json()
+    body = _post(open_app(config, reg, Database(db_url)), UNRELATED).json()
 
     assert body["answer"] == NOT_IN_KNOWLEDGE
     assert body["low_confidence"] is False
@@ -83,7 +83,7 @@ def test_weak_docs_switch_to_web_search_and_cite_it(config, db_url, tmp_path):
     )
     reg = fake_registry(config, {small: [RETRY, "Olympus Mons is a volcano [1]."]}, web_search=web)
     asyncio.run(_load(db_url, tmp_path, reg))
-    body = _post(create_app(config, reg, Database(db_url)), UNRELATED).json()
+    body = _post(open_app(config, reg, Database(db_url)), UNRELATED).json()
 
     out = _retrieve(body)["output"]
     assert out["crag"]["action"] == "web_search"
@@ -102,7 +102,7 @@ def test_weak_first_search_fixed_by_the_retry(config, db_url, tmp_path):
         reranker=_Steps([0.01, 0.9]),  # weak, then strong
     )
     asyncio.run(_load(db_url, tmp_path, reg))
-    body = _post(create_app(config, reg, Database(db_url)), QUESTION).json()
+    body = _post(open_app(config, reg, Database(db_url)), QUESTION).json()
 
     crag = _retrieve(body)["output"]["crag"]
     assert crag["grade"]["weak"] is True
@@ -114,7 +114,7 @@ def test_strong_retrieval_is_used_without_retry(config, db_url, tmp_path):
     small = config.tiers["small"]
     reg = fake_registry(config, {small: ["Blend each sound [1]."]})
     asyncio.run(_load(db_url, tmp_path, reg))
-    body = _post(create_app(config, reg, Database(db_url)), QUESTION).json()
+    body = _post(open_app(config, reg, Database(db_url)), QUESTION).json()
     crag = _retrieve(body)["output"]["crag"]
     assert crag["action"] == "use_docs" and "retry" not in crag
     assert crag["top_relevance"] == 1.0
@@ -125,7 +125,7 @@ def test_crag_off_in_config_keeps_weak_docs(config, db_url, tmp_path):
     small = cfg.tiers["small"]
     reg = fake_registry(cfg, {small: ["Not sure."]})
     asyncio.run(_load(db_url, tmp_path, reg))
-    body = _post(create_app(cfg, reg, Database(db_url)), UNRELATED).json()
+    body = _post(open_app(cfg, reg, Database(db_url)), UNRELATED).json()
     assert _retrieve(body)["output"]["crag"] is None
     assert body["answer"] != NOT_IN_KNOWLEDGE
 
@@ -139,7 +139,7 @@ def test_plan_with_its_own_web_search_is_not_searched_twice(config, db_url, tmp_
         "app_id": APP,
         "text": "Which lesson covers volcano eruptions on Mars? Latest news today?",
     }
-    body = _post(create_app(config, reg, Database(db_url)), question).json()
+    body = _post(open_app(config, reg, Database(db_url)), question).json()
 
     plan_nodes = [n["type"] for n in body["trace"]["plans"][0]["nodes"]]
     assert "tool" in plan_nodes  # the plan's own web_search node

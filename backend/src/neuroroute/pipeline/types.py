@@ -38,7 +38,8 @@ class InferRequest(_Model):
     """Body of POST /v1/infer. At least one content input. `image` = base64
     JPEG/PNG/WebP (a `data:image/...;base64,` prefix is allowed)."""
 
-    app_id: str
+    # Set from the API key (T-05.02). If sent, it must match the key's app.
+    app_id: str | None = None
     text: str | None = None
     image: str | None = None
     audio: Any = None

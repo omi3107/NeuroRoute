@@ -58,9 +58,18 @@ def db_url() -> str:
 def no_db_app(config: AppConfig, registry: ProviderRegistry, secrets: Secrets | None = None):
     """App with no database at all. Blank Secrets, so .env (and Neon) are never read.
     Faster than a "DB down" address, which costs ~2 s per connect try on Windows."""
+    from neuroroute.gateway import OpenGate
     from neuroroute.main import create_app
 
-    return create_app(config, registry, None, secrets or Secrets(_env_file=None))
+    return create_app(config, registry, None, secrets or Secrets(_env_file=None), gate=OpenGate())
+
+
+def open_app(config: AppConfig, registry: ProviderRegistry, db=None):
+    """App with a database but no API-key check (tests about the pipeline, not keys)."""
+    from neuroroute.gateway import OpenGate
+    from neuroroute.main import create_app
+
+    return create_app(config, registry, db, Secrets(_env_file=None), gate=OpenGate())
 
 
 @pytest.fixture(autouse=True)

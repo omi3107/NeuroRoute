@@ -9,10 +9,9 @@ from fastapi.testclient import TestClient
 
 from neuroroute.cost import shadow_cost
 from neuroroute.db.pool import Database
-from neuroroute.main import create_app
 from neuroroute.providers.fakes import FakeReply
 from neuroroute.providers.registry import fake_registry
-from tests.conftest import DOWN_DB_URL, no_db_app
+from tests.conftest import DOWN_DB_URL, no_db_app, open_app
 
 
 async def _fetch_one(url, sql, *args):
@@ -32,7 +31,7 @@ def test_text_gets_answer_from_small_model_and_trace_is_saved(config, db_url):
     small = config.tiers["small"]
     reg = fake_registry(config, {small: [FakeReply("Paris.", tokens_in=120, tokens_out=8)]})
     r = _post(
-        create_app(config, reg, Database(db_url)),
+        open_app(config, reg, Database(db_url)),
         {"app_id": "support_bot", "text": " Capital of France? "},
     )
 
@@ -77,7 +76,7 @@ def test_all_models_failing_is_502_and_trace_still_saved(config, db_url):
     from neuroroute.providers.base import Timeout
 
     reg = fake_registry(config, default=Timeout("too slow"))
-    r = _post(create_app(config, reg, Database(db_url)), {"app_id": "support_bot", "text": "hi"})
+    r = _post(open_app(config, reg, Database(db_url)), {"app_id": "support_bot", "text": "hi"})
 
     assert r.status_code == 502
     row = asyncio.run(
@@ -116,7 +115,7 @@ def test_unknown_app_is_rejected(config, registry):
 
 def test_db_down_still_answers(config, registry):
     r = _post(
-        create_app(config, registry, Database(DOWN_DB_URL)),
+        open_app(config, registry, Database(DOWN_DB_URL)),
         {"app_id": "ar_assistant", "text": "hi"},
     )
     assert r.status_code == 200
@@ -127,7 +126,7 @@ def test_pii_is_masked_for_model_and_saved_trace(config, db_url):
     small = config.tiers["small"]
     reg = fake_registry(config)
     text = "I am Ravi, email ravi@example.com, phone +91 98765 43210. Is my refund done?"
-    r = _post(create_app(config, reg, Database(db_url)), {"app_id": "support_bot", "text": text})
+    r = _post(open_app(config, reg, Database(db_url)), {"app_id": "support_bot", "text": text})
 
     assert r.status_code == 200
     masked = "I am Ravi, email [EMAIL], phone [PHONE]. Is my refund done?"

@@ -11,13 +11,12 @@ import pytest
 from fastapi.testclient import TestClient
 
 from neuroroute.db.pool import Database
-from neuroroute.main import create_app
 from neuroroute.pipeline.estimator import rules_profile
 from neuroroute.pipeline.normalizer import Normalizer
 from neuroroute.pipeline.types import DocumentIn, InferRequest
 from neuroroute.providers.fakes import FakeReply
 from neuroroute.providers.registry import fake_registry
-from tests.conftest import no_db_app
+from tests.conftest import no_db_app, open_app
 from tests.test_document_input import make_pdf
 
 APP = "support_bot"
@@ -113,7 +112,7 @@ def test_long_doc_without_db_says_so(config, registry):
 def test_long_doc_uses_temp_index_cites_it_and_cleans_up(config, db_url):
     reg = fake_registry(config, default="Two years [1].")
     r = _post(
-        create_app(config, reg, Database(db_url)),
+        open_app(config, reg, Database(db_url)),
         {
             "app_id": APP,
             "text": "How long is the Zentro blender motor warranty?",
@@ -141,7 +140,7 @@ def test_temp_chunks_are_removed_even_when_the_request_fails(config, db_url):
 
     reg = fake_registry(config, default=Timeout("slow"))
     r = _post(
-        create_app(config, reg, Database(db_url)),
+        open_app(config, reg, Database(db_url)),
         {"app_id": APP, "text": "warranty?", "document": _doc(LONG)},
     )
     assert r.status_code == 502

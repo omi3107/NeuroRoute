@@ -8,9 +8,8 @@ import asyncpg
 from fastapi.testclient import TestClient
 
 from neuroroute.db.pool import Database
-from neuroroute.main import create_app
 from neuroroute.providers.registry import fake_registry
-from tests.conftest import no_db_app
+from tests.conftest import no_db_app, open_app
 
 QUESTION = {"app_id": "ar_assistant", "text": "What is 17% of 2,340?"}
 
@@ -35,7 +34,7 @@ def test_maths_routes_to_calculator_and_agreement_raises_confidence(config, db_u
     small = config.tiers["small"]
     reg = fake_registry(config, {small: ["17% of 2,340 is 397.8."]}, default=None)
 
-    r = _post(create_app(config, reg, Database(db_url)), QUESTION)
+    r = _post(open_app(config, reg, Database(db_url)), QUESTION)
 
     assert r.status_code == 200
     body = r.json()

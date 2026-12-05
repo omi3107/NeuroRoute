@@ -6,7 +6,6 @@ import asyncio
 import pytest
 
 from neuroroute.db.pool import Database
-from neuroroute.main import create_app
 from neuroroute.pipeline.grounding import (
     GroundingChecker,
     claim_sentences,
@@ -15,6 +14,7 @@ from neuroroute.pipeline.grounding import (
 )
 from neuroroute.providers.base import ProviderError
 from neuroroute.providers.registry import fake_registry
+from tests.conftest import open_app
 from tests.test_rag_api import (
     QUESTION,
     _load,
@@ -107,7 +107,7 @@ def test_unsupported_answer_triggers_rewrite_and_retrieval_again(config, db_url,
     }
     reg = fake_registry(config, script)
     asyncio.run(_load(db_url, tmp_path, reg))
-    body = _post(create_app(config, reg, Database(db_url)), QUESTION).json()
+    body = _post(open_app(config, reg, Database(db_url)), QUESTION).json()
     trace = body["trace"]
 
     checks = [s for s in trace["steps"] if s["type"] == "check"]

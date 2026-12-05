@@ -10,12 +10,11 @@ import pytest
 from fastapi.testclient import TestClient
 
 from neuroroute.db.pool import Database
-from neuroroute.main import create_app
 from neuroroute.providers.base import SearchHit
 from neuroroute.providers.fakes import FakeWebSearch
 from neuroroute.providers.registry import fake_registry
 from neuroroute.rag.ingest import ingest_folder
-from tests.conftest import no_db_app
+from tests.conftest import no_db_app, open_app
 
 APP = "venturexr_tutor"
 OTHER = "support_bot"
@@ -76,7 +75,7 @@ def test_app_question_retrieves_and_answer_cites_doc_sources(config, db_url, tmp
     reg = fake_registry(config, {small: ["Say each sound, then slide them together [1]."]})
     asyncio.run(_load(db_url, tmp_path, reg))
 
-    body = _post(create_app(config, reg, Database(db_url)), QUESTION).json()
+    body = _post(open_app(config, reg, Database(db_url)), QUESTION).json()
 
     trace = body["trace"]
     assert trace["profile"]["needs_retrieval"] is True
@@ -116,7 +115,7 @@ def test_app_question_retrieves_and_answer_cites_doc_sources(config, db_url, tmp
 def test_citing_a_source_that_does_not_exist_fails_the_check(config, db_url, tmp_path, small):
     reg = fake_registry(config, {small: ["It is about blending [4]."]}, default="Blending [1].")
     asyncio.run(_load(db_url, tmp_path, reg))
-    body = _post(create_app(config, reg, Database(db_url)), QUESTION).json()
+    body = _post(open_app(config, reg, Database(db_url)), QUESTION).json()
     first_check = next(s for s in body["trace"]["steps"] if s["type"] == "check")
     assert first_check["output"]["signals"]["citations"] == 0.0
 
@@ -126,7 +125,7 @@ def test_docs_and_web_results_share_one_numbering(config, db_url, tmp_path, smal
     reg = fake_registry(config, {small: ["Blending [1]; also in the news [2]."]}, web_search=search)
     asyncio.run(_load(db_url, tmp_path, reg))
     body = _post(
-        create_app(config, reg, Database(db_url)),
+        open_app(config, reg, Database(db_url)),
         {
             "app_id": APP,
             "text": "What does phonics lesson 1 teach about blending? Any latest news on it today?",
@@ -161,7 +160,7 @@ def test_main_rate_limited_falls_back_to_local_and_trace_says_so(config, db_url,
         local_reranker=local,
     )
     asyncio.run(_load(db_url, tmp_path, reg))
-    body = _post(create_app(config, reg, Database(db_url)), QUESTION).json()
+    body = _post(open_app(config, reg, Database(db_url)), QUESTION).json()
     rerank = body["trace"]["steps"][0]["output"]["rerank"]
     assert rerank["used"] == "local"
     assert "429" in rerank["fallback_reason"]

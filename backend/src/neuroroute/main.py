@@ -13,6 +13,7 @@ from neuroroute import __version__
 from neuroroute.api import router as infer_router
 from neuroroute.config import AppConfig, Secrets, load_config
 from neuroroute.db.pool import Database
+from neuroroute.gateway import DbGate, Gate, NoStoreGate
 from neuroroute.pipeline.pipeline import Pipeline
 from neuroroute.providers.registry import ProviderRegistry, build_registry
 
@@ -22,7 +23,10 @@ def create_app(
     registry: ProviderRegistry | None = None,
     db: Database | None = None,
     secrets: Secrets | None = None,
+    gate: Gate | None = None,
 ) -> FastAPI:
+    """`gate` checks API keys + rate limits (T-05.02). Default: Postgres-backed;
+    tests pass `OpenGate()` to skip keys."""
     config = config or load_config()  # bad config -> ConfigError -> app won't start
     secrets = secrets or Secrets()
     registry = registry or build_registry(config, secrets)
@@ -48,6 +52,7 @@ def create_app(
     app.state.config = config
     app.state.registry = registry
     app.state.db = db
+    app.state.gate = gate or (DbGate(db) if db is not None else NoStoreGate())
     app.state.pipeline = Pipeline(config, registry, db)
     app.include_router(infer_router)
 
