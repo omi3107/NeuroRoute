@@ -116,7 +116,8 @@ def test_all_models_failing_ends_with_error_event(config):
     [
         ({"app_id": "ar_assistant", "text": "  "}, 422, "empty"),
         ({"app_id": "nope", "text": "hi"}, 422, "unknown app_id"),
-        ({"app_id": "ar_assistant", "text": "hi", "image": "x"}, 422, "not supported yet"),
+        ({"app_id": "ar_assistant", "text": "hi", "audio": "x"}, 422, "not supported yet"),
+        ({"app_id": "ar_assistant", "text": "hi", "image": "x"}, 422, "image"),
     ],
 )
 def test_bad_input_is_plain_4xx_not_a_stream(config, body, status, says):

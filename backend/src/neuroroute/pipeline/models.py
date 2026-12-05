@@ -8,7 +8,7 @@ from typing import Literal
 
 from neuroroute.config import AppConfig, ModelSpec
 from neuroroute.cost import shadow_cost
-from neuroroute.providers.base import Message
+from neuroroute.providers.base import Image, Message
 from neuroroute.providers.registry import ProviderRegistry
 
 TIER_RANK = {"small": 0, "medium": 1, "large": 2}
@@ -33,10 +33,11 @@ async def ask(
     *,
     max_tokens: int = 1024,
     temperature: float = 0.2,
+    images: list[Image] | None = None,
 ) -> ModelCall:
     """One model call. Raises ProviderError subclasses on failure."""
     r = await registry.model(model_id).generate(
-        messages, max_tokens=max_tokens, temperature=temperature
+        messages, images=images, max_tokens=max_tokens, temperature=temperature
     )
     avg = sum(r.logprobs) / len(r.logprobs) if r.logprobs else None
     return ModelCall(

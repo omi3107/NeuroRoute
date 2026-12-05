@@ -27,11 +27,12 @@ class BudgetIn(_Model):
 
 
 class InferRequest(_Model):
-    """Body of POST /v1/infer. Only `text` is supported until SPEC-04."""
+    """Body of POST /v1/infer. At least one content input. `image` = base64
+    JPEG/PNG/WebP (a `data:image/...;base64,` prefix is allowed)."""
 
     app_id: str
     text: str | None = None
-    image: Any = None
+    image: str | None = None
     audio: Any = None
     document: Any = None
     code: Any = None
@@ -41,6 +42,22 @@ class InferRequest(_Model):
 # --- [1] Normalizer output ---------------------------------------------------
 
 
+ImageKind = Literal["photo", "screenshot", "diagram"]
+
+
+class ImageMeta(_Model):
+    """What the image cleaner did (shown in the trace; never the pixels)."""
+
+    kind: ImageKind  # cheap guess, no model call
+    format_in: str  # JPEG / PNG / WEBP, read from the bytes
+    mime_type: str  # what the model receives
+    bytes_in: int
+    bytes_out: int
+    size_in: tuple[int, int]  # (width, height) px
+    size_out: tuple[int, int]
+    exif_removed: bool  # True if the upload carried EXIF (it is always dropped)
+
+
 class NormalizedRequest(_Model):
     app_id: str
     text: str
@@ -48,6 +65,10 @@ class NormalizedRequest(_Model):
     length: int  # characters after cleanup, before masking
     lang: str = "und"  # ISO 639-1 code, "und" = undetermined
     has_pii: bool = False  # True if anything was masked
+    has_image: bool = False
+    image: ImageMeta | None = None
+    # Cleaned image bytes for the vision node. Never dumped (trace, SSE, DB).
+    image_data: bytes | None = Field(default=None, exclude=True, repr=False)
 
 
 # --- [2] Estimator output ----------------------------------------------------

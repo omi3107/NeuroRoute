@@ -100,7 +100,7 @@ def test_missing_text_is_rejected(config, registry):
     assert r.status_code == 422
 
 
-@pytest.mark.parametrize("field", ["image", "audio", "document", "code"])
+@pytest.mark.parametrize("field", ["audio", "document", "code"])
 def test_non_text_inputs_not_supported_yet(config, registry, field):
     body = {"app_id": "support_bot", "text": "hi", field: "something"}
     r = _post(no_db_app(config, registry), body)
@@ -142,6 +142,8 @@ def test_pii_is_masked_for_model_and_saved_trace(config, db_url):
         "length": len(text),
         "lang": "en",
         "has_pii": True,
+        "has_image": False,
+        "image": None,
     }
 
     rid = r.json()["request_id"]

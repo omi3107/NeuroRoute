@@ -47,6 +47,7 @@ class FakeModelClient:
         self._script = list(script or [])
         self._default = default  # used once the script runs out
         self.calls: list[list[Message]] = []  # what the code under test sent
+        self.images: list[list[Image]] = []  # images sent, one list per call that had any
 
     async def generate(
         self,
@@ -58,6 +59,8 @@ class FakeModelClient:
         timeout: float = 30.0,
     ) -> GenerateResult:
         self.calls.append(list(messages))
+        if images:
+            self.images.append(list(images))
         if self._script:
             item = self._script.pop(0)
         elif self._default is not None:

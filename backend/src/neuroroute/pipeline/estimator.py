@@ -243,6 +243,11 @@ def rules_profile(req: NormalizedRequest, config: AppConfig) -> TaskProfile:
             d.reasons.append(f"mixed signals ({', '.join(signals)}) → task={task}, less sure")
     else:
         task = "qa"
+    if needs_vision and task in ("qa", "chat"):
+        task = "vision_qa"
+        d.reasons.append("image given → needs_vision, task=vision_qa")
+    elif needs_vision:
+        d.reasons.append(f"image given → needs_vision (task stays {task})")
     if task == "calc" and needs_tool == "none":
         needs_tool = "calculator"
         d.reasons.append("calculation found → tool=calculator")

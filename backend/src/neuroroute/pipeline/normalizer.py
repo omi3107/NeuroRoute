@@ -1,8 +1,11 @@
 """[1] Normalizer: raw request -> one clean NormalizedRequest.
 
-Text (T-01.02): trim, Unicode cleanup, length limit, language detect, PII
-masking. Models, logs and saved traces only ever see the masked text.
-SPEC-04 adds image / audio / document / code cleaners behind this interface.
+A dispatcher (T-04.01): one cleaner per input type, all merged into one
+NormalizedRequest. Mixed inputs are fine; at least one content input is required.
+- text (T-01.02): trim, Unicode cleanup, length limit, language detect, PII
+  masking. Models, logs and saved traces only ever see the masked text.
+- image (T-04.01): see image_input.py.
+Audio / document / code arrive in T-04.02-04.05.
 """
 
 import re
@@ -12,9 +15,14 @@ from functools import cache
 from py3langid.langid import MODEL_FILE, LanguageIdentifier
 
 from neuroroute.config import AppConfig
+from neuroroute.pipeline.errors import InputError
+from neuroroute.pipeline.image_input import clean_image
 from neuroroute.pipeline.types import InferRequest, NormalizedRequest
 
-NON_TEXT_FIELDS = ("image", "audio", "document", "code")
+NOT_YET = ("audio", "document", "code")  # cleaners arrive in T-04.02-04.05
+
+# Question used when only an image is sent, so every later stage has text to work on.
+IMAGE_ONLY_QUESTION = "What is in this image? Describe anything important."
 
 # Below this detector confidence the language is reported as "und" (undetermined):
 # very short or mixed text (e.g. "hi", "2+2?", Hinglish) can't be told reliably.
@@ -53,14 +61,6 @@ _PLACEHOLDERS = re.compile("|".join(re.escape(p) for p, _ in PII_PATTERNS))
 _KEEP_CONTROLS = {"\n", "\t", "‌", "‍"}
 _SPACES = re.compile(r"[ \t]+")
 _BLANK_LINES = re.compile(r"\n{3,}")
-
-
-class InputError(Exception):
-    """Bad input. Carries the HTTP status the API should answer with."""
-
-    def __init__(self, message: str, status_code: int = 422):
-        super().__init__(message)
-        self.status_code = status_code
 
 
 def clean_text(text: str) -> str:
@@ -124,13 +124,34 @@ def detect_lang(text: str) -> str:
 
 class Normalizer:
     def __init__(self, config: AppConfig):
+        self._limits = config.limits
         self._max_chars = config.limits.text_chars
 
     def normalize(self, req: InferRequest) -> NormalizedRequest:
-        given = [f for f in NON_TEXT_FIELDS if getattr(req, f) is not None]
+        given = [f for f in NOT_YET if getattr(req, f) is not None]
         if given:
             raise InputError(f"input type(s) not supported yet: {', '.join(given)}")
-        raw = req.text or ""
+        if req.image is None:
+            return self._text(req.app_id, req.text or "")
+        image = clean_image(req.image, max_mb=self._limits.image_mb)
+        if req.text is not None and req.text.strip():
+            out = self._text(req.app_id, req.text)
+            types = ["text", "image"]
+        else:
+            out = NormalizedRequest(
+                app_id=req.app_id, text=IMAGE_ONLY_QUESTION, length=0, lang="und"
+            )
+            types = ["image"]
+        return out.model_copy(
+            update={
+                "input_types": types,
+                "has_image": True,
+                "image": image.meta,
+                "image_data": image.data,
+            }
+        )
+
+    def _text(self, app_id: str, raw: str) -> NormalizedRequest:
         if len(raw) > self._max_chars * RAW_LIMIT_FACTOR:
             raise InputError(
                 f"text too long: {len(raw)} characters (max {self._max_chars})",
@@ -147,5 +168,5 @@ class Normalizer:
         masked, has_pii = mask_pii(text)
         lang = detect_lang(lang_view(masked))
         return NormalizedRequest(
-            app_id=req.app_id, text=masked, length=len(text), lang=lang, has_pii=has_pii
+            app_id=app_id, text=masked, length=len(text), lang=lang, has_pii=has_pii
         )
