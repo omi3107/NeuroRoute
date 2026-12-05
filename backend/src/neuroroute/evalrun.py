@@ -319,16 +319,17 @@ class DiskCache:
     def _path(self, key: str) -> Path:
         return self.root / f"{key}.json"
 
-    def get(self, key: str) -> Answer | None:
+    def get(self, key: str, model: type[BaseModel] = None):  # type: ignore[assignment]
+        """Cached `model` (default Answer) or None (missing / corrupt file)."""
         p = self._path(key)
         try:
-            return Answer.model_validate_json(p.read_text(encoding="utf-8"))
+            return (model or Answer).model_validate_json(p.read_text(encoding="utf-8"))
         except FileNotFoundError:
             return None
         except ValueError:  # corrupt / partial file: treat as a miss
             return None
 
-    def put(self, key: str, ans: Answer) -> None:
+    def put(self, key: str, ans: BaseModel) -> None:
         p = self._path(key)
         p.parent.mkdir(parents=True, exist_ok=True)
         tmp = p.with_suffix(".tmp")
@@ -340,6 +341,14 @@ class DiskCache:
 
 
 Sleep = Callable[[float], Awaitable[None]]
+
+
+class JudgeError(Exception):
+    """The judge's reply could not be used (bad JSON, provider error)."""
+
+
+class Judge(Protocol):
+    async def grade(self, item: EvalItem, answer: str, answer_model: str | None) -> Any: ...
 
 
 class Runner:
@@ -355,6 +364,7 @@ class Runner:
         base_delay_s: float = 5.0,
         max_delay_s: float = 120.0,
         sleep: Sleep = asyncio.sleep,
+        judge: "Judge | None" = None,
         progress: Callable[[ItemResult], None] | None = None,
     ):
         if batch_size < 1 or concurrency < 1 or max_retries < 0:
@@ -364,6 +374,7 @@ class Runner:
         self.base_delay_s, self.max_delay_s = base_delay_s, max_delay_s
         self._sem = asyncio.Semaphore(concurrency)
         self._sleep, self._progress = sleep, progress
+        self.judge = judge
 
     async def run(self, items: list[EvalItem]) -> list[ItemResult]:
         """Every (item, system) once, in batches of `batch_size` items."""
@@ -392,9 +403,30 @@ class Runner:
             cached=cached,
             **ans.model_dump(),
         )
+        if item.answer_type == "open" and ans.error is None and self.judge is not None:
+            await self._grade(item, res)
         if self._progress:
             self._progress(res)
         return res
+
+    async def _grade(self, item: EvalItem, res: ItemResult) -> None:
+        """Rubric judge for open items (T-06.03). Judge cost is kept apart from
+        the system's cost (it is eval overhead, not serving cost)."""
+        for attempt in range(self.max_retries + 1):
+            try:
+                async with self._sem:
+                    v = await self.judge.grade(item, res.answer or "", res.details.get("model"))
+                break
+            except Retryable as e:
+                if attempt == self.max_retries:
+                    res.details = {**res.details, "judge_error": f"rate limited: {e}"[:300]}
+                    return
+                await self._sleep(min(self.base_delay_s * 2**attempt, self.max_delay_s))
+            except JudgeError as e:
+                res.details = {**res.details, "judge_error": str(e)[:300]}
+                return
+        res.correct = v.score == 1
+        res.details = {**res.details, "judge": v.model_dump()}
 
     async def _call(self, item: EvalItem, system: System) -> Answer:
         try:
@@ -417,22 +449,10 @@ class Runner:
 
 
 def summarize(results: list[ItemResult]) -> dict[str, dict[str, Any]]:
-    """Per system: items, scored, correct, accuracy (scored only), cost, errors."""
-    out: dict[str, dict[str, Any]] = {}
-    for r in results:
-        s = out.setdefault(
-            r.system,
-            {"items": 0, "scored": 0, "correct": 0, "errors": 0, "cost_usd_est": 0.0},
-        )
-        s["items"] += 1
-        s["cost_usd_est"] += r.cost_usd_est
-        s["errors"] += r.error is not None
-        if r.correct is not None:
-            s["scored"] += 1
-            s["correct"] += r.correct
-    for s in out.values():
-        s["accuracy"] = round(s["correct"] / s["scored"], 4) if s["scored"] else None
-    return out
+    """Per-system metrics (accuracy on scored rows, cost, p50/p95, escalation rate)."""
+    from neuroroute.evalmetrics import by_system
+
+    return by_system(results)
 
 
 _CSV_FIELDS = [
@@ -441,13 +461,26 @@ _CSV_FIELDS = [
 ]  # fmt: skip
 
 
-def export(results: list[ItemResult], meta: dict[str, Any], out_dir: Path, name: str) -> Path:
-    """Write <name>.json (meta + summary + results) and <name>.csv. Returns the JSON path."""
+def export(
+    results: list[ItemResult],
+    meta: dict[str, Any],
+    out_dir: Path,
+    name: str,
+    task_of: dict[str, str] | None = None,
+) -> Path:
+    """Write <name>.json (meta + summary + report + results) and <name>.csv."""
+    from neuroroute.evalmetrics import report
+
     out_dir.mkdir(parents=True, exist_ok=True)
     js = out_dir / f"{name}.json"
     js.write_text(
         json.dumps(
-            {**meta, "summary": summarize(results), "results": [r.model_dump() for r in results]},
+            {
+                **meta,
+                "summary": summarize(results),
+                "report": report(results, task_of or {}),
+                "results": [r.model_dump() for r in results],
+            },
             indent=1,
             ensure_ascii=False,
         ),
@@ -522,6 +555,7 @@ async def amain(argv: list[str] | None = None) -> int:
     ap.add_argument("--concurrency", type=int, default=2)
     ap.add_argument("--dry-run", action="store_true", help="fake models, no DB, no quota")
     ap.add_argument("--no-db", action="store_true")
+    ap.add_argument("--no-judge", action="store_true", help="leave open items unscored")
     a = ap.parse_args(argv)
 
     config = load_config()
@@ -542,6 +576,11 @@ async def amain(argv: list[str] | None = None) -> int:
     pipeline = Pipeline(config, registry, db)
     systems = make_systems(a.systems.split(","), pipeline, config)
     items = select(load_eval_set(), a.split, a.limit)
+    judge = None
+    if not a.no_judge:
+        from neuroroute.evaljudge import RubricJudge
+
+        judge = RubricJudge(config, registry, DiskCache(cache_dir))
 
     def progress(r: ItemResult) -> None:
         mark = {True: "ok", False: "x", None: "-"}[r.correct]
@@ -550,7 +589,7 @@ async def amain(argv: list[str] | None = None) -> int:
 
     runner = Runner(
         systems, DiskCache(cache_dir), batch_size=a.batch, concurrency=a.concurrency,
-        progress=progress,
+        judge=judge, progress=progress,
     )  # fmt: skip
     results = await runner.run(items)
     meta = {
@@ -559,7 +598,8 @@ async def amain(argv: list[str] | None = None) -> int:
         "dry_run": a.dry_run,
         "systems": [s.name for s in systems],
     }
-    path = export(results, meta, RESULTS_DIR / ("dry-run" if a.dry_run else ""), name)
+    path = export(results, meta, RESULTS_DIR / ("dry-run" if a.dry_run else ""), name,
+                  {i.id: i.task for i in items})  # fmt: skip
     if db is not None:
         run_id = await save_run(db, name, a.split, meta["systems"], results, meta)
         print(f"saved run {run_id}" if run_id else "DB down: results only in files")
@@ -571,4 +611,8 @@ async def amain(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(asyncio.run(amain()))
+    # Run the imported module, not this __main__ copy: evaljudge imports
+    # neuroroute.evalrun, and its exceptions must be the ones the runner catches.
+    from neuroroute import evalrun
+
+    raise SystemExit(asyncio.run(evalrun.amain()))

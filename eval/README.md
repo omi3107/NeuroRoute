@@ -45,3 +45,7 @@ From `backend/`:
 - **Rate limits:** a 429 waits 5, 10, 20, 40, 80 s (cap 120 s), then the item is marked an error (not cached, retried next run).
 - **Scoring:** exact match. number = last number in the answer; choice = the picked letter A-D (two letters = wrong); short = normalised gold appears in the answer. `open` items are unscored until the rubric judge (T-06.03).
 - **Outputs:** `eval/results/<name>.json` + `.csv`, and rows in `eval_runs` / `eval_results` when the DB is up. Semantic cache is off during runs.
+
+# Judge + metrics (T-06.03)
+- **Rubric judge** (`neuroroute.evaljudge`): grades `open` items only. Judge = strongest general model from a **different family** than the model that answered (so Fixed A's gpt-oss answers are graded by Gemini, and Gemini answers by gpt-oss). Reply must be JSON `{"score": 0|1, "reason": ...}`. Verdicts are cached in `eval/cache/judge/`. Judge cost is eval overhead, not added to the system's cost. Bad JSON or a provider error leaves the item unscored (`details.judge_error`); 429 retries like answers. `--no-judge` skips it.
+- **Metrics** (`neuroroute.evalmetrics`), per system and per task: accuracy (scored items only), total cost and cost per item, p50/p95 latency (linear interpolation; error rows left out), escalation rate (share of items with ≥1 re-plan), errors, and savings vs each baseline (`saving_pct` = (baseline cost − NeuroRoute cost) / baseline cost × 100, `accuracy_delta`). All saved under `report` in the results JSON.
