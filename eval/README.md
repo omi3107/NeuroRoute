@@ -24,6 +24,10 @@
 | MMLU (`cais/mmlu`, test) | 20 | high_school_computer_science 0-6, high_school_biology 0-6, college_medicine 0-5 | MIT |
 | Own (written for NeuroRoute, answers from `backend/kb/`, see `backend/kb/SOURCES.md`) | 57 | 19 per app | CC BY 4.0 |
 
+## Report (T-06.04)
+
+`uv run python -m neuroroute.evalreport ../eval/results/<run>.json` (from `backend/`) writes `<run>-report/`: report.md, report.json (UI chart data), cost_vs_accuracy.png, calibration.png. Calibration uses neuroroute's test-split answers, 10 buckets, ECE (expected calibration error = average gap between confidence and real accuracy). Confidence is not calibrated until validated (≥30 items, ECE ≤ 0.10).
+
 ## Known gaps (v1)
 - No image or audio items yet (no test files); added in T-06.06.
 - No clock / web-search items: their gold answers change over time.
