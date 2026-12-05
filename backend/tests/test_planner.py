@@ -93,8 +93,10 @@ def test_pure_same_input_same_plan(config):
 @pytest.mark.parametrize("difficulty", ["easy", "medium", "hard"])
 def test_auto_budget_by_difficulty(config, difficulty):
     auto = getattr(config.auto_budget, difficulty)
+    app = config.apps["venturexr_tutor"]
     b = _plan(config, TaskProfile(difficulty=difficulty), app="venturexr_tutor").budget
-    assert (b.max_cost_usd, b.max_ms) == (auto.max_cost_usd, auto.max_ms)
+    assert b.max_cost_usd == min(auto.max_cost_usd, app.cost_cap_usd)
+    assert b.max_ms == min(auto.max_ms, app.latency_target_ms)  # app caps bound Auto
     assert b.max_steps == config.auto_budget.max_steps
 
 
@@ -102,7 +104,7 @@ def test_auto_budget_high_risk_multiplier(config):
     easy, m = config.auto_budget.easy, config.auto_budget.high_risk_multiplier
     b = _plan(config, TaskProfile(risk="high"), app="venturexr_tutor").budget
     assert b.max_cost_usd == pytest.approx(easy.max_cost_usd * m)
-    assert b.max_ms == round(easy.max_ms * m)
+    assert b.max_ms == min(round(easy.max_ms * m), config.apps["venturexr_tutor"].latency_target_ms)
 
 
 def test_app_cost_cap_is_safety_net_in_auto_mode(config):
@@ -113,9 +115,9 @@ def test_app_cost_cap_is_safety_net_in_auto_mode(config):
 
 
 def test_user_budget_respected(config):
-    given = BudgetIn(max_cost_usd=0.05, max_ms=1234)
+    given = BudgetIn(max_cost_usd=0.004, max_ms=1234)  # within support_bot caps
     plan = _plan(config, TaskProfile(difficulty="hard"), budget=given)
-    assert (plan.budget.max_cost_usd, plan.budget.max_ms) == (0.05, 1234)
+    assert (plan.budget.max_cost_usd, plan.budget.max_ms) == (0.004, 1234)
     assert sum("from caller" in r for r in plan.reasons) == 2
 
 

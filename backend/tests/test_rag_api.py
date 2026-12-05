@@ -55,6 +55,18 @@ async def _load(url: str, tmp: Path, registry) -> None:
         await conn.close()
 
 
+def standard_tutor(config):
+    """These tests are about RAG, not app profiles (T-05.01): give the tutor standard
+    safety so child-safety verify calls don't use up the scripted fake replies."""
+    tutor = config.apps[APP].model_copy(update={"safety_level": "standard"})
+    return config.model_copy(update={"apps": {**config.apps, APP: tutor}})
+
+
+@pytest.fixture
+def config(config):
+    return standard_tutor(config)
+
+
 @pytest.fixture
 def small(config):
     return config.tiers["small"]

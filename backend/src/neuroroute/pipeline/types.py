@@ -252,7 +252,19 @@ class Totals(_Model):
     tokens: dict[str, int]  # {"in": ..., "out": ...}
 
 
+class AppUsed(_Model):
+    """The app profile this request ran under (T-05.01)."""
+
+    app_id: str
+    name: str
+    quality_bar: float
+    cost_cap_usd: float
+    latency_target_ms: int
+    safety_level: str
+
+
 class Trace(_Model):
+    app: AppUsed | None = None  # None only in traces saved before T-05.01
     normalized: NormalizedRequest  # masked text + flags (lang, length, has_pii)
     profile: TaskProfile
     plans: list[Plan]

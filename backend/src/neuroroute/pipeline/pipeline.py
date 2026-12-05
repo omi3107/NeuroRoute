@@ -20,9 +20,10 @@ from neuroroute.pipeline.estimator import Estimator
 from neuroroute.pipeline.executor import EventSink, Executor
 from neuroroute.pipeline.judge import JudgeLayer
 from neuroroute.pipeline.normalizer import InputError, Normalizer
-from neuroroute.pipeline.planner import Planner
+from neuroroute.pipeline.planner import Planner, apply_app_profile
 from neuroroute.pipeline.sources import EVIDENCE_STEPS, numbered_sources
 from neuroroute.pipeline.types import (
+    AppUsed,
     BudgetStop,
     Confidence,
     Decision,
@@ -142,10 +143,20 @@ class Pipeline:
             if emit:
                 await emit(event, payload)
 
+        app_used = AppUsed(
+            app_id=req.app_id,
+            name=app.name,
+            quality_bar=app.quality_bar,
+            cost_cap_usd=app.cost_cap_usd,
+            latency_target_ms=app.latency_target_ms,
+            safety_level=app.safety_level,
+        )
+        await send("app", app_used.model_dump(mode="json"))
         await send("normalized", normalized.model_dump(mode="json"))
         for step in pre_steps or []:  # speech-to-text, if audio was sent
             await send("node_end", step.model_dump(mode="json"))
         profile, estimate_steps = await self.estimator.estimate(normalized)
+        profile = apply_app_profile(profile, app)
         for step in estimate_steps:  # the judge call, if it ran (no plan node -> no node_start)
             await send("node_end", step.model_dump(mode="json"))
         await send("profile", profile.model_dump(mode="json"))
@@ -197,6 +208,7 @@ class Pipeline:
             plan = decision.plan
 
         trace = Trace(
+            app=app_used,
             normalized=normalized,
             profile=profile,
             plans=plans,

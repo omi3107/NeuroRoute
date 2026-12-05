@@ -14,7 +14,19 @@ from neuroroute.providers.base import SearchHit
 from neuroroute.providers.fakes import FakeReranker, FakeWebSearch
 from neuroroute.providers.registry import fake_registry
 from neuroroute.rag.rerank import relevance
-from tests.test_rag_api import APP, QUESTION, _load, _post
+from tests.test_rag_api import (
+    APP,
+    QUESTION,
+    _load,
+    _post,
+    standard_tutor,
+)
+
+
+@pytest.fixture
+def config(config):
+    return standard_tutor(config)
+
 
 UNRELATED = {"app_id": APP, "text": "Which lesson covers volcano eruptions on Mars?"}
 RETRY = '{"queries": ["volcano eruptions on Mars"]}'

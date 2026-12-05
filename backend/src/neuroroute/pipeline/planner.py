@@ -10,8 +10,11 @@ Graph shape:  [tool / retrieve / vision / doc_read]  (in parallel, if needed)
   offline routing table (T-06.08) has an entry for this task + score.
 - Node types (and tools) the executor can't run yet (e.g. `tool:web_search`
   before T-02.02) are skipped, with a reason, so the plan always runs.
-- Budget: the caller's, else Auto mode (difficulty, x risk multiplier,
-  capped by the app's cost cap). Fields the caller leaves out come from Auto.
+- Budget: the caller's, else Auto mode (difficulty, x risk multiplier).
+  Fields the caller leaves out come from Auto. Either way the app's cost cap
+  and latency target bound it (T-05.01).
+- App safety level "child" (T-05.01, `apply_app_profile`): every answer is
+  verified, and a risky question starts on the large model.
 """
 
 from collections.abc import Iterable
@@ -30,6 +33,16 @@ class RoutingTable(Protocol):
     def lookup(self, task: str, complexity_score: float) -> tuple[Tier, str] | None: ...
 
 
+def apply_app_profile(profile: TaskProfile, app: AppProfile) -> TaskProfile:
+    """App rules that change the task profile itself (before planning)."""
+    if app.safety_level != "child" or profile.needs_verification:
+        return profile
+    why = f"{app.name}: safety level child → verify every answer"
+    return profile.model_copy(
+        update={"needs_verification": True, "reasons": [*profile.reasons, why]}
+    )
+
+
 class Planner:
     def __init__(
         self,
@@ -44,6 +57,9 @@ class Planner:
 
     def plan(self, profile: TaskProfile, app: AppProfile, budget: BudgetIn | None) -> Plan:
         tier, tier_reason = self._tier(profile)
+        if app.safety_level == "child" and profile.risk == "high" and tier != "large":
+            tier_reason += f"; {app.name}: child safety + risk=high → large model"
+            tier = "large"
         plan_budget, budget_reasons = self._budget(profile, app, budget)
         return self._assemble(profile, tier, tier_reason, set(), plan_budget, budget_reasons)
 
@@ -166,27 +182,28 @@ class Planner:
         auto = self._config.auto_budget
         base = getattr(auto, profile.difficulty)
         cost, ms = base.max_cost_usd, base.max_ms
-        auto_why = f"{profile.difficulty}"
+        why = f"Auto ({profile.difficulty}"
         if profile.risk == "high":
             cost *= auto.high_risk_multiplier
             ms = round(ms * auto.high_risk_multiplier)
-            auto_why += f", risk=high ×{auto.high_risk_multiplier:g}"
-        cost_why = f"Auto ({auto_why})"
+            why += f", risk=high ×{auto.high_risk_multiplier:g}"
+        why += ")"
+        given = given or BudgetIn()
+        cost_why = ms_why = why
+        if given.max_cost_usd is not None:
+            cost, cost_why = given.max_cost_usd, "from caller"
+        if given.max_ms is not None:
+            ms, ms_why = given.max_ms, "from caller"
+        # App caps are a safety net for Auto and caller budgets alike.
         if cost > app.cost_cap_usd:
             cost = app.cost_cap_usd
             cost_why += f", capped by {app.name} cost cap"
-
-        given = given or BudgetIn()
-        reasons = []
-        if given.max_cost_usd is not None:
-            cost = given.max_cost_usd
-            reasons.append(f"budget: max ${cost:g} from caller")
-        else:
-            reasons.append(f"budget: max ${cost:g} — {cost_why}")
-        if given.max_ms is not None:
-            ms = given.max_ms
-            reasons.append(f"budget: max {ms} ms from caller")
-        else:
-            reasons.append(f"budget: max {ms} ms — Auto ({auto_why})")
-        reasons.append(f"budget: max {auto.max_steps} steps")
+        if ms > app.latency_target_ms:
+            ms = app.latency_target_ms
+            ms_why += f", capped by {app.name} latency target"
+        reasons = [
+            f"budget: max ${cost:g} — {cost_why}",
+            f"budget: max {ms} ms — {ms_why}",
+            f"budget: max {auto.max_steps} steps",
+        ]
         return PlanBudget(max_cost_usd=cost, max_ms=ms, max_steps=auto.max_steps), reasons

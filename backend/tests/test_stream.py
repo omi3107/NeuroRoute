@@ -49,6 +49,7 @@ def test_events_in_order_and_end_with_final(config):
     assert status == 200 and ctype.startswith("text/event-stream")
     names = [e for e, _ in events]
     assert names == [
+        "app",
         "normalized",
         "profile",
         "plan",
@@ -59,7 +60,8 @@ def test_events_in_order_and_end_with_final(config):
         "confidence",
         "final",
     ]
-    assert events[3][1]["id"] == "generate" and events[4][1]["node_id"] == "generate"
+    assert events[0][1]["app_id"] == "ar_assistant"
+    assert events[4][1]["id"] == "generate" and events[5][1]["node_id"] == "generate"
 
 
 def test_escalation_events_and_final_payload(config):
@@ -98,8 +100,8 @@ def test_final_equals_non_stream_response(config):
 def test_judge_step_is_streamed_as_node_end(config):
     unsure = config.model_copy(update={"estimator": EstimatorConfig(unsure_below=0.95)})
     _, _, events = _events(_app(unsure, default="{bad"), {"app_id": "ar_assistant", "text": "hi"})
-    assert events[1][0] == "node_end" and events[1][1]["type"] == "judge"
-    assert events[2][0] == "profile"
+    assert events[2][0] == "node_end" and events[2][1]["type"] == "judge"
+    assert events[3][0] == "profile"
 
 
 def test_all_models_failing_ends_with_error_event(config):

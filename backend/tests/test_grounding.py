@@ -15,7 +15,18 @@ from neuroroute.pipeline.grounding import (
 )
 from neuroroute.providers.base import ProviderError
 from neuroroute.providers.registry import fake_registry
-from tests.test_rag_api import QUESTION, _load, _post
+from tests.test_rag_api import (
+    QUESTION,
+    _load,
+    _post,
+    standard_tutor,
+)
+
+
+@pytest.fixture
+def config(config):
+    return standard_tutor(config)
+
 
 SOURCES = [{"n": 1, "section": "Phonics > Blending", "text": "Blend c-a-t into cat."}]
 
