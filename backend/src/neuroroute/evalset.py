@@ -93,6 +93,8 @@ class EvalItem(_Strict):
 
     @model_validator(mode="after")
     def _consistent(self):
+        if self.task == "code":
+            raise ValueError("task 'code' is not evaluated (code input was dropped, D54)")
         if self.licence != LICENCES[self.source]:
             raise ValueError(f"licence for {self.source} must be {LICENCES[self.source]!r}")
         if self.answer_type == "number" and not _NUMBER.match(self.gold.strip()):

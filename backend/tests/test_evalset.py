@@ -128,6 +128,11 @@ def test_unknown_enum_values(tmp_path, field, value):
         load(tmp_path, [item(**{field: value})])
 
 
+def test_code_task_rejected(tmp_path):
+    with pytest.raises(EvalSetError, match="code"):
+        load(tmp_path, [item(task="code")])
+
+
 def test_unknown_input_type_rejected(tmp_path):
     with pytest.raises(EvalSetError):
         load(tmp_path, [item(input={"text": "hi", "video": "a.mp4"})])
