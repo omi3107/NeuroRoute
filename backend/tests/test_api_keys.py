@@ -276,3 +276,19 @@ def test_admin_cli_bad_app_exits_1(db_url, monkeypatch, capsys):
     monkeypatch.setenv("DATABASE_URL", db_url)
     assert main(["create", "nope"]) == 1
     assert "unknown app_id" in capsys.readouterr().err
+
+
+def test_old_windows_are_deleted(config, db_url, keys):
+    async def seed(c):
+        await c.execute(
+            "INSERT INTO rate_limits (app_id, window_start, count) VALUES"
+            " ('support_bot', date_trunc('minute', now()) - interval '5 minutes', 9),"
+            " ('ar_assistant', date_trunc('minute', now()) - interval '5 minutes', 9)"
+        )
+
+    _run(db_url, seed)
+    _post(_app(config, db_url), headers=_bearer(keys["support_bot"]))
+    rows = _run(db_url, lambda c: c.fetch("SELECT app_id, count FROM rate_limits"))
+    # support_bot's old window is gone (only the current one is ever needed);
+    # other apps clean their own rows on their next call
+    assert [r["count"] for r in rows if r["app_id"] == "support_bot"] == [1]

@@ -73,7 +73,11 @@ class DbGate:
         try:
             pool = await self._pool()
             row = await pool.fetchrow(
-                """INSERT INTO rate_limits (app_id, window_start, count)
+                # Old windows are never read again: the same statement deletes them.
+                """WITH old AS (
+                     DELETE FROM rate_limits
+                     WHERE app_id = $1 AND window_start < date_trunc('minute', now()))
+                   INSERT INTO rate_limits (app_id, window_start, count)
                    VALUES ($1, date_trunc('minute', now()), 1)
                    ON CONFLICT (app_id, window_start)
                    DO UPDATE SET count = rate_limits.count + 1
