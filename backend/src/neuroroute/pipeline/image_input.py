@@ -20,6 +20,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 
 from neuroroute.pipeline.errors import InputError
 from neuroroute.pipeline.types import ImageKind, ImageMeta
+from neuroroute.pipeline.upload_data import too_large
 
 ALLOWED = {"JPEG", "PNG", "WEBP"}
 MAX_SIDE = 1536  # long side in px after resize; enough detail for text in screenshots
@@ -40,7 +41,7 @@ def clean_image(b64: str, *, max_mb: float) -> CleanImage:
     b64 = _DATA_URL.sub("", b64.strip(), count=1)
     max_bytes = int(max_mb * 1024 * 1024)
     if len(b64) > max_bytes * 4 // 3 + 4:  # base64 is 4/3 the size of the bytes
-        raise InputError(f"image too large (max {max_mb:g} MB)", status_code=413)
+        raise too_large("image", len(b64) * 3 // 4, max_mb)
     try:
         raw = base64.b64decode(b64, validate=True)
     except (binascii.Error, ValueError):
@@ -48,7 +49,7 @@ def clean_image(b64: str, *, max_mb: float) -> CleanImage:
     if not raw:
         raise InputError("image is empty")
     if len(raw) > max_bytes:
-        raise InputError(f"image too large (max {max_mb:g} MB)", status_code=413)
+        raise too_large("image", len(raw), max_mb)
 
     img = _open(raw)
     size_in, format_in = img.size, img.format or "?"

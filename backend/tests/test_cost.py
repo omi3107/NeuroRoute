@@ -46,7 +46,6 @@ def cfg() -> AppConfig:
                 "audio_seconds": 1,
                 "document_mb": 1,
                 "document_pages": 1,
-                "code_lines": 1,
             },
             "apps": {
                 "x": {

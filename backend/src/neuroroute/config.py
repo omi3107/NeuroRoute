@@ -118,7 +118,6 @@ class Limits(_Strict):
     document_tokens: int = Field(default=60_000, gt=0)
     # Scanned PDF pages sent to vision OCR, one call each (T-04.03).
     ocr_pages: int = Field(default=10, gt=0)
-    code_lines: int = Field(gt=0)
 
 
 class AppProfile(_Strict):

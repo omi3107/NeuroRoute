@@ -59,7 +59,7 @@ Core alone is ~63 h of work against ~2 days left (REVIEW-01-vs-02 §5). Keep the
 | 37 | [T-03.05](SPEC-03/T-03.05-corrective-rag.md) Corrective check (CRAG) | power-up | 03.04 (soft: 02.02) | 2 h | done |
 | 38 | [T-03.06](SPEC-03/T-03.06-contextual-chunk-notes.md) Contextual chunk notes | power-up | 03.01 | 1.5 h | done |
 | 39 | [T-04.01](SPEC-04/T-04.01-image-input-vision-node.md) Normalizer dispatcher + image input + vision node | power-up | 01.06 | 3 h | done |
-| 40 | [T-05.03](SPEC-05/T-05.03-input-limits-per-type.md) Input limits per type | power-up | 04.01 | 1 h | todo |
+| 40 | [T-05.03](SPEC-05/T-05.03-input-limits-per-type.md) Input limits per type | power-up | 04.01 | 1 h | done |
 | 41 | [T-04.02](SPEC-04/T-04.02-document-upload-doc-read.md) Document upload → doc_read | power-up | 04.01, 03.02 | 2.5 h | done |
 | 42 | [T-04.03](SPEC-04/T-04.03-scanned-pdf-vision.md) Scanned PDF via vision | power-up | 04.02 | 1.5 h | done |
 | 43 | [T-04.04](SPEC-04/T-04.04-audio-whisper.md) Audio input via Groq Whisper | power-up | 04.01 | 2 h | done |

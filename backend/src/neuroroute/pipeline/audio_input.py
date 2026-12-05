@@ -84,7 +84,10 @@ def clean_audio(data: str, *, limits: Limits) -> CleanAudio:
     if duration < 0.1:
         raise InputError("audio is empty")
     if duration > limits.audio_seconds:
-        raise InputError(f"audio too long: over {limits.audio_seconds} seconds", status_code=413)
+        raise InputError(
+            f"audio too long: over {limits.audio_seconds} s (max {limits.audio_seconds} s)",
+            status_code=413,
+        )
     return CleanAudio(wav=wav, duration_s=round(duration, 2), source_format=_format(raw))
 
 
