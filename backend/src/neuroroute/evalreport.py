@@ -30,7 +30,10 @@ NOTE = (
 )
 
 
-def calibration(rows: list[ItemResult], system: str = "neuroroute") -> dict[str, Any]:
+def calibration(
+    rows: list[ItemResult], system: str = "neuroroute", split: str | None = "test"
+) -> dict[str, Any]:
+    """`split=None` = every row (used for the train-split fit check)."""
     pts = [
         (r.confidence, bool(r.correct))
         for r in rows
@@ -38,7 +41,7 @@ def calibration(rows: list[ItemResult], system: str = "neuroroute") -> dict[str,
         and r.confidence is not None
         and r.correct is not None
         and r.error is None
-        and split_for(r.item_id) == "test"
+        and (split is None or split_for(r.item_id) == split)
     ]
     for c, _ in pts:
         if not 0.0 <= c <= 1.0:

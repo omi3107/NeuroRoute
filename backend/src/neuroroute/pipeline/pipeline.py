@@ -41,6 +41,7 @@ from neuroroute.pipeline.types import (
     Usage,
 )
 from neuroroute.providers.base import ProviderError
+from neuroroute.providers.pacing import track_waits, waited_s
 from neuroroute.providers.registry import ProviderRegistry
 from neuroroute.rag.rerank import FallbackReranker
 from neuroroute.rag.retriever import Retriever
@@ -88,9 +89,18 @@ class Pipeline:
             else None
         )
 
+    def _elapsed_ms(self, start: float) -> float:
+        """Wall time since `start`, minus pacing queue time when the config says so
+        (eval runs, D65)."""
+        ms = (time.perf_counter() - start) * 1000
+        if not self._config.pacing.count_wait_in_latency:
+            ms -= waited_s() * 1000
+        return max(ms, 0.0)
+
     async def run(self, req: InferRequest, emit: EventSink | None = None) -> InferResponse:
         """Raises InputError (bad input, nothing saved) or PipelineError (no answer)."""
         start = time.perf_counter()
+        track_waits()
         app = self._config.apps.get(req.app_id)
         if app is None:
             raise InputError(f"unknown app_id '{req.app_id}'")
@@ -206,7 +216,7 @@ class Pipeline:
                 best = result.model_copy(update={"confidence": confidence})
             usage = Usage(
                 cost_usd_est=sum(s.cost_usd_est for s in steps),
-                ms=(time.perf_counter() - start) * 1000,
+                ms=self._elapsed_ms(start),
                 steps=len(steps),
                 plans=len(plans),
             )
@@ -234,7 +244,7 @@ class Pipeline:
             stop={"kind": decision.kind, "reason": decision.reason},
             totals=Totals(
                 cost_usd_est=sum(s.cost_usd_est for s in steps),
-                ms=round((time.perf_counter() - start) * 1000, 2),
+                ms=round(self._elapsed_ms(start), 2),
                 tokens={
                     "in": sum(s.tokens_in for s in steps),
                     "out": sum(s.tokens_out for s in steps),
@@ -291,7 +301,7 @@ class Pipeline:
             stop={"kind": "stop", "reason": "cache hit"},
             totals=Totals(
                 cost_usd_est=sum(s.cost_usd_est for s in steps),
-                ms=round((time.perf_counter() - start) * 1000, 2),
+                ms=round(self._elapsed_ms(start), 2),
                 tokens={
                     "in": sum(s.tokens_in for s in steps),
                     "out": sum(s.tokens_out for s in steps),

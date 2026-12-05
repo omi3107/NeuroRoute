@@ -25,6 +25,7 @@ import csv
 import hashlib
 import json
 import re
+import sys
 import time
 import uuid
 from collections.abc import Awaitable, Callable, Iterable
@@ -48,6 +49,7 @@ from neuroroute.pipeline.types import (
     TaskProfile,
 )
 from neuroroute.providers.base import RateLimited
+from neuroroute.providers.pacing import track_waits, waited_s
 
 CACHE_DIR = REPO_ROOT / "eval" / "cache"
 RESULTS_DIR = REPO_ROOT / "eval" / "results"
@@ -64,6 +66,30 @@ _NUM = re.compile(r"-?\d[\d,]*(?:\.\d+)?")
 def _norm(text: str) -> str:
     text = re.sub(r"[^\w\s]", " ", text.lower())
     return " ".join(text.split())
+
+
+_FINAL = re.compile(r"final\s+answer\W*([^\n]*)", re.IGNORECASE)
+# Same for every system (D64): number items end with a marked line, so a correct
+# total followed by a worked breakdown is not scored on the breakdown's last number.
+FINAL_LINE = "\n\nEnd your reply with one line: Final answer: <number>"
+
+
+def _number(text: str) -> float | None:
+    """The number on the last 'Final answer' line, else the last number."""
+    marked = _FINAL.findall(text)
+    if marked:
+        got = _first_number(marked[-1])
+        if got is not None:
+            return got
+    return _last_number(text)
+
+
+def _first_number(text: str) -> float | None:
+    found = _NUM.findall(text.replace("$", " ").replace("₹", " "))
+    try:
+        return float(found[0].replace(",", "").rstrip(".")) if found else None
+    except ValueError:
+        return None
 
 
 def _last_number(text: str) -> float | None:
@@ -91,7 +117,8 @@ def _choice(text: str) -> str | None:
 def exact_match(answer: str | None, gold: str, answer_type: str) -> bool | None:
     """True/False for number, choice and short items; None for open (judge, 06.03).
 
-    number: the last number in the answer equals gold (commas, $ ignored).
+    number: the number on the last 'Final answer' line (else the last number)
+    equals gold (commas, $ ignored).
     choice: the picked letter (A-D) equals gold.
     short: gold, normalised (case, punctuation, spaces), appears in the answer.
     """
@@ -100,7 +127,7 @@ def exact_match(answer: str | None, gold: str, answer_type: str) -> bool | None:
     if not answer or not answer.strip():
         return False
     if answer_type == "number":
-        got = _last_number(answer)
+        got = _number(answer)
         return got is not None and abs(got - float(gold.replace(",", ""))) < 1e-6
     if answer_type == "choice":
         return _choice(answer) == gold.strip().upper()
@@ -162,7 +189,7 @@ def build_request(item: EvalItem, root: Path = REPO_ROOT) -> InferRequest:
     inp = item.input
     return InferRequest(
         app_id=item.app_id,
-        text=inp.text,
+        text=(inp.text or "") + FINAL_LINE if item.answer_type == "number" else inp.text,
         image=b64(inp.image) if inp.image else None,
         audio=b64(inp.audio) if inp.audio else None,
         document=DocumentIn(data=b64(inp.document), filename=Path(inp.document).name)
@@ -185,6 +212,16 @@ def _step_sums(steps: list[StepResult]) -> dict[str, Any]:
         "tokens_in": sum(s.tokens_in for s in steps),
         "tokens_out": sum(s.tokens_out for s in steps),
     }
+
+
+def _by_type(steps: list[StepResult]) -> dict[str, dict[str, float]]:
+    """Cost and time per step type (generate, check, retrieve...) to see overheads."""
+    out: dict[str, dict[str, float]] = {}
+    for s in steps:
+        d = out.setdefault(s.type, {"cost_usd_est": 0.0, "ms": 0.0})
+        d["cost_usd_est"] = round(d["cost_usd_est"] + s.cost_usd_est, 10)
+        d["ms"] = round(d["ms"] + (s.ms or 0.0), 1)
+    return out
 
 
 class NeuroRouteSystem:
@@ -225,6 +262,7 @@ class NeuroRouteSystem:
                 "tiers": [n.tier for p in tr.plans for n in p.nodes if n.type == "generate"],
                 "model": gens[-1].model_id if gens else None,
                 "stop": tr.stop,
+                "step_costs": _by_type(tr.steps),
             },
         )
 
@@ -261,6 +299,7 @@ class FixedSystem:
 
     async def answer(self, req: InferRequest) -> Answer:
         t0 = time.perf_counter()
+        track_waits()
         p = self._pipeline
         heard, pre = (None, []) if req.audio is None else await p._hear(req.audio)
         normalized = await asyncio.to_thread(p.normalizer.normalize, req, heard)
@@ -280,7 +319,7 @@ class FixedSystem:
         return Answer(
             answer=result.answer,
             error=errors[:500] or None if result.answer is None else None,
-            ms=(time.perf_counter() - t0) * 1000,
+            ms=(time.perf_counter() - t0 - waited_s()) * 1000,  # pacing queue left out (D65)
             **_step_sums([*pre, *result.steps]),
             details={
                 "tiers": [self.tier],
@@ -542,6 +581,20 @@ def select(items: list[EvalItem], split: str, limit: int | None) -> list[EvalIte
     return chosen[:limit] if limit else chosen
 
 
+def missing_kb(chunk_counts: dict[str, int], config: AppConfig) -> list[str]:
+    """Apps that should have a knowledge base but have no chunks in the DB."""
+    return sorted(
+        app_id
+        for app_id, app in config.apps.items()
+        if app.knowledge_base and chunk_counts.get(app_id, 0) == 0
+    )
+
+
+async def _chunk_counts(db: Database) -> dict[str, int]:
+    rows = await db.pool.fetch("SELECT app_id, count(*) AS n FROM chunks GROUP BY app_id")
+    return {r["app_id"]: int(r["n"]) for r in rows}
+
+
 async def amain(argv: list[str] | None = None) -> int:
     from neuroroute.config import Secrets, load_config
     from neuroroute.providers.registry import build_registry, fake_registry
@@ -554,13 +607,17 @@ async def amain(argv: list[str] | None = None) -> int:
     ap.add_argument("--batch", type=int, default=5)
     ap.add_argument("--concurrency", type=int, default=2)
     ap.add_argument("--dry-run", action="store_true", help="fake models, no DB, no quota")
-    ap.add_argument("--no-db", action="store_true")
+    ap.add_argument("--no-db", action="store_true", help="dry runs only (real runs need RAG)")
     ap.add_argument("--no-judge", action="store_true", help="leave open items unscored")
     a = ap.parse_args(argv)
 
     config = load_config()
     # the semantic cache would let one system answer from another's run
     config = config.model_copy(update={"cache": config.cache.model_copy(update={"enabled": False})})
+    # D65: queue for a per-minute slot instead of falling back, and leave queue
+    # time out of latency / time budgets (it only exists because items run back to back)
+    pacing = config.pacing.model_copy(update={"max_wait_s": 600.0, "count_wait_in_latency": False})
+    config = config.model_copy(update={"pacing": pacing})
     name = a.name or ("dry-run" if a.dry_run else time.strftime("run-%Y%m%d-%H%M%S"))
     db = None
     if a.dry_run:
@@ -569,9 +626,19 @@ async def amain(argv: list[str] | None = None) -> int:
     else:
         secrets = Secrets()
         registry = build_registry(config, secrets)
-        if secrets.database_url and not a.no_db:
-            db = Database(secrets.database_url.get_secret_value())
-            await db.open()
+        # D64: run #1 ran without the DB, so NeuroRoute could not retrieve and lost
+        # every knowledge-base question. A real run must have the DB and the KB.
+        if a.no_db or not secrets.database_url:
+            print("a real run needs the database (RAG); start it or use --dry-run",
+                  file=sys.stderr)  # fmt: skip
+            return 2
+        db = Database(secrets.database_url.get_secret_value())
+        await db.open()
+        if missing := missing_kb(await _chunk_counts(db), config):
+            print(f"knowledge base not loaded for: {', '.join(missing)}; run "
+                  "`uv run python -m neuroroute.rag.ingest --all`", file=sys.stderr)  # fmt: skip
+            await db.close()
+            return 2
         cache_dir = CACHE_DIR
     pipeline = Pipeline(config, registry, db)
     systems = make_systems(a.systems.split(","), pipeline, config)
@@ -597,6 +664,8 @@ async def amain(argv: list[str] | None = None) -> int:
         "split": a.split,
         "dry_run": a.dry_run,
         "systems": [s.name for s in systems],
+        "tiers": dict(config.tiers),
+        "calibration": config.calibration.fitted_on if config.calibration else None,
     }
     path = export(results, meta, RESULTS_DIR / ("dry-run" if a.dry_run else ""), name,
                   {i.id: i.task for i in items})  # fmt: skip

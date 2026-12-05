@@ -35,6 +35,7 @@ from neuroroute.providers.http_clients import (
     OpenRouterClient,
     TavilyClient,
 )
+from neuroroute.providers.pacing import Paced, RpmLimiter, limit_key
 from neuroroute.rag.rerank import LocalOnnxReranker
 
 Now = Callable[[], datetime]
@@ -133,9 +134,25 @@ def build_registry(
             mid, _key(secrets.openrouter_api_key), transport=transport
         ),
     }
+    limiters: dict[str, RpmLimiter] = {}
+
+    def pace(client, provider: str, model_id: str, methods: tuple[str, ...]):
+        """Every real call takes a per-minute slot first (D65). One limiter per
+        limit key, shared by every client that counts against it."""
+        key = limit_key(provider, model_id)
+        rpm = config.pacing.effective_rpm(key)
+        if rpm is None:
+            raise ValueError(f"pacing: no per-minute limit in config for '{key}'")
+        if key not in limiters:
+            limiters[key] = RpmLimiter(rpm, max_wait_s=config.pacing.max_wait_s, name=key)
+        return Paced(client, limiters[key], methods)
+
+    def model(provider: str, mid: str) -> ModelClient:
+        return pace(makers[provider](mid), provider, mid, ("generate",))
+
     clients: dict[str, ModelClient] = {}
     for m in config.models:
-        chain = [makers[m.provider](m.id)] + [makers[b.provider](b.id) for b in m.backups]
+        chain = [model(m.provider, m.id)] + [model(b.provider, b.id) for b in m.backups]
         clients[m.id] = with_backups(config, m.id, chain)
     web_search = TavilyClient(
         _key(secrets.tavily_api_key), timeout=config.tools.web_search_timeout_s, transport=transport
@@ -152,17 +169,17 @@ def build_registry(
         timeout=config.rag.reranker_timeout_s,
         transport=transport,
     )
+    stt = GroqWhisper(config.speech_to_text.model, _key(secrets.groq_api_key), transport=transport)
     return ProviderRegistry(
         config,
         clients,
-        embedder=embedder,
-        reranker=reranker,
-        local_reranker=LocalOnnxReranker(),
-        web_search=web_search,
-        speech_to_text=GroqWhisper(
-            config.speech_to_text.model, _key(secrets.groq_api_key), transport=transport
-        ),
-    )
+        embedder=pace(embedder, "gemini", config.embedding.model,
+                      ("embed_documents", "embed_query")),
+        reranker=pace(reranker, "cohere", config.rag.reranker_model, ("rerank",)),
+        local_reranker=LocalOnnxReranker(),  # on this machine: no quota
+        web_search=pace(web_search, "tavily", "search", ("search",)),
+        speech_to_text=pace(stt, "groq", config.speech_to_text.model, ("transcribe",)),
+    )  # fmt: skip
 
 
 def fake_registry(

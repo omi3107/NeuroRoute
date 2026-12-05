@@ -25,6 +25,7 @@ controller (T-01.06) can pick a targeted fix.
 import re
 
 from neuroroute.config import AppConfig, AppProfile
+from neuroroute.pipeline.calibration import apply as apply_calibration
 from neuroroute.pipeline.grounding import GroundingChecker
 from neuroroute.pipeline.models import ModelCall, ask, other_family, prob_from_logprob
 from neuroroute.pipeline.sources import EVIDENCE_STEPS, numbered_sources, should_abstain
@@ -42,6 +43,7 @@ WEIGHTS = {
     "logprobs": 0.1,
     "prior": 1.0,  # only present when no second opinion ran
     "abstained": 1.0,  # CRAG said "not in my knowledge" (D42): a fixed, honest reply
+    "answered": 1.0,  # the reply dodges the question (D64): fails alone
 }
 SIGNAL_PASS = 0.5  # a signal below this counts as "failed"
 # What the controller is told when a signal fails (its rule table keys, T-01.06).
@@ -54,6 +56,7 @@ FAILED_NAME = {
     "logprobs": "low_logprobs",
     "prior": "unsure",
     "abstained": "abstained",
+    "answered": "non_answer",  # dodged the question -> bigger model (D64)
 }
 SHORT_ANSWER_WORDS = 12  # both this short and same key words -> agree, no LLM
 ATOMIC_ANSWER_WORDS = 3  # both this short and different words -> disagree, no LLM
@@ -64,6 +67,27 @@ SAME_MEANING_PROMPT = (
     "You compare two answers to the same question. Reply with only YES if they give "
     "the same answer (same facts and conclusion, wording may differ), otherwise only NO."
 )
+# D64: replies that dodge instead of answering. Only the opening is checked: a full
+# answer may end with "tell me your model and I can say more".
+NON_ANSWER_OPENING_CHARS = 200
+_NON_ANSWER = re.compile(
+    r"\bi (?:do not|don't|dont) have (?:access|any|enough|specific|the specific|information|"
+    r"details|data)"
+    r"|\bi need to know (?:which|what|more)"
+    r"|\b(?:which|what) (?:specific |exact )?(?:\w+ ){0,3}(?:are|were) you referring to"
+    r"|\byou (?:didn't|did not|haven't|have not) (?:specify|specified|mention|say)"
+    r"|\bcould you (?:please )?(?:clarify|specify|tell me which|tell me what|provide)"
+    r"|\bi(?:'m| am) not (?:able to find|sure) which"
+    r"|\bplease (?:specify|clarify) (?:which|what)",
+    re.IGNORECASE,
+)
+
+
+def is_non_answer(answer: str) -> bool:
+    """True if the reply opens by dodging (asks which product, says it lacks info)."""
+    return bool(_NON_ANSWER.search(answer[:NON_ANSWER_OPENING_CHARS]))
+
+
 _STOPWORDS = {"a", "an", "the", "is", "are", "was", "were", "it", "its", "of", "answer", "that"}
 
 
@@ -242,6 +266,13 @@ class ConfidenceChecker:
             except ProviderError as e:
                 details["grounding_error"] = str(e)
 
+        # -- dodged the question? (not for chat: greetings may ask what you need)
+        if profile.task != "chat" and is_non_answer(answer):
+            signals["answered"] = 0.0
+            details["non_answer"] = (
+                "reply asks for details / says it lacks info instead of answering"
+            )
+
         # -- logprobs from the answering model
         if gen is not None and gen.logprob_avg is not None:
             signals["logprobs"] = round(prob_from_logprob(gen.logprob_avg), 3)
@@ -261,6 +292,12 @@ class ConfidenceChecker:
                 details["second_opinion_error"] = str(e)
 
         conf = combine(signals, threshold(self._config, profile, app))
+        if (cal := self._config.calibration) is not None:
+            # D64: pass marks compare against observed accuracy, not the raw mix
+            details["raw_score"] = conf.score
+            details["calibration"] = cal.fitted_on
+            score = apply_calibration(cal.points, conf.score)
+            conf = conf.model_copy(update={"score": score, "passed": score >= conf.threshold})
         return conf.model_copy(update={"details": details}), calls
 
     async def _agreement(

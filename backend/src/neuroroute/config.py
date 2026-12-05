@@ -131,6 +131,10 @@ class AutoBudget(_Strict):
     hard: Budget
     high_risk_multiplier: float = Field(ge=1)
     max_steps: int = Field(ge=1)
+    # D64: an answer scoring below quality_floor may escalate past the cost/time
+    # budget, up to overrun_cap x budget (never past max_steps).
+    quality_floor: float = Field(default=0.5, ge=0, le=1)
+    overrun_cap: float = Field(default=2.0, ge=1)
 
 
 class Limits(_Strict):
@@ -154,6 +158,8 @@ class AppProfile(_Strict):
     safety_level: Literal["standard", "child"]
     rate_limit_per_min: int = Field(gt=0)
     timezone: str = "Asia/Kolkata"  # for the clock tool ("what's the date?")
+    # Has its own documents in the RAG store: plain questions look there first (D64).
+    knowledge_base: bool = False
 
     @field_validator("timezone")
     @classmethod
@@ -188,6 +194,8 @@ class RagConfig(_Strict):
     # Corrective check (CRAG, D42): best re-ranked relevance (0-1) below this = weak
     # retrieval -> one retry with a rewritten query, then web search, else
     # "not in my knowledge".
+    # KB lookup (D64): stricter bar for docs nobody asked for.
+    lookup_min_relevance: float = Field(default=0.3, ge=0, le=1)
     crag: bool = True
     # Contextual chunk notes at ingestion (T-03.06, D43): small model, cached by hash.
     context_notes: bool = True
@@ -201,6 +209,37 @@ class CacheConfig(_Strict):
     threshold: float = Field(default=0.95, gt=0, le=1)  # min cosine similarity for a hit
     ttl_hours: float = Field(default=24.0, gt=0)  # older entries are ignored, then deleted
     timeout_s: float = Field(default=2.0, gt=0)  # embed + lookup; slower = miss
+
+
+class Pacing(_Strict):
+    """Requests-per-minute pacing for real API calls (D65)."""
+
+    headroom: float = Field(default=0.9, gt=0, le=1)  # run at 90% of the published limit
+    max_wait_s: float = Field(default=10.0, ge=0)  # live calls: wait this long, then 429
+    limits: dict[str, int] = {}  # limit_key -> published requests per minute
+    # False (eval runs): time queued for a slot is left out of latency and budgets.
+    count_wait_in_latency: bool = True
+
+    def effective_rpm(self, key: str) -> int | None:
+        rpm = self.limits.get(key)
+        return None if rpm is None else max(1, int(rpm * self.headroom))
+
+
+class Calibration(_Strict):
+    """Raw confidence -> observed accuracy, fitted on the train split (D64)."""
+
+    fitted_on: str  # eval run name, e.g. "train1"
+    points: list[tuple[float, float]] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _monotone(self):
+        xs = [x for x, _ in self.points]
+        ys = [y for _, y in self.points]
+        if xs != sorted(xs) or ys != sorted(ys):
+            raise ValueError("calibration points must rise in both raw score and accuracy")
+        if not all(0 <= v <= 1 for v in xs + ys):
+            raise ValueError("calibration points must be within 0..1")
+        return self
 
 
 class AppConfig(_Strict):
@@ -226,6 +265,8 @@ class AppConfig(_Strict):
     # Kept apart from the small tier so a thinking model there can't starve the
     # helpers' tight token caps (D60).
     helper_model: str | None = None
+    calibration: Calibration | None = None  # None = raw reliability score (D64)
+    pacing: Pacing = Pacing()
 
     @property
     def helper(self) -> str:

@@ -22,12 +22,16 @@ def config() -> AppConfig:
     repeat question would be answered from another test's cache entry.
     Cache tests turn it back on (tests/test_semantic_cache.py).
     Helper calls go to the small tier here (helper_model=None), as the fakes
-    were scripted before D60; tests/test_helper_model.py checks the real split."""
+    were scripted before D60; tests/test_helper_model.py checks the real split.
+    Apps have no knowledge base here (no KB lookup node in plans, D64);
+    tests/test_kb_lookup.py turns it on."""
     cfg = load_config()
+    no_kb = {k: a.model_copy(update={"knowledge_base": False}) for k, a in cfg.apps.items()}
     return cfg.model_copy(
         update={
             "cache": cfg.cache.model_copy(update={"enabled": False}),
             "helper_model": None,
+            "apps": no_kb,
         }
     )
 

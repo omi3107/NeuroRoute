@@ -33,14 +33,29 @@ class RoutingTable(Protocol):
     def lookup(self, task: str, complexity_score: float) -> tuple[Tier, str] | None: ...
 
 
+KB_LOOKUP_TASKS = {"qa"}
+
+
 def apply_app_profile(profile: TaskProfile, app: AppProfile) -> TaskProfile:
     """App rules that change the task profile itself (before planning)."""
-    if app.safety_level != "child" or profile.needs_verification:
+    update: dict = {}
+    reasons = list(profile.reasons)
+    if app.safety_level == "child" and not profile.needs_verification:
+        update["needs_verification"] = True
+        reasons.append(f"{app.name}: safety level child → verify every answer")
+    plain = not (profile.needs_doc or profile.needs_vision or profile.needs_audio)
+    if (
+        app.knowledge_base
+        and profile.task in KB_LOOKUP_TASKS
+        and plain
+        and not profile.needs_retrieval
+        and not profile.kb_lookup
+    ):
+        update["kb_lookup"] = True
+        reasons.append(f"{app.name} has a knowledge base → look there first (used if relevant)")
+    if not update:
         return profile
-    why = f"{app.name}: safety level child → verify every answer"
-    return profile.model_copy(
-        update={"needs_verification": True, "reasons": [*profile.reasons, why]}
-    )
+    return profile.model_copy(update={**update, "reasons": reasons})
 
 
 class Planner:
@@ -114,6 +129,9 @@ class Planner:
             if "retrieve" in extras and not profile.needs_retrieval:
                 why = "escalation: add retrieval"
             wanted.append(PlanNode(id="retrieve", type="retrieve", reason=why))
+        elif profile.kb_lookup:
+            why = "app has a knowledge base → look there first (docs used only if relevant)"
+            wanted.append(PlanNode(id="retrieve", type="retrieve", optional=True, reason=why))
         if profile.needs_vision:
             wanted.append(PlanNode(id="vision", type="vision", reason="image given → vision"))
         if profile.needs_doc:

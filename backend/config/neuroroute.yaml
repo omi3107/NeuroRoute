@@ -9,18 +9,18 @@
 # Model ids are pinned (not *-latest aliases) so benchmarks stay reproducible.
 
 models:
-  # Small tier (user decision 5 Dec, D60): Gemma 4 26B A4B on the Gemini API
-  # (same key, free tier). Shadow price = Google's paid endpoint for this model on
-  # OpenRouter (checked 5 Dec 2026), never 0, so savings stay honest. Cheaper than
-  # the large tier, unlike flash-lite. Always thinks first (thinking level not
-  # supported), so it is not a checker and helpers use flash-lite (helper_model).
-  - id: gemma-4-26b-a4b-it
-    provider: gemini
+  # Small tier (user decision 5 Dec, D64): Nemotron 3.5 Lightning, free on
+  # OpenRouter. Run #1 showed Gemma 4 (D60) too slow (30 s budget timeouts).
+  # Shadow price = its paid OpenRouter endpoint (checked 5 Dec 2026), never 0.
+  # Rate check 5 Dec: 20/20 calls ok (10 parallel), 1-2 s each, no 429.
+  # Reasons before answering, so not a checker (short-capped calls can be empty).
+  - id: nvidia/nemotron-3.5-lightning:free
+    provider: openrouter
     tier: small
     skill: general
-    family: gemma
-    price_in_per_1m: 0.15
-    price_out_per_1m: 0.60
+    family: nemotron
+    price_in_per_1m: 0.06
+    price_out_per_1m: 0.16
     checker: false
   - id: gemini-3.5-flash-lite
     provider: gemini
@@ -97,7 +97,7 @@ helper_model: gemini-3.5-flash-lite
 
 # Which model answers for each tier (D11).
 tiers:
-  small: gemma-4-26b-a4b-it
+  small: nvidia/nemotron-3.5-lightning:free
   medium: openai/gpt-oss-20b
   large: openai/gpt-oss-120b
 
@@ -134,6 +134,10 @@ auto_budget:
   hard:   {max_cost_usd: 0.020, max_ms: 15000}
   high_risk_multiplier: 2.0
   max_steps: 4
+  # D64 (run #1: answers scoring 0.07 were returned because the first try used the
+  # budget). Below this score, escalation may go past the budget, up to overrun_cap x.
+  quality_floor: 0.5
+  overrun_cap: 2.0
 
 # Default escalation ladder when no specific signal picks a fix (D29).
 ladder: [small, medium, medium+retrieve, large, large+verify]
@@ -169,6 +173,10 @@ rag:
   reranker_timeout_s: 2.0
   crag: true  # corrective check (D42)
   crag_min_relevance: 0.1  # best re-ranked relevance below this = weak docs
+  # KB lookup (D64): docs found without being asked for are used only if the best
+  # re-ranked relevance reaches this. Picked on the train split (5 Dec): at 0.05,
+  # 91% of KB questions pass and 87% of general ones are dropped (0.1: 85% / 91%).
+  lookup_min_relevance: 0.05
   context_notes: true  # LLM note per chunk at ingestion, cached (D43)
 
 # Semantic cache (T-05.05, D9): a repeat question in the same app returns the saved
@@ -189,6 +197,7 @@ apps:
     cost_cap_usd: 0.010
     latency_target_ms: 2000
     safety_level: standard
+    knowledge_base: true   # sample KB in backend/kb (D64: plain questions look there first)
     rate_limit_per_min: 60
     timezone: Asia/Kolkata
   venturexr_tutor:
@@ -197,6 +206,7 @@ apps:
     cost_cap_usd: 0.020
     latency_target_ms: 5000
     safety_level: child
+    knowledge_base: true   # sample KB in backend/kb (D64: plain questions look there first)
     rate_limit_per_min: 30
     timezone: Asia/Kolkata
   support_bot:
@@ -205,5 +215,32 @@ apps:
     cost_cap_usd: 0.005
     latency_target_ms: 4000
     safety_level: standard
+    knowledge_base: true   # sample KB in backend/kb (D64: plain questions look there first)
     rate_limit_per_min: 60
     timezone: Asia/Kolkata
+
+# Per-minute pacing for real API calls (D65, user rule 6 Dec). Each limit key gets at
+# most headroom x its published requests per minute in any rolling 60 s window.
+# Live requests wait up to max_wait_s, then count as a 429 (fallback moves on);
+# eval runs wait as long as needed. Sources checked 6 Dec 2026:
+#  - OpenRouter docs (api-reference/limits): ":free" models 20 RPM, account-wide;
+#    also 50 requests/day (<10 credits bought) or 1000/day (>=10 credits).
+#  - Groq docs (rate-limits): gpt-oss-120b / gpt-oss-20b 30 RPM, whisper 20 RPM.
+#  - Cohere docs (rate-limits): Rerank trial key 10 RPM (and 1000 calls/month).
+#  - Gemini: per-project limits are only shown in AI Studio (not in the docs).
+#    ASSUMED free-tier values (lowest recent free-tier numbers); check
+#    https://aistudio.google.com/rate-limit and raise if the project allows more.
+#  - Tavily: ASSUMED 100 RPM (development key); not checked.
+pacing:
+  headroom: 0.9
+  max_wait_s: 10
+  limits:
+    openrouter:free: 20
+    groq:openai/gpt-oss-120b: 30
+    groq:openai/gpt-oss-20b: 30
+    groq:whisper-large-v3-turbo: 20
+    gemini:gemini-3.5-flash-lite: 15       # assumed (AI Studio shows the real one)
+    gemini:gemini-3.6-flash: 10            # assumed
+    gemini:gemini-embedding-2: 100         # assumed
+    cohere:rerank-v5.0-fast: 10
+    tavily:search: 100                     # assumed

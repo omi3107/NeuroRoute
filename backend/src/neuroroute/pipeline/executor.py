@@ -301,7 +301,16 @@ async def retrieve_handler(node: PlanNode, ctx: NodeContext) -> NodeOutput:
 
     crag: dict | None = None
     web_sources: list[dict] = []
-    if rag.crag:
+    if node.optional and not redo:
+        # KB lookup (D64): nobody asked for docs, so weak ones are dropped quietly.
+        grade = _grade_all(results, rag.lookup_min_relevance)
+        crag = {"grade": grade, "top_relevance": grade["top"]}
+        if grade["weak"] or grade["top"] is None:  # unranked = can't tell = don't use
+            crag["action"] = "not_relevant"
+            result = SearchResult(query=result.query, hits=[], rerank=result.rerank)
+        else:
+            crag["action"] = "use_docs"
+    elif rag.crag:
         grade = _grade_all(results, rag.crag_min_relevance)
         crag = {"grade": grade, "top_relevance": grade["top"]}
         if grade["weak"] and not redo:
@@ -335,6 +344,7 @@ async def retrieve_handler(node: PlanNode, ctx: NodeContext) -> NodeOutput:
     error = _retrieve_error(result, web_sources, crag)
     output = {
         "node": "retrieve",
+        "optional": node.optional,
         "query": result.query,
         "redo": redo,
         "queries": queries,
@@ -420,6 +430,8 @@ class _RetrieveRun:
 def _retrieve_error(result: SearchResult, web_sources: list[dict], crag: dict | None):
     if result.sources or web_sources:
         return None
+    if crag and crag.get("action") == "not_relevant":
+        return None  # KB lookup found nothing relevant: not an error (D64)
     if crag and crag.get("action") == "not_in_knowledge":
         return "retrieve: docs don't cover it (corrective check)"
     return "retrieve: no matching documents"

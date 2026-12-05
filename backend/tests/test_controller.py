@@ -161,3 +161,44 @@ def test_config_ladder_parses(config):
         "large",
         "large+verify",
     ]
+
+
+# --- D64: a very unsure answer may overrun the budget (bounded) ---------------
+
+
+def _budget_of(config):
+    _, plan = _setup(config)
+    return plan.budget
+
+
+def test_below_quality_floor_escalates_past_the_budget(config):
+    b = _budget_of(config)
+    over = Usage(plans=1, cost_usd_est=b.max_cost_usd * 1.5, ms=round(b.max_ms * 1.5))
+    d = _decide(config, _conf(0.1, "unsure"), usage=over)
+    assert isinstance(d, Replan)
+    assert "below quality floor" in d.reason
+
+
+def test_above_floor_still_stops_at_the_budget(config):
+    b = _budget_of(config)
+    over = Usage(plans=1, ms=round(b.max_ms * 1.5))
+    d = _decide(config, _conf(0.6, "unsure"), usage=over)
+    assert isinstance(d, BudgetStop) and "ms budget" in d.reason
+
+
+@pytest.mark.parametrize("field", ["cost", "ms"])
+def test_overrun_is_capped(config, field):
+    b = _budget_of(config)
+    cap = config.auto_budget.overrun_cap
+    usage = (
+        Usage(plans=1, cost_usd_est=b.max_cost_usd * cap)
+        if field == "cost"
+        else Usage(plans=1, ms=round(b.max_ms * cap))
+    )
+    d = _decide(config, _conf(0.05, "unsure"), usage=usage)
+    assert isinstance(d, BudgetStop) and f"{cap:g}×" in d.reason
+
+
+def test_step_limit_is_never_overrun(config):
+    d = _decide(config, _conf(0.0, "unsure"), usage=Usage(plans=4))
+    assert isinstance(d, BudgetStop) and "tried 4 plans" in d.reason

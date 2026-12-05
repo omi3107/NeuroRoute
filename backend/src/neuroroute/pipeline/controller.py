@@ -4,6 +4,8 @@ Pure function (no I/O). In order:
 1. confidence passed its pass mark → **Stop**.
 2. budget used up (cost, time or number of plans tried) → **BudgetStop**: the
    pipeline returns the best answer so far with `low_confidence = true`.
+   An answer below the quality floor may go past cost/time up to `overrun_cap` x
+   the budget (D64), never past the plan limit.
 3. **Targeted re-plan:** the failed signal picks the fix (rule table, D29).
    A rule whose node isn't built yet falls through to step 4.
 4. **Default ladder** from config (small → medium → medium+retrieve → large →
@@ -66,7 +68,7 @@ def plan_rung(plan: Plan) -> Rung:
     tier: Tier = next(n.tier for n in plan.nodes if n.type == "generate" and n.tier)
     extras: set[Extra] = set()
     for n in plan.nodes:
-        if n.type == "retrieve":
+        if n.type == "retrieve" and not n.optional:  # a KB lookup isn't a ladder extra
             extras.add("retrieve")
         elif n.type == "verify":
             extras.add("verify")
@@ -101,14 +103,28 @@ class Controller:
         budget = plan.budget
         if usage.plans >= budget.max_steps:
             return BudgetStop(reason=f"tried {usage.plans} plans (max {budget.max_steps}) → stop")
-        if usage.cost_usd_est >= budget.max_cost_usd:
+        auto = self._config.auto_budget
+        floor = confidence.score < auto.quality_floor
+        cap = auto.overrun_cap if floor else 1.0
+        capped = f" ({cap:g}× for an answer below the quality floor)" if floor else ""
+        if usage.cost_usd_est >= budget.max_cost_usd * cap:
             return BudgetStop(
-                reason=f"spent ${usage.cost_usd_est:.6f} of ${budget.max_cost_usd:g} budget → stop"
+                reason=f"spent ${usage.cost_usd_est:.6f} of ${budget.max_cost_usd:g} budget"
+                f"{capped} → stop"
             )
-        if usage.ms >= budget.max_ms:
-            return BudgetStop(reason=f"took {usage.ms:.0f} ms of {budget.max_ms} ms budget → stop")
+        if usage.ms >= budget.max_ms * cap:
+            return BudgetStop(
+                reason=f"took {usage.ms:.0f} ms of {budget.max_ms} ms budget{capped} → stop"
+            )
+        over = usage.cost_usd_est >= budget.max_cost_usd or usage.ms >= budget.max_ms
+        overrun = (
+            f"confidence {confidence.score:.2f} below quality floor {auto.quality_floor:g} → "
+            f"over budget allowed (up to {cap:g}×); "
+            if over
+            else ""
+        )
 
-        low = f"confidence {confidence.score:.2f} < {confidence.threshold:.2f}"
+        low = f"{overrun}confidence {confidence.score:.2f} < {confidence.threshold:.2f}"
         current = plan_rung(plan)
         targeted, fell_through = self._targeted(confidence.failed_signal, current, tried)
         if targeted is not None:
@@ -147,6 +163,16 @@ class Controller:
                     f"models disagree → bigger model {current.tier} → {bigger}",
                 ), ""
             return None, "models disagree but already on the large model"
+        if failed == "non_answer":
+            rank = TIER_RANK[current.tier]
+            if rank < len(TIERS) - 1:
+                bigger = TIERS[rank + 1]
+                return (
+                    bigger,
+                    extras,
+                    f"model didn't answer → bigger model {current.tier} → {bigger}",
+                ), ""
+            return None, "model didn't answer but already on the large model"
         if failed == "grounding_failed":
             if can("retrieve"):
                 return (

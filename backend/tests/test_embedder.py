@@ -160,5 +160,5 @@ def test_registries_provide_an_embedder(config):
     assert isinstance(fake, FakeEmbedder)
     assert fake.dim == config.embedding.dim
     real = build_registry(config, Secrets(_env_file=None)).embedder
-    assert isinstance(real, GeminiEmbedder)
+    assert isinstance(real.inner, GeminiEmbedder)  # paced (D65)
     assert real.model_id == config.embedding.model

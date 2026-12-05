@@ -15,6 +15,7 @@ from neuroroute.evalrun import (
     exact_match,
     export,
     make_systems,
+    missing_kb,
     select,
     summarize,
 )
@@ -111,6 +112,26 @@ def test_exact_match_choice(answer, ok):
 def test_exact_match_short_normalises_case_and_punctuation():
     assert exact_match("The fee is RS 4,999 only.", "Rs 4,999", "short")
     assert not exact_match("The fee is Rs 5,999.", "Rs 4,999", "short")
+
+
+@pytest.mark.parametrize(
+    "answer,ok",
+    [
+        ("Total is **$460** [2, 3].\n40 x 10 = 400\n5 x 12 = 60\nFinal answer: 460", True),
+        ("She earns $460.\n\nBreakdown: 40 x 10 = 400 and 5 x 12 = 60.", False),  # last number
+        ("**Final Answer:** $460.00", True),
+        ("Final answer: 461\nwait, 460", False),  # the marked line wins
+        ("final answer - 1,460", False),
+    ],
+)
+def test_exact_match_number_prefers_final_answer_line(answer, ok):
+    assert exact_match(answer, "460", "number") is ok
+
+
+def test_number_items_ask_for_a_final_answer_line_for_every_system():
+    req = build_request(mk(gold="18", answer_type="number"))
+    assert req.text.startswith("question own-001") and req.text.endswith("Final answer: <number>")
+    assert "Final answer" not in build_request(mk(gold="x", answer_type="short")).text
 
 
 def test_exact_match_open_is_unscored():
@@ -323,3 +344,32 @@ def test_select_split_and_limit():
     assert test and all(i.split == "test" for i in test)
     assert len(select(items, "train", 3)) == 3
     assert len(select(items, "all", None)) == len(items)
+
+
+# --- D64: a real run needs the DB and the knowledge base ----------------------
+
+
+def test_missing_kb_lists_apps_without_chunks(config):
+    cfg = config.model_copy(
+        update={"apps": {k: a.model_copy(update={"knowledge_base": True})
+                         for k, a in config.apps.items()}}
+    )  # fmt: skip
+    assert missing_kb({"support_bot": 11}, cfg) == ["ar_assistant", "venturexr_tutor"]
+    assert missing_kb({k: 3 for k in cfg.apps}, cfg) == []
+    assert missing_kb({}, config) == []  # fixture apps have no KB
+
+
+async def test_real_run_without_db_refuses(capsys):
+    from neuroroute.evalrun import amain
+
+    assert await amain(["--no-db", "--limit", "1"]) == 2
+    assert "needs the database" in capsys.readouterr().err
+
+
+async def test_neuroroute_details_break_cost_down_by_step(config, registry):
+    ans = await NeuroRouteSystem(Pipeline(config, registry, None), config).answer(
+        build_request(mk())
+    )
+    costs = ans.details["step_costs"]
+    assert "generate" in costs and "check" in costs
+    assert sum(v["cost_usd_est"] for v in costs.values()) == pytest.approx(ans.cost_usd_est)

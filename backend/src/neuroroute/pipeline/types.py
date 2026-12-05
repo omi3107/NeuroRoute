@@ -124,6 +124,9 @@ class TaskProfile(_Model):
     risk: Risk = "low"
     needs_verification: bool = False
     needs_retrieval: bool = False
+    # App has a knowledge base and this is a plain question: look in it first and
+    # use the docs only if relevant (optional retrieve, D64).
+    kb_lookup: bool = False
     needs_vision: bool = False
     needs_audio: bool = False
     needs_doc: bool = False
@@ -147,6 +150,9 @@ class PlanNode(_Model):
     skill: Literal["general", "code", "vision"] = "general"
     tool: ToolNeed | None = None  # for tool nodes: which built-in tool
     deps: list[str] = []  # ids of nodes that must finish first
+    # retrieve only: a KB lookup (D64). Weak docs are dropped quietly (no retry,
+    # no web search, no "not in my knowledge"), so the model answers normally.
+    optional: bool = False
     reason: str = ""
 
 

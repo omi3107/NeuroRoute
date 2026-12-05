@@ -13,6 +13,7 @@ D29_FIELDS = {
     "risk",
     "needs_verification",
     "needs_retrieval",
+    "kb_lookup",
     "needs_vision",
     "needs_audio",
     "needs_doc",
