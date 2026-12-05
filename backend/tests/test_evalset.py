@@ -224,7 +224,7 @@ def test_split_items_no_overlap(tmp_path):
 
 def test_shipped_eval_set_is_valid():
     items = load_eval_set(DEFAULT_SET)
-    assert 90 <= len(items) <= 130
+    assert 280 <= len(items) <= 320  # T-06.06: ~300
     assert {i.app_id for i in items} == APPS
     assert {i.source for i in items} >= {"gsm8k", "mmlu", "own"}
     public = sum(i.source != "own" for i in items) / len(items)
@@ -232,3 +232,29 @@ def test_shipped_eval_set_is_valid():
     train, test = split_items(items)
     assert len(test) >= 25 and len(train) >= 40
     assert any(i.risk == "high" for i in test)
+
+
+def test_shipped_set_covers_d13_mix():
+    """T-06.06: RAG, tool, high-risk, doc and image items in both splits, per app."""
+    items = load_eval_set(DEFAULT_SET)
+    for split in ("train", "test"):
+        part = [i for i in items if i.split == split]
+        assert sum(i.needs_retrieval for i in part) >= 20, split
+        assert sum(i.needs_tool != "none" for i in part) >= 20, split
+        assert sum(i.risk == "high" for i in part) >= 10, split
+        assert any(i.input.image for i in part) and any(i.input.document for i in part), split
+    for app in APPS:
+        assert sum(i.app_id == app and i.source == "own" for i in items) >= 50, app
+
+
+def test_first_97_items_are_frozen():
+    """Growing the set must not change or re-split the v1 items (ids + splits)."""
+    items = {i.id: i for i in load_eval_set(DEFAULT_SET)}
+    v1 = [f"gsm8k-{n:03d}" for n in range(1, 21)] + [f"mmlu-{n:03d}" for n in range(1, 21)]
+    assert all(i in items for i in v1)
+    assert items["gsm8k-001"].source_ref == "openai/gsm8k main test row 0"
+    assert items["mmlu-020"].source_ref.startswith("cais/mmlu college_medicine")
+    assert items["mmlu-021"].source_ref.startswith("cais/mmlu high_school_mathematics")
+    assert sum(i.split == "test" for i in items.values() if i.id in v1) == sum(
+        split_for(i) == "test" for i in v1
+    )

@@ -1,6 +1,6 @@
 # Eval set (T-06.01)
 
-`data/eval_set_v1.jsonl`: 97 items, one JSON object per line. Built by `scripts/build_eval_set.py` (public rows fetched verbatim + `data/own_items_v1.jsonl`). Validate from `backend/`: `uv run python -m neuroroute.evalset`.
+`data/eval_set_v1.jsonl`: 300 items (97 in T-06.01, grown in T-06.06), one JSON object per line. Built by `scripts/build_eval_set.py` (public rows fetched verbatim + `data/own_items_v1.jsonl` + `own_items_v2.jsonl`; images drawn by `scripts/make_images.py` into `data/files/`). Validate from `backend/`: `uv run python -m neuroroute.evalset`.
 
 ## Fields
 | Field | Meaning |
@@ -15,24 +15,25 @@
 | `source`, `licence`, `source_ref` | where the item/gold comes from (dataset row or KB file section) |
 
 ## Split (fixed, seeded)
-`split = test` if `sha256("neuroroute-eval-v1:" + id)` (first 8 bytes / 2^64) < 0.4, else `train`. Depends only on the id: re-running or adding items never moves an item; the validator rejects any split that differs from the formula (no hand-moved test items). v1: train 55, test 42. Tuning (06.07, 06.08) and SPEC-07 use train only; reported numbers use test only.
+`split = test` if `sha256("neuroroute-eval-v1:" + id)` (first 8 bytes / 2^64) < 0.4, else `train`. Depends only on the id: re-running or adding items never moves an item; the validator rejects any split that differs from the formula (no hand-moved test items). Now: train 175, test 125 (the first 97 items kept their ids and splits). Tuning (06.07, 06.08) and SPEC-07 use train only; reported numbers use test only.
 
 ## Sources and licences
 | Source | Items | Rows | Licence |
 |---|---|---|---|
-| GSM8K (`openai/gsm8k`, main, test) | 20 | rows 0-19 | MIT |
-| MMLU (`cais/mmlu`, test) | 20 | high_school_computer_science 0-6, high_school_biology 0-6, college_medicine 0-5 | MIT |
-| Own (written for NeuroRoute, answers from `backend/kb/`, see `backend/kb/SOURCES.md`) | 57 | 19 per app | CC BY 4.0 |
+| GSM8K (`openai/gsm8k`, main, test) | 60 | rows 0-59 | MIT |
+| MMLU (`cais/mmlu`, test) | 60 | high_school_computer_science 0-6, high_school_biology 0-6, college_medicine 0-5, high_school_mathematics 0-14, clinical_knowledge 0-14, computer_security 0-9 | MIT |
+| Own (written for NeuroRoute, answers from `backend/kb/`, see `backend/kb/SOURCES.md`; a few general-knowledge items) | 180 | 60 per app | CC BY 4.0 |
+| Own images (`data/files/*.png`, drawn with Pillow; fictional labels/screens) | 8 files, 11 items | - | CC BY 4.0 |
 
 ## Report (T-06.04)
 
 `uv run python -m neuroroute.evalreport ../eval/results/<run>.json` (from `backend/`) writes `<run>-report/`: report.md, report.json (UI chart data), cost_vs_accuracy.png, calibration.png. Calibration uses neuroroute's test-split answers, 10 buckets, ECE (expected calibration error = average gap between confidence and real accuracy). Confidence is not calibrated until validated (≥30 items, ECE ≤ 0.10).
 
 ## Known gaps (v1)
-- No image or audio items yet (no test files); added in T-06.06.
+- Mix now: 40% public / 60% own; 102 RAG, 89 tool, 37 high-risk, 16 document, 11 image items.
+- No audio items yet (no recorded test clips).
 - No clock / web-search items: their gold answers change over time.
 - No `code` task items (code input dropped, D54; validator rejects them).
-- Mix: 10 high-risk items (5 in test); tasks mostly qa/calc.
 
 # Runner (T-06.02)
 From `backend/`:

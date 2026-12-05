@@ -1,9 +1,10 @@
 """Build eval/data/eval_set_v1.jsonl = public slices + own items, with split.
 
 Public rows come verbatim from the Hugging Face datasets-server (no key):
-- GSM8K (openai/gsm8k, main, test rows 0-19), MIT
-- MMLU (cais/mmlu, test rows 0-6 / 0-6 / 0-5 of three subjects), MIT
-Own items: eval/data/own_items_v1.jsonl (CC BY 4.0).
+- GSM8K (openai/gsm8k, main, test rows 0-59), MIT
+- MMLU (cais/mmlu, test rows of six subjects, see MMLU), MIT
+Own items: eval/data/own_items_v1.jsonl + own_items_v2.jsonl (CC BY 4.0).
+New subjects are appended at the end so existing ids never change (T-06.06).
 
 Run from backend/: uv run python ../eval/scripts/build_eval_set.py
 Re-running gives the same file (fixed rows, split seeded by id).
@@ -25,6 +26,10 @@ MMLU = [
     ("high_school_computer_science", 7, "support_bot"),
     ("high_school_biology", 7, "venturexr_tutor"),
     ("college_medicine", 6, "ar_assistant"),
+    # T-06.06 additions (append only: ids are numbered in this order)
+    ("high_school_mathematics", 15, "venturexr_tutor"),
+    ("clinical_knowledge", 15, "ar_assistant"),
+    ("computer_security", 10, "support_bot"),
 ]
 
 
@@ -42,7 +47,7 @@ def rows(dataset: str, config: str, n: int) -> list[dict]:
 
 def gsm8k() -> list[dict]:
     items = []
-    for row in rows("openai/gsm8k", "main", 20):
+    for row in rows("openai/gsm8k", "main", 60):
         idx, q, a = row["row_idx"], row["row"]["question"], row["row"]["answer"]
         final = re.search(r"####\s*(.+)$", a.strip()).group(1).strip().replace(",", "")
         items.append(
@@ -86,7 +91,9 @@ def mmlu() -> list[dict]:
 
 
 def own() -> list[dict]:
-    lines = (DATA / "own_items_v1.jsonl").read_text(encoding="utf-8").splitlines()
+    lines = []
+    for f in ("own_items_v1.jsonl", "own_items_v2.jsonl"):
+        lines += (DATA / f).read_text(encoding="utf-8").splitlines()
     return [{**json.loads(x), "source": "own"} for x in lines if x.strip()]
 
 
