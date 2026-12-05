@@ -40,7 +40,11 @@ _END = re.compile(r"(?<=[.!?])\s+")
 # "e.g. the dose" / "Dr. Rao" / "approx. 20 min" / "U.S." are not sentence ends
 _ABBREV = re.compile(r"\b(?:e\.g|i\.e|etc|vs|approx|Dr|Mr|Mrs|Ms|No|Fig|St|[A-Za-z])\.$")
 _CITE = re.compile(r"\[\d{1,3}(?:\s*,\s*\d{1,3})*\]")
-_VERDICT = re.compile(r"^\s*(\d+)\s*[:.)-]\s*(YES|NO)\b", re.IGNORECASE | re.MULTILINE)
+# "1: YES", "1. no", "**1:** YES", "- 2) NO", "Sentence 3: YES" (fallback models vary, D67)
+_VERDICT = re.compile(
+    r"^[\s*#>\-]*(?:sentence\s+)?(\d+)[\s*]*[:.)\-][\s*]*(YES|NO)\b",
+    re.IGNORECASE | re.MULTILINE,
+)
 
 
 def _sentences(answer: str) -> list[str]:
@@ -127,13 +131,22 @@ def _source_block(s: dict) -> str:
     return f"[{s['n']}] {s.get('section', '')}\n{s.get('text', '')}"
 
 
+def _first_json(reply: str):
+    """The first JSON object or list in the reply, ignoring code fences and any
+    text before or after it (fallback models wrap JSON in prose, D67). None if none."""
+    decoder = json.JSONDecoder()
+    for i, ch in enumerate(reply):
+        if ch in "{[":
+            try:
+                return decoder.raw_decode(reply, i)[0]
+            except ValueError:
+                continue
+    return None
+
+
 def _parse_queries(reply: str) -> list[str]:
-    start, end = reply.find("{"), reply.rfind("}")
-    try:
-        data = json.loads(reply[start : end + 1])
-    except (ValueError, TypeError):
-        return []
-    queries = data.get("queries") if isinstance(data, dict) else None
+    data = _first_json(reply)
+    queries = data.get("queries") if isinstance(data, dict) else data
     if not isinstance(queries, list):
         return []
     clean = [q.strip() for q in queries if isinstance(q, str) and q.strip()]

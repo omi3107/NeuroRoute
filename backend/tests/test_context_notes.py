@@ -66,8 +66,9 @@ async def test_notes_are_embedded_stored_and_cached(conn, tmp_path, config):  # 
 
 
 async def test_failed_note_is_empty_not_cached_and_filled_next_run(conn, tmp_path, config):  # noqa: F811
-    small = config.tiers["small"]
-    reg = fake_registry(config, {small: [RateLimited("429"), NOTE]})
+    helper, backup = config.helper, config.fallbacks["helper"][0]
+    # both the helper and its fallback (D67) 429 on the first run
+    reg = fake_registry(config, {helper: [RateLimited("429"), NOTE], backup: [RateLimited("429")]})
     noter = ContextNoter(config, reg, tmp_path / "notes.sqlite")
     folder = _kb(tmp_path)
     try:

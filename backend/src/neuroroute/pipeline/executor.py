@@ -392,9 +392,13 @@ class _RetrieveRun:
 
     async def rewrite(self, unsupported: list[str], step: str) -> list[str]:
         ctx, start = self._ctx, time.perf_counter()
-        queries, call = await rewrite_queries(
-            ctx.config, ctx.registry, ctx.request.text, unsupported
-        )
+        try:
+            queries, call = await rewrite_queries(
+                ctx.config, ctx.registry, ctx.request.text, unsupported
+            )
+        except ProviderError as e:  # helper and its fallbacks all failed: search as asked
+            self._add(step, start, 0.0, error=str(e)[:300], queries=[ctx.request.text])
+            return [ctx.request.text]
         self.tokens_in += call.tokens_in
         self.tokens_out += call.tokens_out
         self._add(step, start, call.cost_usd_est, model_id=call.model_id, queries=queries)

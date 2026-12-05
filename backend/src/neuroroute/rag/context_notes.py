@@ -13,6 +13,7 @@ next run fills it in. The same chunk twice in one section costs one call.
 import asyncio
 import hashlib
 import json
+import re
 import sqlite3
 from pathlib import Path
 
@@ -96,8 +97,19 @@ class ContextNoter:
             ],
             max_tokens=120,
             temperature=0.0,
+            role="helper",  # helper's fallbacks (Cloudflare Mistral, D67) on 429 / errors
         )
-        return " ".join(call.text.split())[:MAX_NOTE_CHARS]
+        return _clean_note(call.text)
 
     def close(self) -> None:
         self._db.close()
+
+
+_LABEL = re.compile(r"^[*_]*(?:context\s+)?note[*_]*\s*:[*_\s]*", re.IGNORECASE)
+
+
+def _clean_note(text: str) -> str:
+    """One line, without a "Note:" label or wrapping quotes (fallback models add them)."""
+    note = _LABEL.sub("", " ".join(text.split()))
+    note = note.strip().strip("\"'`“”").strip()
+    return note[:MAX_NOTE_CHARS]

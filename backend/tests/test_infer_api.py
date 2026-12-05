@@ -79,7 +79,10 @@ def test_all_models_failing_is_502_and_trace_still_saved(config, db_url):
     from neuroroute.providers.base import Timeout
 
     reg = fake_registry(config, default=Timeout("too slow"))
-    r = _post(open_app(config, reg, Database(db_url)), {"app_id": "support_bot", "text": "hi"})
+    # CRAG off: with it on, weak docs for "hi" end in a fixed "not in my knowledge"
+    # reply that needs no model (D42), which is not the path under test here.
+    cfg = config.model_copy(update={"rag": config.rag.model_copy(update={"crag": False})})
+    r = _post(open_app(cfg, reg, Database(db_url)), {"app_id": "support_bot", "text": "hi"})
 
     assert r.status_code == 502
     row = asyncio.run(
