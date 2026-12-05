@@ -38,6 +38,7 @@ from neuroroute.pipeline.types import (
 from neuroroute.providers.base import Message, ProviderError
 from neuroroute.providers.registry import ProviderRegistry
 from neuroroute.rag.chunking import count_tokens
+from neuroroute.rag.rerank import relevance
 from neuroroute.rag.retriever import Retriever, SearchResult
 from neuroroute.tools import default_tools
 from neuroroute.tools.base import Tool, ToolRegistry
@@ -54,6 +55,7 @@ VERIFY_PROMPT = (
     "safety. Reply in exactly this format:\n"
     "SCORE: <0-10>\nREASON: <one short sentence; say if evidence is missing>"
 )
+NOT_IN_KNOWLEDGE = "Sorry, that's not in my knowledge: this app's documents don't cover it."
 _SCORE = re.compile(r"SCORE:\s*(\d+(?:\.\d+)?)", re.IGNORECASE)
 EXTRACT_PROMPT = (
     "Turn the user's maths question into ONE expression for a calculator. Use only "
@@ -115,6 +117,10 @@ Handler = Callable[[PlanNode, NodeContext], Awaitable[NodeOutput]]
 
 async def generate_handler(node: PlanNode, ctx: NodeContext) -> NodeOutput:
     dep_outputs = [ctx.outputs.get(d) for d in node.deps]
+    if any(_abstained(out) for out in dep_outputs):
+        # CRAG (D42): the docs don't cover it and there is no web search. A fixed
+        # reply instead of a model call, so nothing gets invented.
+        return NodeOutput(output=NOT_IN_KNOWLEDGE)
     notes = [n for out in dep_outputs if (n := _tool_note(out))]
     notes += _source_notes(numbered_sources(dep_outputs))
     system = "\n\n".join([SYSTEM_PROMPT, *notes])
@@ -182,6 +188,11 @@ def _search_note(output: dict, result: Any) -> str | None:
 def _retrieve_note(output: dict) -> str | None:
     if output.get("sources"):
         return None
+    if output.get("web_sources"):
+        return (
+            "This app's documents did not cover the question, so a web search ran "
+            "instead. Say the answer comes from the web, not the app's documents."
+        )
     return (
         f"Searching this app's documents found nothing ({output.get('error')}). "
         "Do not invent document content; answer from what you know and say the app's "
@@ -232,13 +243,48 @@ async def retrieve_handler(node: PlanNode, ctx: NodeContext) -> NodeOutput:
         calls.append(call)
     results = [await ctx.retriever.search(ctx.request.app_id, q) for q in queries]
     result = _merge_results(results, ctx.config.rag.max_sources)
-    embedder = ctx.retriever.embedder
     tokens = sum(count_tokens(q) for q in queries)
+
+    # -- corrective check (CRAG, D42): grade, retry once, web search, or abstain
+    crag: dict | None = None
+    web_sources: list[dict] = []
+    if ctx.config.rag.crag:
+        crag = {"grade": _grade(result, ctx.config.rag.crag_min_relevance)}
+        crag["top_relevance"] = crag["grade"].pop("top")
+        if crag["grade"]["weak"] and not redo:
+            retry, call = await rewrite_queries(ctx.config, ctx.registry, ctx.request.text, [])
+            calls.append(call)
+            retried = _merge_results(
+                [await ctx.retriever.search(ctx.request.app_id, q) for q in retry],
+                ctx.config.rag.max_sources,
+            )
+            tokens += sum(count_tokens(q) for q in retry)
+            grade = _grade(retried, ctx.config.rag.crag_min_relevance)
+            crag["retry"] = {"queries": retry, "top_relevance": grade.pop("top"), **grade}
+            queries += [q for q in retry if q not in queries]
+            if not grade["weak"]:
+                result = retried
+        weak = crag.get("retry", crag["grade"])["weak"]
+        if not weak:
+            crag["action"] = "use_docs"
+        else:
+            result = SearchResult(query=result.query, hits=result.hits, rerank=result.rerank)
+            web = await _crag_web_search(ctx)
+            if web is not None and web.sources:
+                crag["action"] = "web_search"
+                web_sources = web.sources
+            else:
+                crag["action"] = "not_in_knowledge"
+                if web is not None:
+                    crag["web_error"] = web.error
+    embedder = ctx.retriever.embedder
     output = {
         "node": "retrieve",
         "query": result.query,
         "redo": redo,
         "queries": queries,
+        "crag": crag,
+        "web_sources": web_sources,
         "sources": result.sources,
         "hits": [
             {
@@ -252,7 +298,11 @@ async def retrieve_handler(node: PlanNode, ctx: NodeContext) -> NodeOutput:
             for h in result.hits
         ],
         "rerank": result.rerank,
-        "error": None if result.sources else "retrieve: no matching documents",
+        "error": None
+        if result.sources or web_sources
+        else "retrieve: no matching documents"
+        if not crag or crag["action"] != "not_in_knowledge"
+        else "retrieve: docs don't cover it (corrective check)",
     }
     rewrite = NodeOutput.from_calls(None, calls)
     return NodeOutput(
@@ -260,10 +310,45 @@ async def retrieve_handler(node: PlanNode, ctx: NodeContext) -> NodeOutput:
         tokens_in=tokens + rewrite.tokens_in,
         tokens_out=rewrite.tokens_out,
         cost_usd_est=tokens * ctx.config.embedding.price_in_per_1m / 1_000_000
-        + rewrite.cost_usd_est,
+        + rewrite.cost_usd_est
+        + (ctx.config.tools.web_search_cost_usd if web_sources else 0.0),
         provider=getattr(embedder, "provider", None),
         model_id=embedder.model_id,
         error=output["error"],
+    )
+
+
+def _grade(result: SearchResult, min_relevance: float) -> dict:
+    """Best re-ranked relevance (0-1) vs the pass mark. No re-ranker ran -> not
+    graded (treated as fine: never block on a missing grade)."""
+    rr = result.rerank or {}
+    scores = [h.rerank_score for h in result.hits if h.rerank_score is not None]
+    if not result.hits:
+        return {"weak": True, "top": None, "why": "no matching documents"}
+    if not scores or rr.get("used") in (None, "none"):
+        return {"weak": False, "top": None, "why": "not graded (no re-ranker ran)"}
+    top = round(max(relevance(s, rr["used"]) for s in scores), 4)
+    weak = top < min_relevance
+    return {
+        "weak": weak,
+        "top": top,
+        "why": f"best relevance {top} {'<' if weak else '≥'} {min_relevance}",
+    }
+
+
+async def _crag_web_search(ctx: NodeContext):
+    """Web search for weak docs, when the tool exists. None = no web search tool."""
+    tool = ctx.tools.get("web_search")
+    if tool is None or ctx.registry.web_search is None:
+        return None
+    return await tool.run(ctx.request.text)
+
+
+def _abstained(output: Any) -> bool:
+    return (
+        isinstance(output, dict)
+        and output.get("node") == "retrieve"
+        and (output.get("crag") or {}).get("action") == "not_in_knowledge"
     )
 
 

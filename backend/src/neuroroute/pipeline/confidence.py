@@ -41,6 +41,7 @@ WEIGHTS = {
     "grounding": 1.0,  # claim not in the docs = made-up fact: fails alone (D41)
     "logprobs": 0.1,
     "prior": 1.0,  # only present when no second opinion ran
+    "abstained": 1.0,  # CRAG said "not in my knowledge" (D42): a fixed, honest reply
 }
 SIGNAL_PASS = 0.5  # a signal below this counts as "failed"
 # What the controller is told when a signal fails (its rule table keys, T-01.06).
@@ -52,6 +53,7 @@ FAILED_NAME = {
     "grounding": "grounding_failed",  # claim not in the docs -> redo retrieval
     "logprobs": "low_logprobs",
     "prior": "unsure",
+    "abstained": "abstained",
 }
 SHORT_ANSWER_WORDS = 12  # both this short and same key words -> agree, no LLM
 ATOMIC_ANSWER_WORDS = 3  # both this short and different words -> disagree, no LLM
@@ -157,6 +159,16 @@ def _plan_sources(steps: list[StepResult], plan_index: int) -> list[dict]:
     )
 
 
+def _abstained(steps: list[StepResult], plan_index: int) -> bool:
+    return any(
+        s.type == "retrieve"
+        and s.plan_index == plan_index
+        and isinstance(s.output, dict)
+        and (s.output.get("crag") or {}).get("action") == "not_in_knowledge"
+        for s in steps
+    )
+
+
 def _words_len(text: str) -> int:
     return len(text.split())
 
@@ -194,6 +206,12 @@ class ConfidenceChecker:
             None,
         )  # fmt: skip
         gen = steps[gen_i] if gen_i is not None else None
+        if gen is not None and _abstained(steps, gen.plan_index):
+            # "not in my knowledge" after the corrective check: nothing to compare
+            # or ground, and escalating would only search the same docs again.
+            conf = combine({"abstained": 1.0}, threshold(self._config, profile, app))
+            details = {"abstained": "corrective check: docs don't cover it, no web search"}
+            return conf.model_copy(update={"details": details}), calls
 
         # -- verifier grade, only if it graded this answer (came after it)
         after = steps[gen_i + 1 :] if gen_i is not None else []

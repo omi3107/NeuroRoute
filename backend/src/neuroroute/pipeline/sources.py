@@ -16,10 +16,12 @@ def numbered_sources(outputs: Iterable[Any]) -> list[dict[str, Any]]:
     docs: list[dict[str, Any]] = []
     web: list[dict[str, Any]] = []
     for out in outputs:
-        if not isinstance(out, dict) or not out.get("sources"):
+        if not isinstance(out, dict) or not (out.get("sources") or out.get("web_sources")):
             continue
         if out.get("node") == "retrieve":
             docs += [{**s, "kind": "doc"} for s in out["sources"]]
+            # CRAG switched to web search (D42): its results count as web sources
+            web += [{**s, "kind": "web"} for s in out.get("web_sources") or []]
         elif out.get("tool") == "web_search":
             web += [{**s, "kind": "web"} for s in out["sources"]]
     return [{**s, "n": i} for i, s in enumerate(docs + web, start=1)]

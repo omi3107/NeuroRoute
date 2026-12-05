@@ -111,6 +111,8 @@ rag:
   rerank: true
   reranker_model: rerank-v5.0-fast
   reranker_timeout_s: 2.0
+  crag: true  # corrective check (D42)
+  crag_min_relevance: 0.1  # best re-ranked relevance below this = weak docs
 
 # App profiles. quality_bar = minimum confidence; caps act as a safety net in Auto mode.
 # timezone = IANA name the clock tool answers in ("what's the date?").

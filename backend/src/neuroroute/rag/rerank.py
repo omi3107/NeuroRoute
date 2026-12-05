@@ -9,6 +9,7 @@ an answer. The result says which one ran, how long it took, and why it fell back
 
 import asyncio
 import functools
+import math
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -68,6 +69,14 @@ class LocalOnnxReranker:
     async def rerank(self, query: str, docs: list[str]) -> list[float]:
         # CPU work off the event loop, so other requests keep moving.
         return await asyncio.to_thread(self._score, query, docs)
+
+
+def relevance(score: float, used: str) -> float:
+    """A re-ranker score as 0-1 relevance (CRAG grade, D42). The local MiniLM gives
+    raw logits -> sigmoid; Cohere already gives 0-1 (others are clamped)."""
+    if used == "local":
+        return 1 / (1 + math.exp(-max(min(score, 50.0), -50.0)))
+    return min(max(score, 0.0), 1.0)
 
 
 @dataclass

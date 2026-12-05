@@ -115,7 +115,10 @@ def test_docs_and_web_results_share_one_numbering(config, db_url, tmp_path, smal
     asyncio.run(_load(db_url, tmp_path, reg))
     body = _post(
         create_app(config, reg, Database(db_url)),
-        {"app_id": APP, "text": "What does phonics lesson 1 teach? Any latest news on it today?"},
+        {
+            "app_id": APP,
+            "text": "What does phonics lesson 1 teach about blending? Any latest news on it today?",
+        },
     ).json()
     kinds = [(s["n"], s["kind"]) for s in body["sources"]]
     assert kinds[0] == (1, "doc")

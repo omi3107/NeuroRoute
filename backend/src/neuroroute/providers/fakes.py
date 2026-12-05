@@ -144,7 +144,7 @@ RerankScriptItem = list[float] | Exception
 
 class FakeReranker:
     """Scripted re-ranker (no HF quota, D25). Each call takes the next item: a list
-    of scores, or an exception to raise. Unscripted calls score by shared words.
+    of scores, or an exception to raise. Unscripted calls score by shared (crudely stemmed) words.
     `delay_s` makes every call slow (to test the short timeout)."""
 
     provider = "fake"
@@ -164,5 +164,9 @@ class FakeReranker:
             if isinstance(item, Exception):
                 raise item
             return list(item)
-        q = set(re.findall(r"\w+", query.lower()))
-        return [float(len(q & set(re.findall(r"\w+", d.lower())))) for d in docs]
+        # shared words, crudely stemmed ("blending" ~ "blend"), like a real re-ranker
+        def stems(text: str) -> set[str]:
+            return {w[:5] for w in re.findall(r"\w+", text.lower())}
+
+        q = stems(query)
+        return [float(len(q & stems(d))) for d in docs]
