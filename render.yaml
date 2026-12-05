@@ -17,9 +17,17 @@ services:
         sync: false
       - key: OPENROUTER_API_KEY
         sync: false
+      - key: NVIDIA_API_KEY
+        sync: false
+      - key: CLOUDFLARE_API_TOKEN
+        sync: false
+      - key: CLOUDFLARE_ACCOUNT_ID
+        sync: false
       - key: TAVILY_API_KEY
         sync: false
       - key: HF_TOKEN
+        sync: false
+      - key: COHERE_API_KEY
         sync: false
       - key: DATABASE_URL
         sync: false

@@ -16,6 +16,7 @@ from neuroroute.db.pool import Database
 from neuroroute.gateway import DbGate, Gate, NoStoreGate
 from neuroroute.pipeline.pipeline import Pipeline
 from neuroroute.providers.registry import ProviderRegistry, build_registry
+from neuroroute.startup_check import warn_missing_keys
 
 
 def create_app(
@@ -29,7 +30,9 @@ def create_app(
     tests pass `OpenGate()` to skip keys."""
     config = config or load_config()  # bad config -> ConfigError -> app won't start
     secrets = secrets or Secrets()
-    registry = registry or build_registry(config, secrets)
+    if registry is None:
+        warn_missing_keys(config, secrets)  # real clients only; fakes need no keys
+        registry = build_registry(config, secrets)
     if db is None and secrets.database_url:
         db = Database(secrets.database_url.get_secret_value())
 
