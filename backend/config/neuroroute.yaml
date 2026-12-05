@@ -23,6 +23,8 @@ models:
     family: gpt-oss
     price_in_per_1m: 0.17    # Groq on-demand
     price_out_per_1m: 0.36
+    backups:                 # same model elsewhere when Groq times out / 429s (T-05.04)
+      - {provider: openrouter, id: "openai/gpt-oss-20b:free"}
   - id: openai/gpt-oss-120b
     provider: groq
     tier: large
@@ -30,6 +32,8 @@ models:
     family: gpt-oss
     price_in_per_1m: 0.33    # Groq on-demand
     price_out_per_1m: 0.71
+    backups:                 # same model elsewhere when Groq times out / 429s (T-05.04)
+      - {provider: openrouter, id: "openai/gpt-oss-120b:free"}
   - id: gemini-3.6-flash
     provider: gemini
     tier: large
@@ -57,7 +61,10 @@ tiers:
   medium: openai/gpt-oss-20b
   large: openai/gpt-oss-120b
 
-# Backup models per role, tried in order (filled out in T-05.04).
+# Seconds a provider that said 429 is skipped (model `backups` chain, T-05.04).
+provider_cooldown_s: 30
+
+# Backup models per role, tried in order (used by vision today).
 fallbacks:
   small: [openai/gpt-oss-20b]
   medium: [gemini-3.5-flash-lite]

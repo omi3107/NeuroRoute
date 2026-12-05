@@ -184,6 +184,8 @@ class StepResult(_Model):
     model_id: str | None = None
     logprob_avg: float | None = None  # mean token log-prob, when the provider gives it
     error: str | None = None
+    # providers skipped before one answered (T-05.04): {model_id, provider, reason, detail}
+    fallbacks: list[dict[str, Any]] = []
 
 
 # --- [5] Confidence output ---------------------------------------------------

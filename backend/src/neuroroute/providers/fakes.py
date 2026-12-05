@@ -43,7 +43,10 @@ class FakeModelClient:
         model_id: str,
         script: list[ScriptItem] | None = None,
         default: ScriptItem | None = None,
+        *,
+        provider: str = "fake",
     ):
+        self.provider = provider
         self.model_id = model_id
         self._script = list(script or [])
         self._default = default  # used once the script runs out

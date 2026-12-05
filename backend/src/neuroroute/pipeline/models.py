@@ -23,6 +23,7 @@ class ModelCall:
     provider: str
     model_id: str
     logprob_avg: float | None = None  # mean token log-probability, if the provider gives it
+    fallbacks: tuple[dict, ...] = ()  # providers skipped before this one answered (T-05.04)
 
 
 async def ask(
@@ -44,10 +45,12 @@ async def ask(
         text=r.text,
         tokens_in=r.tokens_in,
         tokens_out=r.tokens_out,
-        cost_usd_est=shadow_cost(config, r.model_id, r.tokens_in, r.tokens_out).usd,
+        # priced + named by the config model, even if a backup provider answered
+        cost_usd_est=shadow_cost(config, model_id, r.tokens_in, r.tokens_out).usd,
         provider=r.provider,
-        model_id=r.model_id,
+        model_id=model_id,
         logprob_avg=avg,
+        fallbacks=r.fallbacks,
     )
 
 

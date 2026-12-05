@@ -39,9 +39,20 @@ class _Strict(BaseModel):
     )
 
 
+Provider = Literal["gemini", "groq", "openrouter"]
+
+
+class Backup(_Strict):
+    """The same model on another provider, tried in order when the one before
+    fails (timeout, 429, error) (T-05.04). Priced as the main model (shadow cost)."""
+
+    provider: Provider
+    id: str  # the model's id at that provider (e.g. OpenRouter's own name)
+
+
 class ModelSpec(_Strict):
     id: str
-    provider: Literal["gemini", "groq", "openrouter"]
+    provider: Provider
     tier: Tier
     skill: Literal["general", "code", "vision"]
     family: str
@@ -50,6 +61,16 @@ class ModelSpec(_Strict):
     # Gemini 3 thinking level (generationConfig.thinkingConfig.thinkingLevel).
     # None = provider default. Gemini 3 Flash can't switch thinking fully off.
     thinking_level: Literal["minimal", "low", "medium", "high"] | None = None
+    backups: list[Backup] = []  # fallback providers, in order (T-05.04)
+
+    @model_validator(mode="after")
+    def _backups_differ(self):
+        seen = {self.provider}
+        for b in self.backups:
+            if b.provider in seen:
+                raise ValueError(f"backups: provider '{b.provider}' listed twice")
+            seen.add(b.provider)
+        return self
 
 
 class EmbeddingSpec(_Strict):
@@ -174,6 +195,8 @@ class AppConfig(_Strict):
     speech_to_text: SpeechToTextSpec = Field(default_factory=SpeechToTextSpec)
     tiers: dict[Tier, str]
     fallbacks: dict[str, list[str]]
+    # A provider that answered 429 is skipped this long (in-process, best effort).
+    provider_cooldown_s: float = Field(default=30.0, ge=0)
     thresholds: Thresholds
     complexity_cutoffs: ComplexityCutoffs
     estimator: EstimatorConfig

@@ -112,6 +112,7 @@ class NodeOutput:
     model_id: str | None = None
     logprob_avg: float | None = None
     error: str | None = None  # a handled failure (e.g. a tool error); output is kept
+    fallbacks: list[dict] = field(default_factory=list)  # provider fallbacks (T-05.04)
 
     @classmethod
     def from_calls(cls, output: Any, calls: list[ModelCall]) -> "NodeOutput":
@@ -125,6 +126,7 @@ class NodeOutput:
             provider=first.provider if first else None,
             model_id=first.model_id if first else None,
             logprob_avg=first.logprob_avg if first and len(calls) == 1 else None,
+            fallbacks=[{"model_id": c.model_id, **f} for c in calls for f in c.fallbacks],
         )
 
 
@@ -586,6 +588,7 @@ async def doc_read_handler(node: PlanNode, ctx: NodeContext) -> NodeOutput:
         provider=getattr(embedder, "provider", None),
         model_id=embedder.model_id,
         error=error,
+        fallbacks=ocr.fallbacks,
     )
 
 
@@ -969,4 +972,5 @@ class Executor:
             model_id=out.model_id,
             logprob_avg=out.logprob_avg,
             error=error,
+            fallbacks=out.fallbacks,
         )

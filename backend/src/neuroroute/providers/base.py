@@ -30,6 +30,8 @@ class GenerateResult:
     provider: str
     model_id: str
     logprobs: list[float] | None = None
+    # providers skipped before this one answered (T-05.04): {provider, reason, detail}
+    fallbacks: tuple[dict, ...] = ()
 
 
 # --- Typed errors: callers handle these three, never a provider's own errors ---

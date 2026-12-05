@@ -9,7 +9,7 @@ from datetime import UTC, datetime
 
 import httpx
 
-from neuroroute.config import AppConfig, ConfigError, Secrets, Tier
+from neuroroute.config import AppConfig, Secrets, Tier
 from neuroroute.providers.base import (
     Embedder,
     ModelClient,
@@ -25,12 +25,14 @@ from neuroroute.providers.fakes import (
     FakeWebSearch,
     ScriptItem,
 )
+from neuroroute.providers.fallback import FallbackClient
 from neuroroute.providers.http_clients import (
     CohereReranker,
     GeminiClient,
     GeminiEmbedder,
     GroqClient,
     GroqWhisper,
+    OpenRouterClient,
     TavilyClient,
 )
 from neuroroute.rag.rerank import LocalOnnxReranker
@@ -82,6 +84,13 @@ class ProviderRegistry:
         raise KeyError(f"no client with skill '{skill}'")
 
 
+def with_backups(config: AppConfig, chain: list[ModelClient]) -> ModelClient:
+    """One client, or a FallbackClient over the model's provider chain (T-05.04)."""
+    if len(chain) == 1:
+        return chain[0]
+    return FallbackClient(chain, cooldown_s=config.provider_cooldown_s)
+
+
 def _key(secret) -> str | None:
     return secret.get_secret_value() if secret else None
 
@@ -103,13 +112,14 @@ def build_registry(
             thinking_level=config.model(mid).thinking_level,
         ),
         "groq": lambda mid: GroqClient(mid, _key(secrets.groq_api_key), transport=transport),
+        "openrouter": lambda mid: OpenRouterClient(
+            mid, _key(secrets.openrouter_api_key), transport=transport
+        ),
     }
     clients: dict[str, ModelClient] = {}
     for m in config.models:
-        if m.provider not in makers:
-            # OpenRouter client arrives with the fallback chain (T-05.04).
-            raise ConfigError(f"models.{m.id}: provider '{m.provider}' has no client yet")
-        clients[m.id] = makers[m.provider](m.id)
+        chain = [makers[m.provider](m.id)] + [makers[b.provider](b.id) for b in m.backups]
+        clients[m.id] = with_backups(config, chain)
     web_search = TavilyClient(
         _key(secrets.tavily_api_key), timeout=config.tools.web_search_timeout_s, transport=transport
     )
@@ -149,14 +159,34 @@ def fake_registry(
     local_reranker: FakeReranker | None = None,
     speech_to_text: FakeSpeechToText | None = None,
     now: Now | None = None,
+    backups: bool = False,
 ) -> ProviderRegistry:
-    """A FakeModelClient for every model in config. `scripts` maps model id
+    """A FakeModelClient for every model in config. With `backups=True`, models
+    with backup providers get a FallbackClient over fakes (scripts key
+    "<provider>:<id>" for a backup), like production (T-05.04); by default each
+    model is one plain fake, so tests can read its `.calls`. `scripts` maps model id
     to its scripted replies; unscripted calls answer `default`. Web search is
     always a fake (no hits unless scripted): tests never reach Tavily (D25).
     Embeddings are a FakeEmbedder (hashed bag of words) and both re-rankers are
     FakeRerankers (shared-word scores) unless passed."""
     scripts = scripts or {}
-    clients = {m.id: FakeModelClient(m.id, scripts.get(m.id), default) for m in config.models}
+    clients = {
+        m.id: with_backups(
+            config,
+            [
+                FakeModelClient(
+                    m.id, scripts.get(m.id), default, provider=m.provider if backups else "fake"
+                )
+            ]
+            + [
+                FakeModelClient(
+                    b.id, scripts.get(f"{b.provider}:{b.id}"), default, provider=b.provider
+                )
+                for b in (m.backups if backups else [])
+            ],
+        )
+        for m in config.models
+    }
     return ProviderRegistry(
         config,
         clients,

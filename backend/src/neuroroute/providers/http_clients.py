@@ -232,6 +232,17 @@ class GroqClient(_HttpClient):
         )
 
 
+class OpenRouterClient(GroqClient):
+    """OpenRouter (T-05.04 fallback): also the OpenAI chat-completions format."""
+
+    provider = "openrouter"
+
+    def __init__(
+        self, model_id, api_key, *, transport=None, base_url="https://openrouter.ai/api/v1"
+    ):
+        super().__init__(model_id, api_key, transport=transport, base_url=base_url)
+
+
 class TavilyClient(_HttpClient):
     """Web search (D15), Tavily free tier. Basic depth: 1 credit per search."""
 

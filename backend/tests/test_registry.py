@@ -8,7 +8,8 @@ import neuroroute
 from neuroroute.config import Secrets
 from neuroroute.providers.base import Message, ModelClient, ProviderError, RateLimited, Timeout
 from neuroroute.providers.fakes import FakeReply
-from neuroroute.providers.http_clients import GeminiClient, GroqClient
+from neuroroute.providers.fallback import FallbackClient
+from neuroroute.providers.http_clients import GeminiClient, GroqClient, OpenRouterClient
 from neuroroute.providers.registry import build_registry, fake_registry
 
 HI = [Message("user", "hi")]
@@ -44,7 +45,11 @@ async def test_fake_records_calls_and_raises_scripted_failures(config):
 def test_real_registry_builds_right_client_per_tier(config):
     reg = build_registry(config, Secrets(_env_file=None, gemini_api_key="g", groq_api_key="q"))
     assert isinstance(reg.for_tier("small"), GeminiClient)
-    assert isinstance(reg.for_tier("medium"), GroqClient)
+    medium = reg.for_tier("medium")  # Groq, then the same model on OpenRouter (T-05.04)
+    assert isinstance(medium, FallbackClient)
+    groq, openrouter = medium.clients
+    assert type(groq) is GroqClient and isinstance(openrouter, OpenRouterClient)
+    assert openrouter.model_id == "openai/gpt-oss-20b:free"
     assert reg.for_tier("large").model_id == "openai/gpt-oss-120b"
 
 
@@ -52,7 +57,7 @@ def test_real_registry_builds_right_client_per_tier(config):
 
 
 def _registry(config, handler):
-    secrets = Secrets(_env_file=None, gemini_api_key="g", groq_api_key="q")
+    secrets = Secrets(_env_file=None, gemini_api_key="g", groq_api_key="q", openrouter_api_key="o")
     return build_registry(config, secrets, transport=httpx.MockTransport(handler))
 
 
@@ -105,7 +110,8 @@ async def test_429_maps_to_rate_limited_without_retry(config):
 
     with pytest.raises(RateLimited):
         await _registry(config, handler).for_tier("medium").generate(HI)
-    assert len(calls) == 1
+    # no retry: one call to Groq, then one to the OpenRouter backup (T-05.04)
+    assert [c.url.host for c in calls] == ["api.groq.com", "openrouter.ai"]
 
 
 async def test_timeout_maps_to_timeout_after_one_retry(config):
@@ -143,11 +149,12 @@ async def test_4xx_and_missing_key_are_provider_errors(config):
 
 def test_only_the_registry_constructs_provider_clients():
     src = Path(neuroroute.__file__).parent
-    pattern = re.compile(r"\b(GeminiClient|GroqClient)\(")
+    pattern = re.compile(r"\b(GeminiClient|GroqClient|OpenRouterClient|FallbackClient)\(")
     offenders = [
         p.relative_to(src).as_posix()
         for p in src.rglob("*.py")
-        if p.name not in {"registry.py", "http_clients.py"} and pattern.search(p.read_text("utf-8"))
+        if p.name not in {"registry.py", "http_clients.py", "fallback.py"}
+        and pattern.search(p.read_text("utf-8"))
     ]
     assert offenders == []
 
