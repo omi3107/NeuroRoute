@@ -153,3 +153,24 @@ def test_gif_is_422(config, registry):
     body = {"app_id": APP, "text": "hi", "image": base64.b64encode(buf.getvalue()).decode()}
     r = _post(no_db_app(config, registry), body)
     assert r.status_code == 422 and "GIF" in r.json()["detail"]
+
+
+def test_vision_fallback_shares_one_time_budget(config):
+    from neuroroute.pipeline.executor import VISION_TIMEOUT_S
+    from neuroroute.providers.base import Timeout
+
+    reg = fake_registry(config, {VISION: [Timeout("slow")]})
+    seen = {}
+    for mid in [m for m in config.fallbacks["vision"] if m != VISION]:
+        client = reg.model(mid)
+        orig = client.generate
+
+        async def spy(messages, _orig=orig, _mid=mid, **kw):
+            seen[_mid] = kw["timeout"]
+            return await _orig(messages, **kw)
+
+        client.generate = spy
+    r = _post(no_db_app(config, reg), {"app_id": APP, "text": "What?", "image": _jpeg_with_gps()})
+    assert r.status_code == 200
+    (used,) = seen.values()  # first fallback answered
+    assert 0 < used <= VISION_TIMEOUT_S

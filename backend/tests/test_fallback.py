@@ -322,3 +322,68 @@ def test_api_all_models_fail_node_error_and_controller_replans(config):
     )
     assert "all providers failed" in first_gen["error"]
     assert len(body["trace"]["plans"]) >= 2  # controller re-planned instead of failing
+
+
+async def test_openrouter_client_sends_images_as_data_urls(config):
+    from neuroroute.providers.base import Image
+
+    sent = []
+
+    def handler(req):
+        sent.append(json.loads(req.content))
+        body = {"choices": [{"message": {"content": "red"}}], "usage": {}}
+        return httpx.Response(200, json=body)
+
+    secrets = Secrets(_env_file=None, openrouter_api_key="k")
+    reg = build_registry(config, secrets, transport=httpx.MockTransport(handler))
+    r = await reg.model("nvidia/nemotron-3.5-super-vl:free").generate(
+        [Message("system", "be brief"), Message("user", "colour?")],
+        images=[Image(b"\x89PNG", "image/png")],
+    )
+    assert r.text == "red"
+    system, user = sent[0]["messages"]
+    assert system == {"role": "system", "content": "be brief"}
+    assert user["content"][0] == {"type": "text", "text": "colour?"}
+    assert user["content"][1]["image_url"]["url"] == "data:image/png;base64,iVBORw=="
+
+
+# --- one time budget for the whole chain ------------------------------------------
+
+
+class _Slow(FakeModelClient):
+    """Takes `spend` seconds of (fake) clock, then replies from its script."""
+
+    def __init__(self, clock, spend, script, provider):
+        super().__init__("m", script, None, provider=provider)
+        self.clock, self.spend, self.timeouts = clock, spend, []
+
+    async def generate(self, messages, **kw):
+        self.timeouts.append(kw["timeout"])
+        self.clock.t += self.spend
+        return await super().generate(messages, **kw)
+
+
+async def test_next_provider_gets_only_the_time_left():
+    clock = Clock()
+    a = _Slow(clock, 20, [Timeout("slow")], "groq")
+    b = _Slow(clock, 1, ["ok"], "openrouter")
+    r = await FallbackClient([a, b], clock=clock).generate(HI, timeout=30)
+    assert r.text == "ok"
+    assert a.timeouts == [30] and b.timeouts == [pytest.approx(10)]
+
+
+async def test_no_time_left_stops_with_timeout_and_skips_the_rest():
+    clock = Clock()
+    a = _Slow(clock, 30, [Timeout("slow")], "groq")
+    b = _Slow(clock, 1, ["never"], "openrouter")
+    with pytest.raises(Timeout, match="time budget"):
+        await FallbackClient([a, b], clock=clock).generate(HI, timeout=30)
+    assert b.calls == []
+
+
+async def test_fast_429_leaves_almost_all_the_time_for_the_next():
+    clock = Clock()
+    a = _Slow(clock, 0.2, [RateLimited("429")], "groq")
+    b = _Slow(clock, 1, ["ok"], "openrouter")
+    await FallbackClient([a, b], clock=clock).generate(HI, timeout=30)
+    assert b.timeouts == [pytest.approx(29.8)]

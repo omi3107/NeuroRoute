@@ -39,6 +39,7 @@ from neuroroute.pipeline.types import (
     TaskProfile,
 )
 from neuroroute.providers.base import Image, Message, ProviderError
+from neuroroute.providers.fallback import MIN_ATTEMPT_S
 from neuroroute.providers.registry import ProviderRegistry
 from neuroroute.rag.chunking import count_tokens
 from neuroroute.rag.rerank import relevance
@@ -636,6 +637,9 @@ async def _ocr(doc: CleanDocument, ctx: NodeContext) -> tuple[dict, list[ModelCa
     return info, calls, with_ocr_text(doc, text)
 
 
+VISION_TIMEOUT_S = 30.0  # whole vision chain, all fallbacks included
+
+
 def vision_chain(config: AppConfig, registry: ProviderRegistry) -> list[str]:
     """Vision models to try, in order: vision-skill models in config order, then
     `fallbacks.vision`. Only ids the registry has a client for."""
@@ -665,7 +669,13 @@ async def vision_handler(node: PlanNode, ctx: NodeContext) -> NodeOutput:
         return NodeOutput(output=output, error=output["error"])
     image = Image(data=req.image_data, mime_type=meta.mime_type)
     errors: list[str] = []
+    # one time budget for the whole chain: a fallback never makes the node slower
+    deadline = time.monotonic() + VISION_TIMEOUT_S
     for model_id in vision_chain(ctx.config, ctx.registry):
+        left = deadline - time.monotonic()
+        if errors and left < MIN_ATTEMPT_S:
+            errors.append(f"time budget ({VISION_TIMEOUT_S:g}s) used up")
+            break
         try:
             call = await ask(
                 ctx.config,
@@ -675,6 +685,7 @@ async def vision_handler(node: PlanNode, ctx: NodeContext) -> NodeOutput:
                 images=[image],
                 max_tokens=1024,
                 temperature=0.0,
+                timeout=left,
             )
         except ProviderError as e:
             errors.append(str(e))

@@ -36,13 +36,14 @@ async def ask(
     temperature: float = 0.2,
     images: list[Image] | None = None,
     role: str | None = None,
+    timeout: float = 30.0,
 ) -> ModelCall:
     """One model call. Raises ProviderError subclasses on failure. With `role`
     (e.g. the tier), `fallbacks.<role>` models are tried if `model_id` fails
     (T-05.04); the call is then named and priced as the model that answered."""
     client = registry.chain(model_id, role) if role else registry.model(model_id)
     r = await client.generate(
-        messages, images=images, max_tokens=max_tokens, temperature=temperature
+        messages, images=images, max_tokens=max_tokens, temperature=temperature, timeout=timeout
     )
     known = {m.id for m in config.models}
     answered = r.model_id if r.model_id in known else model_id

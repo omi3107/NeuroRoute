@@ -195,6 +195,11 @@ class GroqClient(_HttpClient):
     ):
         super().__init__(model_id, api_key, base_url=base_url, transport=transport)
 
+    def _messages(self, messages: list[Message], images: list[Image] | None) -> list[dict]:
+        if images:
+            raise self._err(ProviderError, "this model does not take images")
+        return [{"role": m.role, "content": m.content} for m in messages]
+
     async def generate(
         self,
         messages: list[Message],
@@ -204,11 +209,9 @@ class GroqClient(_HttpClient):
         temperature: float = 0.2,
         timeout: float = 30.0,
     ) -> GenerateResult:
-        if images:
-            raise self._err(ProviderError, "this model does not take images")
         body = {
             "model": self.model_id,
-            "messages": [{"role": m.role, "content": m.content} for m in messages],
+            "messages": self._messages(messages, images),
             "max_tokens": max_tokens,
             "temperature": temperature,
         }
@@ -233,9 +236,24 @@ class GroqClient(_HttpClient):
 
 
 class OpenRouterClient(GroqClient):
-    """OpenRouter (T-05.04 fallback): also the OpenAI chat-completions format."""
+    """OpenRouter (T-05.04 fallback): also the OpenAI chat-completions format.
+    Images go on the last user message as base64 data URLs (vision fallback)."""
 
     provider = "openrouter"
+
+    def _messages(self, messages: list[Message], images: list[Image] | None) -> list[dict]:
+        out: list[dict] = [{"role": m.role, "content": m.content} for m in messages]
+        if not images:
+            return out
+        last_user = max((i for i, m in enumerate(messages) if m.role == "user"), default=None)
+        if last_user is None:
+            raise self._err(ProviderError, "images need a user message")
+        parts: list[dict] = [{"type": "text", "text": messages[last_user].content}]
+        for img in images:
+            url = f"data:{img.mime_type};base64,{base64.b64encode(img.data).decode()}"
+            parts.append({"type": "image_url", "image_url": {"url": url}})
+        out[last_user] = {"role": "user", "content": parts}
+        return out
 
     def __init__(
         self, model_id, api_key, *, transport=None, base_url="https://openrouter.ai/api/v1"
@@ -414,6 +432,11 @@ class GroqWhisper(_HttpClient):
         self, model_id, api_key, *, transport=None, base_url="https://api.groq.com/openai/v1"
     ):
         super().__init__(model_id, api_key, base_url=base_url, transport=transport)
+
+    def _messages(self, messages: list[Message], images: list[Image] | None) -> list[dict]:
+        if images:
+            raise self._err(ProviderError, "this model does not take images")
+        return [{"role": m.role, "content": m.content} for m in messages]
 
     async def transcribe(
         self, audio: bytes, mime_type: str = "audio/wav", *, timeout: float = 30.0

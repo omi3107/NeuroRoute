@@ -9,6 +9,11 @@ and moves on after a
   OpenRouter models); the answering model's own id is reported.
 Every skipped client is recorded in `GenerateResult.fallbacks` so the trace shows it.
 
+Time budget: the whole chain shares the caller's `timeout`. Each attempt gets
+only the time left, so a fallback never makes a step slower than one timeout; a
+fast failure (e.g. 429) leaves nearly all of it to the next. Under
+`MIN_ATTEMPT_S` left -> stop with `Timeout`.
+
 Cool-down: a provider that said 429 is skipped for `cooldown_s` (in-process,
 best effort: each server worker keeps its own map; correctness never depends on
 it). If every provider is cooling down, they are tried anyway, in order, so a
@@ -30,6 +35,7 @@ from neuroroute.providers.base import (
 )
 
 Clock = Callable[[], float]
+MIN_ATTEMPT_S = 1.0  # less time than this left: don't start another attempt
 
 
 def _reason(e: ProviderError) -> str:
@@ -83,15 +89,24 @@ class FallbackClient:
         ready = [i for i in range(len(self._clients)) if i not in cooling]
         failed: list[dict] = []
         last: ProviderError | None = None
-        for i in ready + cooling:  # cooling ones last, not away: never fail untried
+        deadline = self._clock() + timeout
+        for n, i in enumerate(ready + cooling):  # cooling ones last: never fail untried
             client = self._clients[i]
+            left = deadline - self._clock()
+            if n > 0 and left < MIN_ATTEMPT_S:
+                tried = ", ".join(f"{f['model_id']} @ {f['provider']}" for f in failed)
+                raise Timeout(
+                    f"fallback time budget ({timeout:g}s) used up after: {tried}"[:500],
+                    provider=client.provider,
+                    model_id=self.model_id,
+                )
             try:
                 r = await client.generate(
                     messages,
                     images=images,
                     max_tokens=max_tokens,
                     temperature=temperature,
-                    timeout=timeout,
+                    timeout=left,
                 )
             except ProviderError as e:
                 last = e
