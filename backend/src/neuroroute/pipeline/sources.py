@@ -25,3 +25,12 @@ def numbered_sources(outputs: Iterable[Any]) -> list[dict[str, Any]]:
         elif out.get("tool") == "web_search":
             web += [{**s, "kind": "web"} for s in out["sources"]]
     return [{**s, "n": i} for i, s in enumerate(docs + web, start=1)]
+
+
+def abstained(output: Any) -> bool:
+    """A retrieve output where the corrective check said "not in my knowledge" (D42)."""
+    return (
+        isinstance(output, dict)
+        and output.get("node") == "retrieve"
+        and (output.get("crag") or {}).get("action") == "not_in_knowledge"
+    )

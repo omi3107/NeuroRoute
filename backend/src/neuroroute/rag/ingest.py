@@ -17,6 +17,7 @@ import asyncio
 import hashlib
 import json
 import sys
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -191,7 +192,7 @@ async def ingest_folder(
     return report
 
 
-def kb_folders(kb: Path, apps) -> list[tuple[str, Path]]:
+def kb_folders(kb: Path, apps: Iterable[str]) -> list[tuple[str, Path]]:
     """(app_id, folder) for every configured app that has a folder in `kb`."""
     return [(app, kb / app) for app in apps if (kb / app).is_dir()]
 
@@ -215,6 +216,8 @@ def main(argv: list[str] | None = None) -> None:
     args = ap.parse_args(argv)
 
     config = load_config()
+    if args.all and (args.app or args.folder):
+        raise SystemExit("--all loads every app's folder; don't also give --app or a folder")
     if args.all:
         jobs = kb_folders(SAMPLE_KB, config.apps)
         if not jobs:

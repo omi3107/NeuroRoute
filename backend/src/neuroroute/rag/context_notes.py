@@ -4,9 +4,10 @@ how to join letter sounds into a word"). The note is embedded with the chunk, so
 a short chunk that never names its topic can still be found.
 
 Ingestion only, never at query time. Notes are cached in SQLite by a hash of
-(model, prompt version, document title, section, child text): re-ingesting
-unchanged docs makes zero LLM calls. A failed note (e.g. 429) is left empty and
-not cached, so the next run fills it in.
+(model, prompt version, document title, section, section text, child text):
+re-ingesting unchanged docs makes zero LLM calls; editing a section refreshes its
+notes. A failed or blank note (e.g. 429) is left empty and not cached, so the
+next run fills it in. The same chunk twice in one section costs one call.
 """
 
 import asyncio
@@ -20,7 +21,7 @@ from neuroroute.pipeline.models import ask
 from neuroroute.providers.base import Message, ProviderError
 from neuroroute.providers.registry import ProviderRegistry
 
-PROMPT_VERSION = 1
+PROMPT_VERSION = 2  # 2: cache key includes the section text
 MAX_NOTE_CHARS = 300
 PARENT_CHARS = 4000  # enough of the section for context, keeps the prompt small
 CONCURRENCY = 4  # parallel note calls (free-tier rate limits)
@@ -43,8 +44,8 @@ class ContextNoter:
         self.calls = 0  # LLM calls made (cache misses)
         self.failed = 0
 
-    def _key(self, title: str, section: str, child: str) -> str:
-        raw = json.dumps([self.model_id, PROMPT_VERSION, title, section, child])
+    def _key(self, title: str, section: str, parent: str, child: str) -> str:
+        raw = json.dumps([self.model_id, PROMPT_VERSION, title, section, parent, child])
         return hashlib.sha256(raw.encode()).hexdigest()
 
     def _get(self, key: str) -> str | None:
@@ -60,19 +61,24 @@ class ContextNoter:
         sem = asyncio.Semaphore(CONCURRENCY)
 
         async def one(child: str) -> str:
-            key = self._key(title, section, child)
+            key = self._key(title, section, parent, child)
             if (hit := self._get(key)) is not None:
                 return hit
             async with sem:
                 try:
                     note = await self._write(title, section, parent, child)
                 except ProviderError:
-                    self.failed += 1
-                    return ""
+                    note = ""
+            if not note:  # failed or blank reply: not cached, retried next run
+                self.failed += 1
+                return ""
             self._put(key, note)
             return note
 
-        return list(await asyncio.gather(*(one(c) for c in children)))
+        unique = list(dict.fromkeys(children))
+        written = await asyncio.gather(*(one(c) for c in unique))
+        notes = dict(zip(unique, written, strict=True))
+        return [notes[c] for c in children]
 
     async def _write(self, title: str, section: str, parent: str, child: str) -> str:
         self.calls += 1

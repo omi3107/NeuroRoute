@@ -25,7 +25,7 @@ from neuroroute.config import AppConfig, AppProfile
 from neuroroute.pipeline.confidence import ConfidenceChecker
 from neuroroute.pipeline.grounding import rewrite_queries
 from neuroroute.pipeline.models import ModelCall, ask, other_family
-from neuroroute.pipeline.sources import numbered_sources
+from neuroroute.pipeline.sources import abstained, numbered_sources
 from neuroroute.pipeline.types import (
     Confidence,
     ExecutionResult,
@@ -118,7 +118,7 @@ Handler = Callable[[PlanNode, NodeContext], Awaitable[NodeOutput]]
 
 async def generate_handler(node: PlanNode, ctx: NodeContext) -> NodeOutput:
     dep_outputs = [ctx.outputs.get(d) for d in node.deps]
-    if any(_abstained(out) for out in dep_outputs):
+    if any(abstained(out) for out in dep_outputs):
         # CRAG (D42): the docs don't cover it and there is no web search. A fixed
         # reply instead of a model call, so nothing gets invented.
         return NodeOutput(output=NOT_IN_KNOWLEDGE)
@@ -229,51 +229,48 @@ async def retrieve_handler(node: PlanNode, ctx: NodeContext) -> NodeOutput:
     """Hybrid search over the app's documents (T-03.02). Query = the user's
     PII-masked text. Nothing found = a handled error; `generate` still answers.
 
-    Retrieving again (T-03.04: an earlier plan already retrieved, and grounding
-    failed): a small model first rewrites the question into 1-3 queries, using
-    the claims that were not found; their results are merged."""
+    Retrieving again (T-03.04: the last check failed on grounding): a small model
+    first rewrites the question into 1-3 queries, using the claims that were not
+    found; their results are merged. Then the corrective check (CRAG, D42).
+    Every sub-step (rewrite, each search, web search) is in `substeps` with its
+    own ms and cost; each search also says which re-ranker ran (SPEC-03 story 21)."""
     if ctx.retriever is None:
         raise ProviderError("retrieve: no database")
-    calls: list[ModelCall] = []
-    redo = any(s.type == "retrieve" for s in ctx.steps)
+    rag = ctx.config.rag
+    run = _RetrieveRun(ctx)
+    redo = _grounding_failed_last(ctx.steps)
     queries = [ctx.request.text]
     if redo:
-        queries, call = await rewrite_queries(
-            ctx.config, ctx.registry, ctx.request.text, _unsupported_claims(ctx.steps)
-        )
-        calls.append(call)
-    results = [await ctx.retriever.search(ctx.request.app_id, q) for q in queries]
-    result = _merge_results(results, ctx.config.rag.max_sources)
-    tokens = sum(count_tokens(q) for q in queries)
+        queries = await run.rewrite(_unsupported_claims(ctx.steps), "rewrite")
+    results = await run.search_all(queries)
+    result = _merge_results(results, rag.max_sources)
 
-    # -- corrective check (CRAG, D42): grade, retry once, web search, or abstain
     crag: dict | None = None
     web_sources: list[dict] = []
-    if ctx.config.rag.crag:
-        crag = {"grade": _grade(result, ctx.config.rag.crag_min_relevance)}
-        crag["top_relevance"] = crag["grade"].pop("top")
-        if crag["grade"]["weak"] and not redo:
-            retry, call = await rewrite_queries(ctx.config, ctx.registry, ctx.request.text, [])
-            calls.append(call)
-            retried = _merge_results(
-                [await ctx.retriever.search(ctx.request.app_id, q) for q in retry],
-                ctx.config.rag.max_sources,
-            )
-            tokens += sum(count_tokens(q) for q in retry)
-            grade = _grade(retried, ctx.config.rag.crag_min_relevance)
-            crag["retry"] = {"queries": retry, "top_relevance": grade.pop("top"), **grade}
+    if rag.crag:
+        grade = _grade_all(results, rag.crag_min_relevance)
+        crag = {"grade": grade, "top_relevance": grade["top"]}
+        if grade["weak"] and not redo:
+            retry = await run.rewrite([], "crag_retry")
+            retried = await run.search_all(retry)
+            retry_grade = _grade_all(retried, rag.crag_min_relevance)
+            crag["retry"] = {
+                "queries": retry,
+                "top_relevance": retry_grade["top"],
+                "weak": retry_grade["weak"],
+                "why": retry_grade["why"],
+            }
             queries += [q for q in retry if q not in queries]
-            if not grade["weak"]:
-                result = retried
-        weak = crag.get("retry", crag["grade"])["weak"]
-        if not weak:
+            if not retry_grade["weak"]:
+                result = _merge_results(retried, rag.max_sources)
+        if not crag.get("retry", grade)["weak"]:
             crag["action"] = "use_docs"
         else:
             result = SearchResult(query=result.query, hits=result.hits, rerank=result.rerank)
             if "web_search" in ctx.plan_tools:
                 # the plan's own web_search node already searches: don't search twice
                 crag["action"] = "plan_web_search"
-            elif (web := await _crag_web_search(ctx)) is not None and web.sources:
+            elif (web := await run.web_search()) is not None and web.sources:
                 crag["action"] = "web_search"
                 web_sources = web.sources
             else:
@@ -281,6 +278,7 @@ async def retrieve_handler(node: PlanNode, ctx: NodeContext) -> NodeOutput:
                 if web is not None:
                     crag["web_error"] = web.error
     embedder = ctx.retriever.embedder
+    error = _retrieve_error(result, web_sources, crag)
     output = {
         "node": "retrieve",
         "query": result.query,
@@ -301,24 +299,85 @@ async def retrieve_handler(node: PlanNode, ctx: NodeContext) -> NodeOutput:
             for h in result.hits
         ],
         "rerank": result.rerank,
-        "error": None
-        if result.sources or web_sources
-        else "retrieve: no matching documents"
-        if not crag or crag["action"] != "not_in_knowledge"
-        else "retrieve: docs don't cover it (corrective check)",
+        "substeps": run.substeps,
+        "error": error,
     }
-    rewrite = NodeOutput.from_calls(None, calls)
     return NodeOutput(
         output=output,
-        tokens_in=tokens + rewrite.tokens_in,
-        tokens_out=rewrite.tokens_out,
-        cost_usd_est=tokens * ctx.config.embedding.price_in_per_1m / 1_000_000
-        + rewrite.cost_usd_est
-        + (ctx.config.tools.web_search_cost_usd if web_sources else 0.0),
+        tokens_in=run.tokens_in,
+        tokens_out=run.tokens_out,
+        cost_usd_est=round(sum(s["cost_usd_est"] for s in run.substeps), 10),
         provider=getattr(embedder, "provider", None),
         model_id=embedder.model_id,
-        error=output["error"],
+        error=error,
     )
+
+
+class _RetrieveRun:
+    """Runs the retrieve node's sub-steps and records each one (ms, cost)."""
+
+    def __init__(self, ctx: NodeContext):
+        self._ctx = ctx
+        self.substeps: list[dict] = []
+        self.tokens_in = 0
+        self.tokens_out = 0
+
+    def _add(self, step: str, start: float, cost: float, **extra: Any) -> None:
+        ms = round((time.perf_counter() - start) * 1000, 2)
+        self.substeps.append({"step": step, "ms": ms, "cost_usd_est": cost, **extra})
+
+    async def rewrite(self, unsupported: list[str], step: str) -> list[str]:
+        ctx, start = self._ctx, time.perf_counter()
+        queries, call = await rewrite_queries(
+            ctx.config, ctx.registry, ctx.request.text, unsupported
+        )
+        self.tokens_in += call.tokens_in
+        self.tokens_out += call.tokens_out
+        self._add(step, start, call.cost_usd_est, model_id=call.model_id, queries=queries)
+        return queries
+
+    async def search_all(self, queries: list[str]) -> list[SearchResult]:
+        ctx = self._ctx
+        assert ctx.retriever is not None
+        results = []
+        for q in queries:
+            start = time.perf_counter()
+            r = await ctx.retriever.search(ctx.request.app_id, q)
+            tokens = count_tokens(q)
+            self.tokens_in += tokens
+            cost = tokens * ctx.config.embedding.price_in_per_1m / 1_000_000
+            self._add("search", start, cost, query=q, hits=len(r.hits), rerank=r.rerank)
+            results.append(r)
+        return results
+
+    async def web_search(self):
+        """CRAG's web search for weak docs. None = no web search tool."""
+        ctx = self._ctx
+        tool = ctx.tools.get("web_search")
+        if tool is None or ctx.registry.web_search is None:
+            return None
+        start = time.perf_counter()
+        web = await tool.run(ctx.request.text)
+        cost = ctx.config.tools.web_search_cost_usd if web.sources else 0.0
+        self._add("web_search", start, cost, results=len(web.sources or []), error=web.error)
+        return web
+
+
+def _retrieve_error(result: SearchResult, web_sources: list[dict], crag: dict | None):
+    if result.sources or web_sources:
+        return None
+    if crag and crag.get("action") == "not_in_knowledge":
+        return "retrieve: docs don't cover it (corrective check)"
+    return "retrieve: no matching documents"
+
+
+def _grounding_failed_last(steps: list[StepResult]) -> bool:
+    """Retrieve again (T-03.04) only right after a check that failed on grounding,
+    not for every later plan that happens to retrieve (e.g. a bigger-model rung)."""
+    for s in reversed(steps):
+        if s.type == "check" and isinstance(s.output, dict):
+            return s.output.get("failed_signal") == "grounding_failed"
+    return False
 
 
 def _grade(result: SearchResult, min_relevance: float) -> dict:
@@ -339,20 +398,14 @@ def _grade(result: SearchResult, min_relevance: float) -> dict:
     }
 
 
-async def _crag_web_search(ctx: NodeContext):
-    """Web search for weak docs, when the tool exists. None = no web search tool."""
-    tool = ctx.tools.get("web_search")
-    if tool is None or ctx.registry.web_search is None:
-        return None
-    return await tool.run(ctx.request.text)
-
-
-def _abstained(output: Any) -> bool:
-    return (
-        isinstance(output, dict)
-        and output.get("node") == "retrieve"
-        and (output.get("crag") or {}).get("action") == "not_in_knowledge"
-    )
+def _grade_all(results: list[SearchResult], min_relevance: float) -> dict:
+    """Grade each query's result on its own re-ranker's scale (one query may have
+    used Cohere, another the local fallback); the best one decides."""
+    grades = [_grade(r, min_relevance) for r in results]
+    ok = [g for g in grades if not g["weak"]]
+    pool = ok or grades
+    best = max(pool, key=lambda g: -1.0 if g["top"] is None else g["top"])
+    return dict(best)
 
 
 def _unsupported_claims(steps: list[StepResult]) -> list[str]:
@@ -372,9 +425,13 @@ def _merge_results(results: list[SearchResult], max_sources: int) -> SearchResul
     seen: set = set()
     for rank in range(max(len(r.sources) for r in results)):
         for r in results:
-            if rank < len(r.sources) and r.sources[rank]["parent_id"] not in seen:
-                seen.add(r.sources[rank]["parent_id"])
-                sources.append(r.sources[rank])
+            if rank >= len(r.sources):
+                continue
+            src = r.sources[rank]
+            key = src.get("parent_id") or src.get("chunk_id")  # same key as the retriever
+            if key not in seen:
+                seen.add(key)
+                sources.append(src)
     sources = [{**s, "n": i} for i, s in enumerate(sources[:max_sources], 1)]
     hits = list({h.chunk_id: h for r in results for h in r.hits}.values())
     return SearchResult(

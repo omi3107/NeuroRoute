@@ -27,7 +27,7 @@ import re
 from neuroroute.config import AppConfig, AppProfile
 from neuroroute.pipeline.grounding import GroundingChecker
 from neuroroute.pipeline.models import ModelCall, ask, other_family, prob_from_logprob
-from neuroroute.pipeline.sources import numbered_sources
+from neuroroute.pipeline.sources import abstained, numbered_sources
 from neuroroute.pipeline.types import Confidence, StepResult, TaskProfile
 from neuroroute.providers.base import Message, ProviderError
 from neuroroute.providers.registry import ProviderRegistry
@@ -160,13 +160,7 @@ def _plan_sources(steps: list[StepResult], plan_index: int) -> list[dict]:
 
 
 def _abstained(steps: list[StepResult], plan_index: int) -> bool:
-    return any(
-        s.type == "retrieve"
-        and s.plan_index == plan_index
-        and isinstance(s.output, dict)
-        and (s.output.get("crag") or {}).get("action") == "not_in_knowledge"
-        for s in steps
-    )
+    return any(abstained(s.output) for s in steps if s.plan_index == plan_index)
 
 
 def _words_len(text: str) -> int:
@@ -236,10 +230,11 @@ class ConfidenceChecker:
                 details["bad_citations"] = bad
 
         # -- grounding: are the answer's sentences in the doc sources?
-        docs = [s for s in sources if s["kind"] == "doc"]
-        if docs:
+        # Only when the answer had doc sources (D41); checked against *all* its
+        # sources, so a sentence backed by a web result isn't marked unsupported.
+        if any(s["kind"] == "doc" for s in sources):
             try:
-                g = await self._grounding.check(answer, docs)
+                g = await self._grounding.check(answer, sources)
                 calls += g.calls
                 details.update(g.details)
                 if g.score is not None:

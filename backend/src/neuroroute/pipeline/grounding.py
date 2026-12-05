@@ -36,15 +36,32 @@ REWRITE_PROMPT = (
     '{"queries": ["...", "..."]}'
 )
 
-_SPLIT = re.compile(r"(?<=[.!?])\s+|\n+")
+_END = re.compile(r"(?<=[.!?])\s+")
+# "e.g. the dose" / "Dr. Rao" / "approx. 20 min" / "U.S." are not sentence ends
+_ABBREV = re.compile(r"\b(?:e\.g|i\.e|etc|vs|approx|Dr|Mr|Mrs|Ms|No|Fig|St|[A-Za-z])\.$")
 _CITE = re.compile(r"\[\d{1,3}(?:\s*,\s*\d{1,3})*\]")
 _VERDICT = re.compile(r"^\s*(\d+)\s*[:.)-]\s*(YES|NO)\b", re.IGNORECASE | re.MULTILINE)
+
+
+def _sentences(answer: str) -> list[str]:
+    """Split on . ! ? and line breaks, but not after an abbreviation or before a
+    lowercase word (a split there is mid-sentence)."""
+    out: list[str] = []
+    for line in answer.splitlines():
+        parts: list[str] = []
+        for piece in _END.split(line):
+            if parts and (_ABBREV.search(parts[-1]) or piece[:1].islower()):
+                parts[-1] += " " + piece
+            else:
+                parts.append(piece)
+        out += parts
+    return out
 
 
 def claim_sentences(answer: str) -> list[str]:
     """Answer sentences worth checking, citation marks removed."""
     out = []
-    for part in _SPLIT.split(answer):
+    for part in _sentences(answer):
         text = _CITE.sub("", part).strip(" -*•\t")
         if len(text.split()) >= MIN_SENTENCE_WORDS:
             out.append(text)
@@ -74,11 +91,12 @@ class GroundingChecker:
         self._registry = registry
 
     async def check(self, answer: str, sources: list[dict]) -> Grounding:
-        """`sources` = the doc sources the answer was written from."""
+        """`sources` = every numbered source the answer was written from (doc
+        sections carry `text`; web results carry `snippet`)."""
         claims = claim_sentences(answer)
         if not claims:
             return Grounding(None, {"grounding": "skipped: no claims to check"})
-        blocks = "\n\n".join(f"[{s['n']}] {s.get('section', '')}\n{s['text']}" for s in sources)
+        blocks = "\n\n".join(_source_block(s) for s in sources)
         sentences = "\n".join(f"{i}. {c}" for i, c in enumerate(claims, 1))
         call = await ask(
             self._config,
@@ -100,6 +118,12 @@ class GroundingChecker:
         score = round(sum(verdicts) / len(verdicts), 3)
         details = {"grounding_claims": len(claims), "grounding_unsupported": unsupported[:5]}
         return Grounding(score, details, [call])
+
+
+def _source_block(s: dict) -> str:
+    if s.get("kind") == "web":
+        return f"[{s['n']}] {s.get('title', '')} (web)\n{s.get('snippet', '')}"
+    return f"[{s['n']}] {s.get('section', '')}\n{s.get('text', '')}"
 
 
 def _parse_queries(reply: str) -> list[str]:
