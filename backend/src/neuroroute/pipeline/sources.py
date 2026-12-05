@@ -1,0 +1,25 @@
+"""Numbered sources for one plan: app documents (retrieve) first, then web
+search results, numbered [1], [2]... in that order.
+
+`generate` (prompt), the confidence check (citations signal) and the API
+response all number sources with this one function, so [n] means the same
+source everywhere.
+"""
+
+from collections.abc import Iterable
+from typing import Any
+
+
+def numbered_sources(outputs: Iterable[Any]) -> list[dict[str, Any]]:
+    """Sources from evidence node outputs (any order), renumbered from 1.
+    Docs come before web results; other outputs are ignored."""
+    docs: list[dict[str, Any]] = []
+    web: list[dict[str, Any]] = []
+    for out in outputs:
+        if not isinstance(out, dict) or not out.get("sources"):
+            continue
+        if out.get("node") == "retrieve":
+            docs += [{**s, "kind": "doc"} for s in out["sources"]]
+        elif out.get("tool") == "web_search":
+            web += [{**s, "kind": "web"} for s in out["sources"]]
+    return [{**s, "n": i} for i, s in enumerate(docs + web, start=1)]

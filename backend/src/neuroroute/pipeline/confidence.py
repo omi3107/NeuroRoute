@@ -11,7 +11,7 @@ probability until SPEC-06's calibration plot validates it):
 - `logprobs`: mean token probability, when the provider returns it.
 - `tool_agreement` (T-02.01): the calculator's exact result is a number in the
   answer (1.0) or not (0.0). Weighs as much as the prior: exact maths beats opinion.
-- `citations` (T-02.02): every [n] in the answer is a real web source (1.0) or
+- `citations` (T-02.02, T-03.02): every [n] in the answer is a real source (doc or web, 1.0) or
   one is made up (0.0). Only when there were sources and the answer cites.
 - `grounding`: slot filled by SPEC-03.
 - `prior`: when the second opinion is skipped, the estimator's own confidence.
@@ -24,6 +24,7 @@ import re
 
 from neuroroute.config import AppConfig, AppProfile
 from neuroroute.pipeline.models import ModelCall, ask, other_family, prob_from_logprob
+from neuroroute.pipeline.sources import numbered_sources
 from neuroroute.pipeline.types import Confidence, StepResult, TaskProfile
 from neuroroute.providers.base import Message, ProviderError
 from neuroroute.providers.registry import ProviderRegistry
@@ -147,18 +148,12 @@ def cited_numbers(answer: str) -> set[int]:
 
 
 def _source_count(steps: list[StepResult], plan_index: int) -> int:
-    """How many web search sources this plan's answer was given (0 = none)."""
-    for s in reversed(steps):
-        out = s.output
-        if (
-            s.type == "tool"
-            and s.plan_index == plan_index
-            and isinstance(out, dict)
-            and out.get("tool") == "web_search"
-            and out.get("sources")
-        ):
-            return len(out["sources"])
-    return 0
+    """How many sources (doc sections + web results) this plan's answer was given."""
+    return len(
+        numbered_sources(
+            s.output for s in steps if s.plan_index == plan_index and s.type in ("retrieve", "tool")
+        )
+    )
 
 
 def _words_len(text: str) -> int:
@@ -210,7 +205,7 @@ class ConfidenceChecker:
             signals["tool_agreement"] = 1.0 if tool_agrees(answer, value) else 0.0
             details["tool_value"] = value
 
-        # -- citations: every [n] must be one of the web sources given (no signal
+        # -- citations: every [n] must be one of the sources given (no signal
         #    if there were no sources or the answer cites nothing)
         count = _source_count(steps, gen.plan_index) if gen is not None else 0
         if count and (cited := cited_numbers(answer)):

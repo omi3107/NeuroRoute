@@ -85,7 +85,15 @@ SUMMARIZE = [
 RETRIEVAL = [
     "according to", "lesson", "chapter", "policy", "our product", "your product",
     "the document", "the docs", "documentation", "manual", "handbook", "syllabus",
+    # the three apps' own content (D26): tutor lessons, device guide, support FAQ
+    "worksheet", "phonics", "numeracy", "headset", "the device", "my device", "user guide",
+    "setup guide", "troubleshoot", "error code", "warranty", "first aid", "first-aid",
+    "refund", "enrol", "enroll", "enrolment", "enrollment", "training program",
+    "training programme", "certificate", "course fee", "faq",
 ]
+# Product / error / worksheet codes like QX-7731, E104, ERR-2041: only the app's
+# docs know them, and the keyword side of hybrid search finds them exactly.
+P_DOC_CODE = re.compile(r"\b[A-Z]{1,4}-?\d{3,6}\b")
 HARD = [
     "explain why", "why does", "why do", "prove", "derive", "derivation", "compare",
     "comparison", "analyze", "analyse", "analysis", "design", "architecture", "trade-off",
@@ -248,6 +256,9 @@ def rules_profile(req: NormalizedRequest, config: AppConfig) -> TaskProfile:
     if hit := _first(P_RETRIEVAL, text):
         needs_retrieval = True
         d.reasons.append(f"refers to app content ('{hit}') → needs_retrieval")
+    elif code := P_DOC_CODE.search(text):
+        needs_retrieval = True
+        d.reasons.append(f"product/error code ('{code.group(0)}') → needs_retrieval")
 
     # -- complexity score
     if task == "chat":

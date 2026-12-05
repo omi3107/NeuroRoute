@@ -132,6 +132,16 @@ class ToolsConfig(_Strict):
     web_search_cost_usd: float = Field(default=0.0, ge=0)  # shadow cost per search (D19)
 
 
+class RagConfig(_Strict):
+    """Retrieval (SPEC-03). Each search side keeps its top `candidates`; RRF merges
+    them (score = sum of 1 / (rrf_k + rank)); the best `max_sources` parent sections
+    go to the model as numbered sources."""
+
+    candidates: int = Field(default=30, ge=1, le=200)
+    rrf_k: int = Field(default=60, ge=1)
+    max_sources: int = Field(default=5, ge=1, le=20)
+
+
 class AppConfig(_Strict):
     models: list[ModelSpec] = Field(min_length=1)
     embedding: EmbeddingSpec
@@ -144,6 +154,7 @@ class AppConfig(_Strict):
     ladder: list[str] = Field(min_length=1)
     limits: Limits
     tools: ToolsConfig = ToolsConfig()
+    rag: RagConfig = RagConfig()
     apps: dict[str, AppProfile] = Field(min_length=1)
 
     @model_validator(mode="after")

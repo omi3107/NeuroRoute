@@ -19,6 +19,7 @@ from neuroroute.pipeline.executor import EventSink, Executor
 from neuroroute.pipeline.judge import JudgeLayer
 from neuroroute.pipeline.normalizer import InputError, Normalizer
 from neuroroute.pipeline.planner import Planner
+from neuroroute.pipeline.sources import numbered_sources
 from neuroroute.pipeline.types import (
     BudgetStop,
     Confidence,
@@ -36,6 +37,7 @@ from neuroroute.pipeline.types import (
     Usage,
 )
 from neuroroute.providers.registry import ProviderRegistry
+from neuroroute.rag.retriever import Retriever
 
 log = logging.getLogger(__name__)
 
@@ -55,7 +57,12 @@ class Pipeline:
         self.normalizer = Normalizer(config)
         self.estimator = Estimator(config, layers=[JudgeLayer(config, registry)])
         self.checker = ConfidenceChecker(config, registry)
-        self.executor = Executor(config, registry, self.checker)
+        retriever = (
+            Retriever(db, registry.embedder, config.rag)
+            if db is not None and registry.embedder is not None
+            else None
+        )
+        self.executor = Executor(config, registry, self.checker, retriever=retriever)
         self.planner = Planner(config, available=self.executor.node_types)
         self.controller = Controller(config, self.planner)
 
@@ -192,14 +199,14 @@ class Pipeline:
 
 
 def _sources(steps: list[StepResult], answer: str) -> list[dict]:
-    """Web search results the answer was written from, numbered as cited ([1], [2]).
-    `cited` = the answer refers to it, so the UI can show only those."""
-    for s in reversed(steps):
-        out = s.output
-        if s.type == "tool" and isinstance(out, dict) and out.get("sources"):
-            cited = cited_numbers(answer)
-            return [{**src, "cited": src["n"] in cited} for src in out["sources"]]
-    return []
+    """Doc sections and web results the answer was written from, numbered as cited
+    ([1], [2]). `cited` = the answer refers to it, so the UI can show only those.
+    The parent text the model read stays in the trace, not here."""
+    cited = cited_numbers(answer)
+    return [
+        {**{k: v for k, v in src.items() if k != "text"}, "cited": src["n"] in cited}
+        for src in numbered_sources(s.output for s in steps if s.type in ("retrieve", "tool"))
+    ]
 
 
 def _score(result: ExecutionResult) -> float:

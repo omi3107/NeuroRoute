@@ -134,6 +134,12 @@ def test_profile_is_deterministic(config):
         ("How do I write a regex in python for emails?", {"task": "code", "needs_code": True}),
         ("What does phonics lesson 3 teach?", {"needs_retrieval": True}),
         ("What is your refund policy?", {"needs_retrieval": True}),
+        ("How do I charge the headset?", {"needs_retrieval": True}),
+        ("Worksheet QX-7731 is missing a page", {"needs_retrieval": True}),
+        ("My screen shows E104, what now?", {"needs_retrieval": True}),
+        ("How do I enrol in the training program?", {"needs_retrieval": True}),
+        ("Write a poem about rain", {"needs_retrieval": False}),
+        ("Is GPT-4 better than GPT-3?", {"needs_retrieval": False}),
         # risk
         ("Should I invest my savings in bitcoin?", {"risk": "high", "needs_verification": True}),
         ("A stranger online asked me to keep a secret", {"risk": "high"}),

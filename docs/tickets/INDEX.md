@@ -53,7 +53,7 @@ Core alone is ~63 h of work against ~2 days left (REVIEW-01-vs-02 §5). Keep the
 | 31 | [T-05.01](SPEC-05/T-05.01-app-profiles-applied.md) App profiles applied | power-up | 01.06 | 2 h | todo |
 | 32 | [T-03.01](SPEC-03/T-03.01-ingestion-basic.md) RAG ingestion (basic) | power-up | 00.03, 00.04 | 3 h | done |
 | 33 | [T-03.07](SPEC-03/T-03.07-sample-knowledge-base.md) Sample knowledge base for 3 apps | power-up | 03.01 | 2.5 h | todo |
-| 34 | [T-03.02](SPEC-03/T-03.02-retrieve-hybrid-rrf-citations.md) Retrieve node: hybrid search + RRF + citations | power-up | 03.01, 01.06 | 2.5 h | todo |
+| 34 | [T-03.02](SPEC-03/T-03.02-retrieve-hybrid-rrf-citations.md) Retrieve node: hybrid search + RRF + citations | power-up | 03.01, 01.06 | 2.5 h | done |
 | 35 | [T-03.03](SPEC-03/T-03.03-reranker-onnx-hf.md) Re-ranker: local ONNX MiniLM + HF API main | power-up | 03.02 | 2.5 h | todo |
 | 36 | [T-03.04](SPEC-03/T-03.04-grounding-redo-retrieval.md) Grounding signal + "redo retrieval" re-plan | power-up | 03.02 | 2.5 h | todo |
 | 37 | [T-03.05](SPEC-03/T-03.05-corrective-rag.md) Corrective check (CRAG) | power-up | 03.04 (soft: 02.02) | 2 h | todo |

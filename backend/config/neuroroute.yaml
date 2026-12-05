@@ -99,6 +99,14 @@ tools:
   web_search_timeout_s: 8
   web_search_cost_usd: 0.0   # shadow cost per search (D19); free tier, not billed
 
+# Retrieval (SPEC-03, D38): each side (vector, keyword) keeps its top `candidates`,
+# RRF merges them (score = sum of 1 / (rrf_k + rank)), best `max_sources` sections
+# go to the model as [1], [2]...
+rag:
+  candidates: 30
+  rrf_k: 60
+  max_sources: 5
+
 # App profiles. quality_bar = minimum confidence; caps act as a safety net in Auto mode.
 # timezone = IANA name the clock tool answers in ("what's the date?").
 apps:
