@@ -40,7 +40,7 @@ Nothing can change after 6 Dec. Judges need a link that works, a README that exp
 - **Deploy (D16):** HF Spaces Docker backend; Neon Postgres (Mumbai, else Singapore); Vercel frontend. Secrets set in each host's dashboard.
 - **Warm-up:** small script/CLI and a note in the demo checklist; optionally an HF Spaces-friendly keep-alive before the judging window.
 - **README sections:** what/why, demo link + video, architecture (Mermaid), how routing works, results (from SPEC-06 report), run locally, tests, disclosure table, known limits, glossary.
-- **Disclosure table:** Gemini (Flash-Lite, Flash, embeddings), Groq (GPT-OSS 20B/120B, Whisper), OpenRouter models used, Tavily, HF Inference API re-ranker model, MiniLM-L6 ONNX, ModernBERT-base, datasets (GSM8K, MMLU, others), public KB sources, Neon, HF Spaces, Vercel, and main libraries.
+- **Disclosure table:** Gemini (Flash-Lite, Flash, embeddings), Groq (GPT-OSS 20B/120B, Whisper), OpenRouter models used, Tavily, Cohere Rerank (`rerank-v5.0-fast`), MiniLM-L6 ONNX, ModernBERT-base, datasets (GSM8K, MMLU, others), public KB sources, Neon, HF Spaces, Vercel, and main libraries.
 - **Demo video:** scripted, ~3–5 min, screen recording of the live or local app.
 
 ## Testing Decisions

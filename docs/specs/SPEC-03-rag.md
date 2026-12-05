@@ -11,7 +11,7 @@ Each SpectoV-style app has its own knowledge (lesson plans, device guides, FAQs)
 
 An industry-grade, layered RAG pipeline on the single Postgres + pgvector DB:
 - **Ingestion:** clean parse → structure-aware parent–child chunks → contextual notes → metadata → Gemini embeddings + full-text index.
-- **Query time:** adaptive (estimator decides) → query rewrite → hybrid search (vector + full-text, merged with RRF in SQL) → re-rank (HF Inference API, local ONNX MiniLM fallback) → corrective check → generate with citations → grounding signal for the confidence check.
+- **Query time:** adaptive (estimator decides) → query rewrite → hybrid search (vector + full-text, merged with RRF in SQL) → re-rank (Cohere Rerank, local ONNX MiniLM fallback; D40) → corrective check → generate with citations → grounding signal for the confidence check.
 - **Knowledge base:** openly licensed public content + our own docs labelled "sample", per app (D12, D26).
 
 ## User Stories
@@ -31,7 +31,7 @@ An industry-grade, layered RAG pipeline on the single Postgres + pgvector DB:
 13. As the developer, I want the estimator's `needs_retrieval` to decide if `retrieve` runs, so that simple questions skip RAG.
 14. As the developer, I want query rewriting (fix vague queries, split multi-part questions), so that search finds the right chunks.
 15. As the developer, I want hybrid search merged with Reciprocal Rank Fusion in SQL, so that exact codes and meanings are both found.
-16. As the developer, I want the top ~30 candidates re-ranked by a cross-encoder on the HF Inference API, keeping the best ~5, so that the model gets the most relevant text (D27).
+16. As the developer, I want the top ~30 candidates re-ranked by a hosted cross-encoder (Cohere Rerank), keeping the best ~5, so that the model gets the most relevant text (D27, D40).
 17. As the developer, I want the re-ranker to fall back to a local ONNX MiniLM-L6 on timeout, 429, error or cold start, so that re-ranking always happens and never blocks (D27).
 18. As the developer, I want a corrective check that grades retrieved chunks and, if weak, rewrites and retries once, switches to web search (if SPEC-02 exists) or returns "not in my knowledge", so that bad retrieval is caught (CRAG).
 19. As the developer, I want `generate` to receive parent sections numbered as sources and to cite them, so that citations map to real chunks.
@@ -50,7 +50,7 @@ An industry-grade, layered RAG pipeline on the single Postgres + pgvector DB:
 - **Contextual notes:** small model (Gemini Flash-Lite) at ingestion only; cached by content hash.
 - **Embeddings (D28):** Gemini embeddings behind the `Embedder` role; batch + disk cache.
 - **Hybrid search:** one SQL query: pgvector cosine top-K and `ts_rank` full-text top-K, fused with RRF (k≈60), filtered by app metadata.
-- **Re-ranker (D27):** `Reranker` role with two implementations: HF Inference API (bge-reranker, short timeout) → local ONNX MiniLM-L6 (FlashRank/fastembed, CPU) fallback. Which one ran is recorded.
+- **Re-ranker (D27):** `Reranker` role with two implementations: Cohere Rerank `rerank-v5.0-fast` (short timeout; D40 replaced HF) → local ONNX MiniLM-L6 int8 (ONNX Runtime, CPU) fallback. Which one ran is recorded.
 - **Corrective check:** relevance score threshold on re-ranked results (+ optional small-model grade); one retry max.
 - **Grounding:** small model checks each answer sentence against sources → fraction supported (0–1).
 - **Temporary index for uploads:** chunks stored with a `request_id`/`ephemeral` flag and cleaned up after the request (or TTL).

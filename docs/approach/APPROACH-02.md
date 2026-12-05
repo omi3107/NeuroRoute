@@ -216,7 +216,7 @@ Modern production RAG is a **layered pipeline**, not "chunk → embed → search
 1. **Adaptive: retrieve or not?** The estimator decides first. Simple questions skip RAG entirely. This is NeuroRoute's core idea applied to RAG.
 2. **Query rewriting:** fix vague questions and split multi-part ones (decomposition).
 3. **Hybrid search:** keyword (BM25) + meaning (dense vectors), merged with **Reciprocal Rank Fusion**. Keyword search catches exact codes and names that vector search misses.
-4. **Re-rank:** take the top ~30 candidates, then a cross-encoder re-ranker on the Hugging Face Inference API (hosted, e.g. bge-reranker) keeps the best ~5. It has a short timeout. If HF is slow, cold, rate-limited (429) or errors, it falls back to a tiny local ONNX re-ranker (MiniLM-L6 via FlashRank/fastembed, CPU, baked into the Docker image), so re-ranking always happens and never blocks a request.
+4. **Re-rank:** take the top ~30 candidates, then a hosted cross-encoder re-ranker (Cohere Rerank `rerank-v5.0-fast`, D40) keeps the best ~5. It has a short timeout. If Cohere is slow, rate-limited (429) or errors, it falls back to a tiny local ONNX re-ranker (MiniLM-L6 int8 via ONNX Runtime, CPU, baked into the Docker image), so re-ranking always happens and never blocks a request.
 5. **Corrective check (CRAG):** grade the retrieved chunks. If they're weak, rewrite the query and retry, or switch source (web search), or say "not in my knowledge".
 6. **Generate with citations:** the answer cites its chunks [1], [2] so the user can check.
 7. **Grounding check:** feeds the confidence score (§3 [5]).
@@ -252,7 +252,7 @@ Providers are from `docs/resources/MODAL_PROVIDERS.md`. Picks are settled in D11
 | Vision | Gemini Flash (backup: OpenRouter vision model) |
 | Speech-to-text | Groq Whisper Large V3 Turbo |
 | Document parsing | PyMuPDF (+ Gemini for scanned) |
-| Embeddings + re-ranker | Gemini embeddings + HF Inference API re-ranker (bge-reranker) as main + local ONNX MiniLM-L6 as fallback |
+| Embeddings + re-ranker | Gemini `gemini-embedding-2` + Cohere Rerank (`rerank-v5.0-fast`) as main + local ONNX MiniLM-L6 as fallback (D40) |
 | Vector DB | Postgres + pgvector |
 | Complexity classifier | fine-tuned ModernBERT/DeBERTa |
 | Fallback pool | OpenRouter free models, NVIDIA Build, Cloudflare Workers AI |
