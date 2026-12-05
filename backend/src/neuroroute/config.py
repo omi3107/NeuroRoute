@@ -148,6 +148,8 @@ class RagConfig(_Strict):
     # retrieval -> one retry with a rewritten query, then web search, else
     # "not in my knowledge".
     crag: bool = True
+    # Contextual chunk notes at ingestion (T-03.06, D43): small model, cached by hash.
+    context_notes: bool = True
     crag_min_relevance: float = Field(default=0.1, ge=0, le=1)
 
 

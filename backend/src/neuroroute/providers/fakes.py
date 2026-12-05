@@ -164,6 +164,7 @@ class FakeReranker:
             if isinstance(item, Exception):
                 raise item
             return list(item)
+
         # shared words, crudely stemmed ("blending" ~ "blend"), like a real re-ranker
         def stems(text: str) -> set[str]:
             return {w[:5] for w in re.findall(r"\w+", text.lower())}

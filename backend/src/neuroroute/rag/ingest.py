@@ -1,6 +1,7 @@
 """Ingestion (T-03.01): load a folder of docs for one app into Postgres.
 
-    parse -> parent/child chunks -> embed children -> store (one transaction per file)
+    parse -> parent/child chunks -> context notes (T-03.06, optional) -> embed children
+    -> store (one transaction per file)
 
 Run from backend/ (uses DATABASE_URL and GEMINI_API_KEY from .env):
     uv run python -m neuroroute.rag.ingest --app venturexr_tutor path/to/folder [--sample]
@@ -24,9 +25,11 @@ import asyncpg
 from neuroroute.db.traces import strip_nul
 from neuroroute.providers.base import Embedder, EmbedDoc
 from neuroroute.rag.chunking import Parent, chunk_document
+from neuroroute.rag.context_notes import ContextNoter
 from neuroroute.rag.parsing import SUPPORTED, parse_file
 
 DEFAULT_CACHE = Path(__file__).resolve().parents[3] / ".cache" / "embeddings.sqlite"
+NOTES_CACHE = DEFAULT_CACHE.with_name("context_notes.sqlite")
 
 
 @dataclass
@@ -56,6 +59,7 @@ async def _store(
     chunk_meta: dict,
     parents: list[Parent],
     vectors: list[list[float]],
+    notes: list[str],
 ) -> None:
     license_ = doc_meta.get("license")
     async with conn.transaction():
@@ -79,6 +83,7 @@ async def _store(
             json.dumps(strip_nul(doc_meta)),
         )
         vec = iter(vectors)
+        note = iter(notes)
         position = 0  # reading order inside the document (parents and children)
         for p in parents:
             meta = {**chunk_meta, "section": p.section}
@@ -101,7 +106,14 @@ async def _store(
                         app_id,
                         strip_nul(child),
                         _vector(next(vec)),
-                        json.dumps({**meta, "kind": "child", "position": position + i}),
+                        json.dumps(
+                            {
+                                **meta,
+                                "kind": "child",
+                                "position": position + i,
+                                **({"context_note": n} if (n := next(note)) else {}),
+                            }
+                        ),
                     )
                     for i, child in enumerate(p.children)
                 ],
@@ -116,6 +128,7 @@ async def ingest_folder(
     folder: Path,
     *,
     sample: bool = False,
+    noter: ContextNoter | None = None,
 ) -> IngestReport:
     """Ingest every .md/.txt/.pdf under `folder` for `app_id`. A file that can't
     be parsed (or has no text) is skipped and reported; an embedding failure
@@ -142,8 +155,21 @@ async def ingest_folder(
             "sample": sample or bool(doc_meta.get("sample")),
             "title": doc.title,
         }
+        notes: list[str] = []
+        for p in parents:
+            if noter is None:
+                notes += [""] * len(p.children)
+            else:
+                notes += await noter.notes(doc.title, p.section, p.content, p.children)
+        children = [child for p in parents for child in p.children]
+        # the note is embedded in front of its chunk; the stored text stays as written
         vectors = await embedder.embed_documents(
-            [EmbedDoc(p.section, child) for p in parents for child in p.children]
+            [
+                EmbedDoc(p.section, f"{n}\n\n{c}" if n else c)
+                for p, c, n in zip(
+                    [p for p in parents for _ in p.children], children, notes, strict=True
+                )
+            ]
         )
         await _store(
             conn,
@@ -155,6 +181,7 @@ async def ingest_folder(
             chunk_meta=chunk_meta,
             parents=parents,
             vectors=vectors,
+            notes=notes,
         )
         report.documents += 1
         report.parents += len(parents)
@@ -172,6 +199,7 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("folder", type=Path)
     ap.add_argument("--sample", action="store_true", help='label every doc "sample" (D12)')
     ap.add_argument("--cache", type=Path, default=DEFAULT_CACHE, help="embedding cache file")
+    ap.add_argument("--no-notes", action="store_true", help="skip contextual chunk notes")
     args = ap.parse_args(argv)
 
     config = load_config()
@@ -182,12 +210,18 @@ def main(argv: list[str] | None = None) -> None:
     secrets = Secrets()
     if not secrets.database_url:
         raise SystemExit("DATABASE_URL is not set (see .env.example)")
-    embedder = CachedEmbedder(build_registry(config, secrets).embedder, args.cache)
+    registry = build_registry(config, secrets)
+    embedder = CachedEmbedder(registry.embedder, args.cache)
+    noter = None
+    if config.rag.context_notes and not args.no_notes:
+        noter = ContextNoter(config, registry, NOTES_CACHE)
 
     async def run() -> IngestReport:
         conn = await asyncpg.connect(secrets.database_url.get_secret_value())
         try:
-            return await ingest_folder(conn, embedder, args.app, args.folder, sample=args.sample)
+            return await ingest_folder(
+                conn, embedder, args.app, args.folder, sample=args.sample, noter=noter
+            )
         finally:
             await conn.close()
 
@@ -195,12 +229,16 @@ def main(argv: list[str] | None = None) -> None:
         report = asyncio.run(run())
     finally:
         embedder.close()
+        if noter is not None:
+            noter.close()
     for source, reason in report.skipped:
         print(f"skipped {source}: {reason}", file=sys.stderr)
     print(
         f"{args.app}: {report.documents} documents, {report.parents} parents, "
         f"{report.children} children"
     )
+    if noter is not None:
+        print(f"context notes: {noter.calls} LLM calls, {noter.failed} failed (re-run to fill)")
 
 
 if __name__ == "__main__":
