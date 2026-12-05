@@ -163,6 +163,15 @@ rag:
   crag_min_relevance: 0.1  # best re-ranked relevance below this = weak docs
   context_notes: true  # LLM note per chunk at ingestion, cached (D43)
 
+# Semantic cache (T-05.05, D9): a repeat question in the same app returns the saved
+# answer. Only confident answers are stored; risky, file, personal-data and
+# time-sensitive (clock / web) requests bypass it.
+cache:
+  enabled: true
+  threshold: 0.95  # min cosine similarity for a hit (strict: wrong near-matches are worse than a miss)
+  ttl_hours: 24
+  timeout_s: 2.0  # embedding + lookup; slower counts as a miss
+
 # App profiles. quality_bar = minimum confidence; caps act as a safety net in Auto mode.
 # timezone = IANA name the clock tool answers in ("what's the date?").
 apps:

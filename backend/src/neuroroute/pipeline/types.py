@@ -165,8 +165,9 @@ class Plan(_Model):
 # --- [4] Executor output -----------------------------------------------------
 
 
-# A step is a plan node, or "judge": the estimator's LLM judge before any plan ran.
-StepType = NodeType | Literal["judge", "stt"]
+# A step is a plan node, or one before any plan ran: "judge" (the estimator's LLM
+# judge), "stt" (speech-to-text) or "cache" (the semantic-cache lookup's embedding).
+StepType = NodeType | Literal["judge", "stt", "cache"]
 
 
 class StepResult(_Model):
@@ -275,6 +276,10 @@ class Trace(_Model):
     escalations: list[dict[str, Any]] = []
     stop: dict[str, str] = {}  # final decision: {"kind": stop|budget_stop, "reason": ...}
     totals: Totals
+    # Semantic cache (T-05.05); None = cache off. {hit, similarity, threshold,
+    # original_request_id, cached_at} or {hit: false, skipped: reason}; after a miss
+    # also `stored` (bool) and, if not stored, `not_stored` (reason).
+    cache: dict[str, Any] | None = None
 
 
 class InferResponse(_Model):

@@ -18,7 +18,11 @@ DOWN_DB_URL = "postgresql://nobody:nothing@127.0.0.1:1/none"
 
 @pytest.fixture
 def config() -> AppConfig:
-    return load_config()
+    """The real config, with the semantic cache off: tests share one DB, so a
+    repeat question would be answered from another test's cache entry.
+    Cache tests turn it back on (tests/test_semantic_cache.py)."""
+    cfg = load_config()
+    return cfg.model_copy(update={"cache": cfg.cache.model_copy(update={"enabled": False})})
 
 
 @pytest.fixture

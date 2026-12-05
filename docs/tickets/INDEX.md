@@ -66,7 +66,7 @@ Core alone is ~63 h of work against ~2 days left (REVIEW-01-vs-02 §5). Keep the
 | 44 | [T-04.05](SPEC-04/T-04.05-code-input.md) Code input (read only) | power-up | 04.01 | 1.5 h | todo |
 | 45 | [T-08.07](SPEC-08/T-08.07-uploads-citations-ui.md) Uploads + clickable citations | power-up | 08.02, 04.01 | 2.5 h | todo |
 | 46 | [T-05.02](SPEC-05/T-05.02-api-keys-rate-limits.md) Per-app API keys + rate limits | power-up | 05.01, 08.05 | 2.5 h | done |
-| 47 | [T-05.05](SPEC-05/T-05.05-semantic-cache.md) Semantic cache | power-up | 03.01, 05.01 | 2.5 h | todo |
+| 47 | [T-05.05](SPEC-05/T-05.05-semantic-cache.md) Semantic cache | power-up | 03.01, 05.01 | 2.5 h | done |
 | 48 | [T-06.06](SPEC-06/T-06.06-eval-set-300.md) Grow eval set to ~300 | power-up | 06.01 (soft: 03.07) | 3 h | todo |
 | 49 | [T-06.07](SPEC-06/T-06.07-threshold-tuning.md) Threshold tuning on train split | power-up | 06.05 | 2 h | todo |
 | 50 | [T-06.08](SPEC-06/T-06.08-offline-routing-table.md) Offline routing table | power-up | 06.07 | 2 h | todo |

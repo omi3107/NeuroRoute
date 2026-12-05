@@ -1,8 +1,8 @@
 """Pipeline: wires the stages, emits events, saves the trace.
 
-Normalizer -> Estimator -> Planner -> [Executor -> Confidence (check node)
--> Controller] loop until Stop / BudgetStop. Stateless: nothing is kept
-between requests.
+Normalizer -> [semantic cache: hit = done] -> Estimator -> Planner ->
+[Executor -> Confidence (check node) -> Controller] loop until Stop / BudgetStop.
+Stateless: nothing is kept between requests (except the cache table).
 """
 
 import asyncio
@@ -16,11 +16,12 @@ from neuroroute.db.traces import save_request
 from neuroroute.pipeline.audio_input import HeardAudio, clean_audio
 from neuroroute.pipeline.confidence import ConfidenceChecker, cited_numbers
 from neuroroute.pipeline.controller import Controller
-from neuroroute.pipeline.estimator import Estimator
+from neuroroute.pipeline.estimator import Estimator, rules_profile
 from neuroroute.pipeline.executor import EventSink, Executor
 from neuroroute.pipeline.judge import JudgeLayer
 from neuroroute.pipeline.normalizer import InputError, Normalizer
 from neuroroute.pipeline.planner import Planner, apply_app_profile
+from neuroroute.pipeline.semantic_cache import Lookup, SemanticCache
 from neuroroute.pipeline.sources import EVIDENCE_STEPS, numbered_sources
 from neuroroute.pipeline.types import (
     AppUsed,
@@ -81,6 +82,11 @@ class Pipeline:
         self.executor = Executor(config, registry, self.checker, retriever=retriever, db=db)
         self.planner = Planner(config, available=self.executor.node_types)
         self.controller = Controller(config, self.planner)
+        self.cache = (
+            SemanticCache(config, db, registry.embedder)
+            if config.cache.enabled and db is not None and registry.embedder is not None
+            else None
+        )
 
     async def run(self, req: InferRequest, emit: EventSink | None = None) -> InferResponse:
         """Raises InputError (bad input, nothing saved) or PipelineError (no answer)."""
@@ -155,6 +161,17 @@ class Pipeline:
         await send("normalized", normalized.model_dump(mode="json"))
         for step in pre_steps or []:  # speech-to-text, if audio was sent
             await send("node_end", step.model_dump(mode="json"))
+        lookup: Lookup | None = None
+        if self.cache is not None:
+            lookup = await self.cache.lookup(normalized)
+            if lookup.step:
+                pre_steps = [*(pre_steps or []), lookup.step]
+                await send("node_end", lookup.step.model_dump(mode="json"))
+            await send("cache", lookup.trace)
+            if lookup.hit:
+                return await self._cache_hit(
+                    lookup, normalized, app, app_used, request_id, start, send, pre_steps
+                )
         profile, estimate_steps = await self.estimator.estimate(normalized)
         profile = apply_app_profile(profile, app)
         for step in estimate_steps:  # the judge call, if it ran (no plan node -> no node_start)
@@ -223,6 +240,7 @@ class Pipeline:
                     "out": sum(s.tokens_out for s in steps),
                 },
             ),
+            cache=lookup.trace if lookup else None,
         )
         if best is None or best.answer is None:
             errors = "; ".join(s.error for s in steps if s.error) or "no answer"
@@ -239,6 +257,54 @@ class Pipeline:
             confidence=score,
             low_confidence=low,
             sources=_sources(best.steps, best.answer),
+            trace=trace,
+        )
+        if self.cache is not None and lookup is not None and lookup.vector is not None:
+            not_stored = await self.cache.store(normalized, lookup, response, profile, plans)
+            trace.cache = {**lookup.trace, "stored": not_stored is None}
+            if not_stored:
+                trace.cache["not_stored"] = not_stored
+        await self._save(request_id, normalized, response, trace)
+        await send("final", response.model_dump(mode="json"))
+        return response
+
+    async def _cache_hit(
+        self,
+        lookup: Lookup,
+        normalized: NormalizedRequest,
+        app: AppProfile,
+        app_used: AppUsed,
+        request_id: str,
+        start: float,
+        send,
+        steps: list[StepResult],
+    ) -> InferResponse:
+        """Answer from the semantic cache: no estimator, planner or model call.
+        The profile shown is the keyword rules' (free), so the trace stays complete."""
+        assert lookup.answer is not None
+        trace = Trace(
+            app=app_used,
+            normalized=normalized,
+            profile=apply_app_profile(rules_profile(normalized, self._config), app),
+            plans=[],
+            steps=steps,
+            stop={"kind": "stop", "reason": "cache hit"},
+            totals=Totals(
+                cost_usd_est=sum(s.cost_usd_est for s in steps),
+                ms=round((time.perf_counter() - start) * 1000, 2),
+                tokens={
+                    "in": sum(s.tokens_in for s in steps),
+                    "out": sum(s.tokens_out for s in steps),
+                },
+            ),
+            cache=lookup.trace,
+        )
+        response = InferResponse(
+            request_id=request_id,
+            answer=lookup.answer,
+            confidence=lookup.confidence,
+            low_confidence=False,  # only answers that passed their check are stored
+            sources=lookup.sources or [],
             trace=trace,
         )
         await self._save(request_id, normalized, response, trace)

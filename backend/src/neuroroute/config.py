@@ -191,6 +191,15 @@ class RagConfig(_Strict):
     crag_min_relevance: float = Field(default=0.1, ge=0, le=1)
 
 
+class CacheConfig(_Strict):
+    """Semantic cache (T-05.05, D9): same-app pgvector lookup before the estimator."""
+
+    enabled: bool = True
+    threshold: float = Field(default=0.95, gt=0, le=1)  # min cosine similarity for a hit
+    ttl_hours: float = Field(default=24.0, gt=0)  # older entries are ignored, then deleted
+    timeout_s: float = Field(default=2.0, gt=0)  # embed + lookup; slower = miss
+
+
 class AppConfig(_Strict):
     models: list[ModelSpec] = Field(min_length=1)
     embedding: EmbeddingSpec
@@ -207,6 +216,7 @@ class AppConfig(_Strict):
     limits: Limits
     tools: ToolsConfig = ToolsConfig()
     rag: RagConfig = RagConfig()
+    cache: CacheConfig = CacheConfig()
     apps: dict[str, AppProfile] = Field(min_length=1)
 
     @model_validator(mode="after")
