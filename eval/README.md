@@ -29,3 +29,19 @@
 - No clock / web-search items: their gold answers change over time.
 - No `code` task items (code input dropped, D54; validator rejects them).
 - Mix: 10 high-risk items (5 in test); tasks mostly qa/calc.
+
+# Runner (T-06.02)
+From `backend/`:
+- Dry run (fake models, no DB, no quota): `uv run python -m neuroroute.evalrun --dry-run --limit 5`
+- Real run: `uv run python -m neuroroute.evalrun --split test --name run1` (options: `--systems neuroroute,fixed_a,fixed_b`, `--limit`, `--batch 5`, `--concurrency 2`, `--no-db`)
+
+| System | What it does |
+|---|---|
+| `neuroroute` | full pipeline (estimator, planner, checks, escalation) |
+| `fixed_a` | always the large model: one forced plan (doc_read/vision only if the input needs it → generate), no estimator, no check, no escalation, no tools, no retrieval |
+| `fixed_b` | same, always the small model |
+
+- **Cache:** `eval/cache/<system>/<item>-<models hash>-<prompt hash>.json` (gitignored). Kill and re-run: cached items are skipped. Only successful answers are cached.
+- **Rate limits:** a 429 waits 5, 10, 20, 40, 80 s (cap 120 s), then the item is marked an error (not cached, retried next run).
+- **Scoring:** exact match. number = last number in the answer; choice = the picked letter A-D (two letters = wrong); short = normalised gold appears in the answer. `open` items are unscored until the rubric judge (T-06.03).
+- **Outputs:** `eval/results/<name>.json` + `.csv`, and rows in `eval_runs` / `eval_results` when the DB is up. Semantic cache is off during runs.

@@ -1,0 +1,325 @@
+"""T-06.02: eval runner, fixed baselines, disk cache, retry, exact match (fakes only)."""
+
+import json
+
+import pytest
+
+from neuroroute.evalrun import (
+    Answer,
+    DiskCache,
+    FixedSystem,
+    NeuroRouteSystem,
+    Retryable,
+    Runner,
+    build_request,
+    exact_match,
+    export,
+    make_systems,
+    select,
+    summarize,
+)
+from neuroroute.evalset import LICENCES, EvalItem, load_eval_set, split_for
+from neuroroute.pipeline.pipeline import Pipeline
+from neuroroute.providers.base import RateLimited
+from neuroroute.providers.registry import fake_registry
+
+
+def mk(id="own-001", gold="18", answer_type="number", **kw) -> EvalItem:
+    return EvalItem(
+        id=id,
+        app_id=kw.pop("app_id", "support_bot"),
+        input=kw.pop("input", {"text": f"question {id}"}),
+        gold=gold,
+        answer_type=answer_type,
+        task=kw.pop("task", "qa"),
+        risk="low",
+        split=split_for(id),
+        source="own",
+        licence=LICENCES["own"],
+        source_ref="test",
+        **kw,
+    )
+
+
+class FakeSystem:
+    """Scripted per call: Answer, or an exception to raise."""
+
+    def __init__(self, name="sys", script=None, default="18"):
+        self.name = name
+        self.script = list(script or [])
+        self.default = default
+        self.calls: list[str] = []
+
+    def models(self):
+        return ["m1"]
+
+    async def answer(self, req):
+        self.calls.append(req.text)
+        item = self.script.pop(0) if self.script else Answer(answer=self.default, cost_usd_est=0.01)
+        if isinstance(item, Exception):
+            raise item
+        return item
+
+
+async def no_sleep(_s):
+    pass
+
+
+def runner(systems, tmp_path, **kw):
+    kw.setdefault("sleep", no_sleep)
+    return Runner(systems, DiskCache(tmp_path / "cache"), root=tmp_path, **kw)
+
+
+# --- exact match -------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "answer,gold,ok",
+    [
+        ("She makes $18 every day.", "18", True),
+        ("Step 1: 16-3-4=9. 9*2 = 18", "18", True),
+        ("The total is 57,500 dollars.", "57500", True),
+        ("18.0", "18", True),
+        ("It is 17.", "18", False),
+        ("I don't know", "18", False),
+        ("", "18", False),
+        (None, "18", False),
+        ("-5", "-5", True),
+    ],
+)
+def test_exact_match_number(answer, gold, ok):
+    assert exact_match(answer, gold, "number") is ok
+
+
+@pytest.mark.parametrize(
+    "answer,ok",
+    [
+        ("C", True),
+        ("C. 8", True),
+        ("(C)", True),
+        ("The answer is C.", True),
+        ("Answer: **C**", True),
+        ("B", False),
+        ("I think A or C", False),  # two letters: ambiguous -> wrong
+        ("eight", False),
+    ],
+)
+def test_exact_match_choice(answer, ok):
+    assert exact_match(answer, "C", "choice") is ok
+
+
+def test_exact_match_short_normalises_case_and_punctuation():
+    assert exact_match("The fee is RS 4,999 only.", "Rs 4,999", "short")
+    assert not exact_match("The fee is Rs 5,999.", "Rs 4,999", "short")
+
+
+def test_exact_match_open_is_unscored():
+    assert exact_match("anything", "key points", "open") is None
+
+
+# --- runner: cache, resume, retry --------------------------------------------
+
+
+async def test_results_stored_per_system_and_item(tmp_path):
+    a, b = FakeSystem("a"), FakeSystem("b", default="17")
+    items = [mk("own-001"), mk("own-002")]
+    res = await runner([a, b], tmp_path).run(items)
+    assert {(r.system, r.item_id) for r in res} == {
+        ("a", "own-001"), ("a", "own-002"), ("b", "own-001"), ("b", "own-002"),
+    }  # fmt: skip
+    assert summarize(res)["a"]["accuracy"] == 1.0
+    assert summarize(res)["b"]["accuracy"] == 0.0
+
+
+async def test_restart_skips_cached_items(tmp_path):
+    items = [mk(f"own-{i:03d}") for i in range(4)]
+    first = FakeSystem()
+    await runner([first], tmp_path).run(items[:2])  # "killed" after two items
+    second = FakeSystem()
+    res = await runner([second], tmp_path).run(items)
+    assert len(second.calls) == 2  # only the two new items were called
+    assert [r.cached for r in res] == [True, True, False, False]
+    assert all(r.correct for r in res)
+
+
+async def test_cache_key_changes_with_prompt_and_models(tmp_path):
+    cache = DiskCache(tmp_path)
+    s = FakeSystem()
+    k1 = cache.key(s, mk(input={"text": "a"}))
+    assert k1 != cache.key(s, mk(input={"text": "b"}))
+    s.models = lambda: ["m2"]
+    assert k1 != cache.key(s, mk(input={"text": "a"}))
+
+
+async def test_corrupt_cache_file_is_a_miss(tmp_path):
+    s = FakeSystem()
+    item = mk()
+    cache = DiskCache(tmp_path / "cache")
+    p = cache.root / f"{cache.key(s, item)}.json"
+    p.parent.mkdir(parents=True)
+    p.write_text("{half", encoding="utf-8")
+    res = await runner([s], tmp_path).run([item])
+    assert len(s.calls) == 1 and res[0].correct
+
+
+async def test_retry_on_rate_limit_then_success(tmp_path):
+    slept = []
+
+    async def sleep(s):
+        slept.append(s)
+
+    s = FakeSystem(script=[Retryable("429"), Retryable("429"), Answer(answer="18")])
+    res = await runner([s], tmp_path, sleep=sleep, base_delay_s=1).run([mk()])
+    assert res[0].correct and res[0].error is None
+    assert slept == [1, 2]  # exponential back-off
+
+
+async def test_backoff_is_capped(tmp_path):
+    slept = []
+
+    async def sleep(s):
+        slept.append(s)
+
+    s = FakeSystem(script=[Retryable("429")] * 4 + [Answer(answer="18")])
+    await runner([s], tmp_path, sleep=sleep, base_delay_s=10, max_delay_s=25).run([mk()])
+    assert slept == [10, 20, 25, 25]
+
+
+async def test_gives_up_after_max_retries_and_does_not_cache(tmp_path):
+    s = FakeSystem(script=[Retryable("429")] * 3)
+    res = await runner([s], tmp_path, max_retries=2).run([mk()])
+    assert res[0].correct is False and "rate limited" in res[0].error
+    again = FakeSystem()
+    res2 = await runner([again], tmp_path).run([mk()])
+    assert len(again.calls) == 1 and res2[0].correct  # failure was not cached
+
+
+async def test_system_error_counts_wrong_and_is_not_cached(tmp_path):
+    s = FakeSystem(script=[Answer(answer=None, error="no model produced an answer")])
+    res = await runner([s], tmp_path).run([mk()])
+    assert res[0].correct is False and res[0].error
+    assert not list((tmp_path / "cache").rglob("*.json"))
+
+
+async def test_open_items_stay_unscored(tmp_path):
+    res = await runner([FakeSystem()], tmp_path).run([mk(gold="points", answer_type="open")])
+    assert res[0].correct is None
+    assert summarize(res)["sys"]["scored"] == 0 and summarize(res)["sys"]["accuracy"] is None
+
+
+async def test_missing_input_file_is_an_error_not_a_crash(tmp_path):
+    (tmp_path / "doc.md").write_text("x", encoding="utf-8")
+    item = mk(input={"text": "sum", "document": "doc.md"})
+    (tmp_path / "doc.md").unlink()
+    res = await runner([FakeSystem()], tmp_path).run([item])
+    assert res[0].error.startswith("input file")
+
+
+async def test_batches_and_concurrency_limit(tmp_path):
+    import asyncio
+
+    live = peak = 0
+
+    class Slow(FakeSystem):
+        async def answer(self, req):
+            nonlocal live, peak
+            live += 1
+            peak = max(peak, live)
+            await asyncio.sleep(0.01)
+            live -= 1
+            return Answer(answer="18")
+
+    items = [mk(f"own-{i:03d}") for i in range(7)]
+    res = await runner([Slow()], tmp_path, batch_size=3, concurrency=2).run(items)
+    assert len(res) == 7 and peak <= 2
+
+
+def test_bad_runner_settings_rejected(tmp_path):
+    with pytest.raises(ValueError):
+        runner([FakeSystem()], tmp_path, batch_size=0)
+
+
+def test_empty_item_list(tmp_path):
+    import asyncio
+
+    assert asyncio.run(runner([FakeSystem()], tmp_path).run([])) == []
+
+
+# --- systems through the real pipeline with fake models ---------------------
+
+
+def test_unknown_system_rejected(config, registry):
+    with pytest.raises(ValueError, match="unknown system"):
+        make_systems(["fixed_z"], Pipeline(config, registry, None), config)
+
+
+def test_fixed_plans_are_forced(config, registry):
+    p = Pipeline(config, registry, None)
+    a, b = make_systems(["fixed_a", "fixed_b"], p, config)
+    plan = a.plan(has_doc=False, has_image=False)
+    assert [(n.type, n.tier) for n in plan.nodes] == [("generate", "large")]
+    assert plan.budget.max_steps == 1
+    assert [(n.type, n.tier) for n in b.plan(True, False).nodes] == [
+        ("doc_read", None), ("generate", "small"),
+    ]  # fmt: skip
+
+
+async def test_fixed_a_calls_only_the_large_model(config):
+    large, small = config.tiers["large"], config.tiers["small"]
+    reg = fake_registry(config, {large: ["18"]}, default=None)
+    sys_ = FixedSystem("fixed_a", "large", Pipeline(config, reg, None), config)
+    ans = await sys_.answer(build_request(mk()))
+    assert ans.answer == "18" and ans.details["model"] == large
+    assert len(reg.model(large).calls) == 1
+    assert not reg.model(small).calls  # no estimator judge, no checker, no escalation
+    assert ans.escalations == 0 and ans.cost_usd_est > 0
+
+
+async def test_fixed_rate_limit_is_retryable(config):
+    large = config.tiers["large"]
+    reg = fake_registry(config, {large: [RateLimited("429 rate limited")]}, default=None)
+    sys_ = FixedSystem("fixed_a", "large", Pipeline(config, reg, None), config)
+    with pytest.raises(Retryable):
+        await sys_.answer(build_request(mk()))
+
+
+async def test_fixed_reads_documents(config, tmp_path):
+    (tmp_path / "doc.md").write_text("# Fees\nThe fee is Rs 4,999.", encoding="utf-8")
+    small = config.tiers["small"]
+    reg = fake_registry(config, {small: ["Rs 4,999"]}, default=None)
+    sys_ = FixedSystem("fixed_b", "small", Pipeline(config, reg, None), config)
+    item = mk(input={"text": "What is the fee?", "document": "doc.md"})
+    ans = await sys_.answer(build_request(item, tmp_path))
+    assert ans.answer == "Rs 4,999"
+    assert "4,999" in str(reg.model(small).calls[0])  # doc text reached the model
+
+
+async def test_neuroroute_system_reports_trace(config, registry):
+    sys_ = NeuroRouteSystem(Pipeline(config, registry, None), config)
+    ans = await sys_.answer(build_request(mk()))
+    assert ans.answer and ans.error is None
+    assert ans.details["tiers"] and "stop" in ans.details
+    assert ans.cost_usd_est >= 0 and ans.confidence is not None
+
+
+async def test_dry_run_all_systems_on_real_set(config, registry, tmp_path):
+    """Dry run: the real eval set through all three systems with fake models."""
+    items = select(load_eval_set(), "test", 4)
+    systems = make_systems(
+        ["neuroroute", "fixed_a", "fixed_b"], Pipeline(config, registry, None), config
+    )
+    res = await Runner(systems, DiskCache(tmp_path), sleep=no_sleep).run(items)
+    assert len(res) == 12 and not [r for r in res if r.error]
+    path = export(res, {"name": "t"}, tmp_path / "out", "t")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    assert set(data["summary"]) == {"neuroroute", "fixed_a", "fixed_b"}
+    assert len(data["results"]) == 12
+    assert (tmp_path / "out" / "t.csv").read_text(encoding="utf-8").count("\n") == 13
+
+
+def test_select_split_and_limit():
+    items = load_eval_set()
+    test = select(items, "test", None)
+    assert test and all(i.split == "test" for i in test)
+    assert len(select(items, "train", 3)) == 3
+    assert len(select(items, "all", None)) == len(items)

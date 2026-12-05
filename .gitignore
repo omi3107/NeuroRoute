@@ -45,3 +45,7 @@ Thumbs.db
 
 # Embedding cache (RAG ingestion)
 backend/.cache/
+
+# Eval runner (T-06.02): response cache + dry-run outputs
+eval/cache/
+eval/results/dry-run/

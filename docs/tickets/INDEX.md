@@ -33,7 +33,7 @@ Core alone is ~63 h of work against ~2 days left (REVIEW-01-vs-02 §5). Keep the
 | 11 | [T-01.06](SPEC-01/T-01.06-controller-replan.md) Controller: targeted re-plan + ladder + budget stop ⭐ | core | 01.05 | 2.5 h | done |
 | 12 | [T-01.08](SPEC-01/T-01.08-sse-stream-endpoint.md) SSE stream endpoint | core | 01.06 | 2 h | done |
 | 13 | [T-06.01](SPEC-06/T-06.01-eval-set-first-100.md) Eval set format + first ~100 items | core | 01.01 | 2.5 h | done |
-| 14 | [T-06.02](SPEC-06/T-06.02-eval-runner-fixed-ab.md) Eval runner + Fixed A/B + exact match ⭐ | core | 06.01, 01.06 | 3 h | todo |
+| 14 | [T-06.02](SPEC-06/T-06.02-eval-runner-fixed-ab.md) Eval runner + Fixed A/B + exact match ⭐ | core | 06.01, 01.06 | 3 h | done |
 | 15 | [T-06.03](SPEC-06/T-06.03-rubric-judge-breakdown.md) Rubric LLM judge + per-task breakdown ⭐ | core | 06.02 | 2 h | todo |
 | 16 | [T-06.04](SPEC-06/T-06.04-eval-report-charts.md) Eval report: cost-vs-accuracy + calibration plot ⭐ | core | 06.03 | 2 h | todo |
 | 17 | [T-06.05](SPEC-06/T-06.05-benchmark-run-1.md) Real benchmark run #1 | core | 06.04 | 2.5 h | todo |
