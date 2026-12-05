@@ -5,6 +5,7 @@
 
 Run from backend/ (uses DATABASE_URL and GEMINI_API_KEY from .env):
     uv run python -m neuroroute.rag.ingest --app venturexr_tutor path/to/folder [--sample]
+    uv run python -m neuroroute.rag.ingest --all     # sample KB for every app
 
 Each file is identified by (app, path inside the folder). Re-running replaces
 that file's document and chunks, so nothing is duplicated. Embeddings go
@@ -30,6 +31,7 @@ from neuroroute.rag.parsing import SUPPORTED, parse_file
 
 DEFAULT_CACHE = Path(__file__).resolve().parents[3] / ".cache" / "embeddings.sqlite"
 NOTES_CACHE = DEFAULT_CACHE.with_name("context_notes.sqlite")
+SAMPLE_KB = Path(__file__).resolve().parents[3] / "kb"  # backend/kb/<app_id>/ (T-03.07)
 
 
 @dataclass
@@ -189,24 +191,42 @@ async def ingest_folder(
     return report
 
 
+def kb_folders(kb: Path, apps) -> list[tuple[str, Path]]:
+    """(app_id, folder) for every configured app that has a folder in `kb`."""
+    return [(app, kb / app) for app in apps if (kb / app).is_dir()]
+
+
 def main(argv: list[str] | None = None) -> None:
     from neuroroute.config import Secrets, load_config
     from neuroroute.providers.registry import build_registry
     from neuroroute.rag.embed_cache import CachedEmbedder
 
-    ap = argparse.ArgumentParser(description="Load a folder of docs (.md .txt .pdf) for one app.")
-    ap.add_argument("--app", required=True, help="app id from config (apps.*)")
-    ap.add_argument("folder", type=Path)
+    ap = argparse.ArgumentParser(
+        description="Load docs (.md .txt .pdf) for one app, or the sample KB for all apps."
+    )
+    ap.add_argument("--app", help="app id from config (apps.*)")
+    ap.add_argument("folder", type=Path, nargs="?")
+    ap.add_argument(
+        "--all", action="store_true", help=f"load {SAMPLE_KB}/<app_id>/ for every app (T-03.07)"
+    )
     ap.add_argument("--sample", action="store_true", help='label every doc "sample" (D12)')
     ap.add_argument("--cache", type=Path, default=DEFAULT_CACHE, help="embedding cache file")
     ap.add_argument("--no-notes", action="store_true", help="skip contextual chunk notes")
     args = ap.parse_args(argv)
 
     config = load_config()
-    if args.app not in config.apps:
-        raise SystemExit(f"unknown app '{args.app}' (known: {', '.join(config.apps)})")
-    if not args.folder.is_dir():
-        raise SystemExit(f"not a folder: {args.folder}")
+    if args.all:
+        jobs = kb_folders(SAMPLE_KB, config.apps)
+        if not jobs:
+            raise SystemExit(f"no app folders in {SAMPLE_KB}")
+    else:
+        if not args.app or args.folder is None:
+            raise SystemExit("give --app and a folder, or --all")
+        if args.app not in config.apps:
+            raise SystemExit(f"unknown app '{args.app}' (known: {', '.join(config.apps)})")
+        if not args.folder.is_dir():
+            raise SystemExit(f"not a folder: {args.folder}")
+        jobs = [(args.app, args.folder)]
     secrets = Secrets()
     if not secrets.database_url:
         raise SystemExit("DATABASE_URL is not set (see .env.example)")
@@ -216,27 +236,34 @@ def main(argv: list[str] | None = None) -> None:
     if config.rag.context_notes and not args.no_notes:
         noter = ContextNoter(config, registry, NOTES_CACHE)
 
-    async def run() -> IngestReport:
+    async def run() -> list[tuple[str, IngestReport]]:
         conn = await asyncpg.connect(secrets.database_url.get_secret_value())
         try:
-            return await ingest_folder(
-                conn, embedder, args.app, args.folder, sample=args.sample, noter=noter
-            )
+            return [
+                (
+                    app,
+                    await ingest_folder(
+                        conn, embedder, app, folder, sample=args.sample, noter=noter
+                    ),
+                )
+                for app, folder in jobs
+            ]
         finally:
             await conn.close()
 
     try:
-        report = asyncio.run(run())
+        reports = asyncio.run(run())
     finally:
         embedder.close()
         if noter is not None:
             noter.close()
-    for source, reason in report.skipped:
-        print(f"skipped {source}: {reason}", file=sys.stderr)
-    print(
-        f"{args.app}: {report.documents} documents, {report.parents} parents, "
-        f"{report.children} children"
-    )
+    for app, report in reports:
+        for source, reason in report.skipped:
+            print(f"skipped {app}/{source}: {reason}", file=sys.stderr)
+        print(
+            f"{app}: {report.documents} documents, {report.parents} parents, "
+            f"{report.children} children"
+        )
     if noter is not None:
         print(f"context notes: {noter.calls} LLM calls, {noter.failed} failed (re-run to fill)")
 
