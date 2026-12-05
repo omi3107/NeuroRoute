@@ -5,9 +5,20 @@ a `FakeReply`, a plain string (reply with default token counts), or an
 exception instance (raised, e.g. `Timeout("...")` or `RateLimited("...")`).
 """
 
+import hashlib
+import math
+import re
 from dataclasses import dataclass
 
-from neuroroute.providers.base import GenerateResult, Image, Message, ProviderError, SearchHit
+from neuroroute.providers.base import (
+    EmbedDoc,
+    GenerateResult,
+    Image,
+    Message,
+    ProviderError,
+    RateLimited,
+    SearchHit,
+)
 
 
 @dataclass(frozen=True)
@@ -88,3 +99,40 @@ class FakeWebSearch:
         if isinstance(item, Exception):
             raise item
         return list(item)
+
+
+class FakeEmbedder:
+    """Deterministic embeddings with no quota (D25): a hashed bag of words,
+    L2-normalised, so texts sharing words are close. `calls` records each batch
+    of formatted texts sent; `fail_on_call=n` raises RateLimited on call n."""
+
+    provider = "fake"
+
+    def __init__(self, model_id: str, dim: int, *, fail_on_call: int | None = None):
+        self.model_id = model_id
+        self.dim = dim
+        self._fail_on_call = fail_on_call
+        self.calls: list[list[str]] = []
+
+    def _vector(self, text: str) -> list[float]:
+        vec = [0.0] * self.dim
+        for word in re.findall(r"\w+", text.lower()):
+            h = int.from_bytes(hashlib.sha256(word.encode()).digest()[:8], "big")
+            vec[h % self.dim] += 1.0
+        norm = math.sqrt(sum(x * x for x in vec))
+        if not norm:
+            vec[0] = 1.0  # empty text: still a valid (non-zero) vector
+            return vec
+        return [x / norm for x in vec]
+
+    def _call(self, texts: list[str]) -> list[list[float]]:
+        self.calls.append(texts)
+        if self._fail_on_call == len(self.calls):
+            raise RateLimited("fake embedder: rate limited (429)", provider="fake")
+        return [self._vector(t) for t in texts]
+
+    async def embed_documents(self, docs: list[EmbedDoc]) -> list[list[float]]:
+        return self._call([f"title: {d.title} | text: {d.text}" for d in docs])
+
+    async def embed_query(self, text: str) -> list[float]:
+        return self._call([f"query: {text}"])[0]

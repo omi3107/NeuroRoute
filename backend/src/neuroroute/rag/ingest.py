@@ -1,0 +1,207 @@
+"""Ingestion (T-03.01): load a folder of docs for one app into Postgres.
+
+    parse -> parent/child chunks -> embed children -> store (one transaction per file)
+
+Run from backend/ (uses DATABASE_URL and GEMINI_API_KEY from .env):
+    uv run python -m neuroroute.rag.ingest --app venturexr_tutor path/to/folder [--sample]
+
+Each file is identified by (app, path inside the folder). Re-running replaces
+that file's document and chunks, so nothing is duplicated. Embeddings go
+through a disk cache, so re-runs cost no quota for unchanged text.
+"""
+
+import argparse
+import asyncio
+import hashlib
+import json
+import sys
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from pathlib import Path
+
+import asyncpg
+
+from neuroroute.db.traces import strip_nul
+from neuroroute.providers.base import Embedder, EmbedDoc
+from neuroroute.rag.chunking import Parent, chunk_document
+from neuroroute.rag.parsing import SUPPORTED, parse_file
+
+DEFAULT_CACHE = Path(__file__).resolve().parents[3] / ".cache" / "embeddings.sqlite"
+
+
+@dataclass
+class IngestReport:
+    documents: int = 0
+    parents: int = 0
+    children: int = 0
+    skipped: list[tuple[str, str]] = field(default_factory=list)  # (source, reason)
+
+
+def _vector(v: list[float]) -> str:
+    return "[" + ",".join(repr(x) for x in v) + "]"  # pgvector text form
+
+
+def _files(folder: Path) -> list[Path]:
+    return sorted(p for p in folder.rglob("*") if p.is_file() and p.suffix.lower() in SUPPORTED)
+
+
+async def _store(
+    conn: asyncpg.Connection,
+    *,
+    app_id: str,
+    source: str,
+    title: str,
+    content_hash: str,
+    doc_meta: dict,
+    chunk_meta: dict,
+    parents: list[Parent],
+    vectors: list[list[float]],
+) -> None:
+    license_ = doc_meta.get("license")
+    async with conn.transaction():
+        # Replace: the old version of this file (same path) or the same content
+        # stored under another path (UNIQUE app_id, content_hash).
+        await conn.execute(
+            """DELETE FROM documents WHERE app_id = $1 AND NOT ephemeral
+               AND (source = $2 OR content_hash = $3)""",
+            app_id,
+            source,
+            content_hash,
+        )
+        doc_id = await conn.fetchval(
+            """INSERT INTO documents (app_id, title, source, license, content_hash, metadata)
+               VALUES ($1, $2, $3, $4, $5, $6) RETURNING id""",
+            app_id,
+            title,
+            source,
+            str(license_) if license_ is not None else None,
+            content_hash,
+            json.dumps(strip_nul(doc_meta)),
+        )
+        vec = iter(vectors)
+        position = 0  # reading order inside the document (parents and children)
+        for p in parents:
+            meta = {**chunk_meta, "section": p.section}
+            parent_id = await conn.fetchval(
+                """INSERT INTO chunks (document_id, app_id, content, metadata)
+                   VALUES ($1, $2, $3, $4) RETURNING id""",
+                doc_id,
+                app_id,
+                strip_nul(p.content),
+                json.dumps({**meta, "kind": "parent", "position": position}),
+            )
+            position += 1
+            await conn.executemany(
+                """INSERT INTO chunks (document_id, parent_id, app_id, content, embedding, metadata)
+                   VALUES ($1, $2, $3, $4, $5::vector, $6)""",
+                [
+                    (
+                        doc_id,
+                        parent_id,
+                        app_id,
+                        strip_nul(child),
+                        _vector(next(vec)),
+                        json.dumps({**meta, "kind": "child", "position": position + i}),
+                    )
+                    for i, child in enumerate(p.children)
+                ],
+            )
+            position += len(p.children)
+
+
+async def ingest_folder(
+    conn: asyncpg.Connection,
+    embedder: Embedder,
+    app_id: str,
+    folder: Path,
+    *,
+    sample: bool = False,
+) -> IngestReport:
+    """Ingest every .md/.txt/.pdf under `folder` for `app_id`. A file that can't
+    be parsed (or has no text) is skipped and reported; an embedding failure
+    stops the run (re-run to resume: done batches are cached)."""
+    report = IngestReport()
+    for path in _files(folder):
+        source = path.relative_to(folder).as_posix()
+        try:
+            doc = parse_file(path)
+        except Exception as e:  # noqa: BLE001 - one bad file must not stop the rest
+            report.skipped.append((source, f"cannot parse: {type(e).__name__}: {e}"))
+            continue
+        parents = [p for p in chunk_document(doc) if p.children]
+        if not parents:
+            report.skipped.append((source, "no text"))
+            continue
+
+        doc_meta = dict(doc.meta)
+        modified = datetime.fromtimestamp(path.stat().st_mtime, UTC).date().isoformat()
+        chunk_meta = {
+            "source": source,
+            "app": app_id,
+            "date": str(doc_meta.get("date") or modified),
+            "sample": sample or bool(doc_meta.get("sample")),
+            "title": doc.title,
+        }
+        vectors = await embedder.embed_documents(
+            [EmbedDoc(p.section, child) for p in parents for child in p.children]
+        )
+        await _store(
+            conn,
+            app_id=app_id,
+            source=source,
+            title=doc.title,
+            content_hash=hashlib.sha256(path.read_bytes()).hexdigest(),
+            doc_meta=doc_meta,
+            chunk_meta=chunk_meta,
+            parents=parents,
+            vectors=vectors,
+        )
+        report.documents += 1
+        report.parents += len(parents)
+        report.children += len(vectors)
+    return report
+
+
+def main(argv: list[str] | None = None) -> None:
+    from neuroroute.config import Secrets, load_config
+    from neuroroute.providers.registry import build_registry
+    from neuroroute.rag.embed_cache import CachedEmbedder
+
+    ap = argparse.ArgumentParser(description="Load a folder of docs (.md .txt .pdf) for one app.")
+    ap.add_argument("--app", required=True, help="app id from config (apps.*)")
+    ap.add_argument("folder", type=Path)
+    ap.add_argument("--sample", action="store_true", help='label every doc "sample" (D12)')
+    ap.add_argument("--cache", type=Path, default=DEFAULT_CACHE, help="embedding cache file")
+    args = ap.parse_args(argv)
+
+    config = load_config()
+    if args.app not in config.apps:
+        raise SystemExit(f"unknown app '{args.app}' (known: {', '.join(config.apps)})")
+    if not args.folder.is_dir():
+        raise SystemExit(f"not a folder: {args.folder}")
+    secrets = Secrets()
+    if not secrets.database_url:
+        raise SystemExit("DATABASE_URL is not set (see .env.example)")
+    embedder = CachedEmbedder(build_registry(config, secrets).embedder, args.cache)
+
+    async def run() -> IngestReport:
+        conn = await asyncpg.connect(secrets.database_url.get_secret_value())
+        try:
+            return await ingest_folder(conn, embedder, args.app, args.folder, sample=args.sample)
+        finally:
+            await conn.close()
+
+    try:
+        report = asyncio.run(run())
+    finally:
+        embedder.close()
+    for source, reason in report.skipped:
+        print(f"skipped {source}: {reason}", file=sys.stderr)
+    print(
+        f"{args.app}: {report.documents} documents, {report.parents} parents, "
+        f"{report.children} children"
+    )
+
+
+if __name__ == "__main__":
+    main()

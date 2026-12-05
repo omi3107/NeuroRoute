@@ -76,3 +76,18 @@ def _no_real_tavily(monkeypatch):
         return await real_search(self, *args, **kwargs)
 
     monkeypatch.setattr(TavilyClient, "search", guarded)
+
+
+@pytest.fixture(autouse=True)
+def _no_real_embeddings(monkeypatch):
+    """Gemini embeddings are never called for real in pytest (D25)."""
+    from neuroroute.providers.http_clients import GeminiEmbedder
+
+    real_embed = GeminiEmbedder._embed
+
+    async def guarded(self, *args, **kwargs):
+        if self._transport is None:
+            pytest.fail("real Gemini embedding call in a test: use FakeEmbedder or MockTransport")
+        return await real_embed(self, *args, **kwargs)
+
+    monkeypatch.setattr(GeminiEmbedder, "_embed", guarded)

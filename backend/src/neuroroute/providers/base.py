@@ -75,8 +75,25 @@ class ModelClient(Protocol):
 # fakes arrive in the specs that need them (SPEC-02, SPEC-03, SPEC-04).
 
 
+@dataclass(frozen=True)
+class EmbedDoc:
+    """A chunk to embed. `title` = where it sits (e.g. its heading trail)."""
+
+    title: str
+    text: str
+
+
+@runtime_checkable
 class Embedder(Protocol):
-    async def embed(self, texts: list[str]) -> list[list[float]]: ...
+    """Text -> vector (D28). Documents and queries are embedded differently
+    (asymmetric retrieval), so they have separate calls."""
+
+    model_id: str
+    dim: int
+
+    async def embed_documents(self, docs: list[EmbedDoc]) -> list[list[float]]: ...
+
+    async def embed_query(self, text: str) -> list[float]: ...
 
 
 class Reranker(Protocol):

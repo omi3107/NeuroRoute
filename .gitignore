@@ -42,3 +42,6 @@ Thumbs.db
 .vscode/
 .idea/
 *.tsbuildinfo
+
+# Embedding cache (RAG ingestion)
+backend/.cache/

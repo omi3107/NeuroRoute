@@ -8,12 +8,14 @@ Only the provider registry creates these clients.
 
 import asyncio
 import base64
+import math
 import time
 from typing import Any
 
 import httpx
 
 from neuroroute.providers.base import (
+    EmbedDoc,
     GenerateResult,
     Image,
     Message,
@@ -249,3 +251,71 @@ class TavilyClient(_HttpClient):
             for r in results
             if isinstance(r, dict) and isinstance(r.get("url"), str)
         ]
+
+
+class GeminiEmbedder(_HttpClient):
+    """Gemini embeddings (D28) via `batchEmbedContents`.
+
+    gemini-embedding-2 takes no `taskType`: the task goes in the text instead
+    (Gemini embeddings guide, checked 5 Dec 2026): documents as
+    "title: … | text: …", queries as "task: search result | query: …".
+    Vectors are L2-normalised here too, so cosine search works for any model/dim.
+    """
+
+    provider = "gemini"
+    BATCH = 100  # texts per request
+
+    def __init__(
+        self,
+        model_id: str,
+        api_key: str | None,
+        *,
+        dim: int,
+        timeout: float = 30.0,
+        transport=None,
+        base_url="https://generativelanguage.googleapis.com",
+    ):
+        super().__init__(model_id, api_key, base_url=base_url, transport=transport)
+        self.dim = dim
+        self._timeout = timeout
+
+    async def _embed(self, texts: list[str]) -> list[list[float]]:
+        out: list[list[float]] = []
+        for i in range(0, len(texts), self.BATCH):
+            batch = texts[i : i + self.BATCH]
+            body = {
+                "requests": [
+                    {
+                        "model": f"models/{self.model_id}",
+                        "content": {"parts": [{"text": t}]},
+                        "outputDimensionality": self.dim,
+                    }
+                    for t in batch
+                ]
+            }
+            data = await self._post(
+                f"/v1beta/models/{self.model_id}:batchEmbedContents",
+                {"x-goog-api-key": self._api_key or ""},
+                body,
+                self._timeout,
+            )
+            try:
+                vectors = [[float(x) for x in e["values"]] for e in data["embeddings"]]
+            except (KeyError, TypeError, ValueError) as e:
+                msg = f"unexpected response shape: {str(data)[:300]}"
+                raise self._err(ProviderError, msg) from e
+            if len(vectors) != len(batch) or any(len(v) != self.dim for v in vectors):
+                raise self._err(ProviderError, f"expected {len(batch)} vectors of dim {self.dim}")
+            out += [_normalise(v) for v in vectors]
+        return out
+
+    async def embed_documents(self, docs: list[EmbedDoc]) -> list[list[float]]:
+        return await self._embed([f"title: {d.title or 'none'} | text: {d.text}" for d in docs])
+
+    async def embed_query(self, text: str) -> list[float]:
+        return (await self._embed([f"task: search result | query: {text}"]))[0]
+
+
+def _normalise(v: list[float]) -> list[float]:
+    norm = math.sqrt(sum(x * x for x in v))
+    return [x / norm for x in v] if norm else v

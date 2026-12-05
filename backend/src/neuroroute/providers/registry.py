@@ -17,8 +17,13 @@ from neuroroute.providers.base import (
     SpeechToText,
     WebSearch,
 )
-from neuroroute.providers.fakes import FakeModelClient, FakeWebSearch, ScriptItem
-from neuroroute.providers.http_clients import GeminiClient, GroqClient, TavilyClient
+from neuroroute.providers.fakes import FakeEmbedder, FakeModelClient, FakeWebSearch, ScriptItem
+from neuroroute.providers.http_clients import (
+    GeminiClient,
+    GeminiEmbedder,
+    GroqClient,
+    TavilyClient,
+)
 
 Now = Callable[[], datetime]
 
@@ -91,7 +96,13 @@ def build_registry(
     web_search = TavilyClient(
         _key(secrets.tavily_api_key), timeout=config.tools.web_search_timeout_s, transport=transport
     )
-    return ProviderRegistry(config, clients, web_search=web_search)
+    embedder = GeminiEmbedder(
+        config.embedding.model,
+        _key(secrets.gemini_api_key),
+        dim=config.embedding.dim,
+        transport=transport,
+    )
+    return ProviderRegistry(config, clients, embedder=embedder, web_search=web_search)
 
 
 def fake_registry(
@@ -100,11 +111,19 @@ def fake_registry(
     *,
     default: ScriptItem | None = "ok",
     web_search: FakeWebSearch | None = None,
+    embedder: FakeEmbedder | None = None,
     now: Now | None = None,
 ) -> ProviderRegistry:
     """A FakeModelClient for every model in config. `scripts` maps model id
     to its scripted replies; unscripted calls answer `default`. Web search is
-    always a fake (no hits unless scripted): tests never reach Tavily (D25)."""
+    always a fake (no hits unless scripted): tests never reach Tavily (D25).
+    Embeddings are a FakeEmbedder (hashed bag of words) unless one is passed."""
     scripts = scripts or {}
     clients = {m.id: FakeModelClient(m.id, scripts.get(m.id), default) for m in config.models}
-    return ProviderRegistry(config, clients, web_search=web_search or FakeWebSearch(), now=now)
+    return ProviderRegistry(
+        config,
+        clients,
+        embedder=embedder or FakeEmbedder(config.embedding.model, config.embedding.dim),
+        web_search=web_search or FakeWebSearch(),
+        now=now,
+    )
