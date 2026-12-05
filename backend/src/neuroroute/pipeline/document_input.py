@@ -7,8 +7,9 @@
 - Text is read locally: PDF via PyMuPDF4LLM (same reader as RAG ingestion),
   DOCX via python-docx (headings -> `#`, tables -> Markdown rows), TXT/MD as UTF-8.
 - PII is masked like the text input, so models only see masked text.
-- `is_scanned`: most PDF pages have no text layer. A PDF with no text at all is
-  refused for now (scanned PDFs via vision: T-04.03).
+- `is_scanned`: most PDF pages have no text layer. Pages with (almost) no text are
+  rendered to PNG (`scan_pages`, max `limits.ocr_pages`, else 413); doc_read sends
+  them to the vision model for OCR and calls `with_ocr_text` (T-04.03).
 """
 
 import base64
@@ -26,6 +27,8 @@ from neuroroute.rag.parsing import ParsedDoc, parse_markdown, pdf_pages_markdown
 
 TYPES = {".pdf": "pdf", ".docx": "docx", ".txt": "txt", ".md": "md", ".markdown": "md"}
 MIN_PAGE_CHARS = 20  # a PDF page with less text than this counts as "no text layer"
+OCR_DPI = 150  # render size for scanned pages; long side capped at OCR_MAX_SIDE
+OCR_MAX_SIDE = 1536
 _DATA_URL = re.compile(r"^data:[\w/+.-]*;base64,", re.IGNORECASE)
 _HEADING_STYLE = re.compile(r"^Heading (\d)$")
 
@@ -35,6 +38,34 @@ class CleanDocument:
     text: str  # whole document as (masked) Markdown
     parsed: ParsedDoc  # sections, for chunking into the temporary index
     meta: DocMeta
+    # Scanned PDFs only: masked Markdown per page ("" for pages still to OCR) and
+    # (page number, PNG bytes) for the pages the vision model must read.
+    page_texts: tuple[str, ...] = ()
+    scan_pages: tuple[tuple[int, bytes], ...] = ()
+
+    @property
+    def needs_ocr(self) -> bool:
+        return bool(self.scan_pages)
+
+
+def with_ocr_text(doc: CleanDocument, ocr: dict[int, str]) -> CleanDocument:
+    """Fill the scanned pages with the vision model's text (page number -> text);
+    returns a normal, fully masked document. Pages OCR did not return stay empty."""
+    from neuroroute.pipeline.normalizer import mask_pii
+
+    pages = list(doc.page_texts)
+    has_pii = doc.meta.has_pii
+    for n, text in ocr.items():
+        masked, pii = mask_pii(text.replace("\x00", "").strip())
+        pages[n - 1] = masked
+        has_pii = has_pii or pii
+    text = "\n\n".join(p for p in pages if p.strip())
+    title = doc.parsed.title
+    return CleanDocument(
+        text=text,
+        parsed=parse_markdown(text or title, fallback_title=title),
+        meta=doc.meta.model_copy(update={"doc_tokens": count_tokens(text), "has_pii": has_pii}),
+    )
 
 
 def clean_document(doc: DocumentIn, *, limits: Limits) -> CleanDocument:
@@ -49,8 +80,12 @@ def clean_document(doc: DocumentIn, *, limits: Limits) -> CleanDocument:
 
     pages: int | None = None
     scanned = False
+    page_texts: list[str] = []
+    scan_pages: list[tuple[int, bytes]] = []
     if kind == "pdf":
-        text, pages, scanned = _pdf(raw, limits.document_pages)
+        page_texts, scan_pages = _pdf(raw, limits)
+        pages, scanned = len(page_texts), len(scan_pages) * 2 > len(page_texts)
+        text = "\n\n".join(page_texts)
     elif kind == "docx":
         text = _docx(raw)
     else:
@@ -59,7 +94,7 @@ def clean_document(doc: DocumentIn, *, limits: Limits) -> CleanDocument:
         except UnicodeDecodeError:
             raise InputError("text document is not UTF-8") from None
     text = text.replace("\x00", "").strip()
-    if not text:
+    if not text and not scan_pages:
         raise InputError("document has no text")
     tokens = count_tokens(text)
     if tokens > limits.document_tokens:
@@ -68,9 +103,12 @@ def clean_document(doc: DocumentIn, *, limits: Limits) -> CleanDocument:
         )
     masked, has_pii = mask_pii(text)
     stem = name.rsplit(".", 1)[0] or name
+    masked_pages = tuple(mask_pii(p)[0] for p in page_texts) if scan_pages else ()
     return CleanDocument(
         text=masked,
-        parsed=parse_markdown(masked, fallback_title=stem),
+        parsed=parse_markdown(masked or stem, fallback_title=stem),
+        page_texts=masked_pages,
+        scan_pages=tuple(scan_pages),
         meta=DocMeta(
             filename=name,
             type=kind,
@@ -99,7 +137,8 @@ def _decode(data: str, max_mb: float) -> bytes:
     return raw
 
 
-def _pdf(raw: bytes, max_pages: int) -> tuple[str, int, bool]:
+def _pdf(raw: bytes, limits: Limits) -> tuple[list[str], list[tuple[int, bytes]]]:
+    """Markdown per page ("" for text-less pages) and PNGs of the text-less pages."""
     import pymupdf
 
     if not raw.startswith(b"%PDF"):
@@ -112,14 +151,26 @@ def _pdf(raw: bytes, max_pages: int) -> tuple[str, int, bool]:
         if pdf.needs_pass:
             raise InputError("PDF is password-protected")
         pages = pdf.page_count
-        if pages > max_pages:
-            raise InputError(f"PDF has {pages} pages (max {max_pages})", status_code=413)
-        empty = sum(len(page.get_text().strip()) < MIN_PAGE_CHARS for page in pdf)
-        scanned = empty * 2 > pages
-        text = "\n\n".join(pdf_pages_markdown(pdf)) if empty < pages else ""
-    if not text.strip():
-        raise InputError("scanned PDF (no text layer) is not supported yet")
-    return text, pages, scanned
+        if pages > limits.document_pages:
+            raise InputError(
+                f"PDF has {pages} pages (max {limits.document_pages})", status_code=413
+            )
+        empty = [len(page.get_text().strip()) < MIN_PAGE_CHARS for page in pdf]
+        if sum(empty) > limits.ocr_pages:
+            raise InputError(
+                f"PDF has {sum(empty)} scanned pages (max {limits.ocr_pages})", status_code=413
+            )
+        texts = pdf_pages_markdown(pdf) if not all(empty) else [""] * pages
+        texts = [("" if e else t) for t, e in zip(texts, empty, strict=True)]
+        scans = [(i + 1, _render(pdf[i])) for i, e in enumerate(empty) if e]
+    return texts, scans
+
+
+def _render(page) -> bytes:
+    import pymupdf
+
+    zoom = min(OCR_DPI / 72, OCR_MAX_SIDE / max(page.rect.width, page.rect.height))
+    return page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom)).tobytes("png")
 
 
 def _docx(raw: bytes) -> str:

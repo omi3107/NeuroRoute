@@ -55,12 +55,6 @@ def test_pdf_text_pages_and_flags(config):
     assert out.parsed.sections
 
 
-def test_pdf_with_no_text_layer_is_scanned_and_refused_for_now(config):
-    with pytest.raises(InputError) as e:
-        _clean(make_pdf(["", ""]), "scan.pdf", config)
-    assert e.value.status_code == 422 and "scanned" in str(e.value)
-
-
 def test_docx_headings_paragraphs_and_tables(config):
     out = _clean(make_docx("Plans", ["We have two plans."]), "plans.docx", config)
     assert "# Plans" in out.text
@@ -118,3 +112,36 @@ def test_too_many_tokens_is_413(config):
     with pytest.raises(InputError) as e:
         _clean(("word " * 5000).encode(), "long.txt", config, document_tokens=1000)
     assert e.value.status_code == 413 and "tokens" in str(e.value)
+
+
+# --- scanned PDFs (T-04.03): text-less pages become images for vision OCR ------
+
+
+def test_scanned_pdf_pages_become_images_for_ocr(config):
+    out = _clean(make_pdf(["", ""]), "scan.pdf", config)
+    assert out.meta.is_scanned is True and out.meta.pages == 2
+    assert [p for p, _ in out.scan_pages] == [1, 2]
+    assert all(img.startswith(b"\x89PNG") for _, img in out.scan_pages)
+    assert out.needs_ocr
+
+
+def test_mixed_pdf_only_empty_pages_go_to_ocr(config):
+    out = _clean(make_pdf(["Refund policy: 7 days.", ""]), "mix.pdf", config)
+    assert [p for p, _ in out.scan_pages] == [2]
+    assert "Refund policy" in out.page_texts[0]
+
+
+def test_too_many_scanned_pages_is_413(config):
+    with pytest.raises(InputError) as e:
+        _clean(make_pdf([""] * 4), "scan.pdf", config, ocr_pages=3)
+    assert e.value.status_code == 413 and "scanned" in str(e.value)
+
+
+def test_with_ocr_text_builds_masked_document(config):
+    from neuroroute.pipeline.document_input import with_ocr_text
+
+    doc = _clean(make_pdf(["Refund policy: 7 days.", ""]), "mix.pdf", config)
+    done = with_ocr_text(doc, {2: "Call 9876543210 for help."})
+    assert not done.needs_ocr
+    assert "Refund policy" in done.text and "[PHONE]" in done.text
+    assert done.meta.doc_tokens > 0 and done.meta.has_pii and done.parsed.sections

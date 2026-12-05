@@ -215,3 +215,47 @@ def test_app_docs_empty_does_not_block_an_answer_from_the_upload():
     upload = {"node": "doc_read", "sources": [{"n": 1, "section": "s", "text": "t"}]}
     assert should_abstain([kb_empty]) is True
     assert should_abstain([kb_empty, upload]) is False
+
+
+# --- scanned PDF via vision OCR (T-04.03) ---------------------------------------
+
+
+def _scan_body():
+    pdf = base64.b64encode(make_pdf(["", ""])).decode()
+    return {
+        "app_id": APP,
+        "text": "How long is the warranty?",
+        "document": {"data": pdf, "filename": "scan.pdf"},
+    }
+
+
+def test_scanned_pdf_is_read_by_vision_and_answered(config):
+    from neuroroute.pipeline.executor import vision_chain
+
+    vis = vision_chain(config, fake_registry(config))[0]
+    pages = ["# Warranty\nThe motor warranty is 2 years.", "Page two text."]
+    reg = fake_registry(config, {vis: pages}, default="The motor has a 2 year warranty [1].")
+    r = _post(no_db_app(config, reg), _scan_body())
+    assert r.status_code == 200, r.text
+    body = r.json()
+    step = next(s for s in body["trace"]["steps"] if s["type"] == "doc_read")
+    assert step["error"] is None and step["output"]["mode"] == "whole"
+    ocr = step["output"]["ocr"]
+    assert ocr["pages"] == [1, 2] and ocr["model_id"] == vis and ocr["error"] is None
+    assert step["cost_usd_est"] > 0
+    assert len(reg.model(vis).images) == 2  # one page image per call
+    assert "2 years" in step["output"]["sources"][0]["text"]
+    assert body["trace"]["normalized"]["document"]["is_scanned"] is True
+
+
+def test_scanned_pdf_ocr_failure_is_recorded(config):
+    from neuroroute.pipeline.executor import vision_chain
+    from neuroroute.providers.base import Timeout
+
+    chain = vision_chain(config, fake_registry(config))
+    scripts = {mid: [Timeout("slow")] * 4 for mid in chain}
+    reg = fake_registry(config, scripts, default="Sorry, I could not read it.")
+    r = _post(no_db_app(config, reg), _scan_body())
+    assert r.status_code == 200
+    step = next(s for s in r.json()["trace"]["steps"] if s["type"] == "doc_read")
+    assert step["error"] and "ocr" in step["error"]
