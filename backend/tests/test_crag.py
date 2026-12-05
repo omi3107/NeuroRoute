@@ -116,3 +116,21 @@ def test_crag_off_in_config_keeps_weak_docs(config, db_url, tmp_path):
     body = _post(create_app(cfg, reg, Database(db_url)), UNRELATED).json()
     assert _retrieve(body)["output"]["crag"] is None
     assert body["answer"] != NOT_IN_KNOWLEDGE
+
+
+def test_plan_with_its_own_web_search_is_not_searched_twice(config, db_url, tmp_path):
+    small = config.tiers["small"]
+    web = FakeWebSearch([[SearchHit("Mars volcanoes", "https://news.example/mars", "Olympus")]])
+    reg = fake_registry(config, {small: [RETRY, "Olympus Mons [1]."]}, web_search=web)
+    asyncio.run(_load(db_url, tmp_path, reg))
+    question = {
+        "app_id": APP,
+        "text": "Which lesson covers volcano eruptions on Mars? Latest news today?",
+    }
+    body = _post(create_app(config, reg, Database(db_url)), question).json()
+
+    plan_nodes = [n["type"] for n in body["trace"]["plans"][0]["nodes"]]
+    assert "tool" in plan_nodes  # the plan's own web_search node
+    assert _retrieve(body)["output"]["crag"]["action"] == "plan_web_search"
+    assert len(web.calls) == 1  # one web search, not two
+    assert [(s["n"], s["kind"]) for s in body["sources"]] == [(1, "web")]

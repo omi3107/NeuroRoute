@@ -79,6 +79,7 @@ class NodeContext:
     outputs: dict[str, Any]  # node id -> output, for nodes finished in this plan
     steps: list[StepResult] = field(default_factory=list)
     retriever: Retriever | None = None  # None when there is no database
+    plan_tools: frozenset[str] = frozenset()  # tools this plan runs as their own nodes
 
 
 @dataclass
@@ -269,8 +270,10 @@ async def retrieve_handler(node: PlanNode, ctx: NodeContext) -> NodeOutput:
             crag["action"] = "use_docs"
         else:
             result = SearchResult(query=result.query, hits=result.hits, rerank=result.rerank)
-            web = await _crag_web_search(ctx)
-            if web is not None and web.sources:
+            if "web_search" in ctx.plan_tools:
+                # the plan's own web_search node already searches: don't search twice
+                crag["action"] = "plan_web_search"
+            elif (web := await _crag_web_search(ctx)) is not None and web.sources:
                 crag["action"] = "web_search"
                 web_sources = web.sources
             else:
@@ -563,12 +566,15 @@ class Executor:
         emit: EventSink | None = None,
     ) -> ExecutionResult:
         prior = list(prior_steps or [])
+        plan_tools = frozenset(n.tool for n in plan.nodes if n.type == "tool" and n.tool)
 
         def make_node(node: PlanNode):
             async def run_node(state: _State) -> dict:
                 if emit:
                     await emit("node_start", {"plan_index": plan_index, **node.model_dump()})
-                step = await self._run_one(node, state, request, profile, app, plan_index, prior)
+                step = await self._run_one(
+                    node, state, request, profile, app, plan_index, prior, plan_tools
+                )
                 if emit:
                     await emit("node_end", step.model_dump(mode="json"))
                 return {"outputs": {node.id: step.output}, "steps": [step]}
@@ -611,6 +617,7 @@ class Executor:
         app: AppProfile,
         plan_index: int,
         prior: list[StepResult],
+        plan_tools: frozenset[str] = frozenset(),
     ) -> StepResult:
         ctx = NodeContext(
             request=request,
@@ -623,6 +630,7 @@ class Executor:
             outputs=dict(state["outputs"]),
             steps=prior + list(state["steps"]),
             retriever=self._retriever,
+            plan_tools=plan_tools,
         )
         start = time.perf_counter()
         error: str | None = None
