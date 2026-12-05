@@ -6,9 +6,13 @@ Blocks (paragraph, list, table, code) are kept whole when they fit; a block too
 big for one chunk is split by words.
 """
 
+import functools
+import logging
 import math
+import os
 from collections import deque
 from dataclasses import dataclass
+from pathlib import Path
 
 from neuroroute.rag.parsing import ParsedDoc
 
@@ -20,10 +24,32 @@ PARENT_MAX_TOKENS = 1500
 _SEP = "\n\n"
 
 
+TOKENIZER = "o200k_base"
+_CACHE_DIR = Path(__file__).resolve().parents[3] / ".cache" / "tiktoken"
+log = logging.getLogger(__name__)
+
+
+@functools.cache
+def _encoder():
+    """tiktoken BPE (o200k_base). Gemini's own tokenizer isn't available offline;
+    a modern BPE is close enough for chunk sizes. The vocab file (~3.6 MB) is
+    downloaded once into backend/.cache/tiktoken (or $TIKTOKEN_CACHE_DIR).
+    If that fails (offline), fall back to ~4 characters per token."""
+    os.environ.setdefault("TIKTOKEN_CACHE_DIR", str(_CACHE_DIR))
+    try:
+        import tiktoken
+
+        return tiktoken.get_encoding(TOKENIZER)
+    except Exception as e:  # noqa: BLE001 - network / file errors: degrade, don't crash
+        log.warning("tokenizer unavailable (%s); estimating 4 chars per token", e)
+        return None
+
+
 def count_tokens(text: str) -> int:
-    """Rough token count (~4 characters per token). Good enough for sizing
-    chunks; no tokenizer download needed."""
-    return math.ceil(len(text) / 4)
+    enc = _encoder()
+    if enc is None:
+        return math.ceil(len(text) / 4)
+    return len(enc.encode(text, disallowed_special=()))
 
 
 @dataclass

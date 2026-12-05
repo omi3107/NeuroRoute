@@ -132,9 +132,17 @@ def test_huge_section_is_split_into_several_parents():
     assert all(count_tokens(p.content) <= 1500 + 20 for p in parents)  # + heading line
 
 
-def test_count_tokens_is_about_four_chars_per_token():
+def test_count_tokens_uses_a_real_bpe_tokenizer():
     assert count_tokens("") == 0
-    assert count_tokens("abcd" * 100) == 100
+    assert count_tokens("Charge the headset for two hours.") == 7  # o200k_base
+    assert count_tokens("<|endoftext|>") > 1  # special-token text is plain text
+
+
+def test_count_tokens_falls_back_to_chars_when_tokenizer_unavailable(monkeypatch):
+    from neuroroute.rag import chunking
+
+    monkeypatch.setattr(chunking, "_encoder", lambda: None)
+    assert chunking.count_tokens("abcd" * 100) == 100
 
 
 # --- files ---

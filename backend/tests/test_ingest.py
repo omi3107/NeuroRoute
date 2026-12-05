@@ -32,10 +32,10 @@ Short vowels make the first sounds children learn.
 
 
 def _blending_text() -> str:
-    # ~1200 tokens: several children under one parent
+    # ~1100 tokens: several children under one parent (< 1500-token parent cap)
     return "\n\n".join(
         f"Step {i}: say each sound, then blend c-a-t into cat and d-o-g into dog. " * 6
-        for i in range(12)
+        for i in range(8)
     )
 
 
