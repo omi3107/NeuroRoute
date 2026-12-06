@@ -221,7 +221,9 @@ class Pipeline:
                 plans=len(plans),
             )
             tried = frozenset(e["failed_signal"] for e in escalations if e["failed_signal"])
-            decision = self.controller.decide(confidence, profile, app, plan, usage, tried)
+            decision = self.controller.decide(
+                confidence, profile, app, plan, usage, tried, has_answer=best is not None
+            )
             if not isinstance(decision, Replan):
                 break
             escalation = {

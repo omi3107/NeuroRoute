@@ -162,3 +162,17 @@ async def test_answer_with_nul_is_saved(db_url):
     finally:
         await conn.close()
     assert row["answer"] == "badreply"
+
+
+def test_empty_answer_over_budget_still_escalates_to_an_answer(config):
+    """Smoke run (6 Dec): empty small answer + budget used = request failed.
+    With no answer yet, the budget must not stop escalation."""
+    small, medium = config.tiers["small"], config.tiers["medium"]
+    tiny = {k: (v.model_copy(update={"max_ms": 1}) if hasattr(v, "max_ms") else v)
+            for k, v in config.auto_budget}  # fmt: skip
+    cfg = config.model_copy(update={"auto_budget": config.auto_budget.model_copy(update=tiny)})
+    reg = fake_registry(cfg, {small: [""], medium: ["Hello!"]})
+    with TestClient(no_db_app(cfg, reg)) as client:
+        body = client.post("/v1/infer", json={"app_id": "ar_assistant", "text": "hi"}).json()
+    assert body["answer"] == "Hello!"
+    assert len(body["trace"]["escalations"]) == 1

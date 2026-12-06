@@ -91,6 +91,7 @@ class Controller:
         plan: Plan,
         usage: Usage,
         tried: frozenset[str] = frozenset(),
+        has_answer: bool = True,
     ) -> Decision:
         """`tried` = failed signals earlier re-plans of this request already handled.
         A same-tier fix (rerun the tool, retrieve again) is tried once; if the same
@@ -104,6 +105,11 @@ class Controller:
         if usage.plans >= budget.max_steps:
             return BudgetStop(reason=f"tried {usage.plans} plans (max {budget.max_steps}) → stop")
         auto = self._config.auto_budget
+        if not has_answer:
+            # No answer at all yet: a stronger plan is better than an error, so the
+            # cost / time budget doesn't stop it (max_steps still does). Smoke run
+            # 6 Dec: a slow empty first try used the easy budget -> request failed.
+            return self._escalate(confidence, profile, plan, tried, "no answer yet → past budget; ")
         floor = confidence.score < auto.quality_floor
         cap = auto.overrun_cap if floor else 1.0
         capped = f" ({cap:g}× for an answer below the quality floor)" if floor else ""
@@ -124,7 +130,18 @@ class Controller:
             else ""
         )
 
-        low = f"{overrun}confidence {confidence.score:.2f} < {confidence.threshold:.2f}"
+        return self._escalate(confidence, profile, plan, tried, overrun)
+
+    def _escalate(
+        self,
+        confidence: Confidence,
+        profile: TaskProfile,
+        plan: Plan,
+        tried: frozenset[str],
+        note: str,
+    ) -> Decision:
+        """Next plan: a targeted fix for the failed signal, else the next ladder rung."""
+        low = f"{note}confidence {confidence.score:.2f} < {confidence.threshold:.2f}"
         current = plan_rung(plan)
         targeted, fell_through = self._targeted(confidence.failed_signal, current, tried)
         if targeted is not None:

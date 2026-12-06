@@ -201,6 +201,10 @@ class GroqClient(_HttpClient):
             raise self._err(ProviderError, "this model does not take images")
         return [{"role": m.role, "content": m.content} for m in messages]
 
+    def _extra_body(self) -> dict:
+        """Provider-specific request fields (none by default)."""
+        return {}
+
     async def generate(
         self,
         messages: list[Message],
@@ -215,6 +219,7 @@ class GroqClient(_HttpClient):
             "messages": self._messages(messages, images),
             "max_tokens": max_tokens,
             "temperature": temperature,
+            **self._extra_body(),
         }
         start = time.perf_counter()
         data = await self._post(
@@ -222,10 +227,15 @@ class GroqClient(_HttpClient):
         )
         latency_ms = (time.perf_counter() - start) * 1000
         try:
-            text = data["choices"][0]["message"].get("content") or ""
+            choice = data["choices"][0]
+            text = choice["message"].get("content") or ""
             usage = data.get("usage") or {}
         except (AttributeError, KeyError, IndexError, TypeError) as e:
             raise self._err(ProviderError, f"unexpected response shape: {str(data)[:300]}") from e
+        if not text.strip() and choice.get("finish_reason") == "length":
+            # A reasoning model spent the whole cap thinking: no answer, so the
+            # fallback chain moves on (smoke run 6 Dec).
+            raise self._err(ProviderError, f"empty answer: hit the {max_tokens} token cap")
         return GenerateResult(
             text=text,
             tokens_in=_count(usage, "prompt_tokens"),
@@ -273,9 +283,21 @@ class NimClient(_OpenAIVisionClient):
     provider = "nvidia_nim"
 
     def __init__(
-        self, model_id, api_key, *, transport=None, base_url="https://integrate.api.nvidia.com/v1"
+        self,
+        model_id,
+        api_key,
+        *,
+        transport=None,
+        base_url="https://integrate.api.nvidia.com/v1",
+        thinking: bool | None = None,
     ):
         super().__init__(model_id, api_key, transport=transport, base_url=base_url)
+        self._thinking = thinking  # None = the model's default
+
+    def _extra_body(self) -> dict:
+        if self._thinking is None:
+            return {}
+        return {"chat_template_kwargs": {"enable_thinking": self._thinking}}
 
 
 class CloudflareClient(_OpenAIVisionClient):

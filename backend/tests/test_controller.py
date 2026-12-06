@@ -202,3 +202,24 @@ def test_overrun_is_capped(config, field):
 def test_step_limit_is_never_overrun(config):
     d = _decide(config, _conf(0.0, "unsure"), usage=Usage(plans=4))
     assert isinstance(d, BudgetStop) and "tried 4 plans" in d.reason
+
+
+# --- D67 smoke: no answer yet -> the budget never ends the request -------------
+
+
+@pytest.mark.parametrize("usage", [Usage(plans=1, ms=10**7), Usage(plans=1, cost_usd_est=1.0)])
+def test_no_answer_yet_escalates_past_the_budget(config, usage):
+    """Smoke run (6 Dec): a slow empty first try used the easy budget, so the
+    request failed with no answer while stronger plans were left."""
+    ctrl, plan = _setup(config)
+    d = ctrl.decide(_conf(failed="no_check"), PROFILE, config.apps["ar_assistant"], plan,
+                    usage, has_answer=False)  # fmt: skip
+    assert isinstance(d, Replan)
+    assert "no answer yet" in d.reason
+
+
+def test_no_answer_yet_still_stops_at_max_steps(config):
+    ctrl, plan = _setup(config)
+    d = ctrl.decide(_conf(failed="no_check"), PROFILE, config.apps["ar_assistant"], plan,
+                    Usage(plans=4, ms=10**7), has_answer=False)  # fmt: skip
+    assert isinstance(d, BudgetStop)

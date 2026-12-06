@@ -12,7 +12,9 @@ models:
   # Final providers (D67, 6 Dec). Shadow price = the model's published paid price
   # (never 0 for a main tier), so cost compares fairly with paid pipelines.
   # Small tier: Nemotron 3.5 Lightning on NVIDIA NIM (free API catalog).
-  # Price = its paid OpenRouter endpoint. Reasons first: not a checker.
+  # Price = its paid OpenRouter endpoint. Not a checker.
+  # Thinking off (smoke run 6 Dec): with it on, maths items spent the whole
+  # 1024-token cap reasoning (empty answer, ~7 s); off: ~2 s, right answer.
   - id: nvidia/nemotron-3.5-lightning-30b-a3b
     provider: nvidia_nim
     tier: small
@@ -21,6 +23,7 @@ models:
     price_in_per_1m: 0.06
     price_out_per_1m: 0.16
     checker: false
+    thinking: false
   - id: gemini-3.5-flash-lite
     provider: gemini
     tier: small

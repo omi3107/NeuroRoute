@@ -70,6 +70,9 @@ class ModelSpec(_Strict):
     # Takes image input (vision skill models always do). Only these may be listed
     # in `fallbacks.vision` (D67).
     images: bool = False
+    # NVIDIA NIM reasoning models: false = answer without a thinking phase
+    # (chat_template_kwargs.enable_thinking). None = the model's default.
+    thinking: bool | None = None
 
     @property
     def takes_images(self) -> bool:
@@ -77,6 +80,8 @@ class ModelSpec(_Strict):
 
     @model_validator(mode="after")
     def _backups_differ(self):
+        if self.thinking is not None and self.provider != "nvidia_nim":
+            raise ValueError(f"{self.id}: `thinking` is only for nvidia_nim models")
         seen = {self.provider}
         for b in self.backups:
             if b.provider in seen:

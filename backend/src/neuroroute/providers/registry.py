@@ -135,7 +135,12 @@ def build_registry(
         "openrouter": lambda mid: OpenRouterClient(
             mid, _key(secrets.openrouter_api_key), transport=transport
         ),
-        "nvidia_nim": lambda mid: NimClient(mid, _key(secrets.nvidia_api_key), transport=transport),
+        "nvidia_nim": lambda mid: NimClient(
+            mid,
+            _key(secrets.nvidia_api_key),
+            transport=transport,
+            thinking=config.model(mid).thinking,
+        ),
         "cloudflare": lambda mid: CloudflareClient(
             mid,
             _key(secrets.cloudflare_api_token),

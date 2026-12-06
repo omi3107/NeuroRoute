@@ -378,3 +378,45 @@ def test_registry_token_paces_groq_models_only(config):
     assert reg.model("openai/gpt-oss-20b").tokens is not groq.tokens  # per model
     assert reg.model(NIM_SMALL).tokens is None
     assert reg.speech_to_text.tokens is None
+
+
+# --- smoke fix: reasoning model out of tokens, NIM thinking switch -----------------
+
+
+async def test_empty_answer_cut_off_by_token_cap_is_an_error_so_fallback_runs(config):
+    body = {"choices": [{"message": {"content": "", "reasoning_content": "hmm..."},
+                         "finish_reason": "length"}],
+            "usage": {"prompt_tokens": 88, "completion_tokens": 1024}}  # fmt: skip
+    reg = _reg(config, lambda req: httpx.Response(200, json=body))
+    with pytest.raises(ProviderError, match="token cap"):
+        await reg.model(NIM_ULTRA).generate(HI)
+
+
+async def test_cut_off_answer_with_text_is_still_returned(config):
+    body = {"choices": [{"message": {"content": "Paris is"}, "finish_reason": "length"}]}
+    r = await _reg(config, lambda req: httpx.Response(200, json=body)).model(NIM_ULTRA).generate(HI)
+    assert r.text == "Paris is"
+
+
+async def test_lightning_runs_with_thinking_off_on_nim(config):
+    """Smoke run: with thinking on, Lightning spent all 1024 tokens reasoning
+    (empty answer, 7 s). Off: 2.3 s, right answer (one real call, 6 Dec)."""
+    sent = []
+
+    def handler(req):
+        sent.append(json.loads(req.content))
+        return httpx.Response(200, json=OK)
+
+    reg = _reg(config, handler)
+    await reg.model(NIM_SMALL).generate(HI)
+    await reg.model(NIM_ULTRA).generate(HI)
+    assert sent[0]["chat_template_kwargs"] == {"enable_thinking": False}
+    assert "chat_template_kwargs" not in sent[1]  # provider default
+
+
+def test_thinking_switch_only_for_nim_models(tmp_path):
+    def mutate(d):
+        next(m for m in d["models"] if m["provider"] == "groq")["thinking"] = False
+
+    with pytest.raises(ConfigError, match="thinking"):
+        load_config(_cfg_file(tmp_path, mutate))
