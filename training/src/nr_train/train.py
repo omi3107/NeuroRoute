@@ -13,12 +13,12 @@ from pathlib import Path
 from nr_train import data, model
 
 REPO = Path(__file__).resolve().parents[3]
-DEFAULT_DATA = REPO / "training/data/labels_v1.jsonl"
+DEFAULT_DATA = [REPO / "training/data/labels_v1.jsonl"]
 
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--data", type=Path, default=DEFAULT_DATA)
+    p.add_argument("--data", type=Path, nargs="+", default=DEFAULT_DATA)
     p.add_argument("--out", type=Path, default=REPO / model.DEFAULT_OUT)
     p.add_argument("--base", default="answerdotai/ModernBERT-base", help="HF id or local dir")
     p.add_argument("--epochs", type=int, default=10)

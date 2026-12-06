@@ -94,6 +94,16 @@ def excluded_reason(item: EvalItem) -> str | None:
     return None
 
 
+LIVE_TOOLS = ("web_search", "clock")
+
+
+def live_answer(item: EvalItem) -> bool:
+    """The right answer changes over time (fresh web info, the clock): there is no
+    fixed gold to grade, so the cascade can't label difficulty. These items still
+    teach the other heads (needs_tool, task, risk); difficulty is masked."""
+    return item.needs_tool in LIVE_TOOLS
+
+
 # --- the cascade run -----------------------------------------------------------
 
 PickSystem = Callable[[str, bool], System]  # (tier, needs_retrieval) -> system
@@ -108,8 +118,9 @@ async def label_run(
     Tier by tier: only items every lower tier got wrong go up (saves quota).
     Knowledge-base items (needs_retrieval) go to a system that retrieves first,
     so their label measures the model, not the missing documents."""
-    pending = [i for i in items if excluded_reason(i) is None]
-    out: dict[str, dict[str, ItemResult]] = {i.id: {} for i in pending}
+    usable = [i for i in items if excluded_reason(i) is None]
+    out: dict[str, dict[str, ItemResult]] = {i.id: {} for i in usable}
+    pending = [i for i in usable if not live_answer(i)]
     for tier in TIERS:
         for retrieve in (False, True):
             group = [i for i in pending if i.needs_retrieval == retrieve]
@@ -166,6 +177,9 @@ def build_dataset(
         got = results.get(item.id, {})
         diff = difficulty_for(got)
         source = {"difficulty": "small-model trick", "risk": "metadata", "task": "metadata"}
+        if live_answer(item):
+            diff = Difficulty(None, reason=f"live answer ({item.needs_tool}): no fixed gold")
+            source["difficulty"] = "live answer"
         if fix := (overrides or {}).get(item.id):
             if fix["difficulty"] not in DIFFICULTY.values():
                 raise ValueError(f"hand check {item.id}: bad difficulty {fix['difficulty']!r}")
@@ -298,6 +312,7 @@ async def amain(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--cache", type=Path, default=None)
     ap.add_argument("--name", default="labels_v1")
+    ap.add_argument("--set", type=Path, default=None, help="items file (default: eval set)")
     ap.add_argument("--batch", type=int, default=5)
     ap.add_argument("--concurrency", type=int, default=2)
     ap.add_argument("--no-judge", action="store_true", help="open items stay unknown")
@@ -305,7 +320,7 @@ async def amain(argv: list[str] | None = None) -> int:
 
     config = load_config()
     config = config.model_copy(update={"cache": config.cache.model_copy(update={"enabled": False})})
-    items = load_eval_set()
+    items = load_eval_set(a.set) if a.set else load_eval_set()
     usable = [i for i in items if excluded_reason(i) is None][: a.limit]
     db = None
     if a.dry_run:

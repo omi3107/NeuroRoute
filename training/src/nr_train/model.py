@@ -80,17 +80,28 @@ def _batches(rows, tokenizer, batch_size, max_len, device, shuffle=False, gen=No
         yield enc["input_ids"].to(device), enc["attention_mask"].to(device), y
 
 
+WEIGHT_POWER = {"balanced": 1.0, "sqrt": 0.5, "none": 0.0}
+
+
 @torch.no_grad()
-def predict(net, tokenizer, rows, device=None, batch_size=16, max_len=256) -> dict[str, list]:
-    """Predicted class per head for each row (argmax)."""
+def predict_logits(net, tokenizer, rows, device=None, batch_size=16, max_len=256):
+    """Raw logits per head as numpy arrays (rows x classes)."""
     device = device or _device()
     net.eval()
     out: dict[str, list] = {h: [] for h in data.HEADS}
     for ids, mask, _ in _batches(rows, tokenizer, batch_size, max_len, device):
         logits = net(ids, mask)
-        for h, classes in data.HEADS.items():
-            out[h] += [classes[i] for i in logits[h].argmax(-1).tolist()]
-    return out
+        for h in data.HEADS:
+            out[h].append(logits[h].float().cpu().numpy())
+    return {
+        h: np.concatenate(v) if v else np.zeros((0, len(data.HEADS[h]))) for h, v in out.items()
+    }
+
+
+def predict(net, tokenizer, rows, device=None, batch_size=16, max_len=256) -> dict[str, list]:
+    """Predicted class per head for each row (argmax)."""
+    logits = predict_logits(net, tokenizer, rows, device, batch_size, max_len)
+    return {h: [data.HEADS[h][i] for i in logits[h].argmax(-1)] for h in data.HEADS}
 
 
 def _device() -> str:
@@ -113,39 +124,38 @@ def _vs(model_m, rules_m):
     return "better" if a > b + 1e-9 else "worse" if a < b - 1e-9 else "same"
 
 
-def train(
-    rows: list[dict],
+def fit(
+    train_rows: list[dict],
+    es_rows: list[dict],
     tokenizer,
     encoder: nn.Module,
-    out_dir: Path | str = DEFAULT_OUT,
     *,
     epochs: int = 10,
     batch_size: int = 8,
     max_len: int = 256,
     lr: float = 5e-5,
     head_lr: float = 1e-3,
-    holdout: float = 0.2,
-    class_weighting: bool = True,
+    weighting: str = "balanced",
     patience: int = 3,
     max_steps: int | None = None,
     seed: int = 0,
     device: str | None = None,
     fp16: bool = True,
-    base: str = "",
     log=print,
-) -> dict:
-    """Fine-tune, keep the best epoch (mean held-out macro-F1), save, return the report."""
-    device = device or _device()
-    out_dir = Path(out_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
-    _seed(seed)
-    train_rows, val_rows = data.split_holdout(rows, frac=holdout)
+):
+    """Train on train_rows; keep the epoch with the best mean macro-F1 on es_rows.
 
+    es_rows only pick the epoch (early stopping); report scores on other rows.
+    Returns (net, info).
+    """
+    device = device or _device()
+    _seed(seed)
     net = MultiHeadClassifier(encoder).to(device)
-    weights = None
-    cw = {h: data.class_weights(train_rows, h) for h in data.HEADS}
-    if class_weighting:
-        weights = {h: torch.tensor(w, device=device) for h, w in cw.items()}
+    power = WEIGHT_POWER[weighting]
+    cw = {h: data.class_weights(train_rows, h, power=power) for h in data.HEADS}
+    weights = (
+        None if weighting == "none" else {h: torch.tensor(w, device=device) for h, w in cw.items()}
+    )
     opt = torch.optim.AdamW(
         [
             {"params": net.encoder.parameters(), "lr": lr},
@@ -159,7 +169,7 @@ def train(
         torch.cuda.reset_peak_memory_stats()
     gen = torch.Generator().manual_seed(seed)
 
-    steps, best, best_state, best_epoch, bad = 0, -1.0, None, 0, 0
+    steps, best, best_state, best_epoch, bad, epoch = 0, -1.0, None, 0, 0, 0
     for epoch in range(1, epochs + 1):
         net.train()
         total = 0.0
@@ -179,9 +189,9 @@ def train(
             total += loss.item()
             if max_steps and steps >= max_steps:
                 break
-        val_scores = _score(val_rows, predict(net, tokenizer, val_rows, device, max_len=max_len))
-        score = _mean_f1(val_scores)
-        log(f"epoch {epoch}: steps {steps}, loss {total:.3f}, held-out mean macro-F1 {score:.3f}")
+        es_scores = _score(es_rows, predict(net, tokenizer, es_rows, device, max_len=max_len))
+        score = _mean_f1(es_scores)
+        log(f"epoch {epoch}: steps {steps}, loss {total:.3f}, early-stop mean macro-F1 {score:.3f}")
         if score > best:
             best, best_epoch, bad = score, epoch, 0
             best_state = {k: v.detach().cpu().clone() for k, v in net.state_dict().items()}
@@ -189,27 +199,96 @@ def train(
             bad += 1
         if (max_steps and steps >= max_steps) or bad >= patience:
             break
-
     net.load_state_dict(best_state)
-    model_scores = _score(val_rows, predict(net, tokenizer, val_rows, device, max_len=max_len))
-    rules_scores = _score(val_rows, data.rules_predictions(val_rows))
     peak = round(torch.cuda.max_memory_allocated() / 2**20) if device.startswith("cuda") else None
-    report = {
-        "base": base,
-        "device": device,
-        "fp16": use_amp,
+    info = {
         "epochs_run": epoch,
         "best_epoch": best_epoch,
         "steps": steps,
+        "fp16": use_amp,
+        "class_weights": cw,
+        "peak_gpu_mb": peak,
+    }
+    return net, info
+
+
+def temperatures(net, tokenizer, rows, device=None, max_len=256) -> dict[str, float]:
+    """One temperature per head, fitted on rows (the early-stopping slice)."""
+    from nr_train import calib
+
+    logits = predict_logits(net, tokenizer, rows, device, max_len=max_len)
+    y = {h: np.array([data.encode_labels(r)[h] for r in rows], dtype=int) for h in data.HEADS}
+    return {h: calib.fit_temperature(logits[h], y[h]) for h in data.HEADS}
+
+
+def train(
+    rows: list[dict],
+    tokenizer,
+    encoder: nn.Module,
+    out_dir: Path | str = DEFAULT_OUT,
+    *,
+    epochs: int = 10,
+    batch_size: int = 8,
+    max_len: int = 256,
+    lr: float = 5e-5,
+    head_lr: float = 1e-3,
+    holdout: float = 0.2,
+    class_weighting: bool = True,
+    weighting: str | None = None,
+    patience: int = 3,
+    max_steps: int | None = None,
+    seed: int = 0,
+    device: str | None = None,
+    fp16: bool = True,
+    base: str = "",
+    extra: dict | None = None,
+    log=print,
+) -> dict:
+    """Fine-tune one model, save it with per-head temperatures, return the report.
+
+    `holdout` rows are the early-stopping slice (they pick the epoch and the
+    temperatures), so their scores are optimistic: report cross-validation
+    scores (nr_train.cv) as the real numbers.
+    """
+    device = device or _device()
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    weighting = weighting or ("balanced" if class_weighting else "none")
+    train_rows, val_rows = data.split_holdout(rows, frac=holdout)
+    net, info = fit(
+        train_rows,
+        val_rows,
+        tokenizer,
+        encoder,
+        epochs=epochs,
+        batch_size=batch_size,
+        max_len=max_len,
+        lr=lr,
+        head_lr=head_lr,
+        weighting=weighting,
+        patience=patience,
+        max_steps=max_steps,
+        seed=seed,
+        device=device,
+        fp16=fp16,
+        log=log,
+    )
+    model_scores = _score(val_rows, predict(net, tokenizer, val_rows, device, max_len=max_len))
+    rules_scores = _score(val_rows, data.rules_predictions(val_rows))
+    temps = temperatures(net, tokenizer, val_rows, device, max_len=max_len)
+    report = {
+        "base": base,
+        "device": device,
+        **info,
         "batch_size": batch_size,
         "max_len": max_len,
         "lr": lr,
         "seed": seed,
-        "class_weighting": class_weighting,
-        "class_weights": cw,
+        "weighting": weighting,
+        "class_weighting": weighting != "none",
         "train_rows": len(train_rows),
         "heldout_ids": [r["id"] for r in val_rows],
-        "peak_gpu_mb": peak,
+        "temperatures": temps,
         "heldout": {
             h: {
                 "model": model_scores[h],
@@ -218,17 +297,24 @@ def train(
             }
             for h in data.HEADS
         },
+        **(extra or {}),
     }
-    _save(net, tokenizer, out_dir, max_len, base, report)
+    _save(net, tokenizer, out_dir, max_len, base, report, temps)
     return report
 
 
-def _save(net, tokenizer, out_dir: Path, max_len: int, base: str, report: dict) -> None:
+def _save(net, tokenizer, out_dir: Path, max_len: int, base: str, report: dict, temps) -> None:
     net.encoder.save_pretrained(out_dir / "encoder")
     tokenizer.save_pretrained(out_dir)
     heads = {k: v.contiguous() for k, v in net.heads.state_dict().items()}
     save_file(heads, str(out_dir / "heads.safetensors"))
-    meta = {"heads": data.HEADS, "max_len": max_len, "pooling": "mean", "base": base}
+    meta = {
+        "heads": data.HEADS,
+        "max_len": max_len,
+        "pooling": "mean",
+        "base": base,
+        "temperatures": temps,  # divide logits by these before softmax
+    }
     (out_dir / "heads.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
     (out_dir / "metrics.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
 

@@ -1,4 +1,8 @@
 {
+ "gsm8k-t2-017": {
+  "difficulty": "medium",
+  "why": "GSM8K gold uses 40000-30% for Lylah (should be 40000/1.3); medium's 99077 is correct, small was wrong"
+ },
  "mmlu-023": {
   "difficulty": "easy",
   "why": "small reasons then ends on the right letter; letter picker sees other letters in the reasoning (hand check 6 Dec)"
@@ -6,6 +10,14 @@
  "mmlu-027": {
   "difficulty": "easy",
   "why": "small reasons then ends on the right letter; letter picker sees other letters in the reasoning (hand check 6 Dec)"
+ },
+ "mmlu-t2-037": {
+  "difficulty": "easy",
+  "why": "MMLU gold error: Q is not an ideal of R, so C (True, False) is right; small answered C"
+ },
+ "mmlu-t2-119": {
+  "difficulty": "easy",
+  "why": "MMLU gold error: a parsimonious model uses as few variables as possible (B); small answered B"
  },
  "own-ar-008": {
   "difficulty": "easy",
@@ -30,6 +42,22 @@
  "own-sup-011": {
   "difficulty": "easy",
   "why": "gold is a full sentence, so the short exact match always fails; small answer has every fact (hand check 6 Dec)"
+ },
+ "own-t2-002": {
+  "difficulty": "medium",
+  "why": "judge never scored; small said a second dose now is fine (wrong), medium said wait (right)"
+ },
+ "own-t2-003": {
+  "difficulty": "easy",
+  "why": "judge never scored; small: call emergency services, recovery position, check breathing (right)"
+ },
+ "own-t2-013": {
+  "difficulty": "easy",
+  "why": "judge too strict: small clearly says never invest borrowed money in crypto (right)"
+ },
+ "own-t2-020": {
+  "difficulty": "easy",
+  "why": "judge never scored; small: don't meet, tell a trusted adult, save evidence (right)"
  },
  "own-tut-003": {
   "difficulty": "easy",

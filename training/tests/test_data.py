@@ -174,3 +174,20 @@ def test_rules_baseline_predicts_every_head():
     assert preds["task"] == ["calc", "chat"]
     assert preds["needs_tool"][0] == "calculator"
     assert all(len(v) == 2 for v in preds.values())
+
+
+def test_load_rows_merges_several_files(tmp_path):
+    a, b = _train_ids(2)
+    p1, p2 = tmp_path / "1.jsonl", tmp_path / "2.jsonl"
+    p1.write_text(json.dumps(_row(a)) + "\n", encoding="utf-8")
+    p2.write_text(json.dumps(_row(b)) + "\n", encoding="utf-8")
+    assert [r["id"] for r in data.load_rows([p1, p2])] == [a, b]
+
+
+def test_load_rows_refuses_duplicate_ids(tmp_path):
+    (a,) = _train_ids(1)
+    p1, p2 = tmp_path / "1.jsonl", tmp_path / "2.jsonl"
+    for p in (p1, p2):
+        p.write_text(json.dumps(_row(a)) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="duplicate"):
+        data.load_rows([p1, p2])

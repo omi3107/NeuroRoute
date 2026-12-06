@@ -445,3 +445,52 @@ async def test_dry_run_cli_writes_train_only_dataset(tmp_path, capsys):
 async def test_real_run_without_db_refuses(capsys):
     assert await amain(["--no-db", "--limit", "1"]) == 2
     assert "needs the database" in capsys.readouterr().err
+
+
+# --- T-07.02 v2: live-answer items and a separate training-items file -----------
+
+
+async def test_live_answer_items_never_reach_a_model(tmp_path):
+    """web_search / clock answers change over time: no fixed gold to grade, so no calls."""
+    a, b, c = ids("train", 3)
+    plain, rag, pick = tiers()
+    items = [mk(a), mk(b, needs_tool="web_search"), mk(c, needs_tool="clock")]
+    out = await label_run(items, pick, make_runner(tmp_path))
+    seen = {i for s in [*plain.values(), *rag.values()] for i in s.seen}
+    assert seen == {a}
+    assert out[b] == {} and out[c] == {}
+
+
+def test_live_answer_rows_keep_other_heads_with_difficulty_masked(config):
+    (a,) = ids("train", 1)
+    rows, report = build_dataset([mk(a, needs_tool="clock")], {a: {}}, config)
+    (row,) = rows
+    assert row["labels"]["difficulty"] is None
+    assert row["labels"]["needs_tool"] == "clock"
+    assert row["label_source"]["difficulty"] == "live answer"
+    assert row["difficulty_reason"].startswith("live answer")
+    assert report["difficulty_unknown"] == {row["difficulty_reason"]: 1}
+
+
+async def test_cli_reads_items_from_another_file(tmp_path):
+    own = ids("train", 2, prefix="trn-x")
+    path = tmp_path / "extra.jsonl"
+    lines = [mk(i).model_dump_json(exclude_unset=True) for i in own]
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    out = tmp_path / "out"
+    code = await amain(
+        [
+            "--dry-run",
+            "--set",
+            str(path),
+            "--name",
+            "extra",
+            "--out",
+            str(out),
+            "--cache",
+            str(tmp_path / "c"),
+        ]  # fmt: skip
+    )
+    assert code == 0
+    rows = (out / "extra.jsonl").read_text(encoding="utf-8").splitlines()
+    assert sorted(json.loads(r)["id"] for r in rows) == sorted(own)

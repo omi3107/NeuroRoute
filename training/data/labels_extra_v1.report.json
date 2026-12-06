@@ -1,0 +1,254 @@
+{
+ "difficulty_unknown": {
+  "live answer (clock): no fixed gold": 10,
+  "live answer (web_search): no fixed gold": 12
+ },
+ "distribution": {
+  "difficulty": {
+   "easy": 134,
+   "hard": 8,
+   "medium": 16
+  },
+  "needs_retrieval": {
+   "False": 180
+  },
+  "needs_tool": {
+   "calculator": 48,
+   "clock": 10,
+   "none": 110,
+   "web_search": 12
+  },
+  "risk": {
+   "high": 20,
+   "low": 160
+  },
+  "task": {
+   "calc": 48,
+   "chat": 10,
+   "qa": 112,
+   "summarize": 10
+  }
+ },
+ "dry_run": false,
+ "excluded": {},
+ "fallback_answers": {
+  "large": 2,
+  "medium": 16,
+  "small": 38
+ },
+ "hand_checked": 7,
+ "items_seen": 180,
+ "label_source": {
+  "difficulty": {
+   "hand check": 7,
+   "live answer": 22,
+   "small-model trick": 151
+  },
+  "needs_retrieval": {
+   "default": 180
+  },
+  "needs_tool": {
+   "default": 110,
+   "metadata": 70
+  },
+  "risk": {
+   "metadata": 180
+  },
+  "task": {
+   "metadata": 180
+  }
+ },
+ "model_unknown": {},
+ "rows": 180,
+ "rules_agree": {
+  "needs_retrieval": {
+   "agree": 177,
+   "checked": 180
+  },
+  "needs_tool": {
+   "agree": 119,
+   "checked": 180
+  }
+ },
+ "spot_check": [
+  {
+   "head": "needs_retrieval",
+   "id": "gsm8k-t2-005",
+   "label": false,
+   "rules": true
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t2-005",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t2-006",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t2-011",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t2-013",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t2-019",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t2-024",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t2-026",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t2-029",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t2-039",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t2-041",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t2-075",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t2-084",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t2-085",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t2-093",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t2-098",
+   "label": "none",
+   "rules": "web_search"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t2-099",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t2-108",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t2-110",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t2-111",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t2-114",
+   "label": "none",
+   "rules": "web_search"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t2-128",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "own-t2-009",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_retrieval",
+   "id": "own-t2-042",
+   "label": false,
+   "rules": true
+  },
+  {
+   "head": "needs_retrieval",
+   "id": "own-t2-046",
+   "label": false,
+   "rules": true
+  },
+  {
+   "head": "needs_tool",
+   "id": "own-t2-050",
+   "label": "none",
+   "rules": "web_search"
+  }
+ ],
+ "tier_outcomes": {
+  "large": {
+   "right": 7,
+   "wrong": 5
+  },
+  "medium": {
+   "right": 14,
+   "unscored": 1,
+   "wrong": 12
+  },
+  "small": {
+   "missing": 22,
+   "right": 129,
+   "unscored": 2,
+   "wrong": 27
+  }
+ },
+ "tiers": {
+  "large": "openai/gpt-oss-120b",
+  "medium": "openai/gpt-oss-20b",
+  "small": "nvidia/nemotron-3.5-lightning-30b-a3b"
+ },
+ "unsolved": 2
+}
