@@ -1,6 +1,7 @@
 import { RiExternalLinkLine, RiFileTextLine, RiGlobalLine } from "@remixicon/react";
 import { Popover, PopoverTrigger } from "@/components/base/popover/popover";
 import { safeUrl, splitCitations } from "../chat/citations";
+import { parseMarkdown, type Inline } from "../chat/markdown";
 import type { Source } from "../chat/types";
 
 /** Body of a source: kind, title, section, quote, link. Shared by the [n] popover and the source cards. */
@@ -44,10 +45,70 @@ function Cite({ n, source }: { n: number; source: Source }) {
   );
 }
 
+/** Text with [n]/(n) citation buttons. */
+function Cited({ text, sources }: { text: string; sources: Source[] }) {
+  return <>{splitCitations(text, sources).map((p, i) => ("n" in p ? <Cite key={i} n={p.n} source={p.source} /> : <span key={i}>{p.text}</span>))}</>;
+}
+
+function Inlines({ inl, sources }: { inl: Inline[]; sources: Source[] }) {
+  return (
+    <>
+      {inl.map((x, i) =>
+        x.t === "b" ? (
+          <strong key={i} className="font-semibold">
+            <Cited text={x.v} sources={sources} />
+          </strong>
+        ) : x.t === "i" ? (
+          <em key={i}>
+            <Cited text={x.v} sources={sources} />
+          </em>
+        ) : x.t === "code" ? (
+          <code key={i} className="rounded bg-background-secondary-default px-1 py-0.5 font-mono text-[0.9em]">
+            {x.v}
+          </code>
+        ) : x.t === "link" ? (
+          <a key={i} href={x.href} target="_blank" rel="noopener noreferrer" className="text-accent-600 underline underline-offset-2 dark:text-accent-400">
+            {x.v}
+          </a>
+        ) : (
+          <Cited key={i} text={x.v} sources={sources} />
+        ),
+      )}
+    </>
+  );
+}
+
+/** Answer text: safe Markdown subset (no HTML from model text) with clickable citations. */
 export function Answer({ text, sources }: { text: string; sources: Source[] }) {
   return (
-    <div className="whitespace-pre-wrap break-words text-body-regular leading-relaxed text-text-primary">
-      {splitCitations(text, sources).map((p, i) => ("n" in p ? <Cite key={i} n={p.n} source={p.source} /> : <span key={i}>{p.text}</span>))}
+    <div className="flex flex-col gap-2 break-words text-body-regular leading-relaxed text-text-primary">
+      {parseMarkdown(text).map((b, i) =>
+        b.t === "p" ? (
+          <p key={i} className="whitespace-pre-wrap">
+            <Inlines inl={b.inl} sources={sources} />
+          </p>
+        ) : b.t === "h" ? (
+          <p key={i} className="text-body-medium font-semibold">
+            <Inlines inl={b.inl} sources={sources} />
+          </p>
+        ) : b.t === "ul" ? (
+          <ul key={i} className="list-disc space-y-1 ps-5">
+            {b.items.map((it, j) => (
+              <li key={j}>
+                <Inlines inl={it} sources={sources} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <ol key={i} start={b.start} className="list-decimal space-y-1 ps-5">
+            {b.items.map((it, j) => (
+              <li key={j}>
+                <Inlines inl={it} sources={sources} />
+              </li>
+            ))}
+          </ol>
+        ),
+      )}
     </div>
   );
 }

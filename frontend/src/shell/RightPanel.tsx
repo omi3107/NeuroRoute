@@ -30,7 +30,7 @@ function PlanContent({ turn, theme }: { turn?: Turn; theme: Theme }) {
                 <div className="nr-hairline w-full max-w-64" aria-hidden>
                   <Relay intensity={0.6} label="Routes lighting hop by hop" />
                 </div>
-                <p className="text-body-2-regular text-text-secondary">{turn ? "Estimating…" : "Send a message to see the route NeuroRoute picks."}</p>
+                <p className="text-body-2-regular text-text-secondary">{!turn ? "Send a message to see the route NeuroRoute picks." : turn.status === "error" ? "The request failed before a route was built." : turn.status === "done" ? "No route for this answer (e.g. a cached reply)." : "Estimating…"}</p>
               </div>
             </div>
           )}

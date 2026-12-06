@@ -48,6 +48,7 @@ type Props = {
   busy: boolean;
   onSend: (text: string, attachment?: Attachment) => boolean;
   onRetry: (id: string) => void;
+  canRetry?: (t: Turn) => boolean;
   onStop: () => void;
   onMenu: () => void;
   navCollapsed?: boolean;
@@ -104,7 +105,8 @@ function ModelChip({ turn }: { turn?: Turn }) {
   );
 }
 
-function AssistantTurn({ t, onRetry, busy }: { t: Turn; onRetry: (id: string) => void; busy: boolean }) {
+function AssistantTurn({ t, onRetry, canRetry, busy }: { t: Turn; onRetry: (id: string) => void; canRetry?: (t: Turn) => boolean; busy: boolean }) {
+  const retryOk = !canRetry || canRetry(t);
   let body;
   if (t.status === "error") {
     body = (
@@ -115,7 +117,10 @@ function AssistantTurn({ t, onRetry, busy }: { t: Turn; onRetry: (id: string) =>
         </div>
         <div className="mt-1 break-words text-body-2-regular text-text-primary">{t.error?.message}</div>
         {t.error?.requestId && <div className="mt-1 text-caption-1-regular text-text-secondary">request {t.error.requestId}</div>}
-        {t.error?.retryable && (
+        {t.error?.retryable && !retryOk && (
+          <div className="mt-2 text-caption-1-regular text-text-secondary">To try again, attach the file again and send.</div>
+        )}
+        {t.error?.retryable && retryOk && (
           <Button variant="secondary" size="small" leadingIcon={RiRefreshLine} className="mt-3" onClick={() => onRetry(t.id)} disabled={busy}>
             Retry
           </Button>
@@ -162,7 +167,7 @@ function AssistantTurn({ t, onRetry, busy }: { t: Turn; onRetry: (id: string) =>
   );
 }
 
-export function ChatPanel({ state, appId, onApp, budget, busy, onSend, onRetry, onStop, onMenu, navCollapsed, panelOpen, onShowPanel, onShowSheet, className }: Props) {
+export function ChatPanel({ state, appId, onApp, budget, busy, onSend, onRetry, canRetry, onStop, onMenu, navCollapsed, panelOpen, onShowPanel, onShowSheet, className }: Props) {
   const [text, setText] = useState("");
   const [file, setFile] = useState<Attachment | undefined>();
   const [fileError, setFileError] = useState<string | null>(null);
@@ -315,7 +320,7 @@ export function ChatPanel({ state, appId, onApp, budget, busy, onSend, onRetry, 
                       </div>
                     )}
                   </div>
-                  <AssistantTurn t={t} onRetry={onRetry} busy={busy} />
+                  <AssistantTurn t={t} onRetry={onRetry} canRetry={canRetry} busy={busy} />
                 </motion.div>
               );
             })}

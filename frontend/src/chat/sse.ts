@@ -65,6 +65,8 @@ export type StreamOptions = {
   /** Called once if nothing arrives within wakeAfterMs (cold start). */
   onWaking?: () => void;
   wakeAfterMs?: number;
+  /** Abort when the open stream sends nothing (not even the 15 s `: ping`) for this long. */
+  idleMs?: number;
   signal?: AbortSignal;
   fetchImpl?: typeof fetch;
 };
@@ -74,7 +76,7 @@ export function httpMessage(status: number, detail: string | null): string {
   const d = detail ? `: ${detail}` : "";
   if (status === 401 || status === 403) return `Not allowed (${status})${d}. Check the demo key for this app.`;
   if (status === 429) return `Too many requests for this app${d}. Wait a minute and retry.`;
-  if (status === 413) return `Message too long${d}.`;
+  if (status === 413) return `Too large${d}.`; // long text, big file, long audio, many pages
   if (status === 422) return `The request was rejected${d}.`;
   if (status >= 500) return `Server error (${status})${d}.`;
   return `Request failed (${status})${d}.`;
@@ -85,17 +87,29 @@ export function httpMessage(status: number, detail: string | null): string {
  * reducer knows whether `final`/`error` arrived). Rejects with HttpError for a
  * non-2xx reply, or the fetch/read error (network drop, abort).
  */
+/** The open stream went silent for longer than `idleMs`. */
+export class StallError extends Error {}
+
 export async function streamInfer(o: StreamOptions): Promise<"ended"> {
   const doFetch = o.fetchImpl ?? fetch;
   const timer = setTimeout(() => {
     o.onWaking?.();
   }, o.wakeAfterMs ?? 4000);
+  // Our own controller: the caller's Stop aborts it, and so does the idle watchdog.
+  const inner = new AbortController();
+  const onOuterAbort = () => inner.abort();
+  if (o.signal?.aborted) inner.abort();
+  o.signal?.addEventListener("abort", onOuterAbort);
+  const idleMs = o.idleMs ?? 60_000;
+  let idle: ReturnType<typeof setTimeout> | undefined;
+  let stalled = false;
+  const stallError = () => new StallError(`No data from the server for ${Math.round(idleMs / 1000)} s: the connection stalled.`);
   try {
     const r = await doFetch(o.url, {
       method: "POST",
       headers: { ...o.headers, Accept: "text/event-stream" },
       body: JSON.stringify(o.body),
-      signal: o.signal,
+      signal: inner.signal,
     });
     if (!r.ok) {
       clearTimeout(timer);
@@ -111,6 +125,16 @@ export async function streamInfer(o: StreamOptions): Promise<"ended"> {
     }
     if (!r.body) throw new Error("The server sent no stream body.");
     const reader = r.body.getReader();
+    // Any bytes (pings included) prove the connection is alive; silence past idleMs aborts.
+    const kick = () => {
+      clearTimeout(idle);
+      idle = setTimeout(() => {
+        stalled = true;
+        inner.abort();
+        void reader.cancel().catch(() => {}); // unblock a pending read()
+      }, idleMs);
+    };
+    kick();
     const decoder = new TextDecoder();
     const parser = new SseParser();
     const handle = (evs: SseEvent[]) => {
@@ -127,12 +151,18 @@ export async function streamInfer(o: StreamOptions): Promise<"ended"> {
     };
     for (;;) {
       const { done, value } = await reader.read();
+      if (stalled) throw stallError();
       if (done) break;
+      kick();
       handle(parser.push(decoder.decode(value, { stream: true })));
     }
     handle(parser.push(decoder.decode() + "\n\n")); // flush a last event missing its blank line
     return "ended";
+  } catch (e) {
+    throw stalled ? stallError() : e;
   } finally {
     clearTimeout(timer);
+    clearTimeout(idle);
+    o.signal?.removeEventListener("abort", onOuterAbort);
   }
 }

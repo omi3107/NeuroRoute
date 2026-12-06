@@ -4,9 +4,10 @@ import type { Source } from "./types";
 
 export type Part = { text: string } | { n: number; source: Source };
 
-const CITE = /\[(\d+(?:\s*,\s*\d+)*)\]/g;
+// [1] / [1, 2] always; (1) / (1, 2) too, since some models cite that way (only when source n exists).
+const CITE = /\[(\d+(?:\s*,\s*\d+)*)\]|\((\d+(?:\s*,\s*\d+)*)\)/g;
 
-/** "[1]", "[1][2]" and "[1, 2]" become citation parts when source n exists; anything else stays text. */
+/** "[1]", "[1][2]", "[1, 2]" and "(1)" become citation parts when source n exists; anything else stays text. */
 export function splitCitations(answer: string, sources: Source[]): Part[] {
   const byN = new Map(sources.map((s) => [s.n, s]));
   const out: Part[] = [];
@@ -18,7 +19,7 @@ export function splitCitations(answer: string, sources: Source[]): Part[] {
     else out.push({ text: t });
   };
   for (const m of answer.matchAll(CITE)) {
-    const ns = m[1].split(",").map((x) => Number(x.trim()));
+    const ns = (m[1] ?? m[2]).split(",").map((x) => Number(x.trim()));
     if (!ns.every((n) => byN.has(n))) continue; // e.g. "[2024]" or a source we don't have
     pushText(answer.slice(last, m.index));
     for (const n of ns) out.push({ n, source: byN.get(n)! });

@@ -105,6 +105,7 @@ export function App() {
     setPage("chat");
   };
   const deleteChat = (id: string) => {
+    if (chat.busy && id === chatId) return; // it would be saved again when the run ends
     setHistory((h) => remove(h, id));
     if (id === chatId) newChat();
   };
@@ -188,6 +189,7 @@ export function App() {
                   busy={chat.busy}
                   onSend={(text, file) => chat.send(appId, text, budget, file)}
                   onRetry={chat.retry}
+                  canRetry={chat.canRetry}
                   onStop={chat.stop}
                   onMenu={openMenu}
                   navCollapsed={collapsed}

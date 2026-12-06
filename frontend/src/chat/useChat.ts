@@ -4,7 +4,7 @@ import { useCallback, useEffect, useReducer, useRef } from "react";
 import { authHeaders } from "../api/demoKeys";
 import { apiUrl, mockEnabled } from "../lib/config";
 import { mockFetch } from "./mock";
-import { initialState, isBusy, reducer, type ChatState } from "./reducer";
+import { initialState, isBusy, reducer, type ChatState, type Turn } from "./reducer";
 import { HttpError, streamInfer } from "./sse";
 import { budgetBody, type Budget } from "./settings";
 import { attachBody, displayQuestion, type Attachment } from "./attach";
@@ -30,6 +30,18 @@ export function requestBody(appId: string, question: string, budget?: Budget, at
 }
 
 type RunOpts = { budget?: Budget; attachment?: Attachment; text: string };
+
+/**
+ * What a retry sends. In-memory opts (same page) win. After a reload only the
+ * saved request is left: fine for text, but a file turn can't be resent (its bytes
+ * were never saved), so null. Very old saved turns have no request: their question
+ * is the text, unless it shows an attachment ("📎").
+ */
+export function retryOpts(t: Turn, mem: RunOpts | undefined): RunOpts | null {
+  if (mem) return mem;
+  if (t.request) return t.request.hasFile ? null : { text: t.request.text, budget: t.request.budget };
+  return t.question.includes("📎") ? null : { text: t.question };
+}
 
 export function useChat() {
   const [state, dispatch] = useReducer(reducer, initialState);
@@ -70,8 +82,9 @@ export function useChat() {
       const question = displayQuestion(text, attachment);
       if (isBusy(stateRef.current) || !question) return false; // double submit guard
       const id = newId();
-      dispatch({ type: "submit", id, appId, question });
-      stateRef.current = reducer(stateRef.current, { type: "submit", id, appId, question });
+      const request = { text, budget, hasFile: !!attachment };
+      dispatch({ type: "submit", id, appId, question, request });
+      stateRef.current = reducer(stateRef.current, { type: "submit", id, appId, question, request });
       const o = { budget, attachment, text };
       opts.current.set(id, o);
       void run(id, appId, o);
@@ -84,12 +97,15 @@ export function useChat() {
     (id: string) => {
       const t = stateRef.current.turns[id];
       if (!t || t.status !== "error" || isBusy(stateRef.current)) return;
+      const o = retryOpts(t, opts.current.get(id));
+      if (!o) return; // the file is gone (chat restored after a reload): the user must attach it again
       dispatch({ type: "retry", id });
       stateRef.current = reducer(stateRef.current, { type: "retry", id });
-      void run(id, t.appId, opts.current.get(id) ?? { text: t.question });
+      void run(id, t.appId, o);
     },
     [run],
   );
+  const canRetry = useCallback((t: Turn) => !!retryOpts(t, opts.current.get(t.id)), []);
 
   const stop = useCallback(() => aborts.current.forEach((c) => c.abort()), []);
   const clear = useCallback(() => {
@@ -104,5 +120,5 @@ export function useChat() {
     return true;
   }, []);
 
-  return { state, busy: isBusy(state), send, retry, stop, clear, load };
+  return { state, busy: isBusy(state), send, retry, canRetry, stop, clear, load };
 }

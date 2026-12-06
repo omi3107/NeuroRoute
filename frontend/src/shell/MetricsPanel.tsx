@@ -60,7 +60,7 @@ export function MetricsPanel({ turn }: { turn?: Turn }) {
         <Stat label="Cost" est value={formatCost(m.costUsd)} hint="Shadow cost at published paid prices; free-tier calls are not billed" />
         <Stat
           label="Latency"
-          value={m.ms === null ? "…" : <span className={cx(over && "text-yellow-600 dark:text-yellow-400")}>{formatMs(m.ms)}</span>}
+          value={m.ms === null ? (turn.status === "done" || turn.status === "error" ? "—" : "…") : <span className={cx(over && "text-yellow-600 dark:text-yellow-400")}>{formatMs(m.ms)}</span>}
           hint={m.latencyTargetMs ? `App target ${formatMs(m.latencyTargetMs)}` : undefined}
         />
         <Stat

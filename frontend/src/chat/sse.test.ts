@@ -129,7 +129,7 @@ describe("httpMessage", () => {
   it("maps statuses to friendly text", () => {
     expect(httpMessage(429, null)).toMatch(/Too many requests/);
     expect(httpMessage(403, "wrong app")).toMatch(/demo key/);
-    expect(httpMessage(413, null)).toMatch(/too long/);
+    expect(httpMessage(413, null)).toMatch(/^Too large/);
     expect(httpMessage(503, "down")).toBe("Server error (503): down.");
   });
 });

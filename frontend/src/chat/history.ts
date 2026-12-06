@@ -68,6 +68,38 @@ type Store = Pick<Storage, "getItem" | "setItem">;
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
+const ARRAYS = ["plans", "running", "steps", "confidences", "escalations", "sources", "unknownEvents"] as const;
+
+/**
+ * Make a saved turn safe for the views: every list the UI reads becomes an array
+ * (older saves or edited storage may miss one), a non-string answer is dropped.
+ * Returns null when the turn can't be used at all.
+ */
+function repairTurn(t: unknown): Record<string, unknown> | null {
+  if (!isObj(t) || typeof t.question !== "string" || typeof t.id !== "string" || typeof t.appId !== "string") return null;
+  if (t.status !== "done" && t.status !== "error") return null;
+  const out: Record<string, unknown> = { ...t, eventCount: typeof t.eventCount === "number" ? t.eventCount : 0 };
+  for (const k of ARRAYS) out[k] = Array.isArray(t[k]) ? t[k] : [];
+  out.running = []; // a finished turn runs nothing
+  if (t.answer !== undefined && typeof t.answer !== "string") delete out.answer;
+  if (t.confidence !== undefined && typeof t.confidence !== "number") delete out.confidence;
+  if (t.error !== undefined && !(isObj(t.error) && typeof t.error.message === "string")) out.error = { message: "Failed", retryable: false };
+  if (t.final !== undefined && !isObj(t.final)) delete out.final;
+  return out;
+}
+
+/** Repaired copy of a saved chat, or null if it can't be trusted. */
+function repairChat(v: unknown): SavedChat | null {
+  if (!validChat(v)) return null;
+  const turns: Record<string, unknown> = {};
+  for (const id of v.state.order) {
+    const t = repairTurn(v.state.turns[id]);
+    if (!t) return null;
+    turns[id] = t;
+  }
+  return { ...v, state: { order: [...v.state.order], turns: turns as ChatState["turns"] } };
+}
+
 /** A saved chat is trusted only if its shape is right and every turn in `order` exists and is finished. */
 function validChat(v: unknown): v is SavedChat {
   if (!isObj(v) || typeof v.id !== "string" || typeof v.title !== "string" || typeof v.appId !== "string" || typeof v.updatedAt !== "number") return false;
@@ -86,7 +118,8 @@ export function loadHistory(store: Store | undefined): History {
     const raw = store?.getItem(HISTORY_KEY);
     if (!raw) return [];
     const v: unknown = JSON.parse(raw);
-    return Array.isArray(v) ? v.filter(validChat) : [];
+    if (!Array.isArray(v)) return [];
+    return v.map(repairChat).filter((c): c is SavedChat => c !== null);
   } catch {
     return [];
   }

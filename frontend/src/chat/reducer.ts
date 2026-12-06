@@ -2,6 +2,7 @@
 // goes through here, so chat, graph and metrics views are just reads of this state
 // (SPEC-08 user story 17). No React, no fetch: testable with plain event lists.
 
+import type { Budget } from "./settings";
 import type {
   AppUsed,
   Confidence,
@@ -25,10 +26,14 @@ export type TurnStatus =
 
 export type TurnError = { message: string; retryable: boolean; requestId?: string };
 
+/** What was sent (kept with the turn and in saved history; the file bytes are not kept). */
+export type SentRequest = { text: string; budget?: Budget; hasFile: boolean };
+
 export type Turn = {
   id: string; // client id (the server's request_id only arrives with `final`/`error`)
   appId: string;
   question: string;
+  request?: SentRequest;
   status: TurnStatus;
   app?: AppUsed;
   normalized?: Normalized;
@@ -52,7 +57,7 @@ export type Turn = {
 export type ChatState = { turns: Record<string, Turn>; order: string[] };
 
 export type Action =
-  | { type: "submit"; id: string; appId: string; question: string }
+  | { type: "submit"; id: string; appId: string; question: string; request?: SentRequest }
   | { type: "retry"; id: string }
   | { type: "waking"; id: string }
   | { type: "event"; id: string; event: string; data: unknown }
@@ -73,11 +78,12 @@ export function isBusy(state: ChatState): boolean {
 
 export const nodeKey = (planIndex: number, nodeId: string) => `${planIndex}:${nodeId}`;
 
-function newTurn(id: string, appId: string, question: string): Turn {
+function newTurn(id: string, appId: string, question: string, request?: SentRequest): Turn {
   return {
     id,
     appId,
     question,
+    ...(request ? { request } : {}),
     status: "connecting",
     plans: [],
     running: [],
@@ -174,7 +180,7 @@ export function reducer(state: ChatState, action: Action): ChatState {
     const question = action.question.trim();
     if (!question || isBusy(state) || state.turns[action.id]) return state; // double submit / empty
     return {
-      turns: { ...state.turns, [action.id]: newTurn(action.id, action.appId, question) },
+      turns: { ...state.turns, [action.id]: newTurn(action.id, action.appId, question, action.request) },
       order: [...state.order, action.id],
     };
   }
@@ -188,7 +194,7 @@ export function reducer(state: ChatState, action: Action): ChatState {
     case "retry":
       // Only a failed turn can be retried, and only when nothing else is running.
       if (t.status !== "error" || isBusy(state)) return state;
-      return put(newTurn(t.id, t.appId, t.question));
+      return put(newTurn(t.id, t.appId, t.question, t.request));
     case "waking":
       return put(t.status === "connecting" ? { ...t, status: "waking" } : t);
     case "event":
