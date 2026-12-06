@@ -197,12 +197,14 @@ class ConfidenceChecker:
         self._registry = registry
         self._grounding = GroundingChecker(config, registry)
 
-    def skips_second_opinion(self, profile: TaskProfile) -> bool:
-        """Easy, low-risk requests the estimator is sure about don't pay for a 2nd model."""
+    def skips_second_opinion(self, profile: TaskProfile, verified: bool = False) -> bool:
+        """Easy, low-risk requests the estimator is sure about don't pay for a 2nd model.
+        If the app wants every answer verified (kids' app), the verifier's grade must
+        exist: it then replaces the 2nd opinion (D70)."""
         return (
             profile.difficulty == "easy"
             and profile.risk == "low"
-            and not profile.needs_verification
+            and (verified or not profile.needs_verification)
             and profile.estimator_confidence >= self._config.estimator.unsure_below
         )
 
@@ -278,9 +280,14 @@ class ConfidenceChecker:
             signals["logprobs"] = round(prob_from_logprob(gen.logprob_avg), 3)
 
         # -- second opinion from the other family
-        if self.skips_second_opinion(profile):
-            signals["prior"] = profile.estimator_confidence
-            details["second_opinion"] = "skipped: easy, low-risk, estimator sure"
+        if self.skips_second_opinion(profile, verified="verifier" in signals):
+            why = "skipped: easy, low-risk, estimator sure"
+            if profile.needs_verification:
+                # the verifier's grade stands alone: a prior would hide a low grade
+                why += "; verifier graded it (D70)"
+            else:
+                signals["prior"] = profile.estimator_confidence
+            details["second_opinion"] = why
         elif gen is None or gen.model_id is None:
             details["second_opinion"] = "skipped: no answering model recorded"
         else:

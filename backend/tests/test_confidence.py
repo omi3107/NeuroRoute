@@ -345,3 +345,51 @@ async def test_no_citation_signal_without_sources_or_citations(config):
     old_plan = [_search_step(2, plan_index=1), _gen_step(small)]
     conf, _ = await _check(config, fake_registry(config), "Friday [5].", old_plan, EASY_WEB)
     assert "citations" not in conf.signals  # sources from another plan don't count
+
+
+# --- D70: kids' app (verify every answer): easy items trust the verifier ------
+
+KIDS_EASY = TaskProfile(difficulty="easy", estimator_confidence=0.9, needs_verification=True)
+
+
+def _verify(score: float) -> StepResult:
+    return StepResult(node_id="verify", type="verify", output={"score": score, "reason": "ok"})
+
+
+async def test_verified_easy_low_risk_skips_second_model(config):
+    reg = fake_registry(config)
+    steps = [_gen_step(config.tiers["small"]), _verify(0.9)]
+    conf, calls = await _check(config, reg, "4", steps, KIDS_EASY)
+    assert calls == []
+    assert conf.signals == {"verifier": 0.9} and conf.passed  # no prior: grade stands alone
+    assert "verifier graded it" in conf.details["second_opinion"]
+
+
+async def test_low_verifier_grade_still_fails_without_second_model(config):
+    reg = fake_registry(config)
+    steps = [_gen_step(config.tiers["small"]), _verify(0.1)]
+    conf, calls = await _check(config, reg, "4", steps, KIDS_EASY)
+    assert calls == [] and conf.failed_signal == "verifier_low" and not conf.passed
+
+
+@pytest.mark.parametrize(
+    "profile",
+    [
+        KIDS_EASY.model_copy(update={"risk": "high"}),  # risky: both checks
+        KIDS_EASY.model_copy(update={"difficulty": "medium"}),
+        KIDS_EASY.model_copy(update={"estimator_confidence": 0.4}),  # estimator unsure
+    ],
+)
+async def test_verified_but_not_easy_safe_sure_keeps_second_model(config, profile):
+    reg = fake_registry(config, {config.tiers["medium"]: ["4"]})
+    steps = [_gen_step(config.tiers["small"]), _verify(0.9)]
+    _, calls = await _check(config, reg, "4", steps, profile)
+    assert len(calls) == 1
+
+
+async def test_verify_failed_keeps_second_model(config):
+    """No grade (verify errored) → nothing to trust, so the 2nd model still runs."""
+    reg = fake_registry(config, {config.tiers["medium"]: ["4"]})
+    broken = StepResult(node_id="verify", type="verify", output=None, error="timeout")
+    _, calls = await _check(config, reg, "4", [_gen_step(config.tiers["small"]), broken], KIDS_EASY)
+    assert len(calls) == 1
