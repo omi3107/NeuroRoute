@@ -3,6 +3,7 @@ import {
   RiArrowUpLine,
   RiAttachment2,
   RiCloseLine,
+  RiCpuLine,
   RiErrorWarningLine,
   RiFileTextLine,
   RiFlowChart,
@@ -32,6 +33,7 @@ import { stageLabel } from "../chat/selectors";
 import { thoughtItems } from "../chat/thought";
 import { budgetLabel, promptsFor, type Budget, type Level } from "../chat/settings";
 import { APPS } from "../lib/config";
+import { modelLabel } from "../lib/modelLabel";
 import { fileKind, splitQuestion } from "../lib/question";
 import { VoiceInput } from "../voice/VoiceInput";
 import { Answer, SourceCards } from "./Answer";
@@ -76,6 +78,29 @@ function FileCard({ name, kind, onRemove }: { name: string; kind: "image" | "aud
         </button>
       )}
     </span>
+  );
+}
+
+const MODEL_DOT = { auto: "bg-neutral-400", running: "bg-accent-500 animate-pulse motion-reduce:animate-none", done: "bg-green-500", error: "bg-red-500" };
+
+/** Live model label beside Attach: what is answering the current request. */
+function ModelChip({ turn }: { turn?: Turn }) {
+  const m = modelLabel(turn);
+  return (
+    <TooltipTrigger>
+      <button
+        type="button"
+        aria-label={`Model: ${m.title}`}
+        aria-live="polite"
+        className="flex h-8 min-w-0 max-w-[min(15rem,40vw)] items-center gap-1.5 rounded-full bg-background-secondary-default px-3 text-body-2-medium text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+      >
+        <RiCpuLine className="size-4 shrink-0 text-foreground-icon-secondary" aria-hidden />
+        <span className={cx("size-1.5 shrink-0 rounded-full", MODEL_DOT[m.state])} aria-hidden />
+        <span className="truncate">{m.text}</span>
+        {m.escalated && <span className="shrink-0 text-yellow-600 dark:text-yellow-400" aria-hidden>⚠</span>}
+      </button>
+      <Tooltip>{m.title}</Tooltip>
+    </TooltipTrigger>
   );
 }
 
@@ -379,6 +404,7 @@ export function ChatPanel({ state, appId, onApp, budget, busy, onSend, onRetry, 
               <RiAttachment2 className="size-4 text-foreground-icon-secondary" aria-hidden />
               Attach
             </button>
+            <ModelChip turn={lastTurn} />
             <div className="ms-auto flex items-center gap-1.5">
               <VoiceInput base={text} onText={setText} disabled={busy} onStatus={setVoice} />
               {busy ? (
