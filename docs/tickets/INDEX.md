@@ -42,7 +42,7 @@ Core alone is ~63 h of work against ~2 days left (REVIEW-01-vs-02 §5). Keep the
 | 20 | [T-08.03](SPEC-08/T-08.03-live-plan-graph.md) Live React Flow plan graph | core | 08.01 | 3 h | done |
 | 21 | [T-08.04](SPEC-08/T-08.04-live-metrics-panel.md) Live metrics panel | core | 08.01 | 1.5 h | done |
 | 22 | [T-08.05](SPEC-08/T-08.05-app-switcher-chips-budget.md) App switcher + prompt chips + budget settings | core | 08.01 | 2 h | done |
-| 23 | [T-08.06](SPEC-08/T-08.06-benchmarks-page.md) Benchmarks page ⭐ | core | 08.01, 06.04 | 2 h | todo |
+| 23 | [T-08.06](SPEC-08/T-08.06-benchmarks-page.md) Benchmarks page ⭐ | core | 08.01, 06.04 | 2 h | done |
 | 24 | [T-09.01](SPEC-09/T-09.01-production-docker-image.md) Production Docker image | core | 00.05 (soft: 03.03, 07.03) | 2 h | todo |
 | 25 | [T-09.02](SPEC-09/T-09.02-final-deploy-warmup.md) Final deploy + warm-up + smoke check ⭐ | core | 09.01, 08.06 | 2.5 h | todo |
 | 26 | [T-09.03](SPEC-09/T-09.03-readme-mermaid-disclosures.md) README + Mermaid diagrams + disclosures ⭐ | core | 06.05, 09.02 | 3 h | todo |

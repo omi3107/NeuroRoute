@@ -13,6 +13,8 @@ type Props = {
   open: boolean;
   onClose: () => void;
   budget: Budget;
+  page: "chat" | "benchmarks";
+  onPage: (p: "chat" | "benchmarks") => void;
   onBudget: (b: Budget) => void;
 };
 
@@ -40,7 +42,7 @@ const HEALTH: Record<Health, [string, string]> = {
   mock: ["bg-accent", "Mock mode (fake events)"],
 };
 
-export function LeftNav({ appId, onApp, onNewChat, busy, open, onClose, budget, onBudget }: Props) {
+export function LeftNav({ appId, onApp, onNewChat, busy, open, onClose, budget, onBudget, page, onPage }: Props) {
   const health = useHealth();
   return (
     <aside
@@ -65,7 +67,10 @@ export function LeftNav({ appId, onApp, onNewChat, busy, open, onClose, budget, 
       </div>
 
       <div className="px-3">
-        <Button variant="outline" className="w-full justify-start" onClick={onNewChat} disabled={busy}>
+        <Button variant="outline" className="w-full justify-start" onClick={() => {
+            onNewChat();
+            onPage("chat");
+          }} disabled={busy}>
           ＋ New chat
         </Button>
       </div>
@@ -77,7 +82,10 @@ export function LeftNav({ appId, onApp, onNewChat, busy, open, onClose, budget, 
             <li key={a.id}>
               <button
                 type="button"
-                onClick={() => onApp(a.id)}
+                onClick={() => {
+                  onApp(a.id);
+                  onPage("chat");
+                }}
                 disabled={busy}
                 aria-pressed={a.id === appId}
                 className={cn(
@@ -95,7 +103,14 @@ export function LeftNav({ appId, onApp, onNewChat, busy, open, onClose, budget, 
 
       <div className="mt-6 px-3">
         <div className="px-2 pb-2 text-xs font-medium uppercase tracking-wide text-muted">More</div>
-        <div className="rounded-lg px-3 py-2 text-sm text-muted">Benchmarks · soon</div>
+        <button
+          type="button"
+          onClick={() => onPage(page === "benchmarks" ? "chat" : "benchmarks")}
+          aria-pressed={page === "benchmarks"}
+          className={cn("w-full rounded-lg px-3 py-2 text-left text-sm", page === "benchmarks" ? "bg-accent/15 ring-1 ring-accent/40" : "hover:bg-white/5")}
+        >
+          {page === "benchmarks" ? "← Back to chat" : "Benchmarks"}
+        </button>
         <BudgetSettings budget={budget} onChange={onBudget} />
       </div>
 

@@ -8,7 +8,8 @@
     "dev:mock": "vite --mode mock",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "sync:report": "node scripts/sync-report.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
@@ -16,6 +17,7 @@
     "clsx": "^2.1.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "recharts": "^3.11.3",
     "tailwind-merge": "^3.7.3",
     "tailwindcss": "^4.3.5"
   },
