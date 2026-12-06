@@ -260,6 +260,26 @@ def test_answers_without_a_model_are_counted_not_hidden(config):
     assert report["model_unknown"] == {"small": 1}
 
 
+def test_hand_check_overrides_difficulty_and_is_reported(config):
+    # e.g. every tier answered right but exact match failed on a sentence gold
+    a, b = ids("train", 2)
+    results = {a: {t: WRONG for t in TIERS}, b: {"small": res(None)}}
+    fixes = {a: {"difficulty": "easy", "why": "gold is a sentence"}}
+    rows, report = build_dataset([mk(a), mk(b)], results, config, overrides=fixes)
+    r = by_id(rows)
+    assert (r[a]["labels"]["difficulty"], r[a]["unsolved"]) == ("easy", False)
+    assert r[a]["label_source"]["difficulty"] == "hand check"
+    assert r[a]["difficulty_reason"] == "hand check: gold is a sentence"
+    assert r[b]["labels"]["difficulty"] is None  # untouched
+    assert report["hand_checked"] == 1 and report["unsolved"] == 0
+
+
+def test_bad_hand_check_label_is_rejected(config):
+    (a,) = ids("train", 1)
+    with pytest.raises(ValueError):
+        build_dataset([mk(a)], {}, config, overrides={a: {"difficulty": "trivial", "why": "x"}})
+
+
 def test_rows_carry_every_head_from_metadata(config):
     (a,) = ids("train", 1)
     item = mk(a, task="calc", risk="high", needs_tool="calculator", needs_retrieval=False)

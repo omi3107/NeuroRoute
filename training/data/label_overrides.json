@@ -1,0 +1,38 @@
+{
+ "mmlu-023": {
+  "difficulty": "easy",
+  "why": "small reasons then ends on the right letter; letter picker sees other letters in the reasoning (hand check 6 Dec)"
+ },
+ "mmlu-027": {
+  "difficulty": "easy",
+  "why": "small reasons then ends on the right letter; letter picker sees other letters in the reasoning (hand check 6 Dec)"
+ },
+ "own-ar-008": {
+  "difficulty": "easy",
+  "why": "judge never scored it; small answer matches every gold step (hand check 6 Dec)"
+ },
+ "own-ar-018": {
+  "difficulty": "easy",
+  "why": "gold is a full sentence, so the short exact match always fails; small answer has every fact (hand check 6 Dec)"
+ },
+ "own-ar-026": {
+  "difficulty": "easy",
+  "why": "judge never scored it; small answer matches every gold step (hand check 6 Dec)"
+ },
+ "own-sup-004": {
+  "difficulty": "easy",
+  "why": "gold is a full sentence, so the short exact match always fails; small answer has every fact (hand check 6 Dec)"
+ },
+ "own-sup-008": {
+  "difficulty": "easy",
+  "why": "gold is a full sentence, so the short exact match always fails; small answer has every fact (hand check 6 Dec)"
+ },
+ "own-sup-011": {
+  "difficulty": "easy",
+  "why": "gold is a full sentence, so the short exact match always fails; small answer has every fact (hand check 6 Dec)"
+ },
+ "own-tut-003": {
+  "difficulty": "easy",
+  "why": "gold is a full sentence, so the short exact match always fails; small answer has every fact (hand check 6 Dec)"
+ }
+}

@@ -143,7 +143,10 @@ def _count(values) -> dict[str, int]:
 
 
 def build_dataset(
-    items: list[EvalItem], results: dict[str, dict[str, ItemResult]], config: AppConfig
+    items: list[EvalItem],
+    results: dict[str, dict[str, ItemResult]],
+    config: AppConfig,
+    overrides: dict[str, dict[str, str]] | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """One row per usable train item (sorted by id) + a label report.
 
@@ -162,9 +165,14 @@ def build_dataset(
             continue
         got = results.get(item.id, {})
         diff = difficulty_for(got)
+        source = {"difficulty": "small-model trick", "risk": "metadata", "task": "metadata"}
+        if fix := (overrides or {}).get(item.id):
+            if fix["difficulty"] not in DIFFICULTY.values():
+                raise ValueError(f"hand check {item.id}: bad difficulty {fix['difficulty']!r}")
+            diff = Difficulty(fix["difficulty"], reason=f"hand check: {fix['why']}")
+            source["difficulty"] = "hand check"
         rules = _rules(item, config)
         labels: dict[str, Any] = {"difficulty": diff.label, "risk": item.risk, "task": item.task}
-        source = {"difficulty": "small-model trick", "risk": "metadata", "task": "metadata"}
         for head in RULE_HEADS:
             labels[head] = getattr(item, head)
             source[head] = "metadata" if head in item.model_fields_set else "default"
@@ -192,6 +200,7 @@ def build_dataset(
 
     report = {
         "items_seen": len(items),
+        "hand_checked": sum(r["label_source"]["difficulty"] == "hand check" for r in rows),
         "excluded": dict(sorted(excluded.items())),
         "rows": len(rows),
         "unsolved": sum(r["unsolved"] for r in rows),
@@ -343,7 +352,10 @@ async def amain(argv: list[str] | None = None) -> int:
             await db.close()
     # the report counts every item seen (excluded ones by reason), rows = usable[:limit]
     seen = items if a.limit is None else [*usable, *(i for i in items if excluded_reason(i))]
-    rows, report = build_dataset(seen, results, config)
+    # hand-check fixes (grading errors found by reading the answers), if any
+    fixes_file = out_dir / "label_overrides.json"
+    fixes = json.loads(fixes_file.read_text(encoding="utf-8")) if fixes_file.is_file() else None
+    rows, report = build_dataset(seen, results, config, fixes)
     report = {**report, "tiers": dict(config.tiers), "dry_run": a.dry_run}
     data, rep = write_dataset(rows, report, out_dir, a.name)
     for head, dist in report["distribution"].items():
