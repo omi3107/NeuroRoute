@@ -63,3 +63,9 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .nr-running { animation: none; }
 }
+
+/* Thinking log (agent-log): BoardUI draws the tree guide in icon-quaternary,
+   which nearly vanishes on the dark chat card; one step stronger here. */
+.nr-log .text-foreground-icon-quaternary {
+  color: var(--color-foreground-icon-tertiary);
+}

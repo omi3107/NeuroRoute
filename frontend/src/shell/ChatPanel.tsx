@@ -29,6 +29,7 @@ import { cx } from "@/utils/cx";
 import { ACCEPT, classify, readDataUrl, type Attachment } from "../chat/attach";
 import type { ChatState, Turn } from "../chat/reducer";
 import { stageLabel } from "../chat/selectors";
+import { thoughtItems } from "../chat/thought";
 import { budgetLabel, promptsFor, type Budget, type Level } from "../chat/settings";
 import { APPS } from "../lib/config";
 import { fileKind, splitQuestion } from "../lib/question";
@@ -100,7 +101,10 @@ function AssistantTurn({ t, onRetry, busy }: { t: Turn; onRetry: (id: string) =>
   } else if (t.status !== "done") {
     body = (
       <div aria-live="polite">
-        <AgentThinking variant="wave" tone="accent" label={t.status === "waking" ? "Waking the server" : stageLabel(t)} className="min-h-6" />
+        {/* Once steps arrive, the log's own tail row shows the live stage. */}
+        {thoughtItems(t).length === 0 && (
+          <AgentThinking variant="wave" tone="accent" label={t.status === "waking" ? "Waking the server" : stageLabel(t)} className="min-h-6" />
+        )}
         {t.status === "waking" && (
           <p className="mt-2 rounded-xl bg-status-yellow-background px-3 py-2 text-body-2-regular text-status-yellow-text">{stageLabel(t)}</p>
         )}
