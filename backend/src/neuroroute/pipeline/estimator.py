@@ -145,6 +145,15 @@ P_GREETING_ONLY = re.compile(
 P_ARITHMETIC = re.compile(r"\d\s*[-+*/^×÷x%]\s*\(?\d")
 # 17% of 2,340
 P_PERCENT_OF = re.compile(r"\d\s*%\s*of\b", re.IGNORECASE)
+# Maths word problem (D69): 2+ numbers and a quantity ask. Every fact is in the
+# question, so an app's knowledge base has nothing to add.
+P_NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
+P_QUANTITY_ASK = re.compile(
+    r"\bhow (?:much|many|long|far|old|fast)\b"
+    r"|\bwhat (?:is|was|are) the (?:total|sum|cost|price|difference|average)\b"
+    r"|\bin total\b|\baltogether\b",
+    re.IGNORECASE,
+)
 # 6 plus 7, 10 over 4, 17 mod 5 (words between numbers)
 P_WORD_OPS = re.compile(r"\d\s+(?:plus|minus|times|over|mod|modulo)\s+-?\d", re.IGNORECASE)
 # ``` fences, or code-looking lines: def/class/import, braces, semicolons
@@ -217,6 +226,9 @@ def rules_profile(req: NormalizedRequest, config: AppConfig) -> TaskProfile:
     # maths on symbol-normalized text (√ − ²) with dates, times, phones, ranges hidden
     maths = mask_non_math(normalize(text))
     is_calc = any(p.search(maths) for p in (P_ARITHMETIC, P_PERCENT_OF, P_WORD_OPS, P_CALC))
+    self_contained = len(P_NUMBER.findall(maths)) >= 2 and bool(P_QUANTITY_ASK.search(text))
+    if self_contained:
+        d.reasons.append("maths word problem → self-contained, no KB lookup")
     code_hit = _first(P_CODE, text)
     has_code_shape = bool(P_CODE_SHAPE.search(text))
     is_code = has_code_shape or (code_hit is not None and words > 3)
@@ -325,6 +337,7 @@ def rules_profile(req: NormalizedRequest, config: AppConfig) -> TaskProfile:
         risk=risk,
         needs_verification=needs_verification,
         needs_retrieval=needs_retrieval,
+        self_contained=self_contained,
         needs_vision=needs_vision,
         needs_audio=needs_audio,
         needs_doc=needs_doc,

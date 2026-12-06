@@ -127,6 +127,8 @@ class TaskProfile(_Model):
     # App has a knowledge base and this is a plain question: look in it first and
     # use the docs only if relevant (optional retrieve, D64).
     kb_lookup: bool = False
+    # Maths word problem: every fact is in the question, so no KB lookup (D69).
+    self_contained: bool = False
     needs_vision: bool = False
     needs_audio: bool = False
     needs_doc: bool = False

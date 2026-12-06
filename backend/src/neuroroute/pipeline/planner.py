@@ -50,6 +50,7 @@ def apply_app_profile(profile: TaskProfile, app: AppProfile) -> TaskProfile:
         and plain
         and not profile.needs_retrieval
         and not profile.kb_lookup
+        and not profile.self_contained  # D69: maths word problem
     ):
         update["kb_lookup"] = True
         reasons.append(f"{app.name} has a knowledge base → look there first (used if relevant)")

@@ -101,6 +101,7 @@ def test_irrelevant_lookup_is_ignored_and_the_model_answers(config, db_url, tmp_
     assert len(reg.model(small).calls) == 1  # no rewrite call, only the answer
     prompt = reg.model(small).calls[0][0].content
     assert "Blending" not in prompt  # weak docs never reach the model
+    assert "did not cover" not in prompt  # D69: no "docs didn't cover it" note
 
 
 def test_relevant_lookup_answers_from_the_docs(config, db_url, tmp_path):
@@ -113,3 +114,61 @@ def test_relevant_lookup_answers_from_the_docs(config, db_url, tmp_path):
     out = _retrieve(body)["output"]
     assert out["optional"] is True and out["crag"]["action"] == "use_docs"
     assert body["sources"] and body["sources"][0]["kind"] == "doc"
+
+
+# --- D69: speed on maths word problems ---------------------------------------
+
+WORD_PROBLEMS = [
+    "Janet's ducks lay 16 eggs per day. She eats three for breakfast and bakes muffins "
+    "with four. She sells the rest for $2 each. How much does she make every day?",
+    "There are 20 beads. I take away 6. How many are left?",
+    "Each live class lasts 90 minutes, two per week, for 8 weeks. How many hours is that in total?",
+]
+NOT_WORD_PROBLEMS = [
+    "How do I join sounds together into a word?",  # KB question, no numbers
+    "How many players can join a session?",  # KB question, no numbers
+    "My order 2 weeks ago never came. What should I do?",  # one number, no quantity ask
+]
+
+
+@pytest.mark.parametrize("text", WORD_PROBLEMS)
+def test_maths_word_problem_is_self_contained_and_skips_the_kb(config, text):
+    from tests.test_estimator import _profile
+
+    p = _profile(config, text)
+    assert p.self_contained is True
+    assert any("self-contained" in r for r in p.reasons)
+    out = apply_app_profile(p, config.apps[APP])
+    assert out.kb_lookup is False
+    plan = Planner(config).plan(out, config.apps[APP], None)
+    assert not any(n.type == "retrieve" for n in plan.nodes)
+
+
+@pytest.mark.parametrize("text", NOT_WORD_PROBLEMS)
+def test_kb_questions_still_look_in_the_kb(config, text):
+    from tests.test_estimator import _profile
+
+    p = _profile(config, text)
+    assert p.self_contained is False
+    if p.task == "qa" and not p.needs_retrieval:
+        assert apply_app_profile(p, config.apps[APP]).kb_lookup is True
+
+
+def test_kb_keyword_still_retrieves_even_with_numbers(config):
+    from tests.test_estimator import _profile
+
+    p = _profile(config, "I use the headset for 2 hours with a break every 30 minutes. "
+                         "How many breaks do I take?")  # fmt: skip
+    assert p.needs_retrieval is True  # 'headset' → the device guide, numbers or not
+
+
+def test_irrelevant_lookup_adds_no_note_to_the_prompt():
+    """D69: a KB lookup with nothing relevant must be silent; the old note made the
+    model write 'the app's documents did not cover this' on every maths item."""
+    from neuroroute.pipeline.executor import _tool_note
+
+    out = {"node": "retrieve", "optional": True, "sources": [], "error": None,
+           "crag": {"action": "not_relevant"}}  # fmt: skip
+    assert _tool_note(out) is None
+    # a required retrieve that found nothing still tells the model
+    assert "did not cover" in _tool_note({**out, "optional": False, "crag": None})

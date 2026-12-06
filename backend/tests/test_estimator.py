@@ -14,6 +14,7 @@ D29_FIELDS = {
     "needs_verification",
     "needs_retrieval",
     "kb_lookup",
+    "self_contained",
     "needs_vision",
     "needs_audio",
     "needs_doc",

@@ -234,6 +234,8 @@ def _vision_note(output: dict) -> str:
 def _retrieve_note(output: dict) -> str | None:
     if output.get("sources"):
         return None
+    if output.get("optional") and (output.get("crag") or {}).get("action") == "not_relevant":
+        return None  # KB lookup found nothing relevant: answer normally, say nothing (D69)
     if output.get("web_sources"):
         return (
             "This app's documents did not cover the question, so a web search ran "
