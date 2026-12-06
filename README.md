@@ -3,7 +3,7 @@
 **One shared AI gateway that picks the cheapest model-and-tool path that is good enough, checks its own confidence, and escalates only when it has to.**
 Solo entry for SpectoV SNH'26, AI track, problem **SNH-AI-02** (self-optimizing AI inference system).
 
-- **Live demo:** https://frontend-swart-xi-44.vercel.app (backend: https://neuroroute-zaw4.onrender.com/health). Free hosting sleeps when idle; a keep-alive pings it during judging, but the very first request may still take ~1 min.
+- **Live demo:** https://neuroroute-gateway.vercel.app (backend: https://neuroroute-zaw4.onrender.com/health). Free hosting sleeps when idle; a keep-alive pings it during judging, but the very first request may still take ~1 min.
 - **Demo video:** added with T-09.05 (`docs/demo/`).
 - **Design and every decision:** [docs/approach/APPROACH-02.md](docs/approach/APPROACH-02.md) (§10 decision log D1–D82). Tickets: [docs/tickets/INDEX.md](docs/tickets/INDEX.md).
 

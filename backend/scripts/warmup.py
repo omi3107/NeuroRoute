@@ -15,7 +15,7 @@ import urllib.error
 import urllib.request
 
 API = "https://neuroroute-zaw4.onrender.com"
-WEB = "https://frontend-swart-xi-44.vercel.app"
+WEB = "https://neuroroute-gateway.vercel.app"
 
 
 def get(url: str, timeout: float) -> tuple[int, bytes]:
