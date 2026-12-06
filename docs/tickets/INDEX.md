@@ -39,7 +39,7 @@ Core alone is ~63 h of work against ~2 days left (REVIEW-01-vs-02 §5). Keep the
 | 17 | [T-06.05](SPEC-06/T-06.05-benchmark-run-1.md) Real benchmark run #1 | core | 06.04 | 2.5 h | done |
 | 18 | [T-08.01](SPEC-08/T-08.01-ui-shell-streaming-chat.md) Three-panel shell + streaming chat + event reducer | core | 00.05, 01.08 | 3 h | done |
 | 19 | [T-08.02](SPEC-08/T-08.02-how-it-thought-strip.md) "How NeuroRoute thought" strip + confidence badge | core | 08.01 | 2 h | done |
-| 20 | [T-08.03](SPEC-08/T-08.03-live-plan-graph.md) Live React Flow plan graph | core | 08.01 | 3 h | todo |
+| 20 | [T-08.03](SPEC-08/T-08.03-live-plan-graph.md) Live React Flow plan graph | core | 08.01 | 3 h | done |
 | 21 | [T-08.04](SPEC-08/T-08.04-live-metrics-panel.md) Live metrics panel | core | 08.01 | 1.5 h | todo |
 | 22 | [T-08.05](SPEC-08/T-08.05-app-switcher-chips-budget.md) App switcher + prompt chips + budget settings | core | 08.01 | 2 h | todo |
 | 23 | [T-08.06](SPEC-08/T-08.06-benchmarks-page.md) Benchmarks page ⭐ | core | 08.01, 06.04 | 2 h | todo |
