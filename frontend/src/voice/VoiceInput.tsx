@@ -1,4 +1,8 @@
+import { RiMicLine, RiMicOffLine, RiStopFill } from "@remixicon/react";
 import { useEffect, useRef, useState } from "react";
+import { IconButton } from "@/components/base/buttons/icon-button";
+import { Tooltip, TooltipTrigger } from "@/components/base/tooltip/tooltip";
+import { cx } from "@/utils/cx";
 import { errorMessage, getRecognition, joinTranscript, type RecognitionLike } from "./speech";
 
 type Props = {
@@ -8,10 +12,12 @@ type Props = {
   lang?: string; // BCP-47, e.g. "en-IN", "hi-IN"
   /** True while the question is being sent: listening stops, the mic is disabled. */
   disabled?: boolean;
+  /** Live status line ("listening…", errors) goes here, e.g. above the composer. */
+  onStatus?: (s: { listening: boolean; interim: string; error: string | null }) => void;
 };
 
 /** Mic button: live speech -> text in the question box (browser speech API). */
-export function VoiceInput({ base, onText, lang = "en-IN", disabled = false }: Props) {
+export function VoiceInput({ base, onText, lang = "en-IN", disabled = false, onStatus }: Props) {
   const Ctor = getRecognition(window);
   const rec = useRef<RecognitionLike | null>(null);
   const [listening, setListening] = useState(false);
@@ -26,8 +32,16 @@ export function VoiceInput({ base, onText, lang = "en-IN", disabled = false }: P
       rec.current.stop();
     }
   }, [disabled]);
+  useEffect(() => onStatus?.({ listening, interim, error }), [listening, interim, error, onStatus]);
 
-  if (!Ctor) return <small>Live voice needs Chrome or Edge.</small>;
+  if (!Ctor) {
+    return (
+      <TooltipTrigger>
+        <IconButton icon={RiMicOffLine} size="small" className="rounded-full border-transparent shadow-none" aria-label="Live voice needs Chrome or Edge" />
+        <Tooltip>Live voice needs Chrome or Edge.</Tooltip>
+      </TooltipTrigger>
+    );
+  }
 
   const start = () => {
     const r = new Ctor();
@@ -56,18 +70,17 @@ export function VoiceInput({ base, onText, lang = "en-IN", disabled = false }: P
   };
 
   return (
-    <span>
-      <button
-        type="button"
+    <TooltipTrigger>
+      <IconButton
+        icon={listening ? RiStopFill : RiMicLine}
+        size="small"
         onClick={() => (listening ? rec.current?.stop() : start())}
         disabled={disabled}
         aria-pressed={listening}
-        title="Speak your question (live)"
-      >
-        {listening ? "■ Stop" : "🎤 Speak"}
-      </button>
-      {listening && <small style={{ marginLeft: 8, color: "#666" }}>listening… {interim}</small>}
-      {error && <small style={{ marginLeft: 8, color: "crimson" }}>{error}</small>}
-    </span>
+        aria-label={listening ? "Stop listening" : "Speak your question (live)"}
+        className={cx("rounded-full border-transparent shadow-none", listening && "bg-status-rose-background text-status-rose-text")}
+      />
+      <Tooltip>{listening ? "Stop listening" : "Speak your question"}</Tooltip>
+    </TooltipTrigger>
   );
 }

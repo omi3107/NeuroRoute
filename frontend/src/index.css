@@ -1,17 +1,9 @@
-@import "tailwindcss";
+/* T-08.09: BoardUI foundations (tokens, type scale, dark variant) + Inter. */
+@import "@fontsource-variable/inter/wght.css";
+@import "./styles/globals.css";
 
-@theme {
-  --color-bg: #0b0d12;
-  --color-panel: #11141b;
-  --color-card: #161a23;
-  --color-line: #252a36;
-  --color-fg: #e6e8ee;
-  --color-muted: #8b92a5;
-  --color-accent: #6d5efc;
-  --color-ok: #22c55e;
-  --color-warn: #f59e0b;
-  --color-bad: #ef4444;
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+:root {
+  --font-inter: "Inter Variable", "Inter";
 }
 
 html,
@@ -20,6 +12,54 @@ body,
   height: 100%;
 }
 body {
-  @apply bg-bg text-fg antialiased;
+  @apply bg-background-secondary-default text-text-primary antialiased;
   font-family: var(--font-sans);
+}
+
+/* React Flow, drawn with BoardUI tokens so it flips with the theme. */
+.nr-flow {
+  --xy-background-color: transparent;
+  --xy-edge-label-background-color: var(--color-background-primary-default);
+  --xy-edge-label-color: var(--color-text-secondary);
+}
+.nr-flow .react-flow__edge-textbg {
+  fill: var(--color-background-primary-default);
+}
+.nr-flow .react-flow__controls {
+  box-shadow: none;
+}
+.nr-flow .react-flow__controls-button {
+  background: var(--color-background-primary-default);
+  border-color: var(--color-border-button-default);
+  color: var(--color-foreground-icon-primary);
+  fill: var(--color-foreground-icon-primary);
+}
+.nr-flow .react-flow__controls-button:hover {
+  background: var(--color-background-primary-hover);
+}
+
+/* Hairline figures pick these up (plate = the card they sit on). */
+.nr-hairline {
+  --hairline-plate: var(--color-background-primary-default);
+  --hairline-hi: var(--color-accent-500);
+  --hairline-edge: var(--color-neutral-500);
+  --hairline-mid: var(--color-neutral-400);
+  --hairline-lo: var(--color-neutral-200);
+}
+.dark .nr-hairline {
+  --hairline-hi: var(--color-accent-400);
+  --hairline-edge: var(--color-neutral-400);
+  --hairline-mid: var(--color-neutral-600);
+  --hairline-lo: var(--color-neutral-700);
+}
+
+@keyframes nr-pulse-ring {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent-500) 45%, transparent); }
+  50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-accent-500) 0%, transparent); }
+}
+.nr-running {
+  animation: nr-pulse-ring 1.4s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nr-running { animation: none; }
 }

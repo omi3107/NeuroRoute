@@ -5,9 +5,11 @@ import { lastTurnId, remove, upsert, type History } from "./chat/history";
 import { loadBudget, saveBudget, type Budget } from "./chat/settings";
 import { useChat } from "./chat/useChat";
 import { APPS } from "./lib/config";
+import { loadPanelWidth, savePanelWidth } from "./lib/panel";
+import { applyTheme, loadTheme, saveTheme, THEME_KEY, type Theme } from "./lib/theme";
 import { ChatPanel } from "./shell/ChatPanel";
 import { LeftNav } from "./shell/LeftNav";
-import { RightPanel } from "./shell/RightPanel";
+import { RightPanel, RouteSheet } from "./shell/RightPanel";
 
 type Page = "chat" | "benchmarks";
 const pageFromHash = (): Page => (globalThis.location?.hash === "#/benchmarks" ? "benchmarks" : "chat");
@@ -15,7 +17,38 @@ const pageFromHash = (): Page => (globalThis.location?.hash === "#/benchmarks" ?
 let chatSeq = 0;
 const newChatId = () => `c${Date.now().toString(36)}${(chatSeq++).toString(36)}`;
 
-/** Three-panel shell: nav | chat | live view (SPEC-08). */
+const DARK_QUERY = "(prefers-color-scheme: dark)";
+const store = () => globalThis.localStorage;
+
+/** Theme state: saved choice, else the OS; follows OS changes until the user picks. */
+function useTheme(): [Theme, () => void] {
+  const [theme, setTheme] = useState<Theme>(() => loadTheme(store(), !!globalThis.matchMedia?.(DARK_QUERY).matches));
+  useEffect(() => applyTheme(document.documentElement, theme), [theme]);
+  useEffect(() => {
+    const mq = globalThis.matchMedia?.(DARK_QUERY);
+    if (!mq) return;
+    const on = (e: MediaQueryListEvent) => {
+      let saved: string | null = null;
+      try {
+        saved = store()?.getItem(THEME_KEY) ?? null;
+      } catch {
+        /* blocked */
+      }
+      if (!saved) setTheme(e.matches ? "dark" : "light");
+    };
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  const toggle = () =>
+    setTheme((t) => {
+      const next = t === "dark" ? "light" : "dark";
+      saveTheme(store(), next);
+      return next;
+    });
+  return [theme, toggle];
+}
+
+/** Elip-style shell (T-08.09): slim nav | chat card | plan/metrics card. */
 export function App() {
   const [page, setPageState] = useState<Page>(pageFromHash);
   useEffect(() => {
@@ -24,12 +57,18 @@ export function App() {
     return () => window.removeEventListener("hashchange", on);
   }, []);
   const chat = useChat();
+  const [theme, toggleTheme] = useTheme();
   const [appId, setAppId] = useState<string>(APPS[0].id);
   const [navOpen, setNavOpen] = useState(false); // mobile slide-in
   const [collapsed, setCollapsed] = useState(false); // desktop hide
-  const [budget, setBudget] = useState<Budget>(() => loadBudget(globalThis.localStorage));
+  const [budget, setBudget] = useState<Budget>(() => loadBudget(store()));
   const [history, setHistory] = useState<History>([]);
   const [chatId, setChatId] = useState(newChatId);
+  // Right panel: open/closed, expanded (takes the chat's space), width (drag), mobile sheet.
+  const [panelOpen, setPanelOpen] = useState(true);
+  const [expanded, setExpanded] = useState(false);
+  const [panelWidth, setPanelWidth] = useState(() => loadPanelWidth(store(), globalThis.innerWidth ?? 1440));
+  const [sheetOpen, setSheetOpen] = useState(false);
 
   // Keep the current chat saved in history (skipped while a run is streaming).
   const first = chat.state.order[0];
@@ -63,19 +102,22 @@ export function App() {
     setHistory((h) => remove(h, id));
     if (id === chatId) newChat();
   };
+  const pickApp = (id: string) => {
+    setAppId(id);
+    setNavOpen(false);
+  };
 
   const last = lastTurnId(chat.state);
+  const lastTurn = last ? chat.state.turns[last] : undefined;
+  const showPanel = page === "chat" && panelOpen;
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex h-full overflow-hidden">
-        {navOpen && <div className="fixed inset-0 z-20 bg-black/50 md:hidden" onClick={() => setNavOpen(false)} aria-hidden />}
+      <div className="flex h-full overflow-hidden bg-background-secondary-default">
+        {navOpen && <div className="fixed inset-0 z-20 bg-black/40 backdrop-blur-[2px] md:hidden" onClick={() => setNavOpen(false)} aria-hidden />}
         <LeftNav
           appId={appId}
-          onApp={(id) => {
-            setAppId(id);
-            setNavOpen(false);
-          }}
+          onApp={pickApp}
           onNewChat={newChat}
           busy={chat.busy}
           open={navOpen}
@@ -85,7 +127,7 @@ export function App() {
           budget={budget}
           onBudget={(b) => {
             setBudget(b);
-            saveBudget(globalThis.localStorage, b);
+            saveBudget(store(), b);
           }}
           history={history}
           chatId={chatId}
@@ -93,11 +135,13 @@ export function App() {
           onDeleteChat={deleteChat}
           collapsed={collapsed}
           onCollapse={() => setCollapsed(true)}
+          theme={theme}
+          onToggleTheme={toggleTheme}
         />
         <AnimatePresence mode="wait" initial={false}>
-          <motion.div
+          <motion.main
             key={page === "chat" ? `chat-${chatId}` : "benchmarks"}
-            className="flex min-w-0 flex-1"
+            className="flex min-w-0 flex-1 gap-2 p-2 md:ps-0"
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
@@ -108,8 +152,11 @@ export function App() {
             ) : (
               <>
                 <ChatPanel
+                  // Hidden (not unmounted) while the plan panel is expanded, so a draft survives.
+                  className={showPanel && expanded ? "xl:hidden" : undefined}
                   state={chat.state}
                   appId={appId}
+                  onApp={pickApp}
                   budget={budget}
                   busy={chat.busy}
                   onSend={(text, file) => chat.send(appId, text, budget, file)}
@@ -117,12 +164,30 @@ export function App() {
                   onStop={chat.stop}
                   onMenu={openMenu}
                   navCollapsed={collapsed}
+                  panelOpen={panelOpen}
+                  onShowPanel={() => setPanelOpen(true)}
+                  onShowSheet={() => setSheetOpen(true)}
                 />
-                <RightPanel turn={last ? chat.state.turns[last] : undefined} />
+                {showPanel && (
+                  <RightPanel
+                    turn={lastTurn}
+                    theme={theme}
+                    width={panelWidth}
+                    onWidth={setPanelWidth}
+                    onWidthDone={(w) => savePanelWidth(store(), w)}
+                    expanded={expanded}
+                    onExpand={() => setExpanded((e) => !e)}
+                    onClose={() => {
+                      setPanelOpen(false);
+                      setExpanded(false);
+                    }}
+                  />
+                )}
               </>
             )}
-          </motion.div>
+          </motion.main>
         </AnimatePresence>
+        <RouteSheet open={sheetOpen} onOpenChange={setSheetOpen} turn={lastTurn} theme={theme} />
       </div>
     </MotionConfig>
   );
