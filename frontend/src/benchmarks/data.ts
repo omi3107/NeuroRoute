@@ -112,7 +112,7 @@ export function comparisons(r: Report): Comparison[] {
       headline: cheaper ? `${Math.round(pct)}% cheaper` : `~${round(1 - s.saving_pct / 100, 1)}× cost`,
       cheaper,
       accuracy: pp === 0 ? "same accuracy" : `${pp > 0 ? "+" : ""}${pp} pts accuracy`,
-      note: useFair ? `priced at ${fair.tierModel} (its own model)` : undefined,
+      note: useFair ? `priced at its own model, ${fair.tierModel}` : undefined,
     };
   });
 }
