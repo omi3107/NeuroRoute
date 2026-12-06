@@ -1,0 +1,162 @@
+{
+ "difficulty_unknown": {
+  "large: error": 1,
+  "small: unscored": 2
+ },
+ "distribution": {
+  "difficulty": {
+   "easy": 132,
+   "hard": 12,
+   "medium": 13
+  },
+  "needs_retrieval": {
+   "False": 107,
+   "True": 53
+  },
+  "needs_tool": {
+   "calculator": 52,
+   "none": 108
+  },
+  "risk": {
+   "high": 18,
+   "low": 142
+  },
+  "task": {
+   "calc": 57,
+   "chat": 4,
+   "qa": 99
+  }
+ },
+ "dry_run": false,
+ "excluded": {
+  "document input": 9,
+  "image input": 6,
+  "test split": 125
+ },
+ "fallback_answers": {
+  "medium": 16,
+  "small": 35
+ },
+ "items_seen": 300,
+ "label_source": {
+  "difficulty": {
+   "small-model trick": 160
+  },
+  "needs_retrieval": {
+   "default": 107,
+   "metadata": 53
+  },
+  "needs_tool": {
+   "default": 108,
+   "metadata": 52
+  },
+  "risk": {
+   "metadata": 160
+  },
+  "task": {
+   "metadata": 160
+  }
+ },
+ "model_unknown": {},
+ "rows": 160,
+ "rules_agree": {
+  "needs_retrieval": {
+   "agree": 123,
+   "checked": 160
+  },
+  "needs_tool": {
+   "agree": 113,
+   "checked": 160
+  }
+ },
+ "spot_check": [
+  {
+   "head": "needs_retrieval",
+   "id": "gsm8k-044",
+   "label": false,
+   "rules": true
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-007",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-022",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-028",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-033",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_retrieval",
+   "id": "mmlu-052",
+   "label": false,
+   "rules": true
+  },
+  {
+   "head": "needs_tool",
+   "id": "own-ar-008",
+   "label": "none",
+   "rules": "web_search"
+  },
+  {
+   "head": "needs_retrieval",
+   "id": "own-ar-014",
+   "label": false,
+   "rules": true
+  },
+  {
+   "head": "needs_retrieval",
+   "id": "own-ar-015",
+   "label": false,
+   "rules": true
+  },
+  {
+   "head": "needs_tool",
+   "id": "own-sup-004",
+   "label": "none",
+   "rules": "clock"
+  },
+  {
+   "head": "needs_retrieval",
+   "id": "own-tut-019",
+   "label": false,
+   "rules": true
+  }
+ ],
+ "tier_outcomes": {
+  "large": {
+   "error": 1,
+   "right": 5,
+   "wrong": 7
+  },
+  "medium": {
+   "right": 13,
+   "wrong": 13
+  },
+  "small": {
+   "right": 132,
+   "unscored": 2,
+   "wrong": 26
+  }
+ },
+ "tiers": {
+  "large": "openai/gpt-oss-120b",
+  "medium": "openai/gpt-oss-20b",
+  "small": "nvidia/nemotron-3.5-lightning-30b-a3b"
+ },
+ "unsolved": 7
+}

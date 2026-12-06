@@ -71,7 +71,7 @@ Core alone is ~63 h of work against ~2 days left (REVIEW-01-vs-02 §5). Keep the
 | 49 | [T-06.07](SPEC-06/T-06.07-threshold-tuning.md) Threshold tuning on train split | power-up | 06.05 | 2 h | todo |
 | 50 | [T-06.08](SPEC-06/T-06.08-offline-routing-table.md) Offline routing table | power-up | 06.07 | 2 h | todo |
 | 51 | [T-06.09](SPEC-06/T-06.09-rag-eval-fixed-c.md) RAG eval: Fixed C, Ragas-style metrics, re-ranker on/off | power-up | 06.04, 03.03, 03.04 | 2.5 h | todo |
-| 52 | [T-07.01](SPEC-07/T-07.01-labelling-run.md) Labelling run (small-model trick) | power-up | 06.02, 06.06 | 2.5 h | todo |
+| 52 | [T-07.01](SPEC-07/T-07.01-labelling-run.md) Labelling run (small-model trick) | power-up | 06.02, 06.06 | 2.5 h | done |
 | 53 | [T-07.02](SPEC-07/T-07.02-finetune-modernbert.md) Fine-tune ModernBERT multi-head | power-up | 07.01 | 3 h | todo |
 | 54 | [T-07.03](SPEC-07/T-07.03-onnx-estimator-layer.md) ONNX export + classifier estimator layer | power-up | 07.02, 01.07 | 2.5 h | todo |
 | 55 | [T-08.08](SPEC-08/T-08.08-history-nav-motion.md) Chat history, collapsible nav, motion polish | power-up | 08.05 | 2 h | todo |
