@@ -37,7 +37,7 @@ Core alone is ~63 h of work against ~2 days left (REVIEW-01-vs-02 §5). Keep the
 | 15 | [T-06.03](SPEC-06/T-06.03-rubric-judge-breakdown.md) Rubric LLM judge + per-task breakdown ⭐ | core | 06.02 | 2 h | done |
 | 16 | [T-06.04](SPEC-06/T-06.04-eval-report-charts.md) Eval report: cost-vs-accuracy + calibration plot ⭐ | core | 06.03 | 2 h | done |
 | 17 | [T-06.05](SPEC-06/T-06.05-benchmark-run-1.md) Real benchmark run #1 | core | 06.04 | 2.5 h | done |
-| 18 | [T-08.01](SPEC-08/T-08.01-ui-shell-streaming-chat.md) Three-panel shell + streaming chat + event reducer | core | 00.05, 01.08 | 3 h | todo |
+| 18 | [T-08.01](SPEC-08/T-08.01-ui-shell-streaming-chat.md) Three-panel shell + streaming chat + event reducer | core | 00.05, 01.08 | 3 h | done |
 | 19 | [T-08.02](SPEC-08/T-08.02-how-it-thought-strip.md) "How NeuroRoute thought" strip + confidence badge | core | 08.01 | 2 h | todo |
 | 20 | [T-08.03](SPEC-08/T-08.03-live-plan-graph.md) Live React Flow plan graph | core | 08.01 | 3 h | todo |
 | 21 | [T-08.04](SPEC-08/T-08.04-live-metrics-panel.md) Live metrics panel | core | 08.01 | 1.5 h | todo |
