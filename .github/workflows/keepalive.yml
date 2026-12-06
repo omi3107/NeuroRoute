@@ -21,4 +21,4 @@ jobs:
         run: |
           if [ "$(date -u +%Y%m%d)" -gt 20261214 ]; then echo "after 14 Dec: skipping"; exit 0; fi
           curl -fsS --retry 4 --retry-delay 10 --retry-all-errors --max-time 70 \
-            https://neuroroute-api-krx5.onrender.com/health
+            https://neuroroute-zaw4.onrender.com/health

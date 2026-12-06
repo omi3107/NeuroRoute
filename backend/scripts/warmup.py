@@ -14,7 +14,7 @@ import time
 import urllib.error
 import urllib.request
 
-API = "https://neuroroute-api-krx5.onrender.com"
+API = "https://neuroroute-zaw4.onrender.com"
 WEB = "https://frontend-swart-xi-44.vercel.app"
 
 

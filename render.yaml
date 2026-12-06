@@ -1,11 +1,11 @@
-# Render Blueprint: backend as a free Docker web service (replaces HF Spaces, D34).
+# Render Blueprint: backend as a free Docker web service (replaces HF Spaces, D34; Oregon since D82).
 # Secrets are entered in the Render dashboard (sync: false), never in this file.
 services:
   - type: web
-    name: neuroroute-api
+    name: neuroroute
     runtime: docker
     plan: free
-    region: singapore          # same region as Neon (ap-southeast-1)
+    region: oregon             # Gemini refuses calls from Render Singapore (D82); Neon stays in Singapore
     rootDir: backend
     dockerfilePath: ./Dockerfile
     healthCheckPath: /health
