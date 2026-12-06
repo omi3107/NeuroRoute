@@ -146,3 +146,27 @@ def test_plan_with_its_own_web_search_is_not_searched_twice(config, db_url, tmp_
     assert _retrieve(body)["output"]["crag"]["action"] == "plan_web_search"
     assert len(web.calls) == 1  # one web search, not two
     assert [(s["n"], s["kind"]) for s in body["sources"]] == [(1, "web")]
+
+
+def test_weak_docs_with_an_upload_skip_web_search_and_use_the_upload(config, db_url, tmp_path):
+    """Real smoke bug (D67): a weak KB + uploaded file ran a web search, and the
+    answer cited unrelated web pages instead of the upload. The upload is the
+    evidence: CRAG must not search the web when the user sent a document."""
+    import base64
+
+    web = FakeWebSearch(
+        [[SearchHit("Washing machine motors", "https://web.example/w", "12 year motor warranty")]]
+    )
+    reg = fake_registry(config, default="The motor warranty is 2 years [1].", web_search=web)
+    asyncio.run(_load(db_url, tmp_path, reg))
+    doc = base64.b64encode(b"# Zentro\n\nVolcano warranty is exactly 2 years.").decode()
+    body = _post(
+        open_app(config, reg, Database(db_url)),
+        {**UNRELATED, "document": {"data": doc, "filename": "manual.md"}},
+    ).json()
+
+    assert web.calls == []
+    assert _retrieve(body)["output"]["crag"]["action"] == "use_upload"
+    assert [s["kind"] for s in body["sources"]] == ["doc"]
+    assert body["sources"][0]["upload"] is True
+    assert _retrieve(body)["error"] is None and body["trace"]["escalations"] == []

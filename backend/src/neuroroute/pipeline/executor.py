@@ -332,7 +332,11 @@ async def retrieve_handler(node: PlanNode, ctx: NodeContext) -> NodeOutput:
             crag["action"] = "use_docs"
         else:
             result = SearchResult(query=result.query, hits=result.hits, rerank=result.rerank)
-            if "web_search" in ctx.plan_tools:
+            if ctx.request.has_doc:
+                # the user's own file is the evidence: web pages on the same words
+                # would drown it out (real smoke, D67), so no web search
+                crag["action"] = "use_upload"
+            elif "web_search" in ctx.plan_tools:
                 # the plan's own web_search node already searches: don't search twice
                 crag["action"] = "plan_web_search"
             elif (web := await run.web_search()) is not None and web.sources:
@@ -436,8 +440,8 @@ class _RetrieveRun:
 def _retrieve_error(result: SearchResult, web_sources: list[dict], crag: dict | None):
     if result.sources or web_sources:
         return None
-    if crag and crag.get("action") == "not_relevant":
-        return None  # KB lookup found nothing relevant: not an error (D64)
+    if crag and crag.get("action") in ("not_relevant", "use_upload"):
+        return None  # nothing relevant (D64) / the upload answers instead: not an error
     if crag and crag.get("action") == "not_in_knowledge":
         return "retrieve: docs don't cover it (corrective check)"
     return "retrieve: no matching documents"
