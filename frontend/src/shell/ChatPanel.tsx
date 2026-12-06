@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { ChatState, Turn } from "../chat/reducer";
-import { confidenceBand, stageLabel } from "../chat/selectors";
+import { stageLabel } from "../chat/selectors";
 import { APPS } from "../lib/config";
 import { cn } from "../lib/cn";
 import { Button } from "../ui/button";
 import { VoiceInput } from "../voice/VoiceInput";
+import { ConfidenceBadge, ThoughtStrip } from "./ThoughtStrip";
 
 type Props = {
   state: ChatState;
@@ -22,12 +23,6 @@ const EXAMPLES = [
   "What dose of paracetamol is safe for a 6-year-old?",
 ];
 
-const BAND = {
-  high: "bg-ok/15 text-ok ring-ok/30",
-  medium: "bg-warn/15 text-warn ring-warn/30",
-  low: "bg-bad/15 text-bad ring-bad/30",
-};
-
 function AssistantTurn({ t, onRetry, busy }: { t: Turn; onRetry: (id: string) => void; busy: boolean }) {
   if (t.status === "error") {
     return (
@@ -40,32 +35,38 @@ function AssistantTurn({ t, onRetry, busy }: { t: Turn; onRetry: (id: string) =>
             ↻ Retry
           </Button>
         )}
+        <ThoughtStrip t={t} />
       </div>
     );
   }
   if (t.status !== "done") {
     return (
-      <div className="flex items-start gap-3 rounded-xl border border-line bg-card p-4 text-sm text-muted" aria-live="polite">
-        <span className="mt-1 h-2 w-2 shrink-0 animate-ping rounded-full bg-accent" />
-        <span className={cn(t.status === "waking" && "text-warn")}>{stageLabel(t)}</span>
+      <div className="rounded-xl border border-line bg-card p-4 text-sm text-muted" aria-live="polite">
+        <div className="flex items-start gap-3">
+          <span className="mt-1 h-2 w-2 shrink-0 animate-ping rounded-full bg-accent" />
+          <span className={cn(t.status === "waking" && "text-warn")}>{stageLabel(t)}</span>
+        </div>
+        <ThoughtStrip t={t} />
       </div>
     );
   }
-  const band = confidenceBand(t.confidence ?? 0, t.lowConfidence);
   return (
-    <div className="rounded-xl border border-line bg-card p-4">
+    <div className={cn("rounded-xl border bg-card p-4", t.lowConfidence ? "border-bad/40" : "border-line")}>
+      {t.lowConfidence && (
+        <div role="note" className="mb-3 flex items-start gap-2 rounded-lg bg-bad/10 px-3 py-2 text-sm text-red-300">
+          <span aria-hidden>⚠</span>
+          <span>Low confidence: NeuroRoute could not verify this answer. Double-check it before you rely on it.</span>
+        </div>
+      )}
       {t.answer ? (
         <div className="whitespace-pre-wrap break-words leading-relaxed">{t.answer}</div>
       ) : (
         <div className="italic text-muted">The model returned an empty answer.</div>
       )}
-      <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted">
-        <span className={cn("rounded-full px-2 py-0.5 font-medium ring-1", BAND[band])}>
-          reliability {(t.confidence ?? 0).toFixed(2)}
-        </span>
-        {t.lowConfidence && <span className="text-bad">Low confidence — double-check this answer.</span>}
-        {t.escalations.length > 0 && <span>escalated ×{t.escalations.length}</span>}
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <ConfidenceBadge score={t.confidence ?? 0} low={t.lowConfidence} note={t.final?.confidence_note} />
       </div>
+      <ThoughtStrip t={t} />
     </div>
   );
 }

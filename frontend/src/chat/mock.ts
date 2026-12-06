@@ -49,7 +49,7 @@ export function scenario(question: string, appId = "support_bot"): Frame[] | "ht
     confidence: conf,
     low_confidence: low,
     sources: [],
-    trace: { totals: { cost_usd_est: escalate ? 0.0042 : 0.0003, ms: escalate ? 5200 : 1400, tokens: { in: 240, out: 160 } } },
+    trace: { stop: escalate ? { kind: "stop", reason: "best answer kept after 2 plans (still below pass mark)" } : { kind: "stop", reason: "confidence passed" }, totals: { cost_usd_est: escalate ? 0.0042 : 0.0003, ms: escalate ? 5200 : 1400, tokens: { in: 240, out: 160 } } },
   });
   const first: Frame[] = [
     ...head,

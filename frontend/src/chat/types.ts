@@ -93,6 +93,7 @@ export type FinalResponse = {
   answer: string;
   confidence: number;
   low_confidence: boolean;
+  confidence_note?: string;
   sources: Source[];
   trace: {
     stop?: { kind?: string; reason?: string };
