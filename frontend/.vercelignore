@@ -1,0 +1,2 @@
+# Never upload local env files to Vercel; prod values come from Vercel env vars.
+.env*
