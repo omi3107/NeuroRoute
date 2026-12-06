@@ -202,8 +202,9 @@ class GroqClient(_HttpClient):
         return [{"role": m.role, "content": m.content} for m in messages]
 
     def _extra_body(self) -> dict:
-        """Provider-specific request fields (none by default)."""
-        return {}
+        """Provider-specific request fields. Qwen: keep the thinking trace out of
+        the answer text (Groq's reasoning_format), so only the answer is graded."""
+        return {"reasoning_format": "hidden"} if self.model_id.startswith("qwen/") else {}
 
     async def generate(
         self,

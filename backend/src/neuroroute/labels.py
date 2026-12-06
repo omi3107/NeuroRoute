@@ -296,6 +296,32 @@ def make_pick(pipeline: Pipeline, config: AppConfig) -> PickSystem:
     return lambda tier, retrieve: (rag if retrieve else plain)[tier]
 
 
+# --- stand-in model for one tier (D77) -------------------------------------------
+
+
+def parse_tier_model(spec: str) -> tuple[str, str]:
+    """'medium=qwen/qwen3.8-27b' -> ('medium', 'qwen/qwen3.8-27b')."""
+    tier, sep, model_id = spec.partition("=")
+    if not sep or tier not in TIERS or not model_id:
+        raise ValueError(f"--tier-model wants <{'|'.join(TIERS)}>=<model id>, got '{spec}'")
+    return tier, model_id
+
+
+def with_tier_model(config: AppConfig, tier: str, model_id: str) -> AppConfig:
+    """Labels only: answer `tier` with another model (when the tier's own model is
+    out of quota). That tier's fallback chain is emptied, so a failure stays an
+    error (difficulty unknown) and never turns into another model's label."""
+    data = config.model_dump()
+    if model_id not in {m["id"] for m in data["models"]}:
+        raise ValueError(f"unknown model '{model_id}'")
+    for m in data["models"]:
+        if m["id"] == model_id:
+            m["fallback_only"] = False  # allowed as a tier in this label run only
+    data["tiers"][tier] = model_id
+    data["fallbacks"][tier] = []
+    return AppConfig.model_validate(data)
+
+
 # --- CLI -----------------------------------------------------------------------
 
 OUT_DIR = REPO_ROOT / "training" / "data"
@@ -316,9 +342,12 @@ async def amain(argv: list[str] | None = None) -> int:
     ap.add_argument("--batch", type=int, default=5)
     ap.add_argument("--concurrency", type=int, default=2)
     ap.add_argument("--no-judge", action="store_true", help="open items stay unknown")
+    ap.add_argument("--tier-model", default=None, help="labels only, e.g. medium=<model id> (D77)")
     a = ap.parse_args(argv)
 
     config = load_config()
+    if a.tier_model:
+        config = with_tier_model(config, *parse_tier_model(a.tier_model))
     config = config.model_copy(update={"cache": config.cache.model_copy(update={"enabled": False})})
     items = load_eval_set(a.set) if a.set else load_eval_set()
     usable = [i for i in items if excluded_reason(i) is None][: a.limit]

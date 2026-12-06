@@ -494,3 +494,32 @@ async def test_cli_reads_items_from_another_file(tmp_path):
     assert code == 0
     rows = (out / "extra.jsonl").read_text(encoding="utf-8").splitlines()
     assert sorted(json.loads(r)["id"] for r in rows) == sorted(own)
+
+
+# --- D77: a stand-in model for one tier (labels only) ----------------------------
+
+
+def test_tier_model_override_swaps_model_and_drops_that_tiers_fallbacks(config):
+    from neuroroute.labels import with_tier_model
+
+    alt = next(m.id for m in config.models if m.fallback_only and m.tier == "medium")
+    out = with_tier_model(config, "medium", alt)
+    assert out.tiers["medium"] == alt
+    assert out.fallbacks.get("medium", []) == []  # no silent fallback: a failure stays unknown
+    assert out.tiers["small"] == config.tiers["small"]
+    assert config.tiers["medium"] != alt  # original untouched
+
+
+def test_tier_model_override_rejects_unknown_model(config):
+    from neuroroute.labels import with_tier_model
+
+    with pytest.raises(ValueError):
+        with_tier_model(config, "medium", "nope/model")
+
+
+def test_cli_tier_model_flag_parses(tmp_path):
+    from neuroroute.labels import parse_tier_model
+
+    assert parse_tier_model("medium=qwen/qwen3.8-27b") == ("medium", "qwen/qwen3.8-27b")
+    with pytest.raises(ValueError):
+        parse_tier_model("tiny=x")

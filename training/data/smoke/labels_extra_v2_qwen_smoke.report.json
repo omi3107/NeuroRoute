@@ -1,0 +1,95 @@
+{
+ "difficulty_unknown": {},
+ "distribution": {
+  "difficulty": {
+   "easy": 5,
+   "hard": 4,
+   "medium": 1
+  },
+  "needs_retrieval": {
+   "False": 10
+  },
+  "needs_tool": {
+   "none": 10
+  },
+  "risk": {
+   "low": 10
+  },
+  "task": {
+   "qa": 10
+  }
+ },
+ "dry_run": false,
+ "excluded": {},
+ "fallback_answers": {},
+ "hand_checked": 0,
+ "items_seen": 10,
+ "label_source": {
+  "difficulty": {
+   "small-model trick": 10
+  },
+  "needs_retrieval": {
+   "default": 10
+  },
+  "needs_tool": {
+   "default": 10
+  },
+  "risk": {
+   "metadata": 10
+  },
+  "task": {
+   "metadata": 10
+  }
+ },
+ "model_unknown": {},
+ "rows": 10,
+ "rules_agree": {
+  "needs_retrieval": {
+   "agree": 10,
+   "checked": 10
+  },
+  "needs_tool": {
+   "agree": 7,
+   "checked": 10
+  }
+ },
+ "spot_check": [
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-004",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-009",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-013",
+   "label": "none",
+   "rules": "calculator"
+  }
+ ],
+ "tier_outcomes": {
+  "large": {
+   "right": 4
+  },
+  "medium": {
+   "right": 1,
+   "wrong": 4
+  },
+  "small": {
+   "right": 5,
+   "wrong": 5
+  }
+ },
+ "tiers": {
+  "large": "openai/gpt-oss-120b",
+  "medium": "qwen/qwen3.8-27b",
+  "small": "nvidia/nemotron-3.5-lightning-30b-a3b"
+ },
+ "unsolved": 0
+}

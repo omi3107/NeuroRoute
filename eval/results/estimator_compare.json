@@ -16,25 +16,25 @@
    "large": 8
   },
   "est_cost_usd": 0.000104,
-  "ms_p50": 0.38,
-  "ms_p95": 2.13
+  "ms_p50": 0.4,
+  "ms_p95": 2.31
  },
  "with_classifier": {
-  "judge_call_rate": 0.053,
+  "judge_call_rate": 0.071,
   "accuracy": {
-   "task": 0.947,
-   "risk": 0.894,
-   "needs_tool": 0.903,
-   "needs_retrieval": 0.938
+   "task": 0.965,
+   "risk": 0.947,
+   "needs_tool": 0.912,
+   "needs_retrieval": 0.858
   },
   "tier_mix": {
-   "small": 106,
-   "medium": 6,
-   "large": 1
+   "small": 105,
+   "medium": 2,
+   "large": 6
   },
-  "est_cost_usd": 8.7e-05,
-  "ms_p50": 15.79,
-  "ms_p95": 52.58
+  "est_cost_usd": 9.6e-05,
+  "ms_p50": 14.99,
+  "ms_p95": 57.11
  },
  "note": "judge not called (rate only); cost = shadow price of the tier model at 500 in / 300 out tokens per request"
 }

@@ -1,12 +1,10 @@
 {
- "difficulty_unknown": {
-  "large: error": 1
- },
+ "difficulty_unknown": {},
  "distribution": {
   "difficulty": {
    "easy": 130,
-   "hard": 43,
-   "medium": 26
+   "hard": 41,
+   "medium": 29
   },
   "needs_retrieval": {
    "False": 200
@@ -24,8 +22,7 @@
  "dry_run": false,
  "excluded": {},
  "fallback_answers": {
-  "large": 3,
-  "medium": 56,
+  "large": 4,
   "small": 59
  },
  "hand_checked": 1,
@@ -280,13 +277,12 @@
  ],
  "tier_outcomes": {
   "large": {
-   "error": 1,
-   "right": 41,
-   "wrong": 3
+   "right": 38,
+   "wrong": 4
   },
   "medium": {
-   "right": 26,
-   "wrong": 45
+   "right": 29,
+   "wrong": 42
   },
   "small": {
    "right": 129,
@@ -295,8 +291,8 @@
  },
  "tiers": {
   "large": "openai/gpt-oss-120b",
-  "medium": "openai/gpt-oss-20b",
+  "medium": "qwen/qwen3.8-27b",
   "small": "nvidia/nemotron-3.5-lightning-30b-a3b"
  },
- "unsolved": 2
+ "unsolved": 3
 }

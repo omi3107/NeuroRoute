@@ -1,7 +1,7 @@
 """Export a trained estimator to ONNX for the backend (T-07.03, §10b).
 
 From training/:
-    uv run python -m nr_train.export                     # v3 model -> backend/models/estimator
+    uv run python -m nr_train.export                     # v4 model -> backend/models/estimator
     uv run python -m nr_train.export --src models/estimator_v2 --no-int8
 
 Writes model.onnx (int8 by default: smaller, faster on CPU), tokenizer.json and
@@ -22,7 +22,7 @@ from torch import nn
 from nr_train import data, model
 
 REPO = Path(__file__).resolve().parents[3]
-DEFAULT_SRC = REPO / "training/models/estimator_v3"
+DEFAULT_SRC = REPO / "training/models/estimator_v4"  # D77
 DEFAULT_OUT = REPO / "backend/models/estimator"
 
 

@@ -8,6 +8,7 @@ Separate uv project so the backend image never pulls PyTorch. It depends on
 | Labels | T-07.01 | `backend: uv run python -m neuroroute.labels` → `data/labels_v1.jsonl` |
 | Fine-tune | T-07.02 | `uv run python -m nr_train.train` → `models/estimator_v1/` (gitignored) |
 | CV + v2 model | D74 | `uv run python -m nr_train.cv` → `results/cv_v2.json`, `models/estimator_v2/` |
+| CV + v4 model | D77 | `uv run python -m nr_train.cv --results results/cv_v4.json --final-out models/estimator_v4` |
 | ONNX | T-07.03 | `uv run python -m nr_train.export` → `backend/models/estimator/` (gitignored) |
 
 ## Fine-tune (local, RTX 3060 6 GB)

@@ -420,3 +420,21 @@ def test_thinking_switch_only_for_nim_models(tmp_path):
 
     with pytest.raises(ConfigError, match="thinking"):
         load_config(_cfg_file(tmp_path, mutate))
+
+
+# --- D77: Qwen on Groq (label stand-in for the medium tier) ----------------------
+
+
+async def test_groq_qwen_hides_its_thinking_trace():
+    """Qwen on Groq puts <think>...</think> in the answer unless asked not to."""
+    sent = []
+
+    def handler(req):
+        sent.append(json.loads(req.content))
+        return httpx.Response(200, json=OK)
+
+    t = httpx.MockTransport(handler)
+    await GroqClient("qwen/qwen3.8-27b", "k", transport=t).generate(HI)
+    await GroqClient("openai/gpt-oss-20b", "k", transport=t).generate(HI)
+    assert sent[0]["reasoning_format"] == "hidden"
+    assert "reasoning_format" not in sent[1]
