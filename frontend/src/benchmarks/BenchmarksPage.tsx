@@ -11,7 +11,7 @@ import { calibrationPoints, costAccuracyPoints, fairCostLines, fairSaving, label
 // Chart colours are BoardUI chart tokens (CSS vars work in SVG attributes), so both themes match.
 const COLORS: Record<string, string> = { neuroroute: "var(--color-chart-9)", fixed_a: "var(--color-chart-8)", fixed_b: "var(--color-chart-1)" };
 const NEUTRAL = "var(--color-chart-neutral)";
-const AXIS = { stroke: "var(--color-text-secondary)", fontSize: 11, tickLine: false, axisLine: false };
+const AXIS = { stroke: "var(--color-text-secondary)", fontSize: 11, tickLine: { stroke: "var(--color-text-secondary)" }, axisLine: { stroke: "var(--color-text-secondary)" } };
 const PCT_TICKS = [0, 20, 40, 60, 80, 100];
 const yLabel = (value: string) => ({ value, angle: -90, position: "insideLeft" as const, offset: 0, dy: 40, fill: "var(--color-text-secondary)", fontSize: 11 });
 const GRID = { stroke: "var(--color-separator-border)", strokeDasharray: "3 3" };
