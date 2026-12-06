@@ -12,6 +12,8 @@ import { calibrationPoints, costAccuracyPoints, fairCostLines, fairSaving, label
 const COLORS: Record<string, string> = { neuroroute: "var(--color-chart-9)", fixed_a: "var(--color-chart-8)", fixed_b: "var(--color-chart-1)" };
 const NEUTRAL = "var(--color-chart-neutral)";
 const AXIS = { stroke: "var(--color-text-secondary)", fontSize: 11, tickLine: false, axisLine: false };
+const PCT_TICKS = [0, 20, 40, 60, 80, 100];
+const yLabel = (value: string) => ({ value, angle: -90, position: "insideLeft" as const, offset: 0, dy: 40, fill: "var(--color-text-secondary)", fontSize: 11 });
 const GRID = { stroke: "var(--color-separator-border)", strokeDasharray: "3 3" };
 const TIP = {
   contentStyle: {
@@ -130,18 +132,19 @@ function Body({ r }: { r: Report }) {
         <Card title="Cost vs accuracy" sub="Up and left is better. Cost per 1,000 requests (estimate).">
           <div className="h-72">
             <ResponsiveContainer>
-              <ScatterChart margin={{ top: 10, right: 20, bottom: 20, left: 0 }}>
+              <ScatterChart margin={{ top: 16, right: 20, bottom: 24, left: 12 }}>
                 <CartesianGrid {...GRID} />
                 <XAxis
                   type="number"
                   dataKey="costPer1k"
                   name="$ / 1k req"
                   domain={[0, "auto"]}
+                  tickCount={6}
                   tickFormatter={(v: number) => "$" + v}
                   {...AXIS}
                   label={{ value: "$ per 1k requests (est.)", position: "insideBottom", offset: -10, fill: "var(--color-text-secondary)", fontSize: 11 }}
                 />
-                <YAxis type="number" dataKey="accuracyPct" name="Accuracy" unit="%" domain={[0, 100]} {...AXIS} />
+                <YAxis type="number" dataKey="accuracyPct" name="Accuracy" unit="%" domain={[0, 100]} ticks={PCT_TICKS} {...AXIS} label={yLabel("Accuracy")} />
                 <RTooltip {...TIP} cursor={{ strokeDasharray: "3 3", stroke: "var(--color-chart-cursor)" }} />
                 <ZAxis range={[180, 180]} />
                 <Scatter name="Systems" data={pts} isAnimationActive={false}>
@@ -169,17 +172,18 @@ function Body({ r }: { r: Report }) {
         >
           <div className="h-72">
             <ResponsiveContainer>
-              <LineChart data={cal} margin={{ top: 10, right: 20, bottom: 20, left: 0 }}>
+              <LineChart data={cal} margin={{ top: 16, right: 20, bottom: 24, left: 12 }}>
                 <CartesianGrid {...GRID} />
                 <XAxis
                   type="number"
                   dataKey="confidencePct"
                   domain={[0, 100]}
+                  ticks={PCT_TICKS}
                   unit="%"
                   {...AXIS}
                   label={{ value: "Reliability score (mean per bucket)", position: "insideBottom", offset: -10, fill: "var(--color-text-secondary)", fontSize: 11 }}
                 />
-                <YAxis type="number" domain={[0, 100]} unit="%" {...AXIS} />
+                <YAxis type="number" domain={[0, 100]} unit="%" ticks={PCT_TICKS} {...AXIS} label={yLabel("Actual accuracy")} />
                 <RTooltip {...TIP} />
                 <Legend wrapperStyle={{ fontSize: 11, color: "var(--color-text-secondary)" }} verticalAlign="top" />
                 <Line
