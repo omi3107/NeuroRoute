@@ -65,6 +65,8 @@ def test_model_bake_tolerates_missing_files():
     assert "--mount=type=bind" in builder  # no COPY models/ (fails when absent)
     assert re.search(r"if \[ -d \"/ctx/models/\$d\" \]", builder)
     assert '|| echo "WARNING' in builder  # failed download does not fail the build
+    # Git LFS not pulled -> a ~130-byte pointer file, not a model: dropped with a warning
+    assert "grep -q git-lfs" in builder and "rm -rf models/estimator" in builder
 
 
 def test_boot_downloads_nothing():

@@ -24,7 +24,10 @@ dist/
 *.pth
 *.ckpt
 *.gguf
-models/
+**/models/*
+# Estimator ships via Git LFS (.gitattributes, D81); other model files stay out.
+!backend/models/estimator/
+!backend/models/estimator/*.onnx
 training/checkpoints/
 
 # Frontend

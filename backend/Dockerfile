@@ -5,8 +5,9 @@
 # Secrets are NOT in the image (.env is in .dockerignore): pass them at run time
 # (docker run --env-file ../.env ..., or the Render dashboard).
 #
-# Model files (D79): baked from backend/models/ when present, so boot downloads
-# nothing. Missing estimator -> startup warning, rules + judge only. Missing
+# Model files (D80, D81): baked from backend/models/ when present, so boot downloads
+# nothing. In a Git build (Render) the estimator comes via Git LFS (D81); an
+# un-pulled LFS pointer is dropped below. Missing estimator -> startup warning, rules + judge only. Missing
 # re-ranker -> fetched here from public Hugging Face (so a Git-only build, like
 # Render's, still has it); if that fails too, Cohere-only / RRF order at run time.
 
@@ -42,6 +43,9 @@ RUN --mount=type=bind,source=.,target=/ctx \
          if [ -d "/ctx/models/$d" ]; then cp -r "/ctx/models/$d" models/; echo "baked models/$d"; \
          else echo "WARNING: models/$d not in build context"; fi; \
        done \
+    && if [ -f models/estimator/model.onnx ] && head -c 100 models/estimator/model.onnx | grep -q git-lfs; then \
+         echo "WARNING: estimator is a Git LFS pointer, not the model (LFS not pulled); dropped"; \
+         rm -rf models/estimator; fi \
     && (python scripts/download_models.py \
         || echo "WARNING: re-ranker download failed; local re-ranker fallback disabled") \
     && find models -name '*.part' -delete

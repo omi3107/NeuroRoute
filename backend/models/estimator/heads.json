@@ -1,0 +1,43 @@
+{
+ "heads": {
+  "difficulty": [
+   "easy",
+   "medium",
+   "hard"
+  ],
+  "risk": [
+   "low",
+   "high"
+  ],
+  "needs_retrieval": [
+   false,
+   true
+  ],
+  "needs_tool": [
+   "none",
+   "calculator",
+   "web_search",
+   "clock"
+  ],
+  "task": [
+   "qa",
+   "calc",
+   "summarize",
+   "code",
+   "vision_qa",
+   "doc_qa",
+   "chat"
+  ]
+ },
+ "max_len": 256,
+ "pooling": "mean",
+ "base": "answerdotai/ModernBERT-base",
+ "temperatures": {
+  "difficulty": 3.55,
+  "risk": 1.75,
+  "needs_retrieval": 1.75,
+  "needs_tool": 1.65,
+  "task": 1.5
+ },
+ "int8": true
+}

@@ -1,0 +1,24 @@
+# Keep the free Render backend awake during judging (T-09.02, D81).
+# Render free sleeps after 15 min idle (cold start ~47 s, measured 6 Dec), so
+# this pings /health every 10 min. GitHub may delay scheduled runs by a few
+# minutes. Stops by itself after 14 Dec (results day). No secrets used.
+# Turn off early: GitHub -> Actions -> keep-alive -> "..." -> Disable workflow.
+name: keep-alive
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch: {}
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping backend /health
+        run: |
+          if [ "$(date -u +%Y%m%d)" -gt 20261214 ]; then echo "after 14 Dec: skipping"; exit 0; fi
+          curl -fsS --retry 4 --retry-delay 10 --retry-all-errors --max-time 70 \
+            https://neuroroute-api-krx5.onrender.com/health

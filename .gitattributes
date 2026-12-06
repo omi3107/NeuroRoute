@@ -1,2 +1,6 @@
 # Store text with LF so scripts work inside Linux Docker images
 * text=auto eol=lf
+# Fine-tuned estimator classifier (T-09.02, D81): big binaries via Git LFS so
+# Render's Git build can bake them into the image. heads.json stays plain text.
+backend/models/estimator/model.onnx filter=lfs diff=lfs merge=lfs -text
+backend/models/estimator/tokenizer.json filter=lfs diff=lfs merge=lfs -text
