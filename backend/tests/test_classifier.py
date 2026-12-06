@@ -197,3 +197,54 @@ async def test_compare_unsure_classifier_keeps_judge_calls(config):
     unsure = FakeClassifier(probs(difficulty=("medium", 0.4)))
     rep = await compare(_items(), config, clf.ClassifierLayer(config, unsure))
     assert rep["with_classifier"]["judge_call_rate"] == 1.0
+
+
+# --- review fixes: bad model files, failures hand over to the judge ---------------
+
+
+def test_heads_must_match_taskprofile_vocab():
+    good = clf._default_heads()
+    clf.validate_heads(good, {})
+    for bad in (
+        {k: v for k, v in good.items() if k != "task"},  # head missing
+        {**good, "needs_tool": ["none", "calc"]},  # old / wrong class names
+        {**good, "needs_retrieval": ["false", "true"]},  # strings, not bools
+        {**good, "risk": ["high", "low"]},  # wrong order
+    ):
+        with pytest.raises(ValueError):
+            clf.validate_heads(bad, {})
+    with pytest.raises(ValueError):
+        clf.validate_heads(good, {"difficulty": 0})  # temperature must be > 0
+
+
+def test_bad_heads_json_warns_at_startup_and_falls_back(config, tmp_path, caplog):
+    import json
+
+    for f in clf.FILES:
+        (tmp_path / f).write_text("{}", encoding="utf-8")
+    (tmp_path / "heads.json").write_text(json.dumps({"heads": {"difficulty": ["easy"]}}))
+    cfg = config.model_copy(
+        update={
+            "estimator": config.estimator.model_copy(
+                update={"classifier": clf.ClassifierConfig(model_dir=str(tmp_path))}
+            )
+        }
+    )
+    with caplog.at_level(logging.WARNING):
+        assert clf.build_layer(cfg) is None
+    assert "rules + judge" in caplog.text
+
+
+async def test_classifier_error_hands_over_to_the_judge(config):
+    """Rules confidence is over-confident (D76): a broken classifier must not
+    silently skip the judge."""
+    _, steps = await estimator(config, FakeClassifier(error=RuntimeError("boom"))).estimate(req())
+    assert [s.type for s in steps] == ["judge"]
+
+
+async def test_wrong_shaped_output_counts_as_a_classifier_error(config):
+    bad = probs()
+    bad["task"] = [1.0]  # model and heads.json disagree
+    p, _ = await refine(config, FakeClassifier(bad))
+    assert any("classifier failed" in r for r in p.reasons)
+    assert p.estimator_confidence == 0.0

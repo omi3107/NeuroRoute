@@ -17,6 +17,7 @@ When the classifier is sure, the judge (next layer) is skipped, so judge calls
 get rare. Missing model files -> warning at startup, layer off (rules + judge).
 """
 
+import asyncio
 import json
 import logging
 import time
@@ -63,6 +64,7 @@ class OnnxClassifier:
         meta = json.loads((model_dir / "heads.json").read_text(encoding="utf-8"))
         self.heads: dict[str, list] = meta["heads"]
         self._temps = meta.get("temperatures") or {}
+        validate_heads(self.heads, self._temps)  # bad file -> load fails -> rules + judge
         self._tok = Tokenizer.from_file(str(model_dir / "tokenizer.json"))
         self._tok.enable_truncation(meta.get("max_len", 256))
         opts = ort.SessionOptions()
@@ -100,21 +102,23 @@ class ClassifierLayer:
     ) -> tuple[TaskProfile, list[StepResult]]:
         if not req.text.strip():
             return profile, []
-        import asyncio
-
         start = time.perf_counter()
         try:
             p = await asyncio.to_thread(self._clf.predict, req.text)
+            ms = (time.perf_counter() - start) * 1000
+            return self._merge(profile, p, ms), []
         except Exception as e:  # noqa: BLE001 - a broken model must never break a request
-            note = f"classifier failed ({type(e).__name__}: {e}) → kept rules profile"
-            return profile.model_copy(update={"reasons": [*profile.reasons, note]}), []
-        ms = (time.perf_counter() - start) * 1000
-        return self._merge(profile, p, ms), []
+            # Rules confidence is over-confident (D76): confidence 0 lets the judge decide.
+            note = f"classifier failed ({type(e).__name__}: {e}) → rules profile, judge decides"
+            return profile.model_copy(
+                update={"reasons": [*profile.reasons, note], "estimator_confidence": 0.0}
+            ), []
 
-    def _top(self, p, head):
-        probs = p[head]
-        i = max(range(len(probs)), key=probs.__getitem__)
-        return self._heads[head][i]
+    def _top(self, p: dict[str, list[float]], head: str):
+        probs, classes = p[head], self._heads[head]
+        if len(probs) != len(classes):
+            raise ValueError(f"{head}: {len(probs)} probabilities for {len(classes)} classes")
+        return classes[max(range(len(probs)), key=probs.__getitem__)]
 
     def _merge(self, rules: TaskProfile, p: dict[str, list[float]], ms: float) -> TaskProfile:
         score = round(complexity_score(p["difficulty"]), 2)
@@ -170,6 +174,16 @@ def _default_heads() -> dict[str, list]:
         "needs_tool": vocab("needs_tool"),
         "task": vocab("task"),
     }
+
+
+def validate_heads(heads: dict[str, list], temps: dict[str, float]) -> None:
+    """heads.json must list exactly the TaskProfile classes, in training order
+    (nr_train.data uses the same Literals), and temperatures must be > 0."""
+    want = _default_heads()
+    if heads != want:
+        raise ValueError(f"heads.json does not match TaskProfile: {heads} != {want}")
+    if bad := {h: t for h, t in temps.items() if not float(t) > 0}:
+        raise ValueError(f"temperatures must be > 0: {bad}")
 
 
 def model_dir(cfg: ClassifierConfig) -> Path:
