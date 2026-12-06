@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from neuroroute.config import AppConfig, load_config
 from neuroroute.evalmetrics import report as metrics_report
 from neuroroute.evalrun import ItemResult
 from neuroroute.evalset import split_for
@@ -74,7 +75,33 @@ def calibration(
             "buckets": buckets}  # fmt: skip
 
 
-def build(run: dict[str, Any]) -> dict[str, Any]:
+def fair_costs(rows: list[ItemResult], tiers: dict[str, str], config: AppConfig) -> dict:
+    """Fixed (one-tier) systems: how many items a fallback model answered, and the
+    cost per item if the tier's own model had answered them all (D84: Fixed A's
+    raw cost was inflated by fallbacks to a pricier model)."""
+    out: dict[str, Any] = {}
+    for s in sorted({r.system for r in rows}):
+        mine = [r for r in rows if r.system == s]
+        used = {t for r in mine for t in r.details.get("tiers", [])}
+        if len(used) != 1 or (tier := used.pop()) not in tiers:
+            continue  # routed system (several tiers) or unknown tier
+        main = config.model(tiers[tier])
+        price = (
+            sum(
+                r.tokens_in * main.price_in_per_1m + r.tokens_out * main.price_out_per_1m
+                for r in mine
+            )
+            / 1e6
+        )
+        out[s] = {
+            "tier_model": main.id,
+            "fallback_items": sum(r.details.get("model") != main.id for r in mine),
+            "fair_cost_per_item": round(price / len(mine), 6),
+        }
+    return out
+
+
+def build(run: dict[str, Any], config: AppConfig | None = None) -> dict[str, Any]:
     rows = [ItemResult.model_validate(x) for x in run.get("results", [])]
     rep = run.get("report") or metrics_report(rows, {})
     systems = rep["systems"]
@@ -95,6 +122,7 @@ def build(run: dict[str, Any]) -> dict[str, Any]:
         "savings": rep.get("savings", {}),
         "by_task": rep.get("by_task", {}),
         "calibration": calibration(rows),
+        "fair_cost": fair_costs(rows, run["tiers"], config) if config and run.get("tiers") else {},
     }
 
 
@@ -121,6 +149,13 @@ def markdown(data: dict[str, Any]) -> str:
         if s:
             sp = "n/a" if s["saving_pct"] is None else f"{s['saving_pct']}%"
             lines.append(f"- vs {b}: cost saved {sp}, accuracy change {_fmt(s['accuracy_delta'])}")
+    if data.get("fair_cost"):
+        lines += ["", "## Fixed systems at their own model's price", ""]
+        for name, f in data["fair_cost"].items():
+            lines.append(
+                f"- {name}: {f['fallback_items']} items answered by a fallback; "
+                f"all at {f['tier_model']} price: {_fmt(f['fair_cost_per_item'])}/item"
+            )
     c = data["calibration"]
     lines += [
         "",
@@ -176,7 +211,7 @@ def _charts(data: dict[str, Any], out: Path) -> None:
 
 
 def write_report(run_path: Path, out_dir: Path) -> Path:
-    data = build(json.loads(Path(run_path).read_text(encoding="utf-8")))
+    data = build(json.loads(Path(run_path).read_text(encoding="utf-8")), load_config())
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "report.json").write_text(json.dumps(data, indent=1), encoding="utf-8")
     (out_dir / "report.md").write_text(markdown(data), encoding="utf-8")

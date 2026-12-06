@@ -11,6 +11,11 @@
 - vs fixed_a: cost saved 66.11%, accuracy change 0.08
 - vs fixed_b: cost saved -218.61%, accuracy change 0.128
 
+## Fixed systems at their own model's price
+
+- fixed_a: 69 items answered by a fallback; all at openai/gpt-oss-120b price: 0.000279/item
+- fixed_b: 17 items answered by a fallback; all at nvidia/nemotron-3.5-lightning-30b-a3b price: 2.7e-05/item
+
 ## Calibration (neuroroute, test split)
 
 - Status: **not calibrated** (125 items, ECE 0.116)

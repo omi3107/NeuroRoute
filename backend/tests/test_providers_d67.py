@@ -229,7 +229,7 @@ async def test_helper_call_falls_back_when_helper_model_fails():
     from neuroroute.pipeline.models import ask
 
     cfg = load_config()
-    limited = {cfg.helper: [RateLimited("429")], "gemini-3.5-flash-lite": [RateLimited("429")]}
+    limited = {m: [RateLimited("429")] for m in [cfg.helper, *cfg.fallbacks["helper"][:-1]]}
     reg = fake_registry(cfg, limited | {CF_MISTRAL: ["YES"]})
     call = await ask(cfg, reg, cfg.helper, HI, role="helper")
     assert (call.text, call.model_id) == ("YES", CF_MISTRAL)

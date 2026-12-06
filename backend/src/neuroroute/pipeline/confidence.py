@@ -73,7 +73,7 @@ SECOND_OPINION_MAX_TOKENS = 200
 # model without the docs can't judge it better, so it is not asked.
 GROUNDED_SKIP_SECOND = 0.8
 # Bump when the check's rules change, so eval caches don't reuse old answers.
-CHECK_VERSION = "d84"
+CHECK_VERSION = "d85"
 SAME_MEANING_PROMPT = (
     "You compare two answers to the same question. Reply with only YES if they give "
     "the same answer (same facts and conclusion, wording may differ), otherwise only NO."
@@ -291,7 +291,8 @@ class ConfidenceChecker:
             signals["logprobs"] = round(prob_from_logprob(gen.logprob_avg), 3)
 
         # -- second opinion from the other family
-        exact = self._exact_evidence(signals)
+        # D85: high-risk answers always get the 2nd model, even with exact evidence
+        exact = None if profile.needs_verification else self._exact_evidence(signals)
         if self.skips_second_opinion(profile, verified="verifier" in signals):
             why = "skipped: easy, low-risk, estimator sure"
             if profile.needs_verification:

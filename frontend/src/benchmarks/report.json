@@ -400,5 +400,17 @@
     "accuracy": 0.9
    }
   ]
+ },
+ "fair_cost": {
+  "fixed_a": {
+   "tier_model": "openai/gpt-oss-120b",
+   "fallback_items": 69,
+   "fair_cost_per_item": 0.000279
+  },
+  "fixed_b": {
+   "tier_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "fallback_items": 17,
+   "fair_cost_per_item": 2.7e-05
+  }
  }
 }

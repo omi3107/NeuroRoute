@@ -413,3 +413,17 @@ def test_neuroroute_cache_key_changes_with_routing_settings(config):
     assert key(config.model_copy(update={"thresholds": marks})) != base
     swapped = with_tier_model(config, "medium", config.tiers["large"])
     assert key(swapped) != base
+
+
+def test_neuroroute_cache_key_changes_with_helper_and_check_version(config, monkeypatch):
+    """D84: a new helper chain or check rules must not reuse stale answers."""
+    import neuroroute.evalrun as er
+
+    def key(c):
+        return DiskCache("x").key(NeuroRouteSystem(None, c), mk())  # type: ignore[arg-type]
+
+    base = key(config)
+    fb = {**config.fallbacks, "helper": list(reversed(config.fallbacks["helper"]))}
+    assert key(config.model_copy(update={"fallbacks": fb})) != base
+    monkeypatch.setattr(er, "CHECK_VERSION", "next")
+    assert key(config) != base

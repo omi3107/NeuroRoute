@@ -3,6 +3,7 @@
 import pytest
 
 from neuroroute.pipeline.confidence import (
+    GROUNDED_SKIP_SECOND,
     ConfidenceChecker,
     cited_numbers,
     combine,
@@ -442,3 +443,40 @@ async def test_second_opinion_asks_for_a_short_final_answer(config):
     await _check(config, reg, "Paris", [_gen_step(medium)])
     system = reg.model(LITE).calls[0][0].content
     assert "final answer" in system.lower()
+
+
+@pytest.mark.parametrize(
+    ("signals", "skips"),
+    [
+        ({"grounding": GROUNDED_SKIP_SECOND}, True),  # boundary: at the mark skips
+        ({"grounding": GROUNDED_SKIP_SECOND - 0.01}, False),
+        ({"tool_agreement": 0.0}, False),
+        ({}, False),  # no tool, no grounding
+    ],
+)
+def test_exact_evidence_boundaries(signals, skips):
+    assert (ConfidenceChecker._exact_evidence(signals) is not None) is skips
+
+
+async def test_easy_skip_wins_over_exact_evidence(config):
+    """Easy + sure: the estimator prior is added, not the D84 evidence reason."""
+    small = config.tiers["small"]
+    reg = fake_registry(config, default=None)
+    easy = EASY_CALC.model_copy(update={"difficulty": "easy"})
+    conf, calls = await _check(
+        config, reg, "It is 397.8.", [_calc_step(397.8), _gen_step(small)], easy
+    )
+    assert calls == [] and conf.signals["prior"] == 0.9
+    assert "easy" in conf.details["second_opinion"]
+
+
+async def test_high_risk_grounded_answer_still_gets_second_opinion(config):
+    """D85: kids/high-risk answers keep the cross-model check even when docs agree."""
+    small = config.tiers["small"]
+    second = other_family(config, small, "cheapest").id
+    reg = fake_registry(config, {config.helper: ["1: YES"], second: ["Blend the sounds."]})
+    risky = MEDIUM_PROFILE.model_copy(update={"needs_verification": True, "risk": "high"})
+    _, calls = await _check(
+        config, reg, "Blend c-a-t into cat [1].", [_retrieve_step(), _gen_step(small)], risky
+    )
+    assert second in [c.model_id for c in calls]

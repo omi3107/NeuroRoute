@@ -138,6 +138,31 @@ async def test_rate_limited_judge_falls_back_to_next_judge(config, tmp_path):
     assert v2.cached and len(reg.model(first).calls) == 1
 
 
+async def test_mix_of_rate_limits_and_errors_is_retryable(config, tmp_path):
+    """A 429 may clear later, so the item is retried, not left unscored."""
+    j = RubricJudge(config, fake_registry(config), DiskCache(tmp_path))
+    first, *rest = j.judge_models(None)
+    replies = {first: [ProviderError("boom")], **{m: [RateLimited("429")] for m in rest}}
+    reg = fake_registry(config, replies, default=None)
+    with pytest.raises(Retryable) as e:
+        await RubricJudge(config, reg, DiskCache(tmp_path)).grade(mk(), "x", None)
+    assert first in str(e.value)  # every failure names its judge
+
+
+def test_unknown_answer_model_gets_same_judges_as_none(config, registry, tmp_path):
+    j = RubricJudge(config, registry, DiskCache(tmp_path))
+    assert j.judge_models("nope/model") == j.judge_models(None)
+
+
+def test_no_backup_judges_leaves_only_the_main_judge(config, registry, tmp_path):
+    main = RubricJudge(config, registry, DiskCache(tmp_path)).judge_model(None)
+    fam = config.model(config.tiers["large"]).family
+    cfg = config.model_copy(
+        update={"models": [m for m in config.models if m.family == fam or m.id == main]}
+    )
+    assert RubricJudge(cfg, registry, DiskCache(tmp_path)).judge_models(None) == [main]
+
+
 @pytest.mark.parametrize("reply", [ProviderError("boom"), "not json"])
 async def test_judge_failure_raises_and_is_not_cached(config, tmp_path, reply):
     jm = RubricJudge(config, fake_registry(config), DiskCache(tmp_path)).judge_model(None)

@@ -124,3 +124,27 @@ def test_cli_writes_next_to_run(tmp_path):
     p = _run(tmp_path)
     assert main([str(p)]) == 0
     assert (tmp_path / "fx-report" / "report.md").exists()
+
+
+def test_fair_cost_reprices_fallback_answers_at_the_tier_model(config):
+    """D84: Fixed A's raw cost counted pricier fallback models; fair cost re-prices."""
+    from neuroroute.evalreport import fair_costs
+
+    large = config.model(config.tiers["large"])
+    other = next(m for m in config.models if m.id != large.id)
+
+    def row(item, model, tiers):
+        return ItemResult(
+            item_id=item, system="fixed_a" if tiers == ["large"] else "neuroroute",
+            tokens_in=1_000_000, tokens_out=0, details={"tiers": tiers, "model": model},
+        )  # fmt: skip
+
+    rows = [
+        row("a", large.id, ["large"]),
+        row("b", other.id, ["large"]),
+        row("c", large.id, ["small", "large"]),  # routed: skipped
+    ]
+    out = fair_costs(rows, config.tiers, config)
+    assert set(out) == {"fixed_a"}
+    assert out["fixed_a"]["fallback_items"] == 1
+    assert out["fixed_a"]["fair_cost_per_item"] == pytest.approx(large.price_in_per_1m)

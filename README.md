@@ -98,7 +98,8 @@ Easy and moderate paths are copied from live traces (T-09.02 smoke table). The h
 | Medium tier | Groq `openai/gpt-oss-20b` | Cloudflare Mistral Small 3.1 → OpenRouter Gemma 4 31B (free) |
 | Large tier | Groq `openai/gpt-oss-120b` | NVIDIA NIM Nemotron 3 Ultra → Cloudflare Llama 3.3 70B → OpenRouter Nemotron 3 Ultra (free) |
 | Vision + scanned-PDF OCR | Gemini `gemini-3.6-flash` | NVIDIA NIM Nemotron 3.5 Super VL → Cloudflare Mistral Small 3.1 → OpenRouter Super VL (free) |
-| Judge / helper / grader | Gemini `gemini-3.5-flash-lite` | Cloudflare Mistral Small 3.1 |
+| Helper (grounding, estimator judge, same-meaning compare, query rewrite) | NVIDIA NIM `nvidia/nemotron-3.5-lightning-30b-a3b`, thinking off (D84) | Gemini `gemini-3.5-flash-lite` → Cloudflare Mistral Small 3.1 |
+| Eval rubric judge (offline only) | strongest general model from another family than the answer: Groq `openai/gpt-oss-120b` or Gemini `gemini-3.5-flash-lite` | other-family models, strongest first; in `test3` also NVIDIA Nemotron 3 Ultra, Cloudflare Llama 3.3 70B, Groq gpt-oss-20b |
 | Speech-to-text | Groq `whisper-large-v3-turbo` | — |
 | Embeddings | Gemini `gemini-embedding-2` | — |
 | Re-ranker | Cohere `rerank-v5.0-fast` | local ONNX MiniLM-L6 (CPU), then plain RRF order |
@@ -128,7 +129,9 @@ What this honestly shows:
 - **NeuroRoute beats always-large on both accuracy and cost** on the held-out test split: **+8.0 points**, and **41% cheaper** even at the large model's own price (\*Fixed A's gpt-oss-120b was rate-limited on 69/125 items and fell back to pricier Nemotron Ultra; $0.000279 re-prices all its tokens at gpt-oss-120b).
 - **How the cost dropped (D84):** traces showed the confidence check was 56% of NeuroRoute's cost. Fix: helper calls on the cheapest model (Nemotron Lightning, no thinking), no second opinion when the calculator or the docs already back the answer, and short second-opinion replies. Cost/item fell 52% with the same accuracy.
 - **Always-small is cheaper still** ($0.000052) but **12.8 points less accurate**. NeuroRoute pays ~3x that to get large-model-plus accuracy.
-- All 375 answers graded (rubric judge falls back to another judge on rate limits or bad replies).
+- All 375 answers graded (rubric judge falls back to another judge on rate limits or bad replies; judges listed under Models).
+- \*Fair cost and fallback counts come from the report script ([report.md](eval/results/test3-report/report.md), "Fixed systems at their own model's price"). Fixed B also fell back on 17 items; at its own price it is $0.000027.
+- `test3` ran before D85 (high-risk answers now always get the second opinion, even when docs back them): a small cost rise on high-risk items, not yet re-measured.
 
 ### Estimator: rules vs + fine-tuned classifier (held-out test split, 113 text items)
 
@@ -242,9 +245,9 @@ Every outside API, model, dataset and main library (hackathon rule). Used throug
 
 | Kind | Name | Used for | Licence / terms |
 |---|---|---|---|
-| API | Google Gemini API: `gemini-3.5-flash-lite`, `gemini-3.6-flash`, `gemini-embedding-2` | small-tier fallback, judge/helper/grader, vision + OCR, embeddings | Google API terms |
+| API | Google Gemini API: `gemini-3.5-flash-lite`, `gemini-3.6-flash`, `gemini-embedding-2` | small-tier fallback, helper fallback, eval judge, vision + OCR, embeddings | Google API terms |
 | API | Groq: `openai/gpt-oss-20b`, `openai/gpt-oss-120b`, `whisper-large-v3-turbo`; `qwen/qwen3.8-27b` (training labels only, D77) | medium + large tiers, speech-to-text | Groq terms; gpt-oss Apache-2.0, Whisper MIT (model weights) |
-| API | NVIDIA NIM: `nemotron-3.5-lightning-30b-a3b`, `nemotron-3-ultra-550b-a55b`, `nemotron-3.5-super-vl-120b-a12b` | small tier, fallbacks, vision fallback | NVIDIA API terms |
+| API | NVIDIA NIM: `nemotron-3.5-lightning-30b-a3b`, `nemotron-3-ultra-550b-a55b`, `nemotron-3.5-super-vl-120b-a12b` | small tier, helper, fallbacks, eval backup judge, vision fallback | NVIDIA API terms |
 | API | Cloudflare Workers AI: `@cf/meta/llama-4-scout-17b-16e-instruct`, `@cf/mistralai/mistral-small-3.1-24b-instruct`, `@cf/meta/llama-3.3-70b-instruct-fp8-fast` | fallbacks | Cloudflare terms; Llama community licences, Mistral Small Apache-2.0 |
 | API | OpenRouter (`:free`): `nvidia/nemotron-3.5-lightning`, `nemotron-3-ultra-550b-a55b`, `nemotron-3.5-super-vl`, `google/gemma-4-26b-a4b-it`, `google/gemma-4-31b-it` | last-resort fallbacks | OpenRouter terms; Gemma terms of use |
 | API | Cohere Rerank `rerank-v5.0-fast` (trial key) | main RAG re-ranker | Cohere terms |

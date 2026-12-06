@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field, ValidationError
 from neuroroute.config import AppConfig
 from neuroroute.evalrun import DiskCache, JudgeError, Retryable
 from neuroroute.evalset import EvalItem
-from neuroroute.pipeline.models import ask, other_family
+from neuroroute.pipeline.models import TIER_RANK, ask, other_family
 from neuroroute.providers.base import Message, ProviderError, RateLimited
 from neuroroute.providers.registry import ProviderRegistry
 
@@ -68,9 +68,11 @@ class RubricJudge:
     def judge_model(self, answer_model: str | None) -> str:
         """Strongest general model outside the answer's family. Unknown answer
         model -> the large tier's family is treated as the answer's."""
+        return other_family(self._config, self._base(answer_model), prefer="strongest").id
+
+    def _base(self, answer_model: str | None) -> str:
         known = {m.id for m in self._config.models}
-        base = answer_model if answer_model in known else self._config.tiers["large"]
-        return other_family(self._config, base, prefer="strongest").id
+        return answer_model if answer_model in known else self._config.tiers["large"]
 
     def judge_models(self, answer_model: str | None) -> list[str]:
         """Main judge first, then backups for when it is rate-limited (test2:
@@ -78,10 +80,7 @@ class RubricJudge:
         general models of another family, fallback-only ones included,
         strongest first; `:free` models are skipped (lower daily caps)."""
         main = self.judge_model(answer_model)
-        known = {m.id for m in self._config.models}
-        base = answer_model if answer_model in known else self._config.tiers["large"]
-        family = self._config.model(base).family
-        rank = {"small": 0, "medium": 1, "large": 2}
+        family = self._config.model(self._base(answer_model)).family
         backups = sorted(
             (
                 m
@@ -89,7 +88,7 @@ class RubricJudge:
                 if m.family != family and m.skill == "general" and m.checker
                 and not m.id.endswith(":free") and m.id != main
             ),
-            key=lambda m: (-rank[m.tier], m.price_in_per_1m, m.id),
+            key=lambda m: (-TIER_RANK[m.tier], m.price_in_per_1m, m.id),
         )  # fmt: skip
         return [main] + [m.id for m in backups]
 
@@ -127,16 +126,17 @@ class RubricJudge:
                 limited.append(f"{jm}: {e}")
                 continue
             except ProviderError as e:
-                failed.append(f"judge call failed: {e}")
+                failed.append(f"{jm}: judge call failed: {e}")
                 continue
             except (JudgeError, ValidationError) as e:
                 failed.append(f"{jm}: {e}")
                 continue
             break
         else:
-            if failed:
-                raise JudgeError("; ".join(failed + limited))
-            raise Retryable("all judges rate limited: " + "; ".join(limited))
+            # any 429 -> retry later (limits reset); only errors on every judge -> give up
+            if limited:
+                raise Retryable("no judge answered: " + "; ".join(limited + failed))
+            raise JudgeError("; ".join(failed))
         key = self.key(item, answer, jm)
         v = Verdict(score=score, reason=reason, judge_model=jm, cost_usd_est=call.cost_usd_est)
         self._cache.put(key, v)
