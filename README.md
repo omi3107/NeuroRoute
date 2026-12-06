@@ -64,6 +64,7 @@ uv run ruff format --check .
 - **DB:** Neon Postgres (Singapore). Run migrations with `DATABASE_URL` set to Neon.
 - **Frontend:** Vercel, from `frontend/` with `VITE_API_URL` = backend URL. Add the Vercel URL to the backend's `CORS_ORIGINS`.
 - **API keys (T-05.02):** `/v1/infer*` needs a per-app key (`Authorization: Bearer <key>` or `X-API-Key`). Create one per app with `uv run python -m neuroroute.admin create <app_id> --label demo` (printed once; only its SHA-256 hash is stored), then set Vercel env vars `VITE_DEMO_KEY_SUPPORT_BOT`, `VITE_DEMO_KEY_AR_ASSISTANT`, `VITE_DEMO_KEY_VENTUREXR_TUTOR` and redeploy. Revoke: `... admin revoke <key_id>`; list: `... admin list`. Each app is limited to `rate_limit_per_min` (config) → 429 + `Retry-After`.
+- **Semantic cache (T-05.05):** a repeat question in the same app (similarity ≥ `cache.threshold`, younger than `cache.ttl_hours`) returns the saved answer at ~0 cost; `trace.cache` shows hit/similarity. Files, personal data, high-risk and time-sensitive requests bypass it; only confident answers are stored. Re-ingesting an app's docs clears its cache. Needs migration 007.
 - Live: https://frontend-swart-xi-44.vercel.app
 
 ## Third-party disclosures
