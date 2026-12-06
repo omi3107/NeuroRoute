@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ago, forApp, lastTurnId, MAX_CHATS, remove, search, titleOf, upsert, type History } from "./history";
+import { ago, forApp, HISTORY_KEY, lastTurnId, loadHistory, MAX_CHATS, remove, saveHistory, search, titleOf, upsert, type History } from "./history";
 import { scenario } from "./mock";
 import { initialState, reducer, type Action, type ChatState } from "./reducer";
 
@@ -96,5 +96,41 @@ describe("per-app history", () => {
     expect(ago(now - 5 * 60_000, now)).toBe("5 min ago");
     expect(ago(now - 3 * 3_600_000, now)).toBe("3 h ago");
     expect(ago(now - 2 * 86_400_000, now)).toBe("2 d ago");
+  });
+});
+
+describe("history storage", () => {
+  const mem = () => {
+    const m = new Map<string, string>();
+    return { m, getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) };
+  };
+
+  it("round-trips through storage", () => {
+    const s = mem();
+    const h = upsert(upsert([], "a", "support_bot", chat("one"), 1), "b", "ar_assistant", chat("two"), 2);
+    expect(saveHistory(s, h)).toBe(2);
+    expect(loadHistory(s)).toEqual(h);
+  });
+
+  it("bad or missing data -> empty, bad rows dropped", () => {
+    const s = mem();
+    expect(loadHistory(s)).toEqual([]);
+    expect(loadHistory(undefined)).toEqual([]);
+    s.setItem(HISTORY_KEY, "{not json");
+    expect(loadHistory(s)).toEqual([]);
+    const good = upsert([], "a", "x", chat("ok"), 1)[0];
+    const half = { ...good, id: "h", state: chat("x", "t1", initialState, false) };
+    s.setItem(HISTORY_KEY, JSON.stringify([good, { id: 1 }, half, { ...good, id: "o", state: { turns: {}, order: ["missing"] } }]));
+    expect(loadHistory(s).map((c) => c.id)).toEqual(["a"]);
+  });
+
+  it("full storage drops oldest until it fits; blocked storage saves nothing", () => {
+    let h: History = [];
+    for (let i = 0; i < 8; i++) h = upsert(h, `c${i}`, "x", chat(`q${i}`), i);
+    const s = mem();
+    const tight = { ...s, setItem: (k: string, v: string) => (v.length > JSON.stringify(h.slice(0, 2)).length ? (() => { throw new Error("quota"); })() : s.setItem(k, v)) };
+    expect(saveHistory(tight, h)).toBe(2);
+    expect(loadHistory(s).map((c) => c.id)).toEqual(["c7", "c6"]);
+    expect(saveHistory({ getItem: () => null, setItem: () => { throw new Error("blocked"); } }, h)).toBe(0);
   });
 });

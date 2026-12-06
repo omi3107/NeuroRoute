@@ -1,7 +1,7 @@
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { BenchmarksPage } from "./benchmarks/BenchmarksPage";
-import { lastTurnId, remove, upsert, type History } from "./chat/history";
+import { lastTurnId, loadHistory, remove, saveHistory, upsert, type History } from "./chat/history";
 import { HistoryPage } from "./history/HistoryPage";
 import { loadBudget, saveBudget, type Budget } from "./chat/settings";
 import { useChat } from "./chat/useChat";
@@ -64,7 +64,7 @@ export function App() {
   const [navOpen, setNavOpen] = useState(false); // mobile slide-in
   const [collapsed, setCollapsed] = useState(false); // desktop hide
   const [budget, setBudget] = useState<Budget>(() => loadBudget(store()));
-  const [history, setHistory] = useState<History>([]);
+  const [history, setHistory] = useState<History>(() => loadHistory(store()));
   const [chatId, setChatId] = useState(newChatId);
   // Right panel: open/closed, expanded (takes the chat's space), width (drag), mobile sheet.
   const [panelOpen, setPanelOpen] = useState(true);
@@ -78,6 +78,10 @@ export function App() {
   useEffect(() => {
     setHistory((h) => upsert(h, chatId, chatApp, chat.state));
   }, [chat.state, chatId, chatApp]);
+  // Persist to this browser (localStorage) so chats survive a reload.
+  useEffect(() => {
+    saveHistory(store(), history);
+  }, [history]);
 
   const setPage = (p: Page) => {
     window.location.hash = p === "chat" ? "" : `#/${p}`;

@@ -60,3 +60,47 @@ export function remove(h: History, id: string): History {
 export function lastTurnId(state: ChatState): string | undefined {
   return state.order[state.order.length - 1];
 }
+
+// ---- Persistence (browser localStorage) ----
+
+export const HISTORY_KEY = "nr.history.v1";
+type Store = Pick<Storage, "getItem" | "setItem">;
+
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+
+/** A saved chat is trusted only if its shape is right and every turn in `order` exists and is finished. */
+function validChat(v: unknown): v is SavedChat {
+  if (!isObj(v) || typeof v.id !== "string" || typeof v.title !== "string" || typeof v.appId !== "string" || typeof v.updatedAt !== "number") return false;
+  const s = v.state;
+  if (!isObj(s) || !isObj(s.turns) || !Array.isArray(s.order) || s.order.length === 0) return false;
+  const turns = s.turns;
+  return s.order.every((id) => {
+    const t = typeof id === "string" ? turns[id] : undefined;
+    return isObj(t) && typeof t.question === "string" && Array.isArray(t.steps) && (t.status === "done" || t.status === "error");
+  }) && !isBusy(s as ChatState);
+}
+
+/** Saved history; bad or missing data gives an empty list (never throws). */
+export function loadHistory(store: Store | undefined): History {
+  try {
+    const raw = store?.getItem(HISTORY_KEY);
+    if (!raw) return [];
+    const v: unknown = JSON.parse(raw);
+    return Array.isArray(v) ? v.filter(validChat) : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Save; if storage is full, drop the oldest chats until it fits. Returns how many were kept. */
+export function saveHistory(store: Store | undefined, h: History): number {
+  if (!store) return 0;
+  for (let list = h; ; list = list.slice(0, Math.floor(list.length / 2))) {
+    try {
+      store.setItem(HISTORY_KEY, JSON.stringify(list));
+      return list.length;
+    } catch {
+      if (list.length === 0) return 0; // storage blocked
+    }
+  }
+}

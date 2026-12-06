@@ -9,7 +9,7 @@ import {
   RiSunLine,
 } from "@remixicon/react";
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useState, type ComponentType } from "react";
+import { useEffect, useState, type ComponentType, type ReactNode } from "react";
 import { Avatar } from "@/components/base/avatar/avatar";
 import { Button } from "@/components/base/buttons/button";
 import { IconButton } from "@/components/base/buttons/icon-button";
@@ -72,9 +72,15 @@ const HEALTH: Record<Health, [string, string, string]> = {
 };
 
 const APP_TINT = ["blue", "pink", "lime"] as const;
+// Text + dot colour matching each app's avatar tint (Recent chats label).
+const TINT_TEXT: Record<(typeof APP_TINT)[number], [string, string]> = {
+  blue: ["text-blue-600 dark:text-blue-400", "bg-blue-500"],
+  pink: ["text-pink-600 dark:text-pink-400", "bg-pink-500"],
+  lime: ["text-lime-700 dark:text-lime-400", "bg-lime-500"],
+};
 
-function SectionLabel({ children }: { children: string }) {
-  return <div className="px-2.5 pb-1 text-caption-1-medium text-text-secondary">{children}</div>;
+function SectionLabel({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cx("px-2.5 pb-1 text-caption-1-medium", className ?? "text-text-secondary")}>{children}</div>;
 }
 
 function NavRow({
@@ -111,6 +117,9 @@ export function LeftNav(p: Props) {
   const health = useHealth();
   const [dot, title, detail] = HEALTH[health];
   const recent = forApp(p.history, p.appId);
+  const appIdx = Math.max(0, APPS.findIndex((a) => a.id === p.appId));
+  const [tintText, tintDot] = TINT_TEXT[APP_TINT[appIdx % APP_TINT.length]];
+  const appName = APPS[appIdx].name;
   return (
     <aside
       className={cx(
@@ -191,7 +200,10 @@ export function LeftNav(p: Props) {
 
         {recent.length > 0 && (
           <div className="mt-5">
-            <SectionLabel>Recent chats</SectionLabel>
+            <SectionLabel className={cx("flex items-center gap-1.5", tintText)}>
+              <span className={cx("size-1.5 rounded-full", tintDot)} aria-hidden />
+              Recent chats · {appName}
+            </SectionLabel>
             <ul className="space-y-0.5">
               <AnimatePresence initial={false}>
                 {recent.slice(0, RECENT).map((c) => {
