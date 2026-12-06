@@ -234,6 +234,7 @@ class Pipeline:
                 "from_plan": len(plans) - 1,
                 "to_plan": len(plans),
                 "failed_signal": confidence.failed_signal,
+                "score": confidence.score,  # the score that triggered it (T-06.07 tuning)
                 "reason": decision.reason,
             }
             escalations.append(escalation)

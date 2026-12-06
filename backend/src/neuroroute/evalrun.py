@@ -276,6 +276,8 @@ class NeuroRouteSystem:
                 "tiers": [n.tier for p in tr.plans for n in p.nodes if n.type == "generate"],
                 "model": gens[-1].model_id if gens else None,
                 "stop": tr.stop,
+                # first plan's confidence; None if no escalation (then it's `confidence`)
+                "first_score": tr.escalations[0].get("score") if tr.escalations else None,
                 "step_costs": _by_type(tr.steps),
             },
         )

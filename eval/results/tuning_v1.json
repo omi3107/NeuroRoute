@@ -1,0 +1,101 @@
+{
+  "run": "train1",
+  "split": "train",
+  "tolerance": 0.0,
+  "risk": {
+    "low": {
+      "items": 163,
+      "old": 0.7,
+      "unknown_first_score": 27,
+      "grid": [
+        {
+          "threshold": 0.5,
+          "accuracy": 0.8344,
+          "cost_per_item": 0.00049328,
+          "escalation_rate": 0.2393
+        },
+        {
+          "threshold": 0.55,
+          "accuracy": 0.8405,
+          "cost_per_item": 0.00049946,
+          "escalation_rate": 0.2822
+        },
+        {
+          "threshold": 0.6,
+          "accuracy": 0.8405,
+          "cost_per_item": 0.00049946,
+          "escalation_rate": 0.2822
+        },
+        {
+          "threshold": 0.65,
+          "accuracy": 0.8405,
+          "cost_per_item": 0.00050054,
+          "escalation_rate": 0.2883
+        },
+        {
+          "threshold": 0.7,
+          "accuracy": 0.8466,
+          "cost_per_item": 0.00050302,
+          "escalation_rate": 0.3313
+        },
+        {
+          "threshold": 0.75,
+          "accuracy": 0.8466,
+          "cost_per_item": 0.00051931,
+          "escalation_rate": 0.4049
+        },
+        {
+          "threshold": 0.8,
+          "accuracy": 0.8466,
+          "cost_per_item": 0.00051969,
+          "escalation_rate": 0.4294
+        },
+        {
+          "threshold": 0.85,
+          "accuracy": 0.8466,
+          "cost_per_item": 0.00053334,
+          "escalation_rate": 0.4724
+        },
+        {
+          "threshold": 0.9,
+          "accuracy": 0.8466,
+          "cost_per_item": 0.00054123,
+          "escalation_rate": 0.4908
+        },
+        {
+          "threshold": 0.95,
+          "accuracy": 0.8466,
+          "cost_per_item": 0.000546,
+          "escalation_rate": 0.5337
+        },
+        {
+          "threshold": 1.0,
+          "accuracy": 0.8405,
+          "cost_per_item": 0.00057876,
+          "escalation_rate": 0.7301
+        }
+      ],
+      "before": {
+        "threshold": 0.7,
+        "accuracy": 0.8466,
+        "cost_per_item": 0.00050302,
+        "escalation_rate": 0.3313
+      },
+      "after": {
+        "threshold": 0.7,
+        "accuracy": 0.8466,
+        "cost_per_item": 0.00050302,
+        "escalation_rate": 0.3313
+      },
+      "new": 0.7
+    },
+    "high": {
+      "items": 5,
+      "old": 0.85,
+      "unknown_first_score": 0,
+      "new": 0.85,
+      "kept_because": "only 5 scored items (< 20)"
+    }
+  },
+  "escalation_priced_as": "openai/gpt-oss-20b"
+}
