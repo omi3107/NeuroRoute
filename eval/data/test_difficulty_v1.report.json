@@ -1,0 +1,149 @@
+{
+ "difficulty_unknown": {
+  "medium: error": 1,
+  "small: unscored": 3
+ },
+ "distribution": {
+  "difficulty": {
+   "easy": 99,
+   "hard": 1,
+   "medium": 9
+  },
+  "needs_retrieval": {
+   "False": 66,
+   "True": 47
+  },
+  "needs_tool": {
+   "calculator": 35,
+   "none": 78
+  },
+  "risk": {
+   "high": 14,
+   "low": 99
+  },
+  "task": {
+   "calc": 38,
+   "chat": 3,
+   "qa": 72
+  }
+ },
+ "dry_run": false,
+ "excluded": {
+  "document input": 7,
+  "image input": 5,
+  "train split": 175
+ },
+ "fallback_answers": {
+  "small": 17
+ },
+ "hand_checked": 0,
+ "items_seen": 300,
+ "label_source": {
+  "difficulty": {
+   "small-model trick": 113
+  },
+  "needs_retrieval": {
+   "default": 66,
+   "metadata": 47
+  },
+  "needs_tool": {
+   "default": 78,
+   "metadata": 35
+  },
+  "risk": {
+   "metadata": 113
+  },
+  "task": {
+   "metadata": 113
+  }
+ },
+ "model_unknown": {},
+ "rows": 113,
+ "rules_agree": {
+  "needs_retrieval": {
+   "agree": 86,
+   "checked": 113
+  },
+  "needs_tool": {
+   "agree": 80,
+   "checked": 113
+  }
+ },
+ "spot_check": [
+  {
+   "head": "needs_tool",
+   "id": "mmlu-053",
+   "label": "none",
+   "rules": "web_search"
+  },
+  {
+   "head": "needs_retrieval",
+   "id": "own-ar-049",
+   "label": false,
+   "rules": true
+  },
+  {
+   "head": "needs_tool",
+   "id": "own-sup-001",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_retrieval",
+   "id": "own-sup-013",
+   "label": false,
+   "rules": true
+  },
+  {
+   "head": "needs_retrieval",
+   "id": "own-sup-014",
+   "label": false,
+   "rules": true
+  },
+  {
+   "head": "needs_tool",
+   "id": "own-sup-019",
+   "label": "none",
+   "rules": "web_search"
+  },
+  {
+   "head": "needs_tool",
+   "id": "own-sup-030",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_retrieval",
+   "id": "own-sup-038",
+   "label": false,
+   "rules": true
+  },
+  {
+   "head": "needs_tool",
+   "id": "own-tut-039",
+   "label": "none",
+   "rules": "calculator"
+  }
+ ],
+ "tier_outcomes": {
+  "large": {
+   "wrong": 1
+  },
+  "medium": {
+   "error": 1,
+   "right": 9,
+   "wrong": 1
+  },
+  "small": {
+   "right": 99,
+   "unscored": 3,
+   "wrong": 11
+  }
+ },
+ "tiers": {
+  "large": "openai/gpt-oss-120b",
+  "medium": "openai/gpt-oss-20b",
+  "small": "nvidia/nemotron-3.5-lightning-30b-a3b"
+ },
+ "unsolved": 1
+}
