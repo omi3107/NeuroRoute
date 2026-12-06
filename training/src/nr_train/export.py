@@ -6,7 +6,8 @@ From training/:
 
 Writes model.onnx (int8 by default: smaller, faster on CPU), tokenizer.json and
 heads.json (head order, classes, max_len, temperatures). The backend loads them
-with onnxruntime (neuroroute.pipeline.classifier). The output dir is gitignored.
+with onnxruntime (neuroroute.pipeline.classifier). model.onnx + tokenizer.json are
+tracked by Git LFS (D81); re-export and commit them to ship a new model.
 """
 
 import argparse

@@ -28,7 +28,7 @@ Fine-tune **ModernBERT-base** on the local RTX 3060 (6 GB; Colab as backup) with
 13. As the developer, I want a config flag to turn the classifier on/off, so that I can compare and fall back if the model file is missing.
 14. As the developer, I want the estimator to fall back to rules + judge if the ONNX file fails to load, with a startup warning, so that the gateway never breaks.
 15. As a judge, I want a small table comparing rules-only vs rules+classifier (estimator accuracy, judge-call rate, routing cost), so that the fine-tune's value is shown with numbers.
-16. As the developer, I want model weights kept out of Git (gitignored) and baked into the Docker image (SPEC-09) or downloaded from HF Hub, so that the repo stays small.
+16. As the developer, I want model weights kept out of Git (gitignored) and baked into the Docker image (SPEC-09) or downloaded from HF Hub, so that the repo stays small. *(Changed by D80/D81: the served ONNX estimator ships via Git LFS and is copied into the image; training checkpoints stay gitignored.)*
 
 ## Implementation Decisions
 

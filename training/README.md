@@ -9,7 +9,7 @@ Separate uv project so the backend image never pulls PyTorch. It depends on
 | Fine-tune | T-07.02 | `uv run python -m nr_train.train` → `models/estimator_v1/` (gitignored) |
 | CV + v2 model | D74 | `uv run python -m nr_train.cv` → `results/cv_v2.json`, `models/estimator_v2/` |
 | CV + v4 model | D77 | `uv run python -m nr_train.cv --results results/cv_v4.json --final-out models/estimator_v4` |
-| ONNX | T-07.03 | `uv run python -m nr_train.export` → `backend/models/estimator/` (gitignored) |
+| ONNX | T-07.03 | `uv run python -m nr_train.export` → `backend/models/estimator/` (Git LFS, D81) |
 
 ## Fine-tune (local, RTX 3060 6 GB)
 
