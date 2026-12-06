@@ -273,3 +273,14 @@ def test_by_task_breakdown():
     assert rep["task_savings"]["qa"]["fixed_a"]["accuracy_delta"] == -1.0
     assert rep["task_savings"]["unknown"] == {}  # no baseline for that task
     assert set(rep["savings"]) == {"fixed_a"}
+
+
+async def test_runner_judge_retries_exhausted_leaves_item_unscored(tmp_path):
+    """test2 crash: 429s + one judge error used up the loop with no verdict."""
+    r = Runner([Sys()], DiskCache(tmp_path), root=tmp_path, judge=None, sleep=_nosleep)
+    n = r.max_retries
+    judge = FakeJudge([Retryable("429")] * n + [JudgeError("bad json"), Retryable("429")])
+    r.judge = judge
+    res = await r.run([mk()])
+    assert judge.calls == n + 2
+    assert res[0].correct is None and "exhausted" in res[0].details["judge_error"]

@@ -500,6 +500,9 @@ class Runner:
                     continue
                 res.details = {**res.details, "judge_error": str(e)[:300]}
                 return
+        else:  # retries used up (mixed 429s + a judge error): leave unscored
+            res.details = {**res.details, "judge_error": "judge retries exhausted"}
+            return
         res.correct = v.score == 1
         res.details = {**res.details, "judge": v.model_dump()}
 
