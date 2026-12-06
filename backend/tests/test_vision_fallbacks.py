@@ -111,6 +111,20 @@ def test_ocr_page_falls_back_to_nim(config):
     assert reg.model(NIM).images[0][0].mime_type == "image/png"
 
 
+def test_ocr_failure_keeps_every_models_error(config):
+    scripts = {
+        GEMINI: [RateLimited("gemini 429")],
+        NIM: [Timeout("nim slow")],
+        CF: [ProviderError("cf HTTP 413")],
+        OR_FREE: [RateLimited("or 429")],
+    }
+    reg = fake_registry(config, scripts, default="Sorry, I could not read it.")
+    r = _post(no_db_app(config, reg), _scan_body(1))
+    assert r.status_code == 200, r.text
+    err = _step(r.json(), "doc_read")["output"]["ocr"]["error"]
+    assert all(s in err for s in ("gemini 429", "nim slow", "cf HTTP 413", "or 429"))
+
+
 class _Counting(FakeModelClient):
     """Fake vision model that tracks how many calls run at once."""
 

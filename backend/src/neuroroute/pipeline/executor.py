@@ -621,7 +621,7 @@ async def _ocr(doc: CleanDocument, ctx: NodeContext) -> tuple[dict, list[ModelCa
     gate = asyncio.Semaphore(OCR_CONCURRENCY)
 
     async def read(page: int, png: bytes) -> tuple[int, ModelCall | None, str | None]:
-        err = "no vision model configured"
+        errs: list[str] = []  # every model's failure, so the trace shows the whole chain
         for model_id in chain:
             try:
                 async with gate:
@@ -635,10 +635,10 @@ async def _ocr(doc: CleanDocument, ctx: NodeContext) -> tuple[dict, list[ModelCa
                         temperature=0.0,
                     )
             except ProviderError as e:
-                err = str(e)
+                errs.append(str(e))
                 continue
             return page, call, None
-        return page, None, f"page {page}: {err}"
+        return page, None, f"page {page}: " + ("; ".join(errs) or "no vision model configured")
 
     results = await asyncio.gather(*(read(p, png) for p, png in doc.scan_pages))
     calls = [c for _, c, _ in results if c is not None]
