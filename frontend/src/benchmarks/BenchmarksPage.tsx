@@ -6,7 +6,7 @@ import { IconButton } from "@/components/base/buttons/icon-button";
 import { Table, TableBody, TableCell, TableColumn, TableHeader, TableRow } from "@/components/base/table/table";
 import { cx } from "@/utils/cx";
 import raw from "./report.json";
-import { calibrationPoints, costAccuracyPoints, fairCostLines, fairSaving, label, parseReport, savingsLines, tableRows, type Report } from "./data";
+import { calibrationPoints, comparisons, costAccuracyPoints, parseReport, summary, tableRows, type Report } from "./data";
 
 // Chart colours are BoardUI chart tokens (CSS vars work in SVG attributes), so both themes match.
 const COLORS: Record<string, string> = { neuroroute: "var(--color-chart-9)", fixed_a: "var(--color-chart-8)", fixed_b: "var(--color-chart-1)" };
@@ -86,40 +86,32 @@ function Body({ r }: { r: Report }) {
             <div className="mt-1 text-caption-1-regular text-text-secondary">${nr.costPer1k} per 1k requests (est.)</div>
           </div>
         )}
-        {Object.values(r.savings ?? {}).map((s) => {
-          const cheaper = s.saving_pct >= 0;
-          const pp = Math.round(s.accuracy_delta * 1000) / 10;
-          const fair = fairSaving(r, s.vs);
-          return (
-            <div key={s.vs} className="rounded-3xl border border-border-button-default bg-background-primary-default p-4 shadow-xs">
-              <div className="truncate text-caption-1-regular text-text-secondary">Cost vs {label(s.vs)}</div>
-              <div className="mt-1 flex items-center gap-2">
-                <span className="text-title-1-semibold tabular-nums text-text-primary">{Math.abs(Math.round(s.saving_pct * 10) / 10)}%</span>
-                <Chip color={cheaper ? "lime" : "yellow"} variant="caption" className="gap-0.5">
-                  {cheaper ? <RiArrowDownLine className="size-3" aria-hidden /> : <RiArrowUpLine className="size-3" aria-hidden />}
-                  {cheaper ? "lower" : "higher"}
-                </Chip>
-              </div>
-              <div className="mt-1 text-caption-1-regular text-text-secondary">{pp === 0 ? "same accuracy" : `${pp > 0 ? "+" : ""}${pp} pts accuracy`}</div>
-              {fair && (
-                <div className="mt-1 text-caption-1-regular text-text-secondary">
-                  At its own model's price: <b className="text-text-primary">{Math.abs(fair.pct)}% {fair.pct >= 0 ? "lower" : "higher"}</b>
-                </div>
-              )}
+        {comparisons(r).map((c) => (
+          <div key={c.vs} className="rounded-3xl border border-border-button-default bg-background-primary-default p-4 shadow-xs">
+            <div className="truncate text-caption-1-regular text-text-secondary">{c.title}</div>
+            <div className="mt-1 flex items-center gap-2">
+              <span className="text-title-1-semibold tabular-nums text-text-primary">{c.headline}</span>
+              <Chip color={c.cheaper ? "lime" : "yellow"} variant="caption" className="gap-0.5">
+                {c.cheaper ? <RiArrowDownLine className="size-3" aria-hidden /> : <RiArrowUpLine className="size-3" aria-hidden />}
+                cost
+              </Chip>
             </div>
-          );
-        })}
+            <div className="mt-1 text-caption-1-regular text-text-primary">{c.accuracy}</div>
+            {c.note && <div className="mt-1 text-caption-1-regular text-text-secondary">{c.note}</div>}
+          </div>
+        ))}
       </div>
 
       <div className="flex items-start gap-2 rounded-2xl bg-background-primary-default px-4 py-3 text-body-2-regular text-text-secondary">
         <RiInformationLine className="mt-0.5 size-4 shrink-0" aria-hidden />
         <div>
-          <ul className="space-y-0.5 text-text-primary">
-            {savingsLines(r).map((l) => (
-              <li key={l}>NeuroRoute {l}</li>
-            ))}
-            {fairCostLines(r).map((l) => (
-              <li key={l}>NeuroRoute {l}</li>
+          {summary(r) && <p className="text-body-2-semibold text-text-primary">{summary(r)}</p>}
+          <ul className="mt-1 space-y-0.5 text-text-primary">
+            {comparisons(r).map((c) => (
+              <li key={c.vs}>
+                {c.title}: {c.headline}, {c.accuracy}
+                {c.note ? ` (${c.note})` : ""}
+              </li>
             ))}
           </ul>
           <p className="mt-1">

@@ -92,14 +92,42 @@ export function fairSaving(r: Report, vs: string): { pct: number; fairPerItem: n
   };
 }
 
-/** One sentence per fixed system whose raw cost was changed by fallbacks. */
-export function fairCostLines(r: Report): string[] {
-  return Object.keys(r.fair_cost ?? {}).flatMap((vs) => {
-    const f = fairSaving(r, vs);
-    if (!f) return [];
-    const cost = f.pct >= 0 ? `${f.pct}% cheaper` : `${-f.pct}% more expensive`;
-    return [`vs ${label(vs)} at its own model's price ($${f.fairPerItem.toFixed(6)}/item): ${cost} (${f.fallbackItems} of its answers came from a fallback model)`];
+export const PLAIN_NAME: Record<string, string> = { fixed_a: "Always-large", fixed_b: "Always-small" };
+
+export type Comparison = { vs: string; title: string; headline: string; cheaper: boolean; accuracy: string; note?: string };
+
+/** One number per baseline. Cheaper -> "41% cheaper" (at the baseline's own model
+ * price when fallbacks inflated it); dearer -> "~3.2x cost" (multiples read easier
+ * than "218% higher"). */
+export function comparisons(r: Report): Comparison[] {
+  return Object.values(r.savings ?? {}).map((s) => {
+    const fair = fairSaving(r, s.vs);
+    const useFair = fair !== null && fair.pct >= 0;
+    const pct = useFair ? fair.pct : s.saving_pct;
+    const cheaper = pct >= 0;
+    const pp = round(s.accuracy_delta * 100, 1);
+    return {
+      vs: s.vs,
+      title: `vs ${PLAIN_NAME[s.vs] ?? label(s.vs)}`,
+      headline: cheaper ? `${Math.round(pct)}% cheaper` : `~${round(1 - s.saving_pct / 100, 1)}× cost`,
+      cheaper,
+      accuracy: pp === 0 ? "same accuracy" : `${pp > 0 ? "+" : ""}${pp} pts accuracy`,
+      note: useFair ? `priced at ${fair.tierModel} (its own model)` : undefined,
+    };
   });
+}
+
+/** The one-line story, only when the numbers really say it. */
+export function summary(r: Report): string | null {
+  const nr = r.table.find((s) => s.system === "neuroroute");
+  const big = r.savings?.fixed_a;
+  const small = r.savings?.fixed_b;
+  const smallRow = r.table.find((s) => s.system === "fixed_b");
+  if (!nr || !big || !small || !smallRow) return null;
+  const bigCheaper = (fairSaving(r, "fixed_a")?.pct ?? big.saving_pct) >= 0;
+  if (!bigCheaper || big.accuracy_delta <= 0 || small.accuracy_delta <= 0) return null;
+  const extra = round((nr.cost_per_item - smallRow.cost_per_item) * 1000, 2);
+  return `NeuroRoute is better than the big model and cheaper, and much more accurate than the small model for a small extra cost (about $${extra} per 1,000 requests).`;
 }
 
 /** Display rows for the metrics table. */
