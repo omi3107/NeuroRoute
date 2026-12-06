@@ -1,0 +1,79 @@
+{
+ "difficulty_unknown": {},
+ "distribution": {
+  "difficulty": {
+   "easy": 2,
+   "medium": 3
+  },
+  "needs_retrieval": {
+   "False": 5
+  },
+  "needs_tool": {
+   "none": 5
+  },
+  "risk": {
+   "low": 5
+  },
+  "task": {
+   "qa": 5
+  }
+ },
+ "dry_run": false,
+ "excluded": {},
+ "fallback_answers": {},
+ "hand_checked": 0,
+ "items_seen": 5,
+ "label_source": {
+  "difficulty": {
+   "small-model trick": 5
+  },
+  "needs_retrieval": {
+   "default": 5
+  },
+  "needs_tool": {
+   "default": 5
+  },
+  "risk": {
+   "metadata": 5
+  },
+  "task": {
+   "metadata": 5
+  }
+ },
+ "model_unknown": {},
+ "rows": 5,
+ "rules_agree": {
+  "needs_retrieval": {
+   "agree": 5,
+   "checked": 5
+  },
+  "needs_tool": {
+   "agree": 4,
+   "checked": 5
+  }
+ },
+ "spot_check": [
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-004",
+   "label": "none",
+   "rules": "calculator"
+  }
+ ],
+ "tier_outcomes": {
+  "large": {},
+  "medium": {
+   "right": 3
+  },
+  "small": {
+   "right": 2,
+   "wrong": 3
+  }
+ },
+ "tiers": {
+  "large": "openai/gpt-oss-120b",
+  "medium": "openai/gpt-oss-20b",
+  "small": "nvidia/nemotron-3.5-lightning-30b-a3b"
+ },
+ "unsolved": 0
+}

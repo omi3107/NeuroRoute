@@ -1,0 +1,1214 @@
+{
+ "data": [
+  "labels_v1.jsonl",
+  "labels_extra_v1.jsonl",
+  "labels_extra_v2.jsonl"
+ ],
+ "rows": 540,
+ "runs": {
+  "{\"epochs\": 10, \"lr\": 5e-05, \"patience\": 3, \"weighting\": \"balanced\"}|[0, 1, 2]": {
+   "config": {
+    "lr": 5e-05,
+    "weighting": "balanced",
+    "epochs": 10,
+    "patience": 3
+   },
+   "k": 5,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "summary": {
+    "difficulty": {
+     "n": 517,
+     "accuracy": 0.6569954867827208,
+     "macro_f1": 0.4350644711019034,
+     "macro_f1_std": 0.07012221894129846,
+     "accuracy_std": 0.1164043399080993,
+     "ece_raw": 0.217598100493913,
+     "ece_calibrated": 0.06272097729243244
+    },
+    "risk": {
+     "n": 540,
+     "accuracy": 0.9734567901234568,
+     "macro_f1": 0.9008181902555394,
+     "macro_f1_std": 0.0345568752499738,
+     "accuracy_std": 0.014291156670111386,
+     "ece_raw": 0.015890388292603995,
+     "ece_calibrated": 0.01565756362578353
+    },
+    "needs_retrieval": {
+     "n": 540,
+     "accuracy": 0.9580246913580247,
+     "macro_f1": 0.8902094594522271,
+     "macro_f1_std": 0.034669700686294436,
+     "accuracy_std": 0.012127705373079311,
+     "ece_raw": 0.02840049242362172,
+     "ece_calibrated": 0.013622881442193391
+    },
+    "needs_tool": {
+     "n": 540,
+     "accuracy": 0.9580246913580247,
+     "macro_f1": 0.8766659224043308,
+     "macro_f1_std": 0.0775880932763346,
+     "accuracy_std": 0.01847732042851328,
+     "ece_raw": 0.028743855813565793,
+     "ece_calibrated": 0.022622215394300565
+    },
+    "task": {
+     "n": 540,
+     "accuracy": 0.9672839506172839,
+     "macro_f1": 0.858587746349886,
+     "macro_f1_std": 0.12986414878089778,
+     "accuracy_std": 0.016517392790444008,
+     "ece_raw": 0.017276631680985272,
+     "ece_calibrated": 0.017563189869854706
+    }
+   },
+   "difficulty_detail": {
+    "per_class_f1": {
+     "easy": 0.7877345646773084,
+     "medium": 0.23038120080513996,
+     "hard": 0.28707764782326184
+    },
+    "confusion": [
+     [
+      917,
+      144,
+      154
+     ],
+     [
+      90,
+      41,
+      25
+     ],
+     [
+      105,
+      14,
+      61
+     ]
+    ],
+    "confusion_note": "rows = truth, columns = predicted; sum of 3 seed(s)"
+   }
+  },
+  "{\"epochs\": 10, \"lr\": 2e-05, \"patience\": 3, \"weighting\": \"balanced\"}|[0]": {
+   "config": {
+    "lr": 2e-05,
+    "weighting": "balanced",
+    "epochs": 10,
+    "patience": 3
+   },
+   "k": 5,
+   "seeds": [
+    0
+   ],
+   "summary": {
+    "difficulty": {
+     "n": 517,
+     "accuracy": 0.6847195357833655,
+     "macro_f1": 0.4446721744966701,
+     "macro_f1_std": 0.03241658629968982,
+     "accuracy_std": 0.10083074667935706,
+     "ece_raw": 0.1670921369200578,
+     "ece_calibrated": 0.058964726414541445
+    },
+    "risk": {
+     "n": 540,
+     "accuracy": 0.9740740740740741,
+     "macro_f1": 0.9032703823122985,
+     "macro_f1_std": 0.03463920880877488,
+     "accuracy_std": 0.01593023197600487,
+     "ece_raw": 0.008974550872483993,
+     "ece_calibrated": 0.007731096786565364
+    },
+    "needs_retrieval": {
+     "n": 540,
+     "accuracy": 0.9537037037037037,
+     "macro_f1": 0.881950699114193,
+     "macro_f1_std": 0.05058523371631372,
+     "accuracy_std": 0.016563466499998417,
+     "ece_raw": 0.02239142903212634,
+     "ece_calibrated": 0.01251058221534699
+    },
+    "needs_tool": {
+     "n": 540,
+     "accuracy": 0.9518518518518518,
+     "macro_f1": 0.8139812561810554,
+     "macro_f1_std": 0.10568176725431662,
+     "accuracy_std": 0.015930231976004856,
+     "ece_raw": 0.024413507179659108,
+     "ece_calibrated": 0.012604412685701085
+    },
+    "task": {
+     "n": 540,
+     "accuracy": 0.9685185185185186,
+     "macro_f1": 0.8698397435897436,
+     "macro_f1_std": 0.0726797249606027,
+     "accuracy_std": 0.012559870339120871,
+     "ece_raw": 0.016782477411482734,
+     "ece_calibrated": 0.011328266348989147
+    }
+   },
+   "difficulty_detail": {
+    "per_class_f1": {
+     "easy": 0.8090452261306532,
+     "medium": 0.21153846153846154,
+     "hard": 0.31343283582089554
+    },
+    "confusion": [
+     [
+      322,
+      37,
+      46
+     ],
+     [
+      34,
+      11,
+      7
+     ],
+     [
+      35,
+      4,
+      21
+     ]
+    ],
+    "confusion_note": "rows = truth, columns = predicted; sum of 1 seed(s)"
+   }
+  },
+  "{\"epochs\": 10, \"lr\": 2e-05, \"patience\": 3, \"weighting\": \"sqrt\"}|[0]": {
+   "config": {
+    "lr": 2e-05,
+    "weighting": "sqrt",
+    "epochs": 10,
+    "patience": 3
+   },
+   "k": 5,
+   "seeds": [
+    0
+   ],
+   "summary": {
+    "difficulty": {
+     "n": 517,
+     "accuracy": 0.7195357833655706,
+     "macro_f1": 0.46217267306196524,
+     "macro_f1_std": 0.08199286627035175,
+     "accuracy_std": 0.0752389286262247,
+     "ece_raw": 0.10752743068372364,
+     "ece_calibrated": 0.06190846076184271
+    },
+    "risk": {
+     "n": 540,
+     "accuracy": 0.9740740740740741,
+     "macro_f1": 0.8984471549083876,
+     "macro_f1_std": 0.03746917078645288,
+     "accuracy_std": 0.01593023197600487,
+     "ece_raw": 0.011719024014907514,
+     "ece_calibrated": 0.01691125320381586
+    },
+    "needs_retrieval": {
+     "n": 540,
+     "accuracy": 0.9611111111111111,
+     "macro_f1": 0.8945694920927119,
+     "macro_f1_std": 0.05101698518335186,
+     "accuracy_std": 0.010798059064528333,
+     "ece_raw": 0.021096881009879637,
+     "ece_calibrated": 0.012433975099570747
+    },
+    "needs_tool": {
+     "n": 540,
+     "accuracy": 0.9666666666666667,
+     "macro_f1": 0.8644512400403995,
+     "macro_f1_std": 0.048982644260902736,
+     "accuracy_std": 0.012559870339120883,
+     "ece_raw": 0.022073845875249184,
+     "ece_calibrated": 0.012085796807803521
+    },
+    "task": {
+     "n": 540,
+     "accuracy": 0.9740740740740741,
+     "macro_f1": 0.851861285151792,
+     "macro_f1_std": 0.09236837770768937,
+     "accuracy_std": 0.01593023197600487,
+     "ece_raw": 0.00873944852284609,
+     "ece_calibrated": 0.013036856326303697
+    }
+   },
+   "difficulty_detail": {
+    "per_class_f1": {
+     "easy": 0.8399014778325123,
+     "medium": 0.2571428571428571,
+     "hard": 0.2894736842105263
+    },
+    "confusion": [
+     [
+      341,
+      8,
+      56
+     ],
+     [
+      29,
+      9,
+      14
+     ],
+     [
+      37,
+      1,
+      22
+     ]
+    ],
+    "confusion_note": "rows = truth, columns = predicted; sum of 1 seed(s)"
+   }
+  },
+  "{\"epochs\": 10, \"lr\": 2e-05, \"patience\": 3, \"weighting\": \"none\"}|[0]": {
+   "config": {
+    "lr": 2e-05,
+    "weighting": "none",
+    "epochs": 10,
+    "patience": 3
+   },
+   "k": 5,
+   "seeds": [
+    0
+   ],
+   "summary": {
+    "difficulty": {
+     "n": 517,
+     "accuracy": 0.7176015473887815,
+     "macro_f1": 0.4837361631578861,
+     "macro_f1_std": 0.03395012682573388,
+     "accuracy_std": 0.026397512510460484,
+     "ece_raw": 0.11339942193133769,
+     "ece_calibrated": 0.04947793105300308
+    },
+    "risk": {
+     "n": 540,
+     "accuracy": 0.9814814814814815,
+     "macro_f1": 0.9274622535059911,
+     "macro_f1_std": 0.031765555118569044,
+     "accuracy_std": 0.011712139482105107,
+     "ece_raw": 0.006337473883866369,
+     "ece_calibrated": 0.010483194912032137
+    },
+    "needs_retrieval": {
+     "n": 540,
+     "accuracy": 0.9685185185185186,
+     "macro_f1": 0.9103296703296704,
+     "macro_f1_std": 0.07048718199124686,
+     "accuracy_std": 0.01614407016126176,
+     "ece_raw": 0.015195372947565233,
+     "ece_calibrated": 0.012234489511832746
+    },
+    "needs_tool": {
+     "n": 540,
+     "accuracy": 0.95,
+     "macro_f1": 0.8178398949490511,
+     "macro_f1_std": 0.053975862046865046,
+     "accuracy_std": 0.013857990321384949,
+     "ece_raw": 0.028172239141444684,
+     "ece_calibrated": 0.022904565463566097
+    },
+    "task": {
+     "n": 540,
+     "accuracy": 0.9611111111111111,
+     "macro_f1": 0.8147121459195024,
+     "macro_f1_std": 0.1349756754798888,
+     "accuracy_std": 0.021436735005167074,
+     "ece_raw": 0.021469570053754466,
+     "ece_calibrated": 0.017949411940197977
+    }
+   },
+   "difficulty_detail": {
+    "per_class_f1": {
+     "easy": 0.830655129789864,
+     "medium": 0.2727272727272727,
+     "hard": 0.34782608695652173
+    },
+    "confusion": [
+     [
+      336,
+      38,
+      31
+     ],
+     [
+      33,
+      15,
+      4
+     ],
+     [
+      35,
+      5,
+      20
+     ]
+    ],
+    "confusion_note": "rows = truth, columns = predicted; sum of 1 seed(s)"
+   }
+  },
+  "{\"epochs\": 10, \"lr\": 5e-05, \"patience\": 3, \"weighting\": \"balanced\"}|[0]": {
+   "config": {
+    "lr": 5e-05,
+    "weighting": "balanced",
+    "epochs": 10,
+    "patience": 3
+   },
+   "k": 5,
+   "seeds": [
+    0
+   ],
+   "summary": {
+    "difficulty": {
+     "n": 517,
+     "accuracy": 0.632495164410058,
+     "macro_f1": 0.43165743819945196,
+     "macro_f1_std": 0.09204031395130247,
+     "accuracy_std": 0.1528533311216468,
+     "ece_raw": 0.20261535640371015,
+     "ece_calibrated": 0.05301729747829831
+    },
+    "risk": {
+     "n": 540,
+     "accuracy": 0.9666666666666667,
+     "macro_f1": 0.8785000000000001,
+     "macro_f1_std": 0.035990346139805986,
+     "accuracy_std": 0.0171733675842513,
+     "ece_raw": 0.019006757380446233,
+     "ece_calibrated": 0.016273063387744167
+    },
+    "needs_retrieval": {
+     "n": 540,
+     "accuracy": 0.95,
+     "macro_f1": 0.8743525883539155,
+     "macro_f1_std": 0.042532860319334724,
+     "accuracy_std": 0.012559870339120857,
+     "ece_raw": 0.034026365786852725,
+     "ece_calibrated": 0.02119167782575346
+    },
+    "needs_tool": {
+     "n": 540,
+     "accuracy": 0.9611111111111111,
+     "macro_f1": 0.8879807490258941,
+     "macro_f1_std": 0.07978868406027763,
+     "accuracy_std": 0.01360827634879541,
+     "ece_raw": 0.027249003732687745,
+     "ece_calibrated": 0.013209004442456287
+    },
+    "task": {
+     "n": 540,
+     "accuracy": 0.9629629629629629,
+     "macro_f1": 0.8660034390492137,
+     "macro_f1_std": 0.07626982691779495,
+     "accuracy_std": 0.01756820922315766,
+     "ece_raw": 0.018360139671423213,
+     "ece_calibrated": 0.020012654211003796
+    }
+   },
+   "difficulty_detail": {
+    "per_class_f1": {
+     "easy": 0.7675962815405046,
+     "medium": 0.21487603305785125,
+     "hard": 0.3125
+    },
+    "confusion": [
+     [
+      289,
+      52,
+      64
+     ],
+     [
+      28,
+      13,
+      11
+     ],
+     [
+      31,
+      4,
+      25
+     ]
+    ],
+    "confusion_note": "rows = truth, columns = predicted; sum of 1 seed(s)"
+   }
+  },
+  "{\"epochs\": 10, \"lr\": 5e-05, \"patience\": 3, \"weighting\": \"sqrt\"}|[0]": {
+   "config": {
+    "lr": 5e-05,
+    "weighting": "sqrt",
+    "epochs": 10,
+    "patience": 3
+   },
+   "k": 5,
+   "seeds": [
+    0
+   ],
+   "summary": {
+    "difficulty": {
+     "n": 517,
+     "accuracy": 0.6963249516441006,
+     "macro_f1": 0.4886423831827813,
+     "macro_f1_std": 0.01908235923361778,
+     "accuracy_std": 0.05531743935982365,
+     "ece_raw": 0.14082154935845892,
+     "ece_calibrated": 0.055871780387338546
+    },
+    "risk": {
+     "n": 540,
+     "accuracy": 0.9777777777777777,
+     "macro_f1": 0.9129547042071893,
+     "macro_f1_std": 0.03726838129794396,
+     "accuracy_std": 0.013857990321384949,
+     "ece_raw": 0.017362217783895913,
+     "ece_calibrated": 0.013203047031096394
+    },
+    "needs_retrieval": {
+     "n": 540,
+     "accuracy": 0.9574074074074074,
+     "macro_f1": 0.8897675533189552,
+     "macro_f1_std": 0.032849684496267365,
+     "accuracy_std": 0.012559870339120838,
+     "ece_raw": 0.025281940717131576,
+     "ece_calibrated": 0.016136206936571224
+    },
+    "needs_tool": {
+     "n": 540,
+     "accuracy": 0.9592592592592593,
+     "macro_f1": 0.8532777634335331,
+     "macro_f1_std": 0.0579814474310596,
+     "accuracy_std": 0.009442628728875522,
+     "ece_raw": 0.02477016800835692,
+     "ece_calibrated": 0.013204694871834817
+    },
+    "task": {
+     "n": 540,
+     "accuracy": 0.9703703703703703,
+     "macro_f1": 0.8716560958421423,
+     "macro_f1_std": 0.1381726034050899,
+     "accuracy_std": 0.014814814814814812,
+     "ece_raw": 0.018942298610626643,
+     "ece_calibrated": 0.01464571643846752
+    }
+   },
+   "difficulty_detail": {
+    "per_class_f1": {
+     "easy": 0.8137755102040817,
+     "medium": 0.2459016393442623,
+     "hard": 0.40625
+    },
+    "confusion": [
+     [
+      319,
+      49,
+      37
+     ],
+     [
+      32,
+      15,
+      5
+     ],
+     [
+      28,
+      6,
+      26
+     ]
+    ],
+    "confusion_note": "rows = truth, columns = predicted; sum of 1 seed(s)"
+   }
+  },
+  "{\"epochs\": 10, \"lr\": 5e-05, \"patience\": 3, \"weighting\": \"none\"}|[0]": {
+   "config": {
+    "lr": 5e-05,
+    "weighting": "none",
+    "epochs": 10,
+    "patience": 3
+   },
+   "k": 5,
+   "seeds": [
+    0
+   ],
+   "summary": {
+    "difficulty": {
+     "n": 517,
+     "accuracy": 0.7040618955512572,
+     "macro_f1": 0.46645235361653276,
+     "macro_f1_std": 0.06021433146528933,
+     "accuracy_std": 0.06701222620481233,
+     "ece_raw": 0.16195341035145192,
+     "ece_calibrated": 0.07544211475496818
+    },
+    "risk": {
+     "n": 540,
+     "accuracy": 0.9833333333333333,
+     "macro_f1": 0.9338874454163322,
+     "macro_f1_std": 0.03938200337569539,
+     "accuracy_std": 0.012283795519834825,
+     "ece_raw": 0.006349802711705817,
+     "ece_calibrated": 0.0073272708699503655
+    },
+    "needs_retrieval": {
+     "n": 540,
+     "accuracy": 0.9555555555555556,
+     "macro_f1": 0.8785379568884724,
+     "macro_f1_std": 0.05190961914452348,
+     "accuracy_std": 0.009072184232530289,
+     "ece_raw": 0.029192971162123084,
+     "ece_calibrated": 0.024102673319957912
+    },
+    "needs_tool": {
+     "n": 540,
+     "accuracy": 0.9481481481481482,
+     "macro_f1": 0.7644794278048995,
+     "macro_f1_std": 0.11935831854090756,
+     "accuracy_std": 0.030765273566363258,
+     "ece_raw": 0.037225100515105206,
+     "ece_calibrated": 0.010402889679702213
+    },
+    "task": {
+     "n": 540,
+     "accuracy": 0.9703703703703703,
+     "macro_f1": 0.8487399575214701,
+     "macro_f1_std": 0.15151950478625476,
+     "accuracy_std": 0.021436735005167077,
+     "ece_raw": 0.024436229924626487,
+     "ece_calibrated": 0.016078637609420424
+    }
+   },
+   "difficulty_detail": {
+    "per_class_f1": {
+     "easy": 0.8208955223880597,
+     "medium": 0.24,
+     "hard": 0.3384615384615385
+    },
+    "confusion": [
+     [
+      330,
+      32,
+      43
+     ],
+     [
+      35,
+      12,
+      5
+     ],
+     [
+      34,
+      4,
+      22
+     ]
+    ],
+    "confusion_note": "rows = truth, columns = predicted; sum of 1 seed(s)"
+   }
+  },
+  "{\"epochs\": 10, \"lr\": 0.0001, \"patience\": 3, \"weighting\": \"balanced\"}|[0]": {
+   "config": {
+    "lr": 0.0001,
+    "weighting": "balanced",
+    "epochs": 10,
+    "patience": 3
+   },
+   "k": 5,
+   "seeds": [
+    0
+   ],
+   "summary": {
+    "difficulty": {
+     "n": 517,
+     "accuracy": 0.6924564796905223,
+     "macro_f1": 0.49709975197251804,
+     "macro_f1_std": 0.024563414122363243,
+     "accuracy_std": 0.057194438597872245,
+     "ece_raw": 0.1763610406885384,
+     "ece_calibrated": 0.07181385367275762
+    },
+    "risk": {
+     "n": 540,
+     "accuracy": 0.975925925925926,
+     "macro_f1": 0.904504087823591,
+     "macro_f1_std": 0.04900937657687188,
+     "accuracy_std": 0.012559870339120871,
+     "ece_raw": 0.016506989311342504,
+     "ece_calibrated": 0.011568183150373682
+    },
+    "needs_retrieval": {
+     "n": 540,
+     "accuracy": 0.9574074074074074,
+     "macro_f1": 0.8913946431850576,
+     "macro_f1_std": 0.02575124347813628,
+     "accuracy_std": 0.012559870339120838,
+     "ece_raw": 0.02747168853962371,
+     "ece_calibrated": 0.02540666038046214
+    },
+    "needs_tool": {
+     "n": 540,
+     "accuracy": 0.9555555555555556,
+     "macro_f1": 0.8373746990120992,
+     "macro_f1_std": 0.10616320092581173,
+     "accuracy_std": 0.022222222222222233,
+     "ece_raw": 0.03385823833533175,
+     "ece_calibrated": 0.022212306851861895
+    },
+    "task": {
+     "n": 540,
+     "accuracy": 0.9777777777777777,
+     "macro_f1": 0.9415743934841249,
+     "macro_f1_std": 0.13979179113220558,
+     "accuracy_std": 0.015044515564140666,
+     "ece_raw": 0.014217917756847633,
+     "ece_calibrated": 0.008749287001980046
+    }
+   },
+   "difficulty_detail": {
+    "per_class_f1": {
+     "easy": 0.8072445019404916,
+     "medium": 0.29411764705882354,
+     "hard": 0.389937106918239
+    },
+    "confusion": [
+     [
+      312,
+      32,
+      61
+     ],
+     [
+      30,
+      15,
+      7
+     ],
+     [
+      26,
+      3,
+      31
+     ]
+    ],
+    "confusion_note": "rows = truth, columns = predicted; sum of 1 seed(s)"
+   }
+  },
+  "{\"epochs\": 10, \"lr\": 0.0001, \"patience\": 3, \"weighting\": \"sqrt\"}|[0]": {
+   "config": {
+    "lr": 0.0001,
+    "weighting": "sqrt",
+    "epochs": 10,
+    "patience": 3
+   },
+   "k": 5,
+   "seeds": [
+    0
+   ],
+   "summary": {
+    "difficulty": {
+     "n": 517,
+     "accuracy": 0.6634429400386848,
+     "macro_f1": 0.4464138847704489,
+     "macro_f1_std": 0.027845730667765776,
+     "accuracy_std": 0.056054800636092514,
+     "ece_raw": 0.18452744279282127,
+     "ece_calibrated": 0.07426704823696793
+    },
+    "risk": {
+     "n": 540,
+     "accuracy": 0.9740740740740741,
+     "macro_f1": 0.9032703823122985,
+     "macro_f1_std": 0.03258625003496647,
+     "accuracy_std": 0.013608276348795434,
+     "ece_raw": 0.01435927743102338,
+     "ece_calibrated": 0.010712839717153
+    },
+    "needs_retrieval": {
+     "n": 540,
+     "accuracy": 0.9611111111111111,
+     "macro_f1": 0.8962213213020838,
+     "macro_f1_std": 0.049854687334403576,
+     "accuracy_std": 0.01795436984228267,
+     "ece_raw": 0.03343071038664734,
+     "ece_calibrated": 0.014412273706916327
+    },
+    "needs_tool": {
+     "n": 540,
+     "accuracy": 0.9537037037037037,
+     "macro_f1": 0.8867104782767433,
+     "macro_f1_std": 0.02902523022908633,
+     "accuracy_std": 0.021911406604072665,
+     "ece_raw": 0.029150367669010996,
+     "ece_calibrated": 0.006827180636804966
+    },
+    "task": {
+     "n": 540,
+     "accuracy": 0.9648148148148148,
+     "macro_f1": 0.8216025438437281,
+     "macro_f1_std": 0.14059972282098976,
+     "accuracy_std": 0.02511974067824176,
+     "ece_raw": 0.02483592509428994,
+     "ece_calibrated": 0.015831105450191667
+    }
+   },
+   "difficulty_detail": {
+    "per_class_f1": {
+     "easy": 0.7943078913324709,
+     "medium": 0.24561403508771928,
+     "hard": 0.29931972789115646
+    },
+    "confusion": [
+     [
+      307,
+      40,
+      58
+     ],
+     [
+      31,
+      14,
+      7
+     ],
+     [
+      30,
+      8,
+      22
+     ]
+    ],
+    "confusion_note": "rows = truth, columns = predicted; sum of 1 seed(s)"
+   }
+  },
+  "{\"epochs\": 10, \"lr\": 0.0001, \"patience\": 3, \"weighting\": \"none\"}|[0]": {
+   "config": {
+    "lr": 0.0001,
+    "weighting": "none",
+    "epochs": 10,
+    "patience": 3
+   },
+   "k": 5,
+   "seeds": [
+    0
+   ],
+   "summary": {
+    "difficulty": {
+     "n": 517,
+     "accuracy": 0.758220502901354,
+     "macro_f1": 0.4868872586676571,
+     "macro_f1_std": 0.037262446213337276,
+     "accuracy_std": 0.035995860287906994,
+     "ece_raw": 0.10054853766206234,
+     "ece_calibrated": 0.07964269412116878
+    },
+    "risk": {
+     "n": 540,
+     "accuracy": 0.9740740740740741,
+     "macro_f1": 0.8930693069306931,
+     "macro_f1_std": 0.06804044547336267,
+     "accuracy_std": 0.020621349491963016,
+     "ece_raw": 0.013536962037289137,
+     "ece_calibrated": 0.00750351978778759
+    },
+    "needs_retrieval": {
+     "n": 540,
+     "accuracy": 0.95,
+     "macro_f1": 0.8665702702455362,
+     "macro_f1_std": 0.04314516219617153,
+     "accuracy_std": 0.016144070161261743,
+     "ece_raw": 0.029632680574819117,
+     "ece_calibrated": 0.014788883348867797
+    },
+    "needs_tool": {
+     "n": 540,
+     "accuracy": 0.9555555555555556,
+     "macro_f1": 0.7964567817648387,
+     "macro_f1_std": 0.07099695919722904,
+     "accuracy_std": 0.0069289951606924674,
+     "ece_raw": 0.024990034427386565,
+     "ece_calibrated": 0.009250944114669802
+    },
+    "task": {
+     "n": 540,
+     "accuracy": 0.9685185185185186,
+     "macro_f1": 0.8479873387482083,
+     "macro_f1_std": 0.18227453360867873,
+     "accuracy_std": 0.026579074248902466,
+     "ece_raw": 0.02414753827958012,
+     "ece_calibrated": 0.01806522981556736
+    }
+   },
+   "difficulty_detail": {
+    "per_class_f1": {
+     "easy": 0.8591715976331361,
+     "medium": 0.23255813953488372,
+     "hard": 0.36893203883495146
+    },
+    "confusion": [
+     [
+      363,
+      21,
+      21
+     ],
+     [
+      39,
+      10,
+      3
+     ],
+     [
+      38,
+      3,
+      19
+     ]
+    ],
+    "confusion_note": "rows = truth, columns = predicted; sum of 1 seed(s)"
+   }
+  },
+  "{\"epochs\": 10, \"lr\": 0.0001, \"patience\": 3, \"weighting\": \"balanced\"}|[0, 1, 2]": {
+   "config": {
+    "epochs": 10,
+    "lr": 0.0001,
+    "patience": 3,
+    "weighting": "balanced"
+   },
+   "k": 5,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "summary": {
+    "difficulty": {
+     "n": 517,
+     "accuracy": 0.6763378465506126,
+     "macro_f1": 0.47301977699532405,
+     "macro_f1_std": 0.042955622141889985,
+     "accuracy_std": 0.09504129561222997,
+     "ece_raw": 0.18934706721751346,
+     "ece_calibrated": 0.06894420385364694
+    },
+    "risk": {
+     "n": 540,
+     "accuracy": 0.9765432098765432,
+     "macro_f1": 0.9104351060349463,
+     "macro_f1_std": 0.04423264292061733,
+     "accuracy_std": 0.012127705373079323,
+     "ece_raw": 0.015098899643520973,
+     "ece_calibrated": 0.012194806857803055
+    },
+    "needs_retrieval": {
+     "n": 540,
+     "accuracy": 0.9586419753086419,
+     "macro_f1": 0.8936427900422629,
+     "macro_f1_std": 0.03271181350023735,
+     "accuracy_std": 0.013036242025890663,
+     "ece_raw": 0.025657836709937383,
+     "ece_calibrated": 0.014763948516724273
+    },
+    "needs_tool": {
+     "n": 540,
+     "accuracy": 0.9567901234567902,
+     "macro_f1": 0.8569860845954757,
+     "macro_f1_std": 0.10196517105146864,
+     "accuracy_std": 0.023342802964430913,
+     "ece_raw": 0.02764444109163168,
+     "ece_calibrated": 0.02204167450062321
+    },
+    "task": {
+     "n": 540,
+     "accuracy": 0.9728395061728395,
+     "macro_f1": 0.9140495732228918,
+     "macro_f1_std": 0.11764517421384656,
+     "accuracy_std": 0.015295693448597367,
+     "ece_raw": 0.01665387859877137,
+     "ece_calibrated": 0.010367951360104764
+    }
+   },
+   "difficulty_detail": {
+    "per_class_f1": {
+     "easy": 0.797260183334859,
+     "medium": 0.248191532505258,
+     "hard": 0.3736076151458551
+    },
+    "confusion": [
+     [
+      926,
+      148,
+      141
+     ],
+     [
+      94,
+      45,
+      17
+     ],
+     [
+      87,
+      15,
+      78
+     ]
+    ],
+    "confusion_note": "rows = truth, columns = predicted; sum of 3 seed(s)"
+   }
+  }
+ },
+ "sweep_seed0_mean_macro_f1": {
+  "{\"epochs\": 10, \"lr\": 2e-05, \"patience\": 3, \"weighting\": \"balanced\"}": 0.7827428511387922,
+  "{\"epochs\": 10, \"lr\": 2e-05, \"patience\": 3, \"weighting\": \"sqrt\"}": 0.7943003690510513,
+  "{\"epochs\": 10, \"lr\": 2e-05, \"patience\": 3, \"weighting\": \"none\"}": 0.7908160255724201,
+  "{\"epochs\": 10, \"lr\": 5e-05, \"patience\": 3, \"weighting\": \"balanced\"}": 0.787698842925695,
+  "{\"epochs\": 10, \"lr\": 5e-05, \"patience\": 3, \"weighting\": \"sqrt\"}": 0.8032596999969203,
+  "{\"epochs\": 10, \"lr\": 5e-05, \"patience\": 3, \"weighting\": \"none\"}": 0.7784194282495414,
+  "{\"epochs\": 10, \"lr\": 0.0001, \"patience\": 3, \"weighting\": \"balanced\"}": 0.8143895150954781,
+  "{\"epochs\": 10, \"lr\": 0.0001, \"patience\": 3, \"weighting\": \"sqrt\"}": 0.7908437221010605,
+  "{\"epochs\": 10, \"lr\": 0.0001, \"patience\": 3, \"weighting\": \"none\"}": 0.7781941912713867
+ },
+ "best_config": {
+  "epochs": 10,
+  "lr": 0.0001,
+  "patience": 3,
+  "weighting": "balanced"
+ },
+ "old_config": {
+  "lr": 5e-05,
+  "weighting": "balanced",
+  "epochs": 10,
+  "patience": 3
+ },
+ "rules": {
+  "summary": {
+   "difficulty": {
+    "n": 517,
+    "accuracy": 0.5454545454545454,
+    "macro_f1": 0.29215983155061354,
+    "macro_f1_std": 0.02957431272771519,
+    "accuracy_std": 0.02473685650492809,
+    "n_folds": 5
+   },
+   "risk": {
+    "n": 540,
+    "accuracy": 0.9592592592592593,
+    "macro_f1": 0.8058823529411765,
+    "macro_f1_std": 0.056899799727595596,
+    "accuracy_std": 0.01614407016126174,
+    "n_folds": 5
+   },
+   "needs_retrieval": {
+    "n": 540,
+    "accuracy": 0.9222222222222223,
+    "macro_f1": 0.7289156626506024,
+    "macro_f1_std": 0.07392416737149284,
+    "accuracy_std": 0.011111111111111117,
+    "n_folds": 5
+   },
+   "needs_tool": {
+    "n": 540,
+    "accuracy": 0.737037037037037,
+    "macro_f1": 0.6347013437126078,
+    "macro_f1_std": 0.08917814338134042,
+    "accuracy_std": 0.02962962962962965,
+    "n_folds": 5
+   },
+   "task": {
+    "n": 540,
+    "accuracy": 0.6796296296296296,
+    "macro_f1": 0.4616548747158438,
+    "macro_f1_std": 0.043214347072514356,
+    "accuracy_std": 0.039975987305412776,
+    "n_folds": 5
+   }
+  },
+  "difficulty_detail": {
+   "per_class_f1": {
+    "easy": 0.7364016736401674,
+    "medium": 0.14007782101167315,
+    "hard": 0.0
+   },
+   "confusion": [
+    [
+     264,
+     141,
+     0
+    ],
+    [
+     34,
+     18,
+     0
+    ],
+    [
+     14,
+     46,
+     0
+    ]
+   ]
+  }
+ },
+ "comparison": {
+  "difficulty": {
+   "new": {
+    "accuracy": 0.6763378465506126,
+    "macro_f1": 0.47301977699532405,
+    "macro_f1_std": 0.042955622141889985
+   },
+   "old": {
+    "accuracy": 0.6569954867827208,
+    "macro_f1": 0.4350644711019034,
+    "macro_f1_std": 0.07012221894129846
+   },
+   "rules": {
+    "accuracy": 0.5454545454545454,
+    "macro_f1": 0.29215983155061354,
+    "macro_f1_std": 0.02957431272771519
+   }
+  },
+  "risk": {
+   "new": {
+    "accuracy": 0.9765432098765432,
+    "macro_f1": 0.9104351060349463,
+    "macro_f1_std": 0.04423264292061733
+   },
+   "old": {
+    "accuracy": 0.9734567901234568,
+    "macro_f1": 0.9008181902555394,
+    "macro_f1_std": 0.0345568752499738
+   },
+   "rules": {
+    "accuracy": 0.9592592592592593,
+    "macro_f1": 0.8058823529411765,
+    "macro_f1_std": 0.056899799727595596
+   }
+  },
+  "needs_retrieval": {
+   "new": {
+    "accuracy": 0.9586419753086419,
+    "macro_f1": 0.8936427900422629,
+    "macro_f1_std": 0.03271181350023735
+   },
+   "old": {
+    "accuracy": 0.9580246913580247,
+    "macro_f1": 0.8902094594522271,
+    "macro_f1_std": 0.034669700686294436
+   },
+   "rules": {
+    "accuracy": 0.9222222222222223,
+    "macro_f1": 0.7289156626506024,
+    "macro_f1_std": 0.07392416737149284
+   }
+  },
+  "needs_tool": {
+   "new": {
+    "accuracy": 0.9567901234567902,
+    "macro_f1": 0.8569860845954757,
+    "macro_f1_std": 0.10196517105146864
+   },
+   "old": {
+    "accuracy": 0.9580246913580247,
+    "macro_f1": 0.8766659224043308,
+    "macro_f1_std": 0.0775880932763346
+   },
+   "rules": {
+    "accuracy": 0.737037037037037,
+    "macro_f1": 0.6347013437126078,
+    "macro_f1_std": 0.08917814338134042
+   }
+  },
+  "task": {
+   "new": {
+    "accuracy": 0.9728395061728395,
+    "macro_f1": 0.9140495732228918,
+    "macro_f1_std": 0.11764517421384656
+   },
+   "old": {
+    "accuracy": 0.9672839506172839,
+    "macro_f1": 0.858587746349886,
+    "macro_f1_std": 0.12986414878089778
+   },
+   "rules": {
+    "accuracy": 0.6796296296296296,
+    "macro_f1": 0.4616548747158438,
+    "macro_f1_std": 0.043214347072514356
+   }
+  }
+ },
+ "difficulty_detail": {
+  "new": {
+   "per_class_f1": {
+    "easy": 0.797260183334859,
+    "medium": 0.248191532505258,
+    "hard": 0.3736076151458551
+   },
+   "confusion": [
+    [
+     926,
+     148,
+     141
+    ],
+    [
+     94,
+     45,
+     17
+    ],
+    [
+     87,
+     15,
+     78
+    ]
+   ],
+   "confusion_note": "rows = truth, columns = predicted; sum of 3 seed(s)"
+  },
+  "old": {
+   "per_class_f1": {
+    "easy": 0.7877345646773084,
+    "medium": 0.23038120080513996,
+    "hard": 0.28707764782326184
+   },
+   "confusion": [
+    [
+     917,
+     144,
+     154
+    ],
+    [
+     90,
+     41,
+     25
+    ],
+    [
+     105,
+     14,
+     61
+    ]
+   ],
+   "confusion_note": "rows = truth, columns = predicted; sum of 3 seed(s)"
+  },
+  "rules": {
+   "per_class_f1": {
+    "easy": 0.7364016736401674,
+    "medium": 0.14007782101167315,
+    "hard": 0.0
+   },
+   "confusion": [
+    [
+     264,
+     141,
+     0
+    ],
+    [
+     34,
+     18,
+     0
+    ],
+    [
+     14,
+     46,
+     0
+    ]
+   ]
+  }
+ },
+ "calibration": {
+  "difficulty": {
+   "ece_raw": 0.18934706721751346,
+   "ece_calibrated": 0.06894420385364694
+  },
+  "risk": {
+   "ece_raw": 0.015098899643520973,
+   "ece_calibrated": 0.012194806857803055
+  },
+  "needs_retrieval": {
+   "ece_raw": 0.025657836709937383,
+   "ece_calibrated": 0.014763948516724273
+  },
+  "needs_tool": {
+   "ece_raw": 0.02764444109163168,
+   "ece_calibrated": 0.02204167450062321
+  },
+  "task": {
+   "ece_raw": 0.01665387859877137,
+   "ece_calibrated": 0.010367951360104764
+  }
+ }
+}

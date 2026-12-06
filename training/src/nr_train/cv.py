@@ -23,8 +23,9 @@ REPO = Path(__file__).resolve().parents[3]
 DEFAULT_DATA = [
     REPO / "training/data/labels_v1.jsonl",
     REPO / "training/data/labels_extra_v1.jsonl",
+    REPO / "training/data/labels_extra_v2.jsonl",  # D75: more medium/hard rows
 ]
-DEFAULT_RESULTS = REPO / "training/results/cv_v2.json"
+DEFAULT_RESULTS = REPO / "training/results/cv_v3.json"
 
 # The D73 run's settings ("old run"), re-run on the same folds.
 OLD = {"lr": 5e-5, "weighting": "balanced", "epochs": 10, "patience": 3}
@@ -212,7 +213,7 @@ def main(argv=None) -> int:
     p.add_argument("--data", type=Path, nargs="+", default=DEFAULT_DATA)
     p.add_argument("--base", default="answerdotai/ModernBERT-base")
     p.add_argument("--results", type=Path, default=DEFAULT_RESULTS)
-    p.add_argument("--final-out", type=Path, default=REPO / "training/models/estimator_v2")
+    p.add_argument("--final-out", type=Path, default=REPO / "training/models/estimator_v3")
     p.add_argument("--k", type=int, default=5)
     p.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     p.add_argument("--quick", action="store_true", help="1 seed, no sweep, no final model")

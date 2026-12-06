@@ -19,6 +19,10 @@
   "difficulty": "easy",
   "why": "MMLU gold error: a parsimonious model uses as few variables as possible (B); small answered B"
  },
+ "mmlu-t3-020": {
+  "difficulty": "easy",
+  "why": "MMLU gold error: in a commutative ring with unity both statements are true (A); small answered A"
+ },
  "own-ar-008": {
   "difficulty": "easy",
   "why": "judge never scored it; small answer matches every gold step (hand check 6 Dec)"

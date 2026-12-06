@@ -9,7 +9,7 @@ Every id is chosen so split_for(id) == "train": no test item is created or touch
 - Own (CC BY 4.0): training/data/own_extra_items_v1.jsonl (high risk, summarize,
   chat, web_search, clock, multi-step maths).
 
-Run from backend/: uv run python ../training/scripts/build_extra_items.py
+Run from backend/: uv run python ../training/scripts/build_extra_items.py [--v2]
 Same inputs -> same file.
 """
 
@@ -32,6 +32,14 @@ MMLU = [  # (subject, rows, app_id)
     ("high_school_physics", 10, "venturexr_tutor"),
     ("econometrics", 10, "support_bot"),
 ]
+# v2 (D75): more rows from the subjects that gave the most medium/hard labels in v1
+# (about 40% non-easy). Rows start after the ones v1 used.
+MMLU_V2 = [  # (subject, first row, rows, app_id)
+    ("abstract_algebra", 12, 60, "venturexr_tutor"),
+    ("college_mathematics", 14, 60, "venturexr_tutor"),
+    ("formal_logic", 12, 80, "venturexr_tutor"),
+]
+OUT_V2 = DATA / "extra_items_v2.jsonl"
 GSM8K_ROWS = (60, 260)
 GSM8K_KEEP = 30
 
@@ -54,10 +62,10 @@ def rows(dataset: str, config: str, offset: int, n: int) -> list[dict]:
     return out
 
 
-def mmlu() -> list[dict]:
+def mmlu(spec=None) -> list[dict]:
     items = []
-    for subject, count, app in MMLU:
-        for row in rows("cais/mmlu", subject, 0, count):
+    for subject, first, count, app in spec or [(s, 0, n, a) for s, n, a in MMLU]:
+        for row in rows("cais/mmlu", subject, first, count):
             r = row["row"]
             opts = "\n".join(f"{'ABCD'[i]}. {c}" for i, c in enumerate(r["choices"]))
             items.append(
@@ -118,7 +126,28 @@ def with_train_ids(items: list[dict], prefix: str) -> list[dict]:
     return out
 
 
+def write(items: list[dict], out: Path, others: list[Path]) -> None:
+    out.write_text(
+        "".join(json.dumps(i, ensure_ascii=False) + "\n" for i in items),
+        encoding="utf-8",
+        newline="\n",
+    )
+    checked = load_eval_set(out)  # schema + split validation
+    seen = {i.input.text for i in load_eval_set()}
+    seen |= {i.input.text for p in others for i in load_eval_set(p)}
+    ids = {i.id for p in others for i in load_eval_set(p)}
+    dup = [i.id for i in checked if i.input.text in seen or i.id in ids]
+    assert not dup, f"already used: {dup}"
+    assert all(split_for(i.id) == "train" for i in checked)
+    print(f"wrote {len(checked)} items to {out}")
+
+
 def main() -> None:
+    import sys
+
+    if "--v2" in sys.argv:
+        write(with_train_ids(mmlu(MMLU_V2), "mmlu-t3"), OUT_V2, [OUT])
+        return
     items = (
         with_train_ids(mmlu(), "mmlu-t2")
         + with_train_ids(gsm8k(), "gsm8k-t2")

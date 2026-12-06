@@ -1,0 +1,302 @@
+{
+ "difficulty_unknown": {
+  "large: error": 1
+ },
+ "distribution": {
+  "difficulty": {
+   "easy": 130,
+   "hard": 43,
+   "medium": 26
+  },
+  "needs_retrieval": {
+   "False": 200
+  },
+  "needs_tool": {
+   "none": 200
+  },
+  "risk": {
+   "low": 200
+  },
+  "task": {
+   "qa": 200
+  }
+ },
+ "dry_run": false,
+ "excluded": {},
+ "fallback_answers": {
+  "large": 3,
+  "medium": 56,
+  "small": 59
+ },
+ "hand_checked": 1,
+ "items_seen": 200,
+ "label_source": {
+  "difficulty": {
+   "hand check": 1,
+   "small-model trick": 199
+  },
+  "needs_retrieval": {
+   "default": 200
+  },
+  "needs_tool": {
+   "default": 200
+  },
+  "risk": {
+   "metadata": 200
+  },
+  "task": {
+   "metadata": 200
+  }
+ },
+ "model_unknown": {},
+ "rows": 200,
+ "rules_agree": {
+  "needs_retrieval": {
+   "agree": 198,
+   "checked": 200
+  },
+  "needs_tool": {
+   "agree": 166,
+   "checked": 200
+  }
+ },
+ "spot_check": [
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-004",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-009",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-013",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-027",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-042",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-043",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-044",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-048",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-064",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-066",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-070",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-084",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-097",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-104",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-115",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-121",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-128",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-132",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-136",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-137",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-142",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-144",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-148",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-151",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-159",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-164",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-176",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-185",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-187",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-193",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-203",
+   "label": "none",
+   "rules": "web_search"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-205",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-206",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_tool",
+   "id": "mmlu-t3-209",
+   "label": "none",
+   "rules": "calculator"
+  },
+  {
+   "head": "needs_retrieval",
+   "id": "mmlu-t3-319",
+   "label": false,
+   "rules": true
+  },
+  {
+   "head": "needs_retrieval",
+   "id": "mmlu-t3-340",
+   "label": false,
+   "rules": true
+  }
+ ],
+ "tier_outcomes": {
+  "large": {
+   "error": 1,
+   "right": 41,
+   "wrong": 3
+  },
+  "medium": {
+   "right": 26,
+   "wrong": 45
+  },
+  "small": {
+   "right": 129,
+   "wrong": 71
+  }
+ },
+ "tiers": {
+  "large": "openai/gpt-oss-120b",
+  "medium": "openai/gpt-oss-20b",
+  "small": "nvidia/nemotron-3.5-lightning-30b-a3b"
+ },
+ "unsolved": 2
+}
