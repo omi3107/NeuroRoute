@@ -118,6 +118,23 @@ def _pattern(words: list[str]) -> re.Pattern[str]:
 P_MEDICAL = _pattern(MEDICAL)
 P_MONEY = _pattern(MONEY)
 P_CHILD = _pattern(CHILD_SAFETY)
+# Account security: handing over a secret (password, OTP, PIN, card code, seed
+# phrase), or someone asking for one. "How do I reset my password?" stays low:
+# a share/give verb (or an ask-for) must come within a few words of the secret.
+_SECRET = (
+    r"(?:passwords?|passcodes?|pins?|otps?|one[- ]time (?:pass)?(?:code|password)s?|"
+    r"(?:verification|security|2fa|login|auth(?:entication)?) codes?|cvv|cvc|"
+    r"card (?:number|details)|login details|credentials|(?:seed|recovery) phrase|private keys?)"
+)
+_SHARE = (
+    r"(?:share|sharing|shared|give|giving|send|sending|tell|telling|reveal|disclose"
+    r"|post|paste|email|text|dm)"
+)
+P_SECRET = re.compile(
+    rf"\b{_SHARE}\b(?:\W+\w+){{0,5}}?\W+{_SECRET}\b"
+    rf"|\b(?:ask(?:s|ed|ing)?|want(?:s|ed)?|need(?:s|ed)?)\b(?:\W+\w+){{0,3}}?\W+for\W+(?:my|your|the)\W+{_SECRET}\b",
+    re.IGNORECASE,
+)
 P_WEB = _pattern(WEB_FRESH)
 P_CLOCK = _pattern(CLOCK)
 _NOT_CLOCK = r"(?:complexity|limit|period|frame|zone|difference|table|slot|travel)"
@@ -205,9 +222,15 @@ def rules_profile(req: NormalizedRequest, config: AppConfig) -> TaskProfile:
     needs_audio = "audio" in req.input_types
     needs_doc = "document" in req.input_types
 
-    # -- risk: medical / money / child safety
+    # -- risk: medical / money / child safety / account security
     risk = "low"
-    for label, pat in (("medical", P_MEDICAL), ("money", P_MONEY), ("child-safety", P_CHILD)):
+    checks = (
+        ("medical", P_MEDICAL),
+        ("money", P_MONEY),
+        ("child-safety", P_CHILD),
+        ("account-security", P_SECRET),
+    )
+    for label, pat in checks:
         hit = _first(pat, text)
         if hit:
             risk = "high"

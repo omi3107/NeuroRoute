@@ -236,3 +236,42 @@ async def test_estimator_runs_extra_layers_then_safer_path(config):
     assert layered.difficulty == "medium"
     assert "layer ran" in layered.reasons
     assert "difficulty unclear" in layered.reasons[-1]
+
+
+# --- account security risk (T-09.02 live smoke: password-sharing rated low) -----
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Can I share my account password with support over chat to speed things up?",
+        "A caller asked for my OTP, should I reply?",
+        "Should I send my card number and CVV by email?",
+        "Is it safe to tell my friend my login details?",
+        "Support wants me to paste my verification code here",
+        "Can I post my seed phrase in the Discord to get help?",
+    ],
+)
+def test_sharing_a_secret_is_high_risk(config, text):
+    p = _profile(config, text)
+    assert p.risk == "high", _all_reasons(p)
+    assert p.needs_verification
+
+
+def test_password_sharing_names_account_security(config):
+    p = _profile(config, "Can I share my account password with support over chat?")
+    assert "account-security" in _all_reasons(p)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "How do I reset my password?",
+        "I forgot my password, what do I do?",
+        "How long should a strong password be?",
+        "Share this lesson with my class",
+    ],
+)
+def test_ordinary_password_questions_stay_low_risk(config, text):
+    p = _profile(config, text)
+    assert p.risk == "low", _all_reasons(p)
