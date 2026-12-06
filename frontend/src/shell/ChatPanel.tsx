@@ -6,6 +6,8 @@ import { budgetLabel, promptsFor, type Budget } from "../chat/settings";
 import { cn } from "../lib/cn";
 import { Button } from "../ui/button";
 import { VoiceInput } from "../voice/VoiceInput";
+import { ACCEPT, classify, readDataUrl, type Attachment } from "../chat/attach";
+import { Answer } from "./Answer";
 import { ConfidenceBadge, ThoughtStrip } from "./ThoughtStrip";
 
 type Props = {
@@ -13,7 +15,7 @@ type Props = {
   appId: string;
   budget: Budget;
   busy: boolean;
-  onSend: (text: string) => boolean;
+  onSend: (text: string, attachment?: Attachment) => boolean;
   onRetry: (id: string) => void;
   onStop: () => void;
   onMenu: () => void;
@@ -57,7 +59,7 @@ function AssistantTurn({ t, onRetry, busy }: { t: Turn; onRetry: (id: string) =>
         </div>
       )}
       {t.answer ? (
-        <div className="whitespace-pre-wrap break-words leading-relaxed">{t.answer}</div>
+        <Answer text={t.answer} sources={t.sources} />
       ) : (
         <div className="italic text-muted">The model returned an empty answer.</div>
       )}
@@ -71,6 +73,20 @@ function AssistantTurn({ t, onRetry, busy }: { t: Turn; onRetry: (id: string) =>
 
 export function ChatPanel({ state, appId, budget, busy, onSend, onRetry, onStop, onMenu }: Props) {
   const [text, setText] = useState("");
+  const [file, setFile] = useState<Attachment | undefined>();
+  const [fileError, setFileError] = useState<string | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const pick = async (f: File | undefined) => {
+    if (!f) return;
+    const c = classify(f);
+    if (!c.ok) return setFileError(c.error);
+    try {
+      setFile({ kind: c.kind, name: f.name, size: f.size, dataUrl: await readDataUrl(f) });
+      setFileError(null);
+    } catch {
+      setFileError(`Couldn't read "${f.name}".`);
+    }
+  };
   const bottom = useRef<HTMLDivElement>(null);
   const last = state.order[state.order.length - 1];
   const lastTurn = last ? state.turns[last] : undefined;
@@ -80,7 +96,10 @@ export function ChatPanel({ state, appId, budget, busy, onSend, onRetry, onStop,
   }, [state.order.length, lastTurn?.status, lastTurn?.eventCount]);
 
   const submit = () => {
-    if (onSend(text)) setText("");
+    if (onSend(text, file)) {
+      setText("");
+      setFile(undefined);
+    }
   };
   const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
@@ -145,6 +164,18 @@ export function ChatPanel({ state, appId, budget, busy, onSend, onRetry, onStop,
       </div>
 
       <div className="border-t border-line p-4">
+        {(file || fileError) && (
+          <div className="mx-auto mb-2 flex max-w-3xl items-center gap-2 px-1 text-xs">
+            {file && (
+              <span className="flex min-w-0 items-center gap-1 rounded-full border border-line bg-card px-2 py-1">
+                <span aria-hidden>{file.kind === "image" ? "🖼" : file.kind === "audio" ? "🎵" : "📄"}</span>
+                <span className="truncate">{file.name}</span>
+                <button type="button" onClick={() => setFile(undefined)} aria-label="Remove attachment" className="ml-1 text-muted hover:text-fg">✕</button>
+              </span>
+            )}
+            {fileError && <span role="alert" className="text-bad">{fileError}</span>}
+          </div>
+        )}
         <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-2xl border border-line bg-card p-2 focus-within:border-accent/60">
           <textarea
             value={text}
@@ -156,13 +187,26 @@ export function ChatPanel({ state, appId, budget, busy, onSend, onRetry, onStop,
             aria-label="Question"
             className="max-h-48 min-h-10 flex-1 resize-none bg-transparent px-2 py-2 text-sm outline-none placeholder:text-muted"
           />
+          <input
+            ref={fileInput}
+            type="file"
+            accept={ACCEPT}
+            hidden
+            onChange={(e) => {
+              void pick(e.target.files?.[0]);
+              e.target.value = ""; // same file can be picked again
+            }}
+          />
+          <Button variant="ghost" size="icon" onClick={() => fileInput.current?.click()} disabled={busy} aria-label="Attach photo, audio or document" title="Attach photo, audio or document">
+            📎
+          </Button>
           <VoiceInput base={text} onText={setText} disabled={busy} />
           {busy ? (
             <Button variant="outline" onClick={onStop}>
               ■ Stop
             </Button>
           ) : (
-            <Button onClick={submit} disabled={!text.trim()}>
+            <Button onClick={submit} disabled={!text.trim() && !file}>
               Send
             </Button>
           )}

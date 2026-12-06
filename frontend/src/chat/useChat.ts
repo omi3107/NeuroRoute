@@ -7,6 +7,7 @@ import { mockFetch } from "./mock";
 import { initialState, isBusy, reducer, type ChatState } from "./reducer";
 import { HttpError, streamInfer } from "./sse";
 import { budgetBody, type Budget } from "./settings";
+import { attachBody, displayQuestion, type Attachment } from "./attach";
 
 let seq = 0;
 const newId = () => `t${Date.now().toString(36)}${(seq++).toString(36)}`;
@@ -22,31 +23,34 @@ export function failMessage(e: unknown): { message: string; retryable: boolean }
 }
 
 /** POST body for one run: app id, text and (Custom mode only) the budget. */
-export function requestBody(appId: string, question: string, budget?: Budget) {
+export function requestBody(appId: string, question: string, budget?: Budget, attachment?: Attachment) {
   const b = budget ? budgetBody(budget) : undefined;
-  return b ? { app_id: appId, text: question, budget: b } : { app_id: appId, text: question };
+  const text = question.trim();
+  return { app_id: appId, ...(text ? { text } : {}), ...attachBody(attachment), ...(b ? { budget: b } : {}) };
 }
+
+type RunOpts = { budget?: Budget; attachment?: Attachment; text: string };
 
 export function useChat() {
   const [state, dispatch] = useReducer(reducer, initialState);
   const stateRef = useRef<ChatState>(state);
   stateRef.current = state;
   const aborts = useRef(new Map<string, AbortController>());
-  const budgets = useRef(new Map<string, Budget | undefined>()); // retry reuses the turn's budget
+  const opts = useRef(new Map<string, RunOpts>()); // retry reuses the turn's text, budget and file
 
   useEffect(() => {
     const map = aborts.current;
     return () => map.forEach((c) => c.abort()); // stop paying for runs on unmount
   }, []);
 
-  const run = useCallback(async (id: string, appId: string, question: string, budget?: Budget) => {
+  const run = useCallback(async (id: string, appId: string, o: RunOpts) => {
     const ctrl = new AbortController();
     aborts.current.set(id, ctrl);
     try {
       await streamInfer({
         url: `${apiUrl()}/v1/infer/stream`,
         headers: authHeaders(appId),
-        body: requestBody(appId, question, budget),
+        body: requestBody(appId, o.text, o.budget, o.attachment),
         onEvent: (event, data) => dispatch({ type: "event", id, event, data }),
         onWaking: () => dispatch({ type: "waking", id }),
         signal: ctrl.signal,
@@ -62,13 +66,15 @@ export function useChat() {
   }, []);
 
   const send = useCallback(
-    (appId: string, question: string, budget?: Budget) => {
-      if (isBusy(stateRef.current) || !question.trim()) return false; // double submit guard
+    (appId: string, text: string, budget?: Budget, attachment?: Attachment) => {
+      const question = displayQuestion(text, attachment);
+      if (isBusy(stateRef.current) || !question) return false; // double submit guard
       const id = newId();
       dispatch({ type: "submit", id, appId, question });
       stateRef.current = reducer(stateRef.current, { type: "submit", id, appId, question });
-      budgets.current.set(id, budget);
-      void run(id, appId, question.trim(), budget);
+      const o = { budget, attachment, text };
+      opts.current.set(id, o);
+      void run(id, appId, o);
       return true;
     },
     [run],
@@ -80,14 +86,14 @@ export function useChat() {
       if (!t || t.status !== "error" || isBusy(stateRef.current)) return;
       dispatch({ type: "retry", id });
       stateRef.current = reducer(stateRef.current, { type: "retry", id });
-      void run(id, t.appId, t.question, budgets.current.get(id));
+      void run(id, t.appId, opts.current.get(id) ?? { text: t.question });
     },
     [run],
   );
 
   const stop = useCallback(() => aborts.current.forEach((c) => c.abort()), []);
   const clear = useCallback(() => {
-    if (!isBusy(stateRef.current)) budgets.current.clear();
+    if (!isBusy(stateRef.current)) opts.current.clear();
     dispatch({ type: "clear" });
   }, []);
 

@@ -47,12 +47,17 @@ export function scenario(question: string, appId = "support_bot", budget?: { max
   if (q.includes("drop")) return head; // no final, no error: the connection "dropped"
   const escalate = /escalate|dose|medicine|share my account|breaker/.test(q);
   const budgetStop = escalate && budget?.max_cost_usd !== undefined && budget.max_cost_usd < MOCK_ESCALATION_COST;
+  const cites = /refund|policy|attached-document/.test(q);
   const final = (answer: string, conf: number, low: boolean) => ({
     request_id: "req_mock_1",
-    answer,
+    answer: cites
+      ? "Refunds go back to the original card within 5–7 business days [1]. Duplicate charges are reversed automatically after review [1, 2]. Ref [2024] is not a source."
+      : q.includes("attached-image")
+        ? "In the photo: a 230 V breaker panel with the main switch ON. Switch it off before opening."
+        : answer,
     confidence: conf,
     low_confidence: low,
-    sources: [],
+    sources: cites ? MOCK_SOURCES : [],
     trace: { stop: escalate ? { kind: "stop", reason: "best answer kept after 2 plans (still below pass mark)" } : { kind: "stop", reason: "confidence passed" }, totals: { cost_usd_est: escalate ? 0.00022 : 0.00002, ms: escalate ? 5200 : 1400, tokens: { in: 240, out: 160 } } },
   });
   const first: Frame[] = [
@@ -90,6 +95,11 @@ export function scenario(question: string, appId = "support_bot", budget?: { max
   ];
 }
 
+export const MOCK_SOURCES = [
+  { n: 1, kind: "doc", title: "Billing & refunds", section: "Refund timing", source: "support_bot/billing.md", snippet: "Approved refunds are returned to the original payment method within 5-7 business days.", cited: true },
+  { n: 2, kind: "web", title: "Card network dispute rules", url: "https://example.com/disputes", snippet: "Duplicate authorisations are usually released by the issuing bank.", cited: true },
+];
+
 export function frame(event: string, data: unknown, id: number): string {
   return `id: ${id}\nevent: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
 }
@@ -97,8 +107,9 @@ export function frame(event: string, data: unknown, id: number): string {
 /** A fetch() look-alike that streams a scenario, one frame every `stepMs`. */
 export function mockFetch(stepMs = 350, firstByteMs = 600): typeof fetch {
   return (async (_url: RequestInfo | URL, init?: RequestInit) => {
-    const body = JSON.parse(String(init?.body ?? "{}")) as { text?: string; app_id?: string; budget?: { max_cost_usd?: number } };
-    const frames = scenario(body.text ?? "", body.app_id, body.budget);
+    const body = JSON.parse(String(init?.body ?? "{}")) as { text?: string; app_id?: string; budget?: { max_cost_usd?: number }; image?: unknown; audio?: unknown; document?: unknown };
+    const tag = body.image ? " attached-image" : body.document ? " attached-document" : body.audio ? " attached-audio" : "";
+    const frames = scenario((body.text ?? "") + tag, body.app_id, body.budget);
     if (frames === "http500") {
       return new Response(JSON.stringify({ detail: "mock server error" }), { status: 500 });
     }

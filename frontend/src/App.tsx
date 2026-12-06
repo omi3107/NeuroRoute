@@ -63,7 +63,7 @@ export function App() {
         appId={appId}
         budget={budget}
         busy={chat.busy}
-        onSend={(text) => chat.send(appId, text, budget)}
+        onSend={(text, file) => chat.send(appId, text, budget, file)}
         onRetry={chat.retry}
         onStop={chat.stop}
         onMenu={() => setNavOpen(true)}

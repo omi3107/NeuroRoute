@@ -86,6 +86,8 @@ export type Source = {
   url?: string;
   snippet?: string;
   cited?: boolean;
+  section?: string;
+  source?: string;
 };
 
 export type FinalResponse = {
