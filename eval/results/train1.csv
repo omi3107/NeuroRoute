@@ -1,0 +1,669 @@
+item_id,system,correct,confidence,cost_usd_est,ms,tokens_in,tokens_out,escalations,error,cached,answer
+gsm8k-002,neuroroute,True,1.0,0.00039322,14574.24,646,921,0,,False,"The app's documents don't cover this specific problem, but based on the given information: a robe requires 2 bolts of blue fiber and half that amount of white fiber (1 bolt). That totals 3 bolts.
+
+Final answer: 3"
+gsm8k-004,neuroroute,True,1.0,0.00043167,10823.7,765,875,0,,False,"The app's documents did not cover this calculation. Based on the given information, James runs 3 sprints × 3 times a week = 9 sprints per week. Each sprint is 60 meters, so 9 × 60 = 540 meters.
+
+Final answer: 540"
+gsm8k-005,neuroroute,True,1.0,0.00056739,8369.22,1153,864,0,,False,"Each chicken receives 3 cups of feed daily. With 20 chickens, the total daily feed needed is 20 × 3 = 60 cups. The morning meal provides 15 cups and the afternoon meal provides 25 cups, totaling 40 cups. The remaining amount for the final meal is 60 − 40 = 20 cups.
+
+Final answer: 20"
+gsm8k-006,neuroroute,True,1.0,0.00050697,7275.13,781,1012,0,,False,"Kylar buys 16 glasses. The first glass costs $5, and every second glass costs 60% of $5, which is 0.6 × 5 = $3. There are 8 full-price glasses and 8 discounted glasses. The total cost is (8 × $5) + (8 × $3) = $40 + $24 = $64.
+
+Final answer: 64"
+gsm8k-007,neuroroute,True,1.0,0.00048829,8377.76,826,1004,0,,False,"The app's documents did not cover this problem. Based on the given information: Seattle has 20 sheep, Charleston has 4 times as many = 80, Toulouse has twice as many as Charleston = 160. Total = 20 + 80 + 160 = 260.  
+Final answer: 260"
+gsm8k-008,neuroroute,False,,0.0,10216.684699989855,0,0,0,no model produced an answer: model returned an empty answer; no answer to verify; no answer to check,False,
+gsm8k-009,neuroroute,False,,0.0,13827.056499998434,0,0,0,no model produced an answer: model returned an empty answer; no answer to verify; no answer to check,False,
+gsm8k-011,neuroroute,True,1.0,0.00060226,13010.61,953,1357,0,,False,"The first month had 60 downloads. The second month had 3 × 60 = 180 downloads. The third month had 180 × (1 − 0.30) = 180 × 0.70 = 126 downloads. The total over the three months is 60 + 180 + 126 = 366. The app's documents did not cover this calculation.
+
+Final answer: 366"
+gsm8k-012,neuroroute,False,0.075,0.00051415,12111.99,884,1304,0,,False,"The app's documents did not cover this specific bakery cost calculation, but based on standard arithmetic:
+
+- 3 dozen donuts at $68 per dozen: 3 × 68 = $204  
+- 2 dozen mini cupcakes at $"
+gsm8k-013,neuroroute,True,0.0,0.0007742000000000001,10676.14,1232,1505,0,,False,"To determine when Carlos starts earning money, we compare his total revenue from selling lemons to his total costs.
+
+- Initial planting cost: $90
+- Annual watering and feeding cost: $3 per year
+- Annual lemon production: 7 lemons × $1.50 = $10.50 per year
+
+After \( n \) years:
+- Total cost = \( 90 + 3n \)
+- Total revenue = \( 10.5n \)
+
+He starts earning money when revenue exceeds cost:
+\[ 10.5n > 90 + 3n \]
+\[ 7.5n > 90 \]
+\[ n > 12 \]
+
+At \( n = 12 \), revenue = cost = $126 (break-even). At \( n = 13 \), revenue = $136.50 and cost = $129, giving a net profit of $7.50. Therefore, it takes 13 years before he starts earning money.
+
+The app's documents did not cover this problem.
+
+Final answer: 13"
+gsm8k-015,neuroroute,True,1.0,0.00052234,5549.11,810,589,0,,False,"The percentage of students enrolled in hip-hop dance is 60%.
+
+Final answer: 60"
+gsm8k-017,neuroroute,True,1.0,0.00044732,6179.55,816,640,0,,False,"Each train travels 80 miles westward on the first day and 150 miles northward on the second day, so the total distance covered by each train over the two days is 80 + 150 = 230 miles.
+
+Final answer: 230"
+gsm8k-018,neuroroute,True,1.0,0.00040785,6558.35,859,638,0,,False,"Jill's annual salary from teaching: 35 hours/week × 50 weeks × $20/hour = $35,000.  
+Annual salary from coaching: 15 hours/week × 50 weeks × $30/hour = $22,500.  
+Total annual salary: $35,000 + $22,500 = $57,500.
+
+Final answer: 57500"
+gsm8k-020,neuroroute,True,1.0,0.00051807,6591.35,974,789,0,,False,"To achieve an average speed of 4 mph over the entire 12-mile trail, Marissa needs a total time of 12 miles ÷ 4 mph = 3 hours. She has already spent 1 hour + 1 hour = 2 hours walking the first 6 miles. This leaves 3 hours − 2 hours = 1 hour to cover the remaining 6 miles. The required speed is 6 miles ÷ 1 hour = 6 mph.
+
+Final answer: 6"
+gsm8k-024,neuroroute,True,0.887,0.0005386,11995.18,753,1359,0,,False,"The candle melts 2 cm per hour. From 1:00 PM to 5:00 PM is 4 hours, so it melts 4 × 2 = 8 cm. The app"
+gsm8k-025,neuroroute,False,,0.0,11423.503999991226,0,0,0,no model produced an answer: model returned an empty answer; no answer to verify; no answer to check,False,
+gsm8k-026,neuroroute,True,1.0,0.00047902999999999997,6201.49,1022,691,0,,False,"Marie's total cost for the chicken meal, milk, and apples is $12 + (5 × $3) + (4 × $1.50) = $12 + $15 + $6 = $33. With a total payment of $50, the amount spent on pizza boxes is $50 − $33 = $17. Since each pizza box costs $8.50, the number of boxes is $17 ÷ $8.50 = 2.
+
+Final answer: 2"
+gsm8k-027,neuroroute,True,1.0,0.00059468,12291.74,938,1388,0,,False,"Mishka's total spending is calculated as follows:
+- Shorts: 3 × $16.50 = $49.50
+- Pants: 3 × $22.50 = $67.50
+- Shoes: 3 × $42 = $126
+- Total: $49.50 + $67.50 + $126 = $243
+
+The app's documents did not cover this specific calculation.
+
+Final answer: 243"
+gsm8k-030,neuroroute,True,1.0,0.00044879999999999996,6620.76,840,646,0,,False,"The two pairs of heels cost $33 and $66 (twice as much), totaling $99. Since this total is $5 less than the boots, the boots cost $99 + $5 = $104.
+
+Final answer: 104"
+gsm8k-031,neuroroute,True,1.0,0.00053099,5766.29,789,730,0,,False,"Allen's age now is 162 × (11 / (7 + 11)) = 99. In 10 years, Allen will be 99 + 10 = 109 years old.
+
+Final answer: 109"
+gsm8k-032,neuroroute,False,,0.0,13002.402900005109,0,0,0,no model produced an answer: model returned an empty answer; no answer to verify; no answer to check,False,
+gsm8k-033,neuroroute,True,1.0,0.00049281,9601.86,778,1109,0,,False,"John spends 0.5 hours per dog per day. For 10 dogs, that's 10 × 0.5 = 5 hours per day. Over a 7-day week, that's 5 × 7 = 35 hours.
+
+Note: The app's documents did not cover this calculation.
+
+Final answer: 35"
+gsm8k-034,neuroroute,True,1.0,0.00036192,5965.96,589,543,0,,False,"Gretchen has 70 gold coins. The app's documents did not cover this problem.
+
+Final answer: 70"
+gsm8k-037,neuroroute,False,,0.0,10652.314399994793,0,0,0,no model produced an answer: model returned an empty answer; no answer to verify; no answer to check,False,
+gsm8k-038,neuroroute,False,0.375,0.00130576,6573.65,1209,903,0,,False,"To find out how many Lego sets John still has, we can break down the problem using the information provided, since the app's documents did not cover it:
+
+1. **Calculate total money earned from Lego sets:**
+   John has 13 Lego sets and sells all of them. Wait, the problem states ""John plans to sell all his toys... He has 13 lego sets and he sells them for $15 each."" 
+   Total money made = $13 \times 15 = \$195$.
+
+2. **Calculate total money spent on video games and money left:**
+   He buys 8 video games for $20 each.
+   Cost of video games = $8 \times 20 = \$160$.
+   He has \$5 left.
+   Total money accounted for = \$160 + \$5 = \$165$.
+
+*(Note: The financial math in the prompt's premise implies a discrepancy ($195 earned vs $165 spent), but the literal question asks how many Lego sets he still has, given that he planned to sell **all** of them.)*
+
+Since he sells **all** of his Lego sets, he has none left.
+
+Final answer: 0"
+gsm8k-039,neuroroute,True,1.0,0.00107735,5623.97,1076,824,0,,False,"To find John's running speed, we can follow these steps:
+
+1. **Calculate the hours he runs per day:**
+   * Day 1: 3 hours
+   * Day 2: Half of 3 hours = 1.5 hours
+   * Day 3: Half of 3 hours = 1.5 hours
+
+2. **Calculate the total hours he runs in a week:**
+   * Total hours = 3 + 1.5 + 1.5 = 6 hours
+
+3. **Calculate his speed:**
+   * Speed = Total distance / Total time
+   * Total distance = 60 miles
+   * Total time = 6 hours
+   * Speed = 60 miles / 6 hours = 10 miles per hour
+
+*(Note: The app's documents did not cover this information.)*
+
+Final answer: 10"
+gsm8k-040,neuroroute,True,1.0,0.00166888,7486.67,1593,1020,0,,False,"To find the total distance Dana can travel, we first need to determine her speeds for walking and running based on the given information.
+
+1. **Find her running speed:**
+   - She can skip at 3 miles per hour.
+   - Her skipping speed is half as fast as her running speed (meaning her running speed is twice her skipping speed).
+   - Running speed = $3 \times 2 = 6$ miles per hour.
+
+2. **Find her walking speed:**
+   - She can run at a rate four times faster than she can walk (meaning her walking speed is one-fourth of her running speed).
+   - Walking speed = $6 / 4 = 1.5$ miles per hour.
+
+3. **Calculate the time spent on each activity:**
+   - Total time = 6 hours.
+   - She spends one-third of the time running: $\frac{1}{3} \times 6 = 2$ hours.
+   - She spends two-thirds of the time walking: $\frac{2}{3} \times 6 = 4$ hours.
+
+4. **Calculate the distance traveled:**
+   - Distance running = Speed $\times$ Time = $6 \text{ mph} \times 2 \text{ hours} = 12$ miles.
+   - Distance walking = Speed $\times$ Time = $1.5 \text{ mph} \times 4 \text{ hours} = 6$ miles.
+   - Total distance = $12 + 6 = 18$ miles.
+
+*(Note: The app's documents did not cover this specific problem.)*
+
+Final answer: 18"
+gsm8k-041,neuroroute,True,1.0,0.00086085,6132.75,949,481,0,,False,"To find the age of Brandon's iPhone, let's break down the ages step-by-step:
+
+1. Suzy's iPhone is 1 year old.
+2. Ben's iPhone is ""two times older"" than Suzy's iPhone. In this context, that means Ben's iPhone is 2 times the age of Suzy's, so Ben's iPhone is $1 \times 2 = 2$ years old.
+3. Brandon's iPhone is four times as old as Ben's iPhone, which means it is $2 \times 4 = 8$ years old.
+
+*(Note: This app's documents did not cover this math problem, but it was solved using standard mathematical reasoning.)*
+
+Final answer: 8"
+gsm8k-042,neuroroute,True,1.0,0.00119495,5172.97,1317,522,0,,False,"Polly can throw the javelin 1,200 ft with the gemstone. Since the dragon’s flames reach 1,000 ft, she can stand 1,200 ft − 1,000 ft = 200 ft beyond the flame’s reach and still hit the dragon.
+
+Final answer: 200"
+gsm8k-044,neuroroute,True,1.0,0.0017824100000000001,9797.26,2824,663,0,,False,"*(This answer comes from the web)* [1]
+
+To find out how many grams of chips you can eat, we can follow these steps:
+
+1. **Calculate the remaining calories you can consume:**
+   $$\text{Daily target} - \text{Consumed calories} = 2000 - 1800 = 200 \text{ calories}$$
+
+2. **Determine the fraction of a serving you can eat:**
+   Each serving has 250 calories, so with 200 calories left, the fraction of a serving you can have is:
+   $$\frac{200}{250} = \frac{4}{5} \text{ of a serving}$$
+
+3. **Determine the weight of one serving in grams:**
+   A 300g bag has 5 servings, so each serving weighs:
+   $$\frac{300\text{g}}{5} = 60\text{g}$$
+
+4. **Calculate the total grams you can eat:**
+   Multiply the weight of one serving by the fraction you are allowed to eat:
+   $$60\text{g} \times \frac{4}{5} = \frac{240}{5} = 48\text{g}$$ [1]
+
+Final answer: 48"
+gsm8k-046,neuroroute,True,1.0,0.0012527299999999999,3420.68,847,871,0,,False,"To calculate the total number of hours Meredith spent writing articles over the three days, we can break down the number of articles she wrote each day:
+
+1. **Monday:** Meredith wrote 5 articles.
+2. **Tuesday:** She wrote $\frac{2}{5}$ times more articles than on Monday. Using the given value, $\frac{2}{5} = 0.4$. 
+   - Additional articles on Tuesday = $5 \times 0.4 = 2$ articles.
+   - Total articles on Tuesday = $5 + 2 = 7$ articles.
+3. **Wednesday:** She wrote twice the number of articles she wrote on Tuesday.
+   - Total articles on Wednesday = $7 \times 2 = 14$ articles.
+
+Next, find the total number of articles written across all three days:
+$$\text{Total articles} = 5 \text{ (Monday)} + 7 \text{ (Tuesday)} + 14 \text{ (Wednesday)} = 26 \text{ articles}$$
+
+Since each article takes an average of 4 hours to research and write, multiply the total number of articles by 4:
+$$\text{Total hours} = 26 \text{ articles} \times 4 \text{ hours/article} = 104 \text{ hours}$$
+
+Final answer: 104"
+gsm8k-048,neuroroute,True,1.0,0.00049052,9517.04,910,944,0,,False,"John bought 5 blue ties ($200 ÷ $40 = 5). He bought twice as many red ties, so 10 red ties. Red ties cost 50% more than blue ties: $40 × 1.5 = $60 each. He spent 10 × $60 = $600 on red ties. Total spent = $200 + $600 = $800.
+
+Final answer: 800"
+gsm8k-049,neuroroute,True,0.5,9.445e-05,5212.56,269,127,1,,False,"Tracy had 4 feet of wire, which is \(4 \times 12 = 48\) inches. Cutting it into 6‑inch pieces gives \(48 \div 6 = 8\) pieces.
+
+Final answer: 8"
+gsm8k-050,neuroroute,True,1.0,9.224000000000001e-05,2212.59,172,175,1,,False,"The building has \(15 \times 8 = 120\) units in total.  
+With \(3/4 = 0.75\) of the units occupied, the number of occupied units is  
+\(0.75 \times 120 = 90\).  
+Thus, the number of unoccupied units is  
+\(120 - 90 = 30\).
+
+Final answer: 30"
+gsm8k-051,neuroroute,True,0.5,0.00010230999999999999,3765.06,263,152,1,,False,"Lloyd makes $294 per week from his eggs.  
+Final answer: 294"
+gsm8k-052,neuroroute,True,1.0,0.0009653499999999999,7371.8,981,480,1,,False,"Tom’s outbound trip covers 10 mph × 3 h = 30 miles.  
+At 6 mph the return time is 30 miles ÷ 6 mph = 5 hours.  
+
+Final answer: 5"
+gsm8k-056,neuroroute,True,1.0,0.0005559299999999999,8392.98,818,255,1,,False,"Jean starts with 30 lollipops and eats 2, leaving 28 lollipops.  
+If each bag holds 2 lollipops, the number of bags he can fill is:
+
+\[
+\frac{28}{2} = 14
+\]
+
+Final answer: 14"
+mmlu-001,neuroroute,True,0.75,1.96e-05,959.79,57,1,0,,False,C
+mmlu-002,neuroroute,True,0.75,2.38e-05,891.19,71,1,0,,False,A
+mmlu-005,neuroroute,True,0.95,0.0002942,4236.29,503,61,0,,False,"The app's documents did not cover it. 
+
+B"
+mmlu-006,neuroroute,True,1.0,0.0003272,2537.16,649,53,0,,False,C
+mmlu-007,neuroroute,True,1.0,0.00028049,2020.38,685,235,0,,False,B
+mmlu-009,neuroroute,True,0.5,0.00016864,3508.02,283,121,0,,False,A
+mmlu-012,neuroroute,True,1.0,0.00037526,5543.68,706,280,1,,False,C
+mmlu-014,neuroroute,True,1.0,0.00031701,4504.67,452,278,0,,False,"The app's documents did not cover this. 
+
+B"
+mmlu-016,neuroroute,True,0.65,8.815e-05,5540.7,251,119,1,,False,D
+mmlu-017,neuroroute,True,0.65,7.381e-05,5277.41,293,57,1,,False,D
+mmlu-019,neuroroute,True,0.5,0.00022091000000000002,2521.32,357,167,0,,False,A
+mmlu-020,neuroroute,True,0.65,7.885e-05,4969.42,257,90,1,,False,D
+mmlu-022,neuroroute,True,0.0,0.00029426999999999996,5555.33,543,561,3,,False,C
+mmlu-023,neuroroute,True,0.5,0.0002868999999999999,2741.66,247,301,0,,False,A
+mmlu-025,neuroroute,True,0.5,0.00066564,5950.15,504,1611,1,,False,C
+mmlu-026,neuroroute,True,0.5,0.00023327,2895.47,267,218,0,,False,B
+mmlu-027,neuroroute,False,0.5,0.00026061,3062.35,494,151,0,,False,The provided documents do not contain information to answer this probability question.
+mmlu-028,neuroroute,True,0.5,0.00035536,7066.89,284,853,2,,False,A
+mmlu-030,neuroroute,False,0.075,0.00359836,8125.52,2480,1680,0,,False,"To find the number of arithmetic sequences of consecutive odd integers that sum to 240, we can use the formula for the sum of an arithmetic sequence. 
+
+Let the sequence have $n$ terms, and let the middle term (or average) be $x$. The sum of $n$ consecutive odd integers is equal to $n \times x$. 
+- If $n$ is odd, $x$ is an integer, meaning the terms are centered around an integer.
+- If $n$ is even, $x$ is a half-integer (e.g., ending in .5), meaning the terms are centered between two integers.
+
+The sum is given as 240:
+$$n \times x = 240$$
+
+Since the sum is 240, $n$ must be a factor of the prime factorization of 240. 
+$240 = 2^4 \times 3^1 \times 5^1$.
+
+We analyze the possible values for the number of terms $n$:
+1. **Odd values of $n$**: The sum of $n$ consecutive odd integers with an integer average equals $n \times (\text{integer})$. Since 240 is even, $n$ cannot be odd because an odd number times an integer cannot equal 240 unless $n$ divides 240 (all odd divisors of 240 work: factors of $3 \times 5$ are 1, 3, 5, 15). Wait, if $n$ is odd, the sum is $n \times (\text{middle term})$. 
+Let's check the divisors of 240:
+Total divisors = $(4+1)(1+1)(1+1) = 5 \times 2 \times 2 = 20$ divisors.
+- Odd divisors of 240: Factors of $3^1 \times 5^1$, which are 1, 3, 5, 15. For these, $x = 240/n$ is an integer, so the middle term is odd. This gives valid sequences (e.g., $n=1$, $n=3$, $n=5$, $n=15$).
+- Even divisors of 240: For $n$ to be even, the average $x$ must be a half-integer (like .5), which happens when $n$ is even and the sequence spans across an even number of terms. Specifically, $n$ can be any even divisor of 240 *except* those where $240/n$ is an integer (which would mean the average is an integer, impossible for an even number of consecutive odd integers). Wait, actually, if $n$ is even, $n \times (k + 0.5) = 240$, so $n \times k + n/2 = 240$, meaning $n/2$ must be an integer, which is true for all even $n$. Thus, all even divisors of 240 work.
+Total divisors = 20. 
+Odd divisors = 4 (1, 3, 5, 15).
+Even divisors = 20 - 4 = 16? Let's re-evaluate.
+
+Let's test mathematically:
+Any sum of consecutive odd integers can be represented as the difference of two squares, or by factoring $240$:
+$240 = n \times (\text{average})$.
+Since we are dealing with consecutive odd integers, the number of ways to write 240 as a sum of consecutive integers depends on its factorization. 
+Specifically, the number of ways to write a number as a sum of consecutive positive integers is equal to the number of *odd* divisors of the number (excluding 1 if we require more than 1 term, but usually counting all factor pairs). However, these are *odd* integers, which changes the formula.
+
+Let $n$ be the number of terms and $a$ be the first term. The sum is:
+$$S = \frac{n}{2} [2a + (n-1)(2)] = n(a + n - 1) = 240$$
+Wait, consecutive odd integers increase by 2, so the common difference is 2.
+$$S = \frac{n}{2} [2a + (n-1)2] = n(a + n - 1) = 240$$
+Thus, $n$ and $(a + n - 1)$ have the same parity? No, $a$ is odd, so $a + n - 1$ has"
+mmlu-031,neuroroute,True,0.5,0.00030567999999999996,2811.57,275,317,0,,False,D
+mmlu-032,neuroroute,False,0.0,0.00182693,6808.2,1449,1141,0,,False,"To find the smallest positive integer $n$ ($n > 1$) whose positive divisors have a product of $n^6$:
+
+Let $d(n)$ be the number of positive divisors of $n$. The product of all positive divisors of $n$ is given by the formula:
+$$\text{Product} = n^{\frac{d(n)}{2}}$$
+
+We are given that the product is $n^6$, so:
+$$n^{\frac{d(n)}{2}} = n^6 \implies \frac{d(n)}{2} = 6 \implies d(n) = 12$$
+
+We need to find the smallest integer $n > 1$ that has exactly 12 divisors. 
+
+Let's test the options:
+- **A. 30**: Prime factorization is $2^1 \times 3^1 \times 5^1$. Number of divisors $d(30) = (1+1)(1+1)(1+1) = 8$.
+- **B. 64**: Prime factorization is $2^6$. Number of divisors $d(64) = 6 + 1 = 7$.
+- **C. 2048**: Prime factorization is $2^{11}$. Number of divisors $d(2048) = 11 + 1 = 12$. However, we can check for a smaller number.
+- **D. 60**: Prime factorization is $2^2 \times 3^1 \times 5^1$. Number of divisors $d(60) = (2+1)(1+1)(1+1) = 3 \times 2 \times 2 = 12$.
+
+Since 60 is smaller than 2048 and has 12 divisors, it is the smallest integer among the choices that satisfies the condition.
+
+*(Note: The app's documents did not cover this topic.)*
+
+D"
+mmlu-033,neuroroute,True,1.0,0.00204501,9180.28,1989,1057,1,,False,"To find the remainder when $2^{87} + 3$ is divided by $7$, we can look at the pattern of powers of $2$ modulo $7$:
+
+- $2^1 \equiv 2 \pmod 7$
+- $2^2 \equiv 4 \pmod 7$
+- $2^3 \equiv 8 \equiv 1 \pmod 7$
+
+Since $2^3 \equiv 1 \pmod 7$, the powers of $2$ repeat in a cycle of $3$. 
+
+Next, we divide the exponent $87$ by the cycle length $3$:
+$87 \div 3 = 29$ with a remainder of $0$.
+
+This means:
+$2^{87} = (2^3)^{29} \equiv 1^{29} \equiv 1 \pmod 7$
+
+Now substitute this back into the expression:
+$2^{87} + 3 \equiv 1 + 3 \equiv 4 \pmod 7$
+
+Thus, the remainder is $4$.
+
+D"
+mmlu-034,neuroroute,True,1.0,0.00047564,5935.32,715,259,0,,False,"To find Jane's mean score, add all her scores together and divide by the number of quizzes (5):
+
+$$\frac{98 + 97 + 92 + 85 + 93}{5} = \frac{465}{5} = 93$$
+
+B"
+mmlu-036,neuroroute,True,0.65,0.0001203,5432.74,170,30,0,,False,"The app's documents did not cover it, but based on medical knowledge up to 2020, the correct answer is:
+
+A"
+mmlu-039,neuroroute,True,1.0,0.00030376,3597.29,438,260,0,,False,"The app's documents did not cover this. Based on medical knowledge:
+
+B"
+mmlu-040,neuroroute,False,0.65,6.879999999999999e-05,3469.92,165,10,0,,False,The app's documents did not cover it.
+mmlu-041,neuroroute,True,0.65,4.6500000000000005e-05,2404.95,166,1,0,,False,D
+mmlu-042,neuroroute,False,0.5,0.00042693999999999995,3149.17,253,496,0,,False,A
+mmlu-044,neuroroute,True,1.0,0.00017883000000000002,3229.8,334,110,0,,False,A
+mmlu-045,neuroroute,True,0.65,6.99e-05,2107.76,140,13,0,,False,"The app's documents did not cover this. 
+
+D"
+mmlu-050,neuroroute,True,0.65,0.00010644999999999999,7964.67,281,154,1,,False,B
+mmlu-051,neuroroute,True,0.75,2.2e-05,720.47,65,1,0,,False,C
+mmlu-052,neuroroute,True,0.0,0.00065589,12912.94,1912,223,0,,False,A
+mmlu-054,neuroroute,True,0.65,0.00012038000000000001,3956.75,323,138,1,,False,A
+mmlu-056,neuroroute,True,0.95,0.0002812,3192.62,398,67,0,,False,"The app's documents did not cover this, but based on general cybersecurity knowledge:
+
+B"
+mmlu-057,neuroroute,False,,0.0,10307.558700005757,0,0,0,no model produced an answer: model returned an empty answer; no answer to check; model returned an empty answer; no answer to check,False,
+mmlu-058,neuroroute,True,0.65,0.00044655,4355.67,337,940,1,,False,"The app's documents did not cover this. Based on general knowledge:
+
+A"
+mmlu-059,neuroroute,True,1.0,8.423e-05,1695.4,212,103,0,,False,A
+mmlu-060,neuroroute,True,0.65,3.88e-05,83161.82,136,1,0,,False,B
+own-sup-002,neuroroute,True,0.967,0.0002677,4205.11,761,16,0,,False,New batches start on the first Monday of every month [1].
+own-sup-003,neuroroute,True,0.717,0.0003034,3782.46,802,26,0,,False,"There are 40 seats available per batch [1].
+
+Final answer: 40"
+own-sup-004,neuroroute,False,0.95,0.00018920000000000002,2728.25,418,26,0,,False,Live classes are held twice a week on Tuesdays and Thursdays from 7 pm to 8:30 pm IST [1].
+own-sup-006,neuroroute,True,0.825,0.00016529999999999998,3069.85,358,24,0,,False,"Refunds are paid within 14 days to the original payment method [1].
+
+Final answer: 14"
+own-sup-008,neuroroute,False,0.967,0.0003112,4721.33,683,43,0,,False,"No, you do not need to buy a VR headset. The course uses a free browser-based simulator, and a laptop with 8 GB of RAM is sufficient [1]."
+own-sup-010,neuroroute,True,0.967,0.00022899999999999998,3924.53,633,16,0,,False,The password reset link works for 30 minutes [1].
+own-sup-011,neuroroute,False,0.967,0.00029110000000000003,4723.73,698,33,0,,False,"Error BP-404 means ""course not found,"" which indicates that your batch may have moved and you should check the Courses page [1]."
+own-sup-012,neuroroute,,0.967,0.0002759,3271.25,707,26,0,,False,"Most data is deleted within 30 days, except for payment records that must be kept by law [1]."
+own-sup-015,neuroroute,True,0.836,0.0005368,3774.63,803,120,0,,False,"To find the total hours of live classes:
+
+- There are 2 live classes a week [1].
+- Each live class lasts 90 minutes (1.5 hours).
+- The program runs for 8 weeks [2].
+
+Calculation:
+2 classes/week × 1.5 hours/class = 3 hours per week
+3 hours/week × 8 weeks = 24 hours
+
+Final answer: 24"
+own-sup-017,neuroroute,True,0.967,0.00046110000000000004,5122.26,1183,43,0,,False,"To change your email address, go to Settings, then Account, and then Email [1]. You must then confirm the new address by clicking the link sent to it [1]."
+own-sup-020,neuroroute,True,0.967,0.0002272,3916.05,636,15,0,,False,Support replies take up to 2 working days [1].
+own-ar-003,neuroroute,True,0.967,0.00026649999999999997,7316.28,759,16,0,,False,The charging light is green when the headset is full [1].
+own-ar-006,neuroroute,True,0.967,0.00027489999999999996,7988.71,762,19,0,,False,You should take a ten-minute break every 30 minutes [1].
+own-ar-008,neuroroute,True,0.744,0.0011606700000000001,13508.98,3160,1047,1,,False,"**What to do right now if you burned your hand on the stove**
+
+1. **Remove the hand from the heat source** – get it out of the stove or pot immediately.  
+2. **Cool the burn** – hold the burned area under cool (not ice‑cold) running water for 10–20 minutes. This helps stop the burn from getting worse and reduces pain.  
+   *Do not use ice, butter, toothpaste, or any other home remedy.*  
+   [1][6]  
+3. **Clean gently** – after cooling, rinse"
+own-ar-010,neuroroute,True,0.967,0.0005061999999999999,5538.62,1057,76,0,,False,"To stop a nosebleed:
+
+* Sit up and lean forward [1].
+* Pinch the soft part of the nose for 10 to 15 minutes while breathing through your mouth [1].
+* Get medical help if the bleeding lasts for more than 20 minutes [1]."
+own-ar-012,neuroroute,True,0.717,0.0003766,8678.41,1004,31,0,,False,"The emergency number in India is 112 [1, 2].
+
+Final answer: 112"
+own-ar-013,neuroroute,True,0.967,0.0005662,8711.03,959,112,0,,False,"To treat a minor cut, follow these steps:
+
+1. Wash your hands [1].
+2. Rinse the cut under clean running water [1].
+3. Press gently with a clean cloth until the bleeding stops [1].
+4. Cover it with a clean bandage [1].
+
+Get medical help if the bleeding does not stop after 10 minutes of pressure, or if the cut is deep or dirty [1]."
+own-ar-014,neuroroute,True,0.633,0.0004478,16342.28,873,76,0,,False,"A full charge lasts about three hours, which is 180 minutes [1]. 
+
+If you use the headset for 45 minutes a day, one charge will last:
+180 minutes / 45 minutes per day = 4 days.
+
+Final answer: 4"
+own-ar-015,neuroroute,False,0.661,0.0004912,5872.33,903,90,0,,False,"Based on the guide, you should take a ten-minute break every 30 minutes [1]. During 2 hours (120 minutes) of use, you will reach the 30-minute mark three times before finishing the two hours (at 30, 60, and 90 minutes), resulting in 3 breaks.
+
+Final answer: 3"
+own-ar-016,neuroroute,,0.883,0.0007141,2065.62,972,169,0,,False,"Here is a summary of the guide:
+
+* **Charging and Power:** Charge the headset for two hours using the included USB-C cable (orange light means charging, green means full), and hold the power button on the right arm for three seconds to turn it on or off [1].
+* **Fit and Usage:** Adjust the back strap for a level fit and sharp picture, take a ten-minute break every 30 minutes, and note that the headset is not for children under 7 [1].
+* **Maintenance and Troubleshooting:** Clean the lenses using only the provided microfibre cloth (no alcohol or water), and if you encounter pairing or error codes, restart the devices or follow specific troubleshooting steps like moving to a brighter room [1]."
+own-ar-018,neuroroute,True,0.967,0.0003009,5023.76,764,29,0,,False,"To turn off the headset, hold the power button on the right arm for three seconds and choose **Power off** [1]."
+own-ar-020,neuroroute,False,0.95,0.00014110000000000001,3875.47,358,14,0,,False,"If the person can cough, encourage them to keep coughing [1]."
+own-tut-001,neuroroute,True,0.8,0.00070243,8690.89,1189,656,0,,False,"In the phonics lesson, the letter u says /u/ as in umbrella [1]."
+own-tut-003,neuroroute,False,0.811,0.00079864,10235.99,1397,595,0,,False,"A digraph is two letters that make one sound [1]. For example, in the word ""ship,"" the letters ""s"" and ""h"" join together to make the single sound /sh/ [1]."
+own-tut-009,neuroroute,True,0.736,0.00052784,8442.72,1032,353,0,,False,The worksheet code for the counting to twenty lesson is VX-1020 [1].
+own-tut-015,neuroroute,True,1.0,0.00042616,2672.52,554,343,0,,False,"To find the value of $(348 \times 27) - 1,596$, we use the exact result provided. 
+
+Final answer: 7800"
+own-tut-016,neuroroute,,0.811,0.00087457,7805.07,1770,384,0,,False,"This phonics lesson teaches children aged 5 to 7 how two letters make a single sound, such as ""sh,"" ""ch,"" and ""th"" [6]. During the activity, the child sorts floating words into three different boats in a harbour scene to practise these sounds [6]."
+own-tut-017,neuroroute,True,1.0,0.00068498,15609.69,1020,737,0,,False,"The words given as examples of the `ch` sound are **chip**, **lunch**, and **chin** [1]."
+own-tut-019,neuroroute,False,0.5,0.00020293999999999998,6322.01,466,341,1,,False,"I’m sorry, but none of the documents provided contain a fun fact to share."
+own-sup-021,neuroroute,True,0.717,0.000266,7675.72,645,30,0,,False,"Recordings of the live classes are posted within 24 hours [1].
+
+Final answer: 24"
+own-sup-022,neuroroute,True,0.825,0.00011437000000000002,5791.1,461,96,1,,False,"The BrightPath XR program lasts 8 weeks. [1]  
+Final answer: 8"
+own-sup-024,neuroroute,True,0.967,0.00023519999999999997,7057.0,637,18,0,,False,Login error BP-101 means wrong email or password [1].
+own-sup-027,neuroroute,True,0.967,0.0003139,8976.53,666,46,0,,False,"To reset your BrightPath password, choose ""Forgot password"" on the login page and enter your email [1]. Note that the password reset link will work for 30 minutes [1]."
+own-sup-028,neuroroute,True,0.717,0.00029830000000000004,11163.62,753,30,0,,False,"Certificates are emailed within 10 days of the batch end [1].
+
+Final answer: 10"
+own-sup-031,neuroroute,True,0.717,0.000324,7274.01,815,33,0,,False,"You can cancel and get a full refund within 7 days of the batch start date [1].
+
+Final answer: 7"
+own-sup-033,neuroroute,True,0.717,0.000289,4149.9,665,37,0,,False,"Your data is deleted within 30 days, except for payment records that must be kept by law [1].
+
+Final answer: 30"
+own-sup-034,neuroroute,True,0.967,0.00029699999999999996,6041.28,678,38,0,,False,"Yes, BrightPath keeps payment records that they are required to keep by law [1]. All other data is deleted within 30 days [1]."
+own-sup-036,neuroroute,True,0.967,0.0003144,3630.74,677,45,0,,False,"To change the email on your BrightPath account, go to Settings, then Account, and select Email. You must then confirm the new address by clicking the link sent to it [1]."
+own-sup-037,neuroroute,True,0.717,0.0002981,4193.51,702,36,0,,False,"Each BrightPath live class is 1.5 hours long [2], which is 90 minutes.
+
+Final answer: 90"
+own-sup-041,neuroroute,True,0.65,0.00016249000000000002,5699.42,497,210,1,,False,"The fee of Rs 4,999 includes 18 % GST.  
+Base price = 4,999 ÷ 1.18 ≈ 4,235.59, which rounds to **Rs 4,236**.
+
+Final answer: 4236"
+own-sup-043,neuroroute,True,0.65,0.00012918,5199.89,492,120,1,,False,"The revenue is 40 × Rs 4,999 = Rs 199,960.  
+Final answer: 199960"
+own-sup-046,neuroroute,False,0.95,0.0006887999999999999,11321.32,1742,67,1,,False,"Hello! According to the web search, I am a helpful assistant [1]."
+own-sup-047,neuroroute,True,0.9,8.61e-05,2735.6,65,27,0,,False,"You're very welcome! I'm glad that fixed it. If you need help with anything else, feel free to ask."
+own-sup-048,neuroroute,False,0.9,8.089999999999999e-05,5623.99,74,24,0,,False,Welcome to the course! We are thrilled to have you here and can't wait to start this learning journey together.
+own-sup-051,neuroroute,True,0.967,0.0004608,11892.25,1398,17,0,,False,"The program fee is Rs 4,999 [1]."
+own-sup-053,neuroroute,,0.967,0.0007463,2465.61,771,206,0,,False,"Here is a summary of the BrightPath Account Help page:
+
+* **Reset Password:** Select ""Forgot password"" on the login page and enter your email; the reset link expires in 30 minutes [1].
+* **Change Email:** Go to Settings > Account > Email and confirm the change via the link sent to the new address [1].
+* **Login Errors:** 
+  * **BP-101:** Wrong email or password [1].
+  * **BP-203:** Account locked after 5 failed attempts (wait 15 minutes or reset your password) [1].
+  * **BP-404:** Course not found, check the Courses page [1].
+* **Delete Account:** Email support from your registered address; data is deleted within 30 days (excluding legally required payment records) [1]."
+own-sup-054,neuroroute,False,0.9,0.00150335,3903.08,1317,200,0,,False,"This screen means that BrightPath is currently experiencing a temporary technical issue or server outage, preventing your login request from being processed. 
+
+**What you should do:**
+1. **Wait a few minutes** and try logging in again.
+2. **Check your internet connection** to ensure it's stable.
+3. **Clear your browser cache and cookies** (or try opening the login page in an ""Incognito"" or private browsing window).
+4. **Try again later** if the issue persists, as it likely originates on their end. 
+
+If the problem continues for an extended period, you may need to contact BrightPath's IT support or customer service."
+own-sup-056,neuroroute,True,0.9,0.00212825,34442.57,1409,330,0,,False,"Based on the invoice details provided, adding one more seat at the price of Rs 4,999 to the current total of Rs 9,998 results in a new total of Rs 14,997.
+
+Final answer: 14997"
+own-sup-057,neuroroute,True,0.75,0.0001747,729.7,24,67,0,,False,"The HTTP status code **404 Not Found** means that the server was able to communicate with the website, but the specific page or resource requested could not be found. 
+
+It is one of the most common errors on the internet, usually happening because the URL was typed incorrectly, or the page has been deleted or moved."
+own-sup-058,neuroroute,True,0.9,7.960000000000001e-05,2665.1,59,25,0,,False,"The app's documents did not cover this. However, generally speaking, **USB** stands for **Universal Serial Bus**."
+own-sup-061,neuroroute,False,0.95,0.00026859999999999997,9312.01,742,19,0,,False,The provided documents do not contain information about being charged twice for the course fee.
+own-ar-021,neuroroute,True,0.717,0.0004691,4517.07,1306,32,0,,False,"You should cool a minor burn under cool running water for 20 minutes [1].
+
+Final answer: 20"
+own-ar-023,neuroroute,False,0.967,0.0003525,4966.7,988,23,0,,False,Pinch the soft part of the nose for 10 to 15 minutes [1].
+own-ar-026,neuroroute,True,0.883,0.0009396,6654.98,1740,168,0,,False,"Based on the signs described (headache, nausea, heavy sweating, and thirst), the person is likely experiencing **heat exhaustion** [1]. 
+
+Provide the following first aid:
+* Take the person to a clinic or emergency room to be checked, or call emergency services if no care is available [1].
+* Ensure someone stays with them [1].
+* Move them out of the heat [1].
+* Remove unneeded clothing, including shoes and socks [1].
+* Cool them by applying cold compresses or cold water to the head, face, and neck [1].
+* Give them liquids, encouraging frequent sips of cool water [1]."
+own-ar-028,neuroroute,False,0.8,0.0010379999999999999,10986.63,2286,726,0,,False,"No, you should avoid salt tablets [1]."
+own-ar-031,neuroroute,True,0.967,0.0006504,13803.78,1537,76,0,,False,"To treat heat rash, apply the following first aid:
+
+* Move to a cooler, less humid place if possible [1].
+* Keep the rash dry [1].
+* Powder can help provide comfort [1].
+* Do not use ointments or creams [1]."
+own-ar-032,neuroroute,True,0.883,0.0006977,4802.88,1666,80,0,,False,"Based on your symptoms (dizziness and almost fainting after standing in the heat), you may be experiencing heat syncope [1]. 
+
+First aid for heat syncope includes:
+* Sitting or lying down in a cool place [1].
+* Slowly drinking water, clear juice, or a sports drink [1]."
+own-ar-033,neuroroute,True,0.825,0.0003096,8599.58,833,25,0,,False,"In heat stroke, body temperature can reach 41°C or higher [1].
+
+Final answer: 41"
+own-ar-037,neuroroute,True,0.967,0.0005103,34612.78,1263,53,0,,False,"No. Inhalers and aerosols can be dangerous if put in a fire or incinerator [1]. You should read the label and check local trash and recycling rules, or check the instructions that came with the prescription [1]."
+own-ar-041,neuroroute,True,0.967,0.0002691,24782.78,751,18,0,,False,"No, the AR headset is not for children under 7 [1]."
+own-ar-043,neuroroute,True,0.967,0.0002966,4816.25,850,17,0,,False,Headset error ER-401 means pairing failed [1].
+own-ar-044,neuroroute,,0.883,0.0002962,6368.75,786,25,0,,False,Codes beginning with ER-4 are pairing errors; you should restart both the phone and the headset [1].
+own-ar-045,neuroroute,True,0.967,0.00028,6210.67,762,21,0,,False,The light on the right arm of the headset is orange while it is charging [1].
+own-ar-047,neuroroute,True,0.717,0.0004206,6848.87,1103,37,0,,False,"After error ER-610, you should let the headset cool down for 15 minutes [1].
+
+Final answer: 15"
+own-ar-048,neuroroute,True,0.967,0.00027659999999999995,19785.42,743,22,0,,False,You should adjust the back strap until the headset sits level and the picture is sharp [1].
+own-ar-050,neuroroute,True,0.425,0.0008282999999999999,8799.14,1645,135,0,,False,"The provided documents do not contain information on how to convert Fahrenheit to Celsius. However, the standard mathematical formula for converting Fahrenheit (°F) to Celsius (°C) is:
+
+$$\text{°C} = (\text{°F} - 32) \times \frac{5}{9}$$
+
+For 104°F:
+$$(104 - 32) \times \frac{5}{9} = 72 \times \frac{5}{9} = 40$$
+
+Final answer: 40"
+own-ar-051,neuroroute,True,0.325,0.0006358,9337.91,1148,118,0,,False,"To find the total amount of medicine:
+
+* Dose per intake: 5 ml [source not explicitly needed for simple math, but based on your prompt]
+* Frequency: 3 times a day
+* Duration: 5 days
+
+Calculation:
+5 ml × 3 times/day = 15 ml per day
+15 ml/day × 5 days = 75 ml in total
+
+Final answer: 75"
+own-ar-052,neuroroute,True,0.65,0.0003465,9552.79,126,125,0,,False,"To find out how many full days the bottle lasts:
+
+1. Calculate the total daily consumption: 
+   $5\text{ ml} \times 3 = 15\text{ ml per day}$
+
+2. Divide the total volume of the bottle by the daily consumption: 
+   $100\text{ ml} \div 15\text{ ml/day} \approx 6.67\text{ days}$
+
+3. Since we need to find the number of *full* days, we take the whole number part.
+
+Final answer: 6"
+own-ar-054,neuroroute,True,0.187,0.00269512,72190.1,3284,914,0,,False,"Based on the image provided, the maximum number of tablets an adult may take in 24 hours is 8. 
+
+Final answer: 8"
+own-ar-056,neuroroute,False,0.9,0.000137,61561.84,115,41,0,,False,"I am sorry, but I could not see the image you provided. Without knowing the current battery level shown in the image, I cannot calculate the remaining minutes of use. 
+
+Final answer: 0"
+own-ar-058,neuroroute,,0.967,0.0009191,1727.7,1697,164,0,,False,"Based on the provided document, the disposal options are:
+
+* **Drug take-back programmes:** The best option is to drop off medicines at a take-back location (such as DEA events, community events, or pharmacy kiosks) or send them via prepaid mail-back envelopes [1].
+* **Flushing:** Medicines on the FDA flush list (or those with specific instructions, like used fentanyl patches) should be flushed down the toilet as soon as they are no longer needed [1].
+* **Household trash:** Almost all other medicines can be thrown away in household trash after being removed from their containers, mixed with something unappealing (like dirt or coffee grounds), and placed in a sealable bag or container [1]."
+own-ar-059,neuroroute,True,0.967,0.0006647999999999999,25187.11,1646,69,0,,False,"You should get medical help for a cut if:
+* The bleeding does not stop after 10 minutes of pressure [1, 6].
+* The cut is deep [1, 6].
+* The cut is dirty [1, 6]."
+own-ar-060,neuroroute,True,0.9,0.0001271,326578.18,79,42,0,,False,"The normal resting heart rate range for healthy adults is typically between **60 and 100 beats per minute**. 
+
+*(Note: The documents provided within this app did not cover this information.)*"
+own-ar-061,neuroroute,False,0.967,0.000467,7064.7,952,73,0,,False,"The provided documents do not contain information on what to do if someone swallows bleach. 
+
+However, for any situation where someone takes too much of a substance, you should call your local emergency number or a poison information centre at once, even if the person seems fine, and keep the pack to show the doctor [1]."
+own-tut-024,neuroroute,True,0.8,0.00072866,10100.76,1270,652,0,,False,"In Phonics Lesson 1, the example for the short o sound is **octopus** [1]."
+own-tut-025,neuroroute,True,0.811,0.00088349,9161.11,1308,728,0,,False,"To help your child blend the word ""dog"":
+
+* Say each sound slowly (d - o - g), then slide the sounds together faster until they make ""dog"" [1]. 
+* If your child gets stuck, say the first sound and let them finish the word [3]. 
+* Keep the session short and praise their effort [3]."
+own-tut-026,neuroroute,,1.0,0.0005380000000000001,4848.35,1205,282,0,,False,The digraph **sh** is in the word fish [1].
+own-tut-027,neuroroute,True,1.0,0.00055749,7172.26,1212,324,0,,False,"The digraph in the word ""lunch"" is **ch** [1]."
+own-tut-029,neuroroute,True,0.979,0.0008523199999999999,8194.0,1720,674,0,,False,"To make the ""th"" sound, have the child let their tongue peek out between their teeth [1]."
+own-tut-031,neuroroute,True,1.0,0.00022135,11625.31,584,134,1,,False,Your child should finish **Phonics Lesson 1 – Short Vowels and Blending** before moving on to Phonics Lesson 2. [1]
+own-tut-032,neuroroute,True,0.706,0.00067417,5514.22,770,762,0,,False,"In the harbour scene, the child sorts floating words into three different boats: the sh boat, the ch boat, and the th boat [1]. If they get a wrong answer, it floats back gently so they can try again [1]."
+own-tut-033,neuroroute,True,1.0,0.00012173,8144.67,409,143,1,,False,"In the counting lesson, fourteen is described as “ten and four” – you fill a ten‑frame for the first ten and then count the extra four beads. [1]"
+own-tut-037,neuroroute,True,0.428,0.0007788,15048.14,1187,750,0,,False,"Based on the provided documents, there is no mention of 3 boats with 4 words in each boat, so the documents do not cover this question.
+
+Final answer: 12"
+own-tut-038,neuroroute,True,0.5,7.440999999999999e-05,6573.7,209,103,1,,False,"You have 7 stickers left.
+
+Final answer: 7"
+own-tut-040,neuroroute,True,0.333,0.00062413,6392.26,1219,332,0,,False,"The provided documents do not contain information about counting by twos or finding the 10th number in that sequence. 
+
+Final answer: 20"
+own-tut-041,neuroroute,True,1.0,0.00031599,2486.84,353,300,0,,False,"1,234 multiplied by 56 is 69,104.
+
+Final answer: 69104"
+own-tut-042,neuroroute,True,0.983,0.00031916000000000003,2335.28,352,301,0,,False,"7,865 divided by 13 is 605.
+
+Final answer: 605"
+own-tut-043,neuroroute,True,1.0,0.00029135,2471.3,350,304,0,,False,"2 to the power of 12 is 4096.
+
+Final answer: 4096"
+own-tut-044,neuroroute,True,1.0,0.00035696999999999997,5653.26,568,204,0,,False,"To find out how many marbles each child gets, divide the total number of marbles by the number of children:
+
+48 marbles ÷ 6 children = 8 marbles per child
+
+Final answer: 8"
+own-tut-045,neuroroute,True,1.0,0.0004903199999999999,5544.88,687,278,0,,False,"To find the area of a rectangle, multiply its length by its width:
+
+$$\text{Area} = \text{length} \times \text{width}$$
+$$\text{Area} = 12\text{ cm} \times 7\text{ cm} = 84\text{ cm}^2$$
+
+Final answer: 84"
+own-tut-047,neuroroute,True,1.0,0.00068109,5765.29,758,352,0,,False,"To find the sale price of the toy, we calculate the discount amount and subtract it from the original price.
+
+1. Original price = Rs 250
+2. Discount percentage = 20%
+3. Discount amount = 20% of Rs 250 = $0.20 \times 250 = \text{Rs } 50$
+4. Sale price = Original price - Discount amount = $250 - 50 = \text{Rs } 200$
+
+*(Note: The app's documents did not cover this specific question.)*
+
+Final answer: 200"
+own-tut-048,neuroroute,True,1.0,0.00023575,2737.86,343,200,1,,False,"The square root of 1,764 is 42.  
+Final answer: 42"
+own-tut-049,neuroroute,True,0.5,9.531999999999999e-05,9225.02,194,169,1,,False,"The app’s documents did not cover this question.  
+2.5 hours × 60 minutes/hour = 150 minutes.  
+
+Final answer: 150"
+own-tut-052,neuroroute,True,0.5,0.00042865,4311.79,163,532,0,,False,"I’m not seeing any information about this situation in the app’s documents, so I can’t reference any specific guidance from them. However, based on general medical safety guidelines:
+
+- A high fever in a child that makes them very sleepy and difficult to rouse can be a sign of a serious illness.  
+- You should **not** simply let them continue to sleep without further evaluation.  
+
+**What to do next**
+
+1. **Call your pediatrician or urgent‑care line right away** and describe the fever, the child’s level of responsiveness, and any other symptoms (e.g., rash, vomiting, breathing difficulty).  
+2. **If you cannot reach a doctor quickly, or if the child:**
+   - Is difficult to wake even with vigorous shaking or calling their name,  
+   - Has a fever of 104 °F (40 °C) or higher,  
+   - Shows signs of a seizure, stiff neck, persistent vomiting, severe headache, breathing problems, or a rash,  
+   - Becomes limp, unresponsive, or has a change in skin color,  
+
+   **call emergency services (911 in the U.S.) or go to the nearest emergency department** immediately.  
+
+3. While you’re waiting for help, you can try to lower the fever safely:
+   - Offer a small amount of age‑appropriate fluid (water, breast milk, formula) if the child can swallow.
+   - Dress the child in lightweight clothing and keep the room comfortably cool.
+   - You may give an age‑appropriate dose of acetaminophen or ibuprofen **only if you know the correct dose for the child’s weight and age** and if the child is able to take it safely.  
+
+4. **Do not give aspirin** to children or teenagers because of the risk of Reye’s syndrome.
+
+**Bottom line:** A high fever with marked sleepiness is a red‑flag symptom. Seek professional medical evaluation right away rather than letting the child continue to sleep unattended. If you ever feel the situation is urgent or you’re unsure, err on the side of calling emergency services."
+own-tut-053,neuroroute,True,1.0,0.00026448,5626.53,395,172,0,,False,"The capital of India is New Delhi. 
+
+*(Note: The app's documents did not cover this information.)*"
+own-tut-055,neuroroute,True,1.0,0.00030894,5836.06,447,339,0,,False,"A spider has eight legs. 
+
+Final answer: 8"
+own-tut-056,neuroroute,False,0.075,0.00051368,65484.57,484,698,0,,False,"I apologize, but I could not see the image you provided because the image loading timed out. Therefore, I cannot count the apples.
+
+Final answer: 0"
+own-tut-058,neuroroute,False,0.338,0.00057257,65460.9,463,758,0,,False,"I wasn't able to see the image you sent because it didn't load in time. 
+
+If you can tell me the word in the picture, I'd be happy to help you identify its digraph!"
+own-tut-060,neuroroute,True,0.721,0.0012019799999999998,6646.81,2147,423,0,,False,"Here is a summary of the lesson for parents:
+
+* **Short Vowels:** The child listens to and says the five short vowel sounds (/a/ as in apple, /e/ as in egg, /i/ as in insect, /o/ as in octopus, and /u/ as in umbrella) by tapping floating letters [6].
+* **Blending:** The child learns to join sounds together to form three-letter words with short vowels in the middle, such as cat, hat, dog, pig, sun, and bed [5].
+* **Parent Tips:** Keep the sessions short, praise effort rather than just correct answers, and if your child gets stuck, say the first sound to help them finish the word [1]."

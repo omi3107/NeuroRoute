@@ -1,0 +1,875 @@
+{
+ "name": "smoke_d67b",
+ "split": "test",
+ "dry_run": false,
+ "systems": [
+  "neuroroute",
+  "fixed_a",
+  "fixed_b"
+ ],
+ "tiers": {
+  "small": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "medium": "openai/gpt-oss-20b",
+  "large": "openai/gpt-oss-120b"
+ },
+ "calibration": null,
+ "summary": {
+  "neuroroute": {
+   "items": 8,
+   "scored": 8,
+   "unscored": 0,
+   "correct": 8,
+   "accuracy": 1.0,
+   "cost_usd_est": 0.00412718,
+   "cost_per_item": 0.0005159,
+   "p50_ms": 8018.53,
+   "p95_ms": 12269.0,
+   "escalation_rate": 0.0,
+   "errors": 0
+  },
+  "fixed_a": {
+   "items": 8,
+   "scored": 8,
+   "unscored": 0,
+   "correct": 6,
+   "accuracy": 0.75,
+   "cost_usd_est": 0.00212428,
+   "cost_per_item": 0.00026554,
+   "p50_ms": 1325.79,
+   "p95_ms": 1617.75,
+   "escalation_rate": 0.0,
+   "errors": 0
+  },
+  "fixed_b": {
+   "items": 8,
+   "scored": 8,
+   "unscored": 0,
+   "correct": 8,
+   "accuracy": 1.0,
+   "cost_usd_est": 0.00045556,
+   "cost_per_item": 5.695e-05,
+   "p50_ms": 2122.46,
+   "p95_ms": 5311.75,
+   "escalation_rate": 0.0,
+   "errors": 0
+  }
+ },
+ "report": {
+  "systems": {
+   "neuroroute": {
+    "items": 8,
+    "scored": 8,
+    "unscored": 0,
+    "correct": 8,
+    "accuracy": 1.0,
+    "cost_usd_est": 0.00412718,
+    "cost_per_item": 0.0005159,
+    "p50_ms": 8018.53,
+    "p95_ms": 12269.0,
+    "escalation_rate": 0.0,
+    "errors": 0
+   },
+   "fixed_a": {
+    "items": 8,
+    "scored": 8,
+    "unscored": 0,
+    "correct": 6,
+    "accuracy": 0.75,
+    "cost_usd_est": 0.00212428,
+    "cost_per_item": 0.00026554,
+    "p50_ms": 1325.79,
+    "p95_ms": 1617.75,
+    "escalation_rate": 0.0,
+    "errors": 0
+   },
+   "fixed_b": {
+    "items": 8,
+    "scored": 8,
+    "unscored": 0,
+    "correct": 8,
+    "accuracy": 1.0,
+    "cost_usd_est": 0.00045556,
+    "cost_per_item": 5.695e-05,
+    "p50_ms": 2122.46,
+    "p95_ms": 5311.75,
+    "escalation_rate": 0.0,
+    "errors": 0
+   }
+  },
+  "savings": {
+   "fixed_a": {
+    "vs": "fixed_a",
+    "saving_pct": -94.29,
+    "accuracy_delta": 0.25
+   },
+   "fixed_b": {
+    "vs": "fixed_b",
+    "saving_pct": -805.96,
+    "accuracy_delta": 0.0
+   }
+  },
+  "by_task": {
+   "calc": {
+    "neuroroute": {
+     "items": 8,
+     "scored": 8,
+     "unscored": 0,
+     "correct": 8,
+     "accuracy": 1.0,
+     "cost_usd_est": 0.00412718,
+     "cost_per_item": 0.0005159,
+     "p50_ms": 8018.53,
+     "p95_ms": 12269.0,
+     "escalation_rate": 0.0,
+     "errors": 0
+    },
+    "fixed_a": {
+     "items": 8,
+     "scored": 8,
+     "unscored": 0,
+     "correct": 6,
+     "accuracy": 0.75,
+     "cost_usd_est": 0.00212428,
+     "cost_per_item": 0.00026554,
+     "p50_ms": 1325.79,
+     "p95_ms": 1617.75,
+     "escalation_rate": 0.0,
+     "errors": 0
+    },
+    "fixed_b": {
+     "items": 8,
+     "scored": 8,
+     "unscored": 0,
+     "correct": 8,
+     "accuracy": 1.0,
+     "cost_usd_est": 0.00045556,
+     "cost_per_item": 5.695e-05,
+     "p50_ms": 2122.46,
+     "p95_ms": 5311.75,
+     "escalation_rate": 0.0,
+     "errors": 0
+    }
+   }
+  },
+  "task_savings": {
+   "calc": {
+    "fixed_a": {
+     "vs": "fixed_a",
+     "saving_pct": -94.29,
+     "accuracy_delta": 0.25
+    },
+    "fixed_b": {
+     "vs": "fixed_b",
+     "saving_pct": -805.96,
+     "accuracy_delta": 0.0
+    }
+   }
+  }
+ },
+ "results": [
+  {
+   "item_id": "gsm8k-001",
+   "system": "neuroroute",
+   "answer": "The app's documents did not cover this problem. Based on the given information, Janet eats 3 eggs and uses 4 for muffins, leaving 9 eggs to sell at $2 each, which gives her $18 per day.\n\nFinal answer: 18",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00049093,
+   "ms": 8101.39,
+   "tokens_in": 834,
+   "tokens_out": 996,
+   "escalations": 0,
+   "error": null,
+   "cached": true,
+   "details": {
+    "request_id": "9a7532bf-862b-42c3-9048-4df9cec5deaf",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    },
+    "step_costs": {
+     "retrieve": {
+      "cost_usd_est": 1.52e-05,
+      "ms": 1831.2
+     },
+     "generate": {
+      "cost_usd_est": 0.0001162,
+      "ms": 3960.2
+     },
+     "verify": {
+      "cost_usd_est": 0.0002245,
+      "ms": 877.1
+     },
+     "check": {
+      "cost_usd_est": 0.00013503,
+      "ms": 1082.7
+     }
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-001",
+   "system": "fixed_a",
+   "answer": "Janet has  \n\n- 16 eggs total  \n- 3 eggs eaten for breakfast  \n- 4 eggs used for muffins  \n\nRemaining eggs = 16 − (3 + 4) = 9 eggs  \n\nShe sells each for $2, so daily earnings = 9 × $2 = **$18**.",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.00016168,
+   "ms": 1571.849399988423,
+   "tokens_in": 150,
+   "tokens_out": 158,
+   "escalations": 0,
+   "error": null,
+   "cached": true,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "gsm8k-001",
+   "system": "fixed_b",
+   "answer": "Janet uses 3 eggs for breakfast and 4 for muffins, leaving 16 - 3 - 4 = 9 eggs to sell. At $2 per egg, she makes 9 × 2 = $18 each day.\n\nFinal answer: 18",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 4.142e-05,
+   "ms": 1380.1403999968898,
+   "tokens_in": 109,
+   "tokens_out": 218,
+   "escalations": 0,
+   "error": null,
+   "cached": true,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+   }
+  },
+  {
+   "item_id": "gsm8k-003",
+   "system": "neuroroute",
+   "answer": "Josh's total investment was $80,000 + $50,000 = $130,000. The repairs increased the house's value by 150% of the original $80,000, which is $120,000. This means the final value of the house is $80,000 + $120,000 = $200,000. His profit is the final value minus his total investment: $200,000 - $130,000 = $70,000.\n\nFinal answer: 70000",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00031194,
+   "ms": 5622.65,
+   "tokens_in": 722,
+   "tokens_out": 497,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "b3e0afd8-f97c-49bc-9904-40a2c3c3abc5",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    },
+    "step_costs": {
+     "retrieve": {
+      "cost_usd_est": 1.18e-05,
+      "ms": 1948.8
+     },
+     "generate": {
+      "cost_usd_est": 3.138e-05,
+      "ms": 1375.7
+     },
+     "verify": {
+      "cost_usd_est": 0.0,
+      "ms": 838.0
+     },
+     "check": {
+      "cost_usd_est": 0.00026876,
+      "ms": 1112.1
+     }
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-003",
+   "system": "fixed_a",
+   "answer": "Josh’s total outlay was  \n\n\\[\n\\text{Purchase price} + \\text{Repair costs}= \\$80{,}000 + \\$50{,}000 = \\$130{,}000 .\n\\]\n\nThe repairs “increased the value of the house by 150 %,” meaning the house’s value became  \n\n\\[\n\\$80{,}000 \\times (1 + 1.5)= \\$80{,}000 \\times 2.5 = \\$200{,}000 .\n\\]\n\nProfit = selling price – total costs  \n\n\\[\n\\$200{,}000 - \\$130{,}000 = \\boxed{\\$70{,}000}.\n\\]",
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.00033996,
+   "ms": 1544.576899992535,
+   "tokens_in": 133,
+   "tokens_out": 417,
+   "escalations": 0,
+   "error": null,
+   "cached": true,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "gsm8k-003",
+   "system": "fixed_b",
+   "answer": "Josh's total investment was $80,000 (purchase) + $50,000 (repairs) = $130,000. The repairs increased the house's value by 150% of the original $80,000, which is $120,000. This means the final value of the house is $80,000 + $120,000 = $200,000. His profit is the final value minus his total investment: $200,000 - $130,000 = $70,000.\n\nFinal answer: 70000",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 3.068e-05,
+   "ms": 1339.8079999897163,
+   "tokens_in": 98,
+   "tokens_out": 155,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+   }
+  },
+  {
+   "item_id": "gsm8k-010",
+   "system": "neuroroute",
+   "answer": "Eliza’s regular pay for the first 40 hours is 40 × $10 = $400. She worked 45 hours, so overtime hours = 45 − 40 = 5. Her overtime rate is 1.2 × $10 = $12 per hour, giving overtime pay of 5 × $12 = $60. Total earnings = $400 + $60 = $460.\n\nThe provided web search results (e.g., [3]) describe overtime pay as additional compensation at 1.5 × the regular rate under the FLSA, but they do not address a 1.2 × multiplier. The app’s documents did not cover this specific scenario.\n\nFinal answer: 460",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00066735,
+   "ms": 13737.39,
+   "tokens_in": 2101,
+   "tokens_out": 1336,
+   "escalations": 0,
+   "error": null,
+   "cached": true,
+   "details": {
+    "request_id": "8c3bd60d-5510-4135-9b40-8f9d7fbdb9ad",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    },
+    "step_costs": {
+     "retrieve": {
+      "cost_usd_est": 1.4e-05,
+      "ms": 1280.3
+     },
+     "tool": {
+      "cost_usd_est": 0.0,
+      "ms": 4513.1
+     },
+     "generate": {
+      "cost_usd_est": 0.0002342,
+      "ms": 7496.3
+     },
+     "verify": {
+      "cost_usd_est": 0.00023204,
+      "ms": 757.1
+     },
+     "check": {
+      "cost_usd_est": 0.00018711,
+      "ms": 944.2
+     }
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-010",
+   "system": "fixed_a",
+   "answer": "Eliza’s earnings are calculated as follows:\n\n- Regular pay (first 40 hours):  \n  \\(40 \\text{ hrs} \\times \\$10/\\text{hr} = \\$400\\)\n\n- Overtime pay (the extra 5 hours):  \n  Overtime rate = \\(1.2 \\times \\$10 = \\$12/\\text{hr}\\)  \n  \\(5 \\text{ hrs} \\times \\$12/\\text{hr} = \\$60\\)\n\n**Total earnings:**  \n\\(\\$400 + \\$60 = \\boxed{\\$460}\\)",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.00017958,
+   "ms": 1033.217499993043,
+   "tokens_in": 144,
+   "tokens_out": 186,
+   "escalations": 0,
+   "error": null,
+   "cached": true,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "gsm8k-010",
+   "system": "fixed_b",
+   "answer": "Eliza's regular pay for 40 hours is 40 × $10 = $400. Her overtime rate is 1.2 × $10 = $12 per hour. For 5 overtime hours, she earns 5 × $12 = $60. Total earnings = $400 + $60 = $460.\n\nFinal answer: 460",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 4.4300000000000006e-05,
+   "ms": 2241.671399999177,
+   "tokens_in": 101,
+   "tokens_out": 239,
+   "escalations": 0,
+   "error": null,
+   "cached": true,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+   }
+  },
+  {
+   "item_id": "gsm8k-014",
+   "system": "neuroroute",
+   "answer": "Melanie starts with an unknown number of vacuum cleaners. Let the initial number be \\(x\\).\n\n- She sold a third at the green house: \\(\\frac{1}{3}x\\) sold, leaving \\(\\frac{2}{3}x\\).\n- She sold 2 more to the red house: remaining \\(\\frac{2}{3}x - 2\\).\n- She sold half of what was left at the orange house, leaving half of that amount. We know she has 5 left, so the amount before the orange house sale was \\(5 \\times 2 = 10\\).\n\nSet up the equation: \\(\\frac{2}{3}x - 2 = 10\\).  \nSolving: \\(\\frac{2}{3}x = 12\\) → \\(x = 18\\).\n\nCheck: 18 → sold 6 at green, left 12; sold 2 at red, left 10; sold half (5) at orange, left 5. Correct.\n\nThe app's documents did not cover this problem, but from general knowledge the answer is 18.\n\nFinal answer: 18",
+   "correct": true,
+   "confidence": 0.375,
+   "cost_usd_est": 0.00069394,
+   "ms": 9472.21,
+   "tokens_in": 1168,
+   "tokens_out": 1498,
+   "escalations": 0,
+   "error": null,
+   "cached": true,
+   "details": {
+    "request_id": "7fd0c0f6-3411-40f2-b11e-83a118c40dc3",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 9472 ms of 3000 ms budget (2× for an answer below the quality floor) → stop"
+    },
+    "step_costs": {
+     "retrieve": {
+      "cost_usd_est": 1.42e-05,
+      "ms": 1075.0
+     },
+     "generate": {
+      "cost_usd_est": 0.00015226,
+      "ms": 6285.3
+     },
+     "verify": {
+      "cost_usd_est": 0.0002022,
+      "ms": 628.4
+     },
+     "check": {
+      "cost_usd_est": 0.00032528,
+      "ms": 1466.6
+     }
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-014",
+   "system": "fixed_a",
+   "answer": "Let the number she started with be \\(N\\).\n\n1. She sold a third at the green house:  \n   \\[\n   \\text{left after green} = N - \\frac13 N = \\frac23 N\n   \\]\n\n2. She sold 2 more at the red house:  \n   \\[\n   \\text{left after red} = \\frac23 N - 2\n   \\]\n\n3. She sold half of what remained at the orange house, so she kept half of that amount:  \n   \\[\n   \\text{left after orange} = \\frac12\\left(\\frac23 N - 2\\right)\n   \\]\n\nWe’re told she has 5 vacuum cleaners left after all sales:\n\n\\[\n\\frac12\\left(\\frac23 N - 2\\right) = 5\n\\]\n\nSolve for \\(N\\):\n\n\\[\n\\frac23 N - 2 = 10 \\\\\n\\frac23 N = 12 \\\\\nN = 12 \\times \\frac{3}{2} = 18\n\\]\n\n**Melanie started with 18 vacuum cleaners.**",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.00040356,
+   "ms": 1483.0537000088952,
+   "tokens_in": 145,
+   "tokens_out": 501,
+   "escalations": 0,
+   "error": null,
+   "cached": true,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "gsm8k-014",
+   "system": "fixed_b",
+   "answer": "Melanie started with 18 vacuum cleaners. After selling a third (6) at the green house, she had 12 left. Selling 2 to the red house left her with 10. Selling half of that (5) at the orange house left her with 5.\n\nFinal answer: 18",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 7.652e-05,
+   "ms": 5913.036900019506,
+   "tokens_in": 102,
+   "tokens_out": 440,
+   "escalations": 0,
+   "error": null,
+   "cached": true,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+   }
+  },
+  {
+   "item_id": "gsm8k-016",
+   "system": "neuroroute",
+   "answer": "Final answer: 125",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00049805,
+   "ms": 3654.23,
+   "tokens_in": 1943,
+   "tokens_out": 431,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "4bac258c-bfdf-4777-988c-afe6e916b6ee",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    },
+    "step_costs": {
+     "retrieve": {
+      "cost_usd_est": 2.06e-05,
+      "ms": 1133.8
+     },
+     "tool": {
+      "cost_usd_est": 0.0,
+      "ms": 306.2
+     },
+     "generate": {
+      "cost_usd_est": 7.19e-05,
+      "ms": 445.9
+     },
+     "verify": {
+      "cost_usd_est": 0.00021823,
+      "ms": 808.2
+     },
+     "check": {
+      "cost_usd_est": 0.00018732,
+      "ms": 1204.7
+     }
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-016",
+   "system": "fixed_a",
+   "answer": "The expected profit for each option is:\n\n- **Jewelry:** $5,000 × 2.5 % = $5,000 × 0.025 = **$125**\n- **Electronic gadgets:** $8,000 × 1.2 % = $8,000 × 0.012 = **$96**\n\nSince $125 > $96, the merchant maximizes profit by choosing the jewelry.  \n\n**Maximum profit at the end of the month: $125.**",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.00020963999999999998,
+   "ms": 897.2530999890296,
+   "tokens_in": 177,
+   "tokens_out": 213,
+   "escalations": 0,
+   "error": null,
+   "cached": true,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "gsm8k-016",
+   "system": "fixed_b",
+   "answer": "The merchant can choose between jewelry worth $5,000 with a 2.5% market increase, yielding a profit of $5,000 × 0.025 = $125, or electronic gadgets worth $8,000 with a 1.2% market increase, yielding a profit of $8,000 × 0.012 = $96. To maximize profit, the merchant should choose the jewelry, resulting in a profit of $125.\n\nFinal answer: 125",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 8.524e-05,
+   "ms": 3657.31290000258,
+   "tokens_in": 138,
+   "tokens_out": 481,
+   "escalations": 0,
+   "error": null,
+   "cached": true,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+   }
+  },
+  {
+   "item_id": "gsm8k-019",
+   "system": "neuroroute",
+   "answer": "The app's documents did not cover this question. Based on general knowledge: Claire eats 3 eggs each morning for 28 days (4 weeks), totaling 84 eggs. Since one dozen equals 12 eggs, 84 eggs is 7 dozens.\n\nFinal answer: 7",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00043784,
+   "ms": 7935.67,
+   "tokens_in": 702,
+   "tokens_out": 1017,
+   "escalations": 0,
+   "error": null,
+   "cached": true,
+   "details": {
+    "request_id": "16f601ee-c77d-49e1-ba7d-a42a5c42f527",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    },
+    "step_costs": {
+     "retrieve": {
+      "cost_usd_est": 7.8e-06,
+      "ms": 1077.8
+     },
+     "generate": {
+      "cost_usd_est": 0.00012196,
+      "ms": 5032.2
+     },
+     "verify": {
+      "cost_usd_est": 0.00015714,
+      "ms": 773.1
+     },
+     "check": {
+      "cost_usd_est": 0.00015094,
+      "ms": 1028.0
+     }
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-019",
+   "system": "fixed_a",
+   "answer": "Claire uses \\(3\\) eggs each day.\n\n- Number of days in 4 weeks: \\(4 \\times 7 = 28\\) days  \n- Total eggs: \\(3 \\times 28 = 84\\) eggs  \n\nSince one dozen equals 12 eggs:\n\n\\[\n\\frac{84\\text{ eggs}}{12\\text{ eggs/dozen}} = 7\\text{ dozens}\n\\]\n\n**Claire will eat 7 dozens of eggs in 4 weeks.**",
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.00015869999999999998,
+   "ms": 1168.5327000013785,
+   "tokens_in": 113,
+   "tokens_out": 171,
+   "escalations": 0,
+   "error": null,
+   "cached": true,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "gsm8k-019",
+   "system": "fixed_b",
+   "answer": "Claire eats 3 eggs each day. Over 4 weeks (28 days), she eats 3 × 28 = 84 eggs. Since 1 dozen = 12 eggs, 84 ÷ 12 = 7 dozens.\n\nFinal answer: 7",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 3.198e-05,
+   "ms": 1248.1310999719426,
+   "tokens_in": 69,
+   "tokens_out": 174,
+   "escalations": 0,
+   "error": null,
+   "cached": true,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+   }
+  },
+  {
+   "item_id": "gsm8k-021",
+   "system": "neuroroute",
+   "answer": "The pineapple drink contributes 9 liters of water (3/5 of 15 L). The orange drink originally had 20/3 liters of water (2/3 of 10 L). After spilling 1 liter of orange drink (which contains 2/3 liter of water), 9 liters of orange drink remain, contributing (2/3) × 9 = 6 liters of water. Total water = 9 + 6 = 15 liters.\n\nFinal answer: 15",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.0005952,
+   "ms": 9541.99,
+   "tokens_in": 920,
+   "tokens_out": 1271,
+   "escalations": 0,
+   "error": null,
+   "cached": true,
+   "details": {
+    "request_id": "141b75a1-f252-44bf-9936-10aab1a033d4",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    },
+    "step_costs": {
+     "retrieve": {
+      "cost_usd_est": 1.46e-05,
+      "ms": 1189.0
+     },
+     "generate": {
+      "cost_usd_est": 0.00013428,
+      "ms": 6391.8
+     },
+     "verify": {
+      "cost_usd_est": 0.00023968,
+      "ms": 805.5
+     },
+     "check": {
+      "cost_usd_est": 0.00020664,
+      "ms": 1144.1
+     }
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-021",
+   "system": "fixed_a",
+   "answer": "The orange drink originally contains \\( \\frac{2}{3}\\times10 = \\frac{20}{3}\\) L of water.  \nSpilling 1 L of this drink removes \\( \\frac{2}{3}\\) L of water, leaving \\( \\frac{20}{3}-\\frac{2}{3}=6\\) L of water in the orange portion that is added.\n\nThe pineapple drink contributes \\( \\frac{3}{5}\\times15 = 9\\) L of water.\n\nTotal water in the final 24 L mixture:\n\\[\n6\\text{ L (orange)} + 9\\text{ L (pineapple)} = 15\\text{ L}.\n\\]\n\n**Final answer: 15**",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.00045963,
+   "ms": 1642.4686000100337,
+   "tokens_in": 160,
+   "tokens_out": 573,
+   "escalations": 0,
+   "error": null,
+   "cached": true,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "gsm8k-021",
+   "system": "fixed_b",
+   "answer": "The initial orange drink has 10 liters with 2/3 water, so 20/3 liters of water. Spilling 1 liter removes 2/3 liter of water, leaving 9 liters of orange drink with 6 liters of water. The pineapple drink has 15 liters with 3/5 water, which is 9 liters of water. Adding the remaining orange drink to the pineapple drink gives a total of 24 liters. The total water is 6 + 9 = 15 liters.\n\nFinal answer: 15",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 9.198000000000001e-05,
+   "ms": 4195.087500003865,
+   "tokens_in": 109,
+   "tokens_out": 534,
+   "escalations": 0,
+   "error": null,
+   "cached": true,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+   }
+  },
+  {
+   "item_id": "gsm8k-022",
+   "system": "neuroroute",
+   "answer": "Raymond is currently 37 years old (31 + 6). He had his son at age 23, so the son was born 37 - 23 = 14 years ago.\n\nFinal answer: 14",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00043192999999999997,
+   "ms": 5855.71,
+   "tokens_in": 798,
+   "tokens_out": 649,
+   "escalations": 0,
+   "error": null,
+   "cached": true,
+   "details": {
+    "request_id": "e6211808-2037-4a82-b518-59bd32ac8c49",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    },
+    "step_costs": {
+     "retrieve": {
+      "cost_usd_est": 1.14e-05,
+      "ms": 1112.9
+     },
+     "generate": {
+      "cost_usd_est": 4.726e-05,
+      "ms": 3003.8
+     },
+     "verify": {
+      "cost_usd_est": 0.00018189,
+      "ms": 671.1
+     },
+     "check": {
+      "cost_usd_est": 0.00019138,
+      "ms": 1058.2
+     }
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-022",
+   "system": "fixed_a",
+   "answer": "Raymond is currently \\(31 + 6 = 37\\) years old.  \nHe had his son when he was 23, so the son was born \\(37 - 23 = 14\\) years ago.\n\nFinal answer: 14",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.00021153,
+   "ms": 713.3800000010524,
+   "tokens_in": 144,
+   "tokens_out": 231,
+   "escalations": 0,
+   "error": null,
+   "cached": true,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "gsm8k-022",
+   "system": "fixed_b",
+   "answer": "Raymond is currently 37 years old (since Samantha is 31 and Raymond is 6 years older). Raymond had his son when he was 23, so the son was born 37 - 23 = 14 years ago.\n\nFinal answer: 14",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 5.344e-05,
+   "ms": 2003.250499983551,
+   "tokens_in": 88,
+   "tokens_out": 301,
+   "escalations": 0,
+   "error": null,
+   "cached": true,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+   }
+  }
+ ]
+}

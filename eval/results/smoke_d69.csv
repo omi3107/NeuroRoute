@@ -1,0 +1,62 @@
+item_id,system,correct,confidence,cost_usd_est,ms,tokens_in,tokens_out,escalations,error,cached,answer
+gsm8k-001,neuroroute,True,1.0,0.00036962999999999997,3646.2,743,370,0,,False,"Janet has 16 eggs per day. She uses 3 for breakfast and 4 for muffins, leaving 16 - 3 - 4 = 9 eggs to sell. At $2 per egg, she makes 9 × 2 = $18 every day.
+
+Final answer: 18"
+gsm8k-001,fixed_b,True,,1.7740000000000003e-05,717.5736999779474,109,70,0,,False,"Janet's ducks lay 16 eggs per day. She eats 3 and uses 4 for muffins, leaving 16 - 3 - 4 = 9 eggs to sell. At $2 per egg, she makes 9 × 2 = $18 every day.
+
+Final answer: 18"
+gsm8k-003,neuroroute,True,1.0,0.00030376,2935.33,660,487,0,,False,"Josh's total investment was $80,000 + $50,000 = $130,000. The repairs increased the house's value by 150% of the original $80,000, which is $120,000. The new total value of the house is $80,000 + $120,000 = $200,000. His profit is the final value minus his total investment: $200,000 - $130,000 = $70,000.
+
+Final answer: 70000"
+gsm8k-003,fixed_b,True,,3.2120000000000004e-05,1272.9478999972343,98,164,0,,False,"Josh's total investment was $80,000 (purchase) + $50,000 (repairs) = $130,000. The repairs increased the house's value by 150% of the original purchase price, which is 150% of $80,000 = $120,000. Therefore, the final value of the house is $80,000 + $120,000 = $200,000. His profit is the final value minus his total investment: $200,000 - $130,000 = $70,000.
+
+Final answer: 70000"
+gsm8k-010,neuroroute,True,1.0,0.00046675000000000004,3113.53,1872,410,0,,False,"Regular pay: 40 hours × $10 = $400
+Overtime rate: $10 × 1.2 = $12 per hour
+Overtime pay: 5 hours × $12 = $60
+Total earnings: $400 + $60 = $460
+
+Final answer: 460"
+gsm8k-010,fixed_b,True,,2.014e-05,1087.81659998931,101,88,0,,False,"Eliza's regular pay for 40 hours is 40 × $10 = $400. Her overtime rate is 1.2 × $10 = $12 per hour. For 5 overtime hours, she earns 5 × $12 = $60. Total earnings = $400 + $60 = $460.
+
+Final answer: 460"
+gsm8k-014,neuroroute,True,1.0,0.0001345,1899.49,260,292,0,,False,"Melanie started with 18 vacuum cleaners.
+
+Final answer: 18"
+gsm8k-014,fixed_b,True,,9e-06,404.14259998942725,102,18,0,,False,"Melanie started with 18 vacuum cleaners.
+
+Final answer: 18"
+gsm8k-016,neuroroute,True,1.0,0.00144196,5433.82,3687,870,1,,False,"The merchant’s potential profit from each option is:
+
+- **Jewelry**: 2.5 % of $5,000 = $125  
+- **Electronic gadgets**: 1.2 % of $8,000 = $96  
+
+The higher profit comes from the jewelry purchase, yielding **$125** at the end of the month.  
+
+Final answer: 125"
+gsm8k-016,fixed_b,True,,2.316e-05,979.7170000092592,138,93,0,,False,"To maximize profit, the merchant should choose the purchase plan with the higher percentage increase.
+
+- **Jewelry**: $5,000 × 2.5% = $125 profit
+- **Electronic Gadgets**: $8,000 × 1.2% = $96 profit
+
+Since $125 > $96, the merchant should choose the jewelry plan.
+
+Final answer: 125"
+gsm8k-019,neuroroute,True,1.0,0.00033140000000000003,1998.39,625,372,0,,False,"Claire eats 3 eggs per day. Over 4 weeks (28 days), she will eat 3 × 28 = 84 eggs. Since 1 dozen equals 12 eggs, 84 ÷ 12 = 7 dozens.
+
+Final answer: 7"
+gsm8k-019,fixed_b,True,,1.422e-05,623.8301999983378,69,63,0,,False,"Claire eats 3 eggs per day. Over 4 weeks (28 days), she eats 3 × 28 = 84 eggs. Since 1 dozen = 12 eggs, 84 ÷ 12 = 7 dozens.
+
+Final answer: 7"
+gsm8k-021,neuroroute,True,1.0,0.00017988000000000002,2969.85,505,260,0,,False,"The orange drink originally contains 10 liters × 2/3 = 6.67 liters of water. After spilling 1 liter, 9 liters remain, contributing 9 × 2/3 = 6 liters of water. The pineapple drink has 15 liters × 3/5 = 9 liters of water. Adding these gives 6 + 9 = 15 liters of water.
+
+Final answer: 15"
+gsm8k-021,fixed_b,True,,2.3179999999999998e-05,3847.3580999998376,109,104,0,,False,"The orange drink originally had 10 liters × (2/3) = 20/3 liters of water. After spilling 1 liter, 9 liters remain, contributing 9 × (2/3) = 6 liters of water. The pineapple drink has 15 liters × (3/5) = 9 liters of water. The total water is 6 + 9 = 15 liters.
+
+Final answer: 15"
+gsm8k-022,neuroroute,True,1.0,0.00041364,2430.38,671,527,0,,False,"Raymond is 37 years old (31 + 6). He had his son at 23, so the son was born 14 years ago.
+
+Final answer: 14"
+gsm8k-022,fixed_b,True,,1.376e-05,675.3066999954171,88,53,0,,False,"Raymond is 37 years old (31 + 6). He had his son at 23, so the son was born 14 years ago (37 - 23 = 14).
+
+Final answer: 14"

@@ -1,0 +1,164 @@
+item_id,system,correct,confidence,cost_usd_est,ms,tokens_in,tokens_out,escalations,error,cached,answer
+gsm8k-001,neuroroute,True,1.0,0.00049093,8101.39,834,996,0,,True,"The app's documents did not cover this problem. Based on the given information, Janet eats 3 eggs and uses 4 for muffins, leaving 9 eggs to sell at $2 each, which gives her $18 per day.
+
+Final answer: 18"
+gsm8k-001,fixed_a,True,,0.00016168,1571.849399988423,150,158,0,,True,"Janet has  
+
+- 16 eggs total  
+- 3 eggs eaten for breakfast  
+- 4 eggs used for muffins  
+
+Remaining eggs = 16 − (3 + 4) = 9 eggs  
+
+She sells each for $2, so daily earnings = 9 × $2 = **$18**."
+gsm8k-001,fixed_b,True,,4.142e-05,1380.1403999968898,109,218,0,,True,"Janet uses 3 eggs for breakfast and 4 for muffins, leaving 16 - 3 - 4 = 9 eggs to sell. At $2 per egg, she makes 9 × 2 = $18 each day.
+
+Final answer: 18"
+gsm8k-003,neuroroute,True,1.0,0.00031194,5622.65,722,497,0,,False,"Josh's total investment was $80,000 + $50,000 = $130,000. The repairs increased the house's value by 150% of the original $80,000, which is $120,000. This means the final value of the house is $80,000 + $120,000 = $200,000. His profit is the final value minus his total investment: $200,000 - $130,000 = $70,000.
+
+Final answer: 70000"
+gsm8k-003,fixed_a,False,,0.00033996,1544.576899992535,133,417,0,,True,"Josh’s total outlay was  
+
+\[
+\text{Purchase price} + \text{Repair costs}= \$80{,}000 + \$50{,}000 = \$130{,}000 .
+\]
+
+The repairs “increased the value of the house by 150 %,” meaning the house’s value became  
+
+\[
+\$80{,}000 \times (1 + 1.5)= \$80{,}000 \times 2.5 = \$200{,}000 .
+\]
+
+Profit = selling price – total costs  
+
+\[
+\$200{,}000 - \$130{,}000 = \boxed{\$70{,}000}.
+\]"
+gsm8k-003,fixed_b,True,,3.068e-05,1339.8079999897163,98,155,0,,False,"Josh's total investment was $80,000 (purchase) + $50,000 (repairs) = $130,000. The repairs increased the house's value by 150% of the original $80,000, which is $120,000. This means the final value of the house is $80,000 + $120,000 = $200,000. His profit is the final value minus his total investment: $200,000 - $130,000 = $70,000.
+
+Final answer: 70000"
+gsm8k-010,neuroroute,True,1.0,0.00066735,13737.39,2101,1336,0,,True,"Eliza’s regular pay for the first 40 hours is 40 × $10 = $400. She worked 45 hours, so overtime hours = 45 − 40 = 5. Her overtime rate is 1.2 × $10 = $12 per hour, giving overtime pay of 5 × $12 = $60. Total earnings = $400 + $60 = $460.
+
+The provided web search results (e.g., [3]) describe overtime pay as additional compensation at 1.5 × the regular rate under the FLSA, but they do not address a 1.2 × multiplier. The app’s documents did not cover this specific scenario.
+
+Final answer: 460"
+gsm8k-010,fixed_a,True,,0.00017958,1033.217499993043,144,186,0,,True,"Eliza’s earnings are calculated as follows:
+
+- Regular pay (first 40 hours):  
+  \(40 \text{ hrs} \times \$10/\text{hr} = \$400\)
+
+- Overtime pay (the extra 5 hours):  
+  Overtime rate = \(1.2 \times \$10 = \$12/\text{hr}\)  
+  \(5 \text{ hrs} \times \$12/\text{hr} = \$60\)
+
+**Total earnings:**  
+\(\$400 + \$60 = \boxed{\$460}\)"
+gsm8k-010,fixed_b,True,,4.4300000000000006e-05,2241.671399999177,101,239,0,,True,"Eliza's regular pay for 40 hours is 40 × $10 = $400. Her overtime rate is 1.2 × $10 = $12 per hour. For 5 overtime hours, she earns 5 × $12 = $60. Total earnings = $400 + $60 = $460.
+
+Final answer: 460"
+gsm8k-014,neuroroute,True,0.375,0.00069394,9472.21,1168,1498,0,,True,"Melanie starts with an unknown number of vacuum cleaners. Let the initial number be \(x\).
+
+- She sold a third at the green house: \(\frac{1}{3}x\) sold, leaving \(\frac{2}{3}x\).
+- She sold 2 more to the red house: remaining \(\frac{2}{3}x - 2\).
+- She sold half of what was left at the orange house, leaving half of that amount. We know she has 5 left, so the amount before the orange house sale was \(5 \times 2 = 10\).
+
+Set up the equation: \(\frac{2}{3}x - 2 = 10\).  
+Solving: \(\frac{2}{3}x = 12\) → \(x = 18\).
+
+Check: 18 → sold 6 at green, left 12; sold 2 at red, left 10; sold half (5) at orange, left 5. Correct.
+
+The app's documents did not cover this problem, but from general knowledge the answer is 18.
+
+Final answer: 18"
+gsm8k-014,fixed_a,True,,0.00040356,1483.0537000088952,145,501,0,,True,"Let the number she started with be \(N\).
+
+1. She sold a third at the green house:  
+   \[
+   \text{left after green} = N - \frac13 N = \frac23 N
+   \]
+
+2. She sold 2 more at the red house:  
+   \[
+   \text{left after red} = \frac23 N - 2
+   \]
+
+3. She sold half of what remained at the orange house, so she kept half of that amount:  
+   \[
+   \text{left after orange} = \frac12\left(\frac23 N - 2\right)
+   \]
+
+We’re told she has 5 vacuum cleaners left after all sales:
+
+\[
+\frac12\left(\frac23 N - 2\right) = 5
+\]
+
+Solve for \(N\):
+
+\[
+\frac23 N - 2 = 10 \\
+\frac23 N = 12 \\
+N = 12 \times \frac{3}{2} = 18
+\]
+
+**Melanie started with 18 vacuum cleaners.**"
+gsm8k-014,fixed_b,True,,7.652e-05,5913.036900019506,102,440,0,,True,"Melanie started with 18 vacuum cleaners. After selling a third (6) at the green house, she had 12 left. Selling 2 to the red house left her with 10. Selling half of that (5) at the orange house left her with 5.
+
+Final answer: 18"
+gsm8k-016,neuroroute,True,1.0,0.00049805,3654.23,1943,431,0,,False,Final answer: 125
+gsm8k-016,fixed_a,True,,0.00020963999999999998,897.2530999890296,177,213,0,,True,"The expected profit for each option is:
+
+- **Jewelry:** $5,000 × 2.5 % = $5,000 × 0.025 = **$125**
+- **Electronic gadgets:** $8,000 × 1.2 % = $8,000 × 0.012 = **$96**
+
+Since $125 > $96, the merchant maximizes profit by choosing the jewelry.  
+
+**Maximum profit at the end of the month: $125.**"
+gsm8k-016,fixed_b,True,,8.524e-05,3657.31290000258,138,481,0,,True,"The merchant can choose between jewelry worth $5,000 with a 2.5% market increase, yielding a profit of $5,000 × 0.025 = $125, or electronic gadgets worth $8,000 with a 1.2% market increase, yielding a profit of $8,000 × 0.012 = $96. To maximize profit, the merchant should choose the jewelry, resulting in a profit of $125.
+
+Final answer: 125"
+gsm8k-019,neuroroute,True,1.0,0.00043784,7935.67,702,1017,0,,True,"The app's documents did not cover this question. Based on general knowledge: Claire eats 3 eggs each morning for 28 days (4 weeks), totaling 84 eggs. Since one dozen equals 12 eggs, 84 eggs is 7 dozens.
+
+Final answer: 7"
+gsm8k-019,fixed_a,False,,0.00015869999999999998,1168.5327000013785,113,171,0,,True,"Claire uses \(3\) eggs each day.
+
+- Number of days in 4 weeks: \(4 \times 7 = 28\) days  
+- Total eggs: \(3 \times 28 = 84\) eggs  
+
+Since one dozen equals 12 eggs:
+
+\[
+\frac{84\text{ eggs}}{12\text{ eggs/dozen}} = 7\text{ dozens}
+\]
+
+**Claire will eat 7 dozens of eggs in 4 weeks.**"
+gsm8k-019,fixed_b,True,,3.198e-05,1248.1310999719426,69,174,0,,True,"Claire eats 3 eggs each day. Over 4 weeks (28 days), she eats 3 × 28 = 84 eggs. Since 1 dozen = 12 eggs, 84 ÷ 12 = 7 dozens.
+
+Final answer: 7"
+gsm8k-021,neuroroute,True,1.0,0.0005952,9541.99,920,1271,0,,True,"The pineapple drink contributes 9 liters of water (3/5 of 15 L). The orange drink originally had 20/3 liters of water (2/3 of 10 L). After spilling 1 liter of orange drink (which contains 2/3 liter of water), 9 liters of orange drink remain, contributing (2/3) × 9 = 6 liters of water. Total water = 9 + 6 = 15 liters.
+
+Final answer: 15"
+gsm8k-021,fixed_a,True,,0.00045963,1642.4686000100337,160,573,0,,True,"The orange drink originally contains \( \frac{2}{3}\times10 = \frac{20}{3}\) L of water.  
+Spilling 1 L of this drink removes \( \frac{2}{3}\) L of water, leaving \( \frac{20}{3}-\frac{2}{3}=6\) L of water in the orange portion that is added.
+
+The pineapple drink contributes \( \frac{3}{5}\times15 = 9\) L of water.
+
+Total water in the final 24 L mixture:
+\[
+6\text{ L (orange)} + 9\text{ L (pineapple)} = 15\text{ L}.
+\]
+
+**Final answer: 15**"
+gsm8k-021,fixed_b,True,,9.198000000000001e-05,4195.087500003865,109,534,0,,True,"The initial orange drink has 10 liters with 2/3 water, so 20/3 liters of water. Spilling 1 liter removes 2/3 liter of water, leaving 9 liters of orange drink with 6 liters of water. The pineapple drink has 15 liters with 3/5 water, which is 9 liters of water. Adding the remaining orange drink to the pineapple drink gives a total of 24 liters. The total water is 6 + 9 = 15 liters.
+
+Final answer: 15"
+gsm8k-022,neuroroute,True,1.0,0.00043192999999999997,5855.71,798,649,0,,True,"Raymond is currently 37 years old (31 + 6). He had his son at age 23, so the son was born 37 - 23 = 14 years ago.
+
+Final answer: 14"
+gsm8k-022,fixed_a,True,,0.00021153,713.3800000010524,144,231,0,,True,"Raymond is currently \(31 + 6 = 37\) years old.  
+He had his son when he was 23, so the son was born \(37 - 23 = 14\) years ago.
+
+Final answer: 14"
+gsm8k-022,fixed_b,True,,5.344e-05,2003.250499983551,88,301,0,,True,"Raymond is currently 37 years old (since Samantha is 31 and Raymond is 6 years older). Raymond had his son when he was 23, so the son was born 37 - 23 = 14 years ago.
+
+Final answer: 14"

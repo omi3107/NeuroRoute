@@ -1,0 +1,5407 @@
+{
+ "name": "train1",
+ "split": "train",
+ "dry_run": false,
+ "systems": [
+  "neuroroute"
+ ],
+ "tiers": {
+  "small": "nvidia/nemotron-3.5-lightning:free",
+  "medium": "openai/gpt-oss-20b",
+  "large": "openai/gpt-oss-120b"
+ },
+ "summary": {
+  "neuroroute": {
+   "items": 175,
+   "scored": 168,
+   "unscored": 7,
+   "correct": 138,
+   "accuracy": 0.8214,
+   "cost_usd_est": 0.0843892,
+   "cost_per_item": 0.00048222,
+   "p50_ms": 5950.15,
+   "p95_ms": 25025.38,
+   "escalation_rate": 0.1543,
+   "errors": 6
+  }
+ },
+ "report": {
+  "systems": {
+   "neuroroute": {
+    "items": 175,
+    "scored": 168,
+    "unscored": 7,
+    "correct": 138,
+    "accuracy": 0.8214,
+    "cost_usd_est": 0.0843892,
+    "cost_per_item": 0.00048222,
+    "p50_ms": 5950.15,
+    "p95_ms": 25025.38,
+    "escalation_rate": 0.1543,
+    "errors": 6
+   }
+  },
+  "savings": {},
+  "by_task": {
+   "calc": {
+    "neuroroute": {
+     "items": 57,
+     "scored": 57,
+     "unscored": 0,
+     "correct": 49,
+     "accuracy": 0.8596,
+     "cost_usd_est": 0.02933181,
+     "cost_per_item": 0.00051459,
+     "p50_ms": 6566.0,
+     "p95_ms": 13714.24,
+     "escalation_rate": 0.1754,
+     "errors": 5
+    }
+   },
+   "chat": {
+    "neuroroute": {
+     "items": 4,
+     "scored": 4,
+     "unscored": 0,
+     "correct": 1,
+     "accuracy": 0.25,
+     "cost_usd_est": 0.00105874,
+     "cost_per_item": 0.00026468,
+     "p50_ms": 5973.0,
+     "p95_ms": 10571.42,
+     "escalation_rate": 0.5,
+     "errors": 0
+    }
+   },
+   "doc_qa": {
+    "neuroroute": {
+     "items": 4,
+     "scored": 4,
+     "unscored": 0,
+     "correct": 4,
+     "accuracy": 1.0,
+     "cost_usd_est": 0.00227168,
+     "cost_per_item": 0.00056792,
+     "p50_ms": 13750.97,
+     "p95_ms": 23750.5,
+     "escalation_rate": 0.0,
+     "errors": 0
+    }
+   },
+   "qa": {
+    "neuroroute": {
+     "items": 99,
+     "scored": 96,
+     "unscored": 3,
+     "correct": 81,
+     "accuracy": 0.8438,
+     "cost_usd_est": 0.03972095,
+     "cost_per_item": 0.00040122,
+     "p50_ms": 5526.42,
+     "p95_ms": 14701.03,
+     "escalation_rate": 0.1515,
+     "errors": 1
+    }
+   },
+   "summarize": {
+    "neuroroute": {
+     "items": 5,
+     "scored": 1,
+     "unscored": 4,
+     "correct": 1,
+     "accuracy": 1.0,
+     "cost_usd_est": 0.00445605,
+     "cost_per_item": 0.00089121,
+     "p50_ms": 2465.61,
+     "p95_ms": 7573.42,
+     "escalation_rate": 0.0,
+     "errors": 0
+    }
+   },
+   "vision_qa": {
+    "neuroroute": {
+     "items": 6,
+     "scored": 6,
+     "unscored": 0,
+     "correct": 2,
+     "accuracy": 0.3333,
+     "cost_usd_est": 0.00754997,
+     "cost_per_item": 0.00125833,
+     "p50_ms": 63511.37,
+     "p95_ms": 70513.72,
+     "escalation_rate": 0.0,
+     "errors": 0
+    }
+   }
+  },
+  "task_savings": {
+   "calc": {},
+   "chat": {},
+   "doc_qa": {},
+   "qa": {},
+   "summarize": {},
+   "vision_qa": {}
+  }
+ },
+ "results": [
+  {
+   "item_id": "gsm8k-002",
+   "system": "neuroroute",
+   "answer": "The app's documents don't cover this specific problem, but based on the given information: a robe requires 2 bolts of blue fiber and half that amount of white fiber (1 bolt). That totals 3 bolts.\n\nFinal answer: 3",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00039322,
+   "ms": 14574.24,
+   "tokens_in": 646,
+   "tokens_out": 921,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "170dbd6a-a8f6-41e0-9b23-033ba1fb220e",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning:free",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-004",
+   "system": "neuroroute",
+   "answer": "The app's documents did not cover this calculation. Based on the given information, James runs 3 sprints × 3 times a week = 9 sprints per week. Each sprint is 60 meters, so 9 × 60 = 540 meters.\n\nFinal answer: 540",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00043167,
+   "ms": 10823.7,
+   "tokens_in": 765,
+   "tokens_out": 875,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "c66611c3-d9b1-4482-aede-cbc8470fa79e",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning:free",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-005",
+   "system": "neuroroute",
+   "answer": "Each chicken receives 3 cups of feed daily. With 20 chickens, the total daily feed needed is 20 × 3 = 60 cups. The morning meal provides 15 cups and the afternoon meal provides 25 cups, totaling 40 cups. The remaining amount for the final meal is 60 − 40 = 20 cups.\n\nFinal answer: 20",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00056739,
+   "ms": 8369.22,
+   "tokens_in": 1153,
+   "tokens_out": 864,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "f64ff746-7e18-4f1d-a1a9-53db2232b08d",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning:free",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-006",
+   "system": "neuroroute",
+   "answer": "Kylar buys 16 glasses. The first glass costs $5, and every second glass costs 60% of $5, which is 0.6 × 5 = $3. There are 8 full-price glasses and 8 discounted glasses. The total cost is (8 × $5) + (8 × $3) = $40 + $24 = $64.\n\nFinal answer: 64",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00050697,
+   "ms": 7275.13,
+   "tokens_in": 781,
+   "tokens_out": 1012,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "605f36a5-615c-4b0e-89dc-d3bf60fc9177",
+    "low_confidence": false,
+    "task": "calc",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning:free",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-007",
+   "system": "neuroroute",
+   "answer": "The app's documents did not cover this problem. Based on the given information: Seattle has 20 sheep, Charleston has 4 times as many = 80, Toulouse has twice as many as Charleston = 160. Total = 20 + 80 + 160 = 260.  \nFinal answer: 260",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00048829,
+   "ms": 8377.76,
+   "tokens_in": 826,
+   "tokens_out": 1004,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "2b7df0e8-fe5b-4f19-9f8d-0240bd00560c",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning:free",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-008",
+   "system": "neuroroute",
+   "answer": null,
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.0,
+   "ms": 10216.684699989855,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalations": 0,
+   "error": "no model produced an answer: model returned an empty answer; no answer to verify; no answer to check",
+   "cached": false,
+   "details": {}
+  },
+  {
+   "item_id": "gsm8k-009",
+   "system": "neuroroute",
+   "answer": null,
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.0,
+   "ms": 13827.056499998434,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalations": 0,
+   "error": "no model produced an answer: model returned an empty answer; no answer to verify; no answer to check",
+   "cached": false,
+   "details": {}
+  },
+  {
+   "item_id": "gsm8k-011",
+   "system": "neuroroute",
+   "answer": "The first month had 60 downloads. The second month had 3 × 60 = 180 downloads. The third month had 180 × (1 − 0.30) = 180 × 0.70 = 126 downloads. The total over the three months is 60 + 180 + 126 = 366. The app's documents did not cover this calculation.\n\nFinal answer: 366",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00060226,
+   "ms": 13010.61,
+   "tokens_in": 953,
+   "tokens_out": 1357,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "02ad6a13-90ca-4b43-a614-10a2f39a6462",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning:free",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-012",
+   "system": "neuroroute",
+   "answer": "The app's documents did not cover this specific bakery cost calculation, but based on standard arithmetic:\n\n- 3 dozen donuts at $68 per dozen: 3 × 68 = $204  \n- 2 dozen mini cupcakes at $",
+   "correct": false,
+   "confidence": 0.075,
+   "cost_usd_est": 0.00051415,
+   "ms": 12111.99,
+   "tokens_in": 884,
+   "tokens_out": 1304,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "fb84c0e5-e042-4423-9cf6-a39f253b1262",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning:free",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 12112 ms of 3000 ms budget (2× for an answer below the quality floor) → stop"
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-013",
+   "system": "neuroroute",
+   "answer": "To determine when Carlos starts earning money, we compare his total revenue from selling lemons to his total costs.\n\n- Initial planting cost: $90\n- Annual watering and feeding cost: $3 per year\n- Annual lemon production: 7 lemons × $1.50 = $10.50 per year\n\nAfter \\( n \\) years:\n- Total cost = \\( 90 + 3n \\)\n- Total revenue = \\( 10.5n \\)\n\nHe starts earning money when revenue exceeds cost:\n\\[ 10.5n > 90 + 3n \\]\n\\[ 7.5n > 90 \\]\n\\[ n > 12 \\]\n\nAt \\( n = 12 \\), revenue = cost = $126 (break-even). At \\( n = 13 \\), revenue = $136.50 and cost = $129, giving a net profit of $7.50. Therefore, it takes 13 years before he starts earning money.\n\nThe app's documents did not cover this problem.\n\nFinal answer: 13",
+   "correct": true,
+   "confidence": 0.0,
+   "cost_usd_est": 0.0007742000000000001,
+   "ms": 10676.14,
+   "tokens_in": 1232,
+   "tokens_out": 1505,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "76e3e854-f763-435d-a4e8-57185656b90b",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning:free",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 10676 ms of 3000 ms budget (2× for an answer below the quality floor) → stop"
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-015",
+   "system": "neuroroute",
+   "answer": "The percentage of students enrolled in hip-hop dance is 60%.\n\nFinal answer: 60",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00052234,
+   "ms": 5549.11,
+   "tokens_in": 810,
+   "tokens_out": 589,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "7687003d-6ac7-4f53-bfbe-c4d81e518c37",
+    "low_confidence": false,
+    "task": "calc",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning:free",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-017",
+   "system": "neuroroute",
+   "answer": "Each train travels 80 miles westward on the first day and 150 miles northward on the second day, so the total distance covered by each train over the two days is 80 + 150 = 230 miles.\n\nFinal answer: 230",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00044732,
+   "ms": 6179.55,
+   "tokens_in": 816,
+   "tokens_out": 640,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "90d9ad11-d6de-4954-a125-5ea07541aa92",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning:free",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-018",
+   "system": "neuroroute",
+   "answer": "Jill's annual salary from teaching: 35 hours/week × 50 weeks × $20/hour = $35,000.  \nAnnual salary from coaching: 15 hours/week × 50 weeks × $30/hour = $22,500.  \nTotal annual salary: $35,000 + $22,500 = $57,500.\n\nFinal answer: 57500",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00040785,
+   "ms": 6558.35,
+   "tokens_in": 859,
+   "tokens_out": 638,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "05cc95b9-f962-417a-a303-1fe96d5b6c7b",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning:free",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-020",
+   "system": "neuroroute",
+   "answer": "To achieve an average speed of 4 mph over the entire 12-mile trail, Marissa needs a total time of 12 miles ÷ 4 mph = 3 hours. She has already spent 1 hour + 1 hour = 2 hours walking the first 6 miles. This leaves 3 hours − 2 hours = 1 hour to cover the remaining 6 miles. The required speed is 6 miles ÷ 1 hour = 6 mph.\n\nFinal answer: 6",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00051807,
+   "ms": 6591.35,
+   "tokens_in": 974,
+   "tokens_out": 789,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "20c4f7ac-42ae-4d2a-80ae-523cd57c6be1",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning:free",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-024",
+   "system": "neuroroute",
+   "answer": "The candle melts 2 cm per hour. From 1:00 PM to 5:00 PM is 4 hours, so it melts 4 × 2 = 8 cm. The app",
+   "correct": true,
+   "confidence": 0.887,
+   "cost_usd_est": 0.0005386,
+   "ms": 11995.18,
+   "tokens_in": 753,
+   "tokens_out": 1359,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "51f777ce-895f-417e-b2d9-d177779ef8ea",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning:free",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.89 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-025",
+   "system": "neuroroute",
+   "answer": null,
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.0,
+   "ms": 11423.503999991226,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalations": 0,
+   "error": "no model produced an answer: model returned an empty answer; no answer to verify; no answer to check",
+   "cached": false,
+   "details": {}
+  },
+  {
+   "item_id": "gsm8k-026",
+   "system": "neuroroute",
+   "answer": "Marie's total cost for the chicken meal, milk, and apples is $12 + (5 × $3) + (4 × $1.50) = $12 + $15 + $6 = $33. With a total payment of $50, the amount spent on pizza boxes is $50 − $33 = $17. Since each pizza box costs $8.50, the number of boxes is $17 ÷ $8.50 = 2.\n\nFinal answer: 2",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00047902999999999997,
+   "ms": 6201.49,
+   "tokens_in": 1022,
+   "tokens_out": 691,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "8710d8ca-0715-4939-87ae-072fa01f58c9",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning:free",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-027",
+   "system": "neuroroute",
+   "answer": "Mishka's total spending is calculated as follows:\n- Shorts: 3 × $16.50 = $49.50\n- Pants: 3 × $22.50 = $67.50\n- Shoes: 3 × $42 = $126\n- Total: $49.50 + $67.50 + $126 = $243\n\nThe app's documents did not cover this specific calculation.\n\nFinal answer: 243",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00059468,
+   "ms": 12291.74,
+   "tokens_in": 938,
+   "tokens_out": 1388,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "38b30876-56d5-4a39-888e-78e58944ba88",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning:free",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-030",
+   "system": "neuroroute",
+   "answer": "The two pairs of heels cost $33 and $66 (twice as much), totaling $99. Since this total is $5 less than the boots, the boots cost $99 + $5 = $104.\n\nFinal answer: 104",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00044879999999999996,
+   "ms": 6620.76,
+   "tokens_in": 840,
+   "tokens_out": 646,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "0d793604-8d17-422e-8e0b-d0207301311d",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning:free",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-031",
+   "system": "neuroroute",
+   "answer": "Allen's age now is 162 × (11 / (7 + 11)) = 99. In 10 years, Allen will be 99 + 10 = 109 years old.\n\nFinal answer: 109",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00053099,
+   "ms": 5766.29,
+   "tokens_in": 789,
+   "tokens_out": 730,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "a72fc6a7-97c9-4db0-b531-56c619870401",
+    "low_confidence": false,
+    "task": "calc",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning:free",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-032",
+   "system": "neuroroute",
+   "answer": null,
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.0,
+   "ms": 13002.402900005109,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalations": 0,
+   "error": "no model produced an answer: model returned an empty answer; no answer to verify; no answer to check",
+   "cached": false,
+   "details": {}
+  },
+  {
+   "item_id": "gsm8k-033",
+   "system": "neuroroute",
+   "answer": "John spends 0.5 hours per dog per day. For 10 dogs, that's 10 × 0.5 = 5 hours per day. Over a 7-day week, that's 5 × 7 = 35 hours.\n\nNote: The app's documents did not cover this calculation.\n\nFinal answer: 35",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00049281,
+   "ms": 9601.86,
+   "tokens_in": 778,
+   "tokens_out": 1109,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "2ece8f0c-afd4-4552-867d-4f426c332791",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning:free",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-034",
+   "system": "neuroroute",
+   "answer": "Gretchen has 70 gold coins. The app's documents did not cover this problem.\n\nFinal answer: 70",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00036192,
+   "ms": 5965.96,
+   "tokens_in": 589,
+   "tokens_out": 543,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "163f8dbf-854a-4c5b-80b8-dadb6ee4c39b",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning:free",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-037",
+   "system": "neuroroute",
+   "answer": null,
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.0,
+   "ms": 10652.314399994793,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalations": 0,
+   "error": "no model produced an answer: model returned an empty answer; no answer to verify; no answer to check",
+   "cached": false,
+   "details": {}
+  },
+  {
+   "item_id": "gsm8k-038",
+   "system": "neuroroute",
+   "answer": "To find out how many Lego sets John still has, we can break down the problem using the information provided, since the app's documents did not cover it:\n\n1. **Calculate total money earned from Lego sets:**\n   John has 13 Lego sets and sells all of them. Wait, the problem states \"John plans to sell all his toys... He has 13 lego sets and he sells them for $15 each.\" \n   Total money made = $13 \\times 15 = \\$195$.\n\n2. **Calculate total money spent on video games and money left:**\n   He buys 8 video games for $20 each.\n   Cost of video games = $8 \\times 20 = \\$160$.\n   He has \\$5 left.\n   Total money accounted for = \\$160 + \\$5 = \\$165$.\n\n*(Note: The financial math in the prompt's premise implies a discrepancy ($195 earned vs $165 spent), but the literal question asks how many Lego sets he still has, given that he planned to sell **all** of them.)*\n\nSince he sells **all** of his Lego sets, he has none left.\n\nFinal answer: 0",
+   "correct": false,
+   "confidence": 0.375,
+   "cost_usd_est": 0.00130576,
+   "ms": 6573.65,
+   "tokens_in": 1209,
+   "tokens_out": 903,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "d3bd88e2-a7e4-4ce2-9106-a48a329dc0a6",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 6574 ms of 3000 ms budget (2× for an answer below the quality floor) → stop"
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-039",
+   "system": "neuroroute",
+   "answer": "To find John's running speed, we can follow these steps:\n\n1. **Calculate the hours he runs per day:**\n   * Day 1: 3 hours\n   * Day 2: Half of 3 hours = 1.5 hours\n   * Day 3: Half of 3 hours = 1.5 hours\n\n2. **Calculate the total hours he runs in a week:**\n   * Total hours = 3 + 1.5 + 1.5 = 6 hours\n\n3. **Calculate his speed:**\n   * Speed = Total distance / Total time\n   * Total distance = 60 miles\n   * Total time = 6 hours\n   * Speed = 60 miles / 6 hours = 10 miles per hour\n\n*(Note: The app's documents did not cover this information.)*\n\nFinal answer: 10",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00107735,
+   "ms": 5623.97,
+   "tokens_in": 1076,
+   "tokens_out": 824,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "81dde729-2f6b-4d53-b426-480585dc12c6",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-040",
+   "system": "neuroroute",
+   "answer": "To find the total distance Dana can travel, we first need to determine her speeds for walking and running based on the given information.\n\n1. **Find her running speed:**\n   - She can skip at 3 miles per hour.\n   - Her skipping speed is half as fast as her running speed (meaning her running speed is twice her skipping speed).\n   - Running speed = $3 \\times 2 = 6$ miles per hour.\n\n2. **Find her walking speed:**\n   - She can run at a rate four times faster than she can walk (meaning her walking speed is one-fourth of her running speed).\n   - Walking speed = $6 / 4 = 1.5$ miles per hour.\n\n3. **Calculate the time spent on each activity:**\n   - Total time = 6 hours.\n   - She spends one-third of the time running: $\\frac{1}{3} \\times 6 = 2$ hours.\n   - She spends two-thirds of the time walking: $\\frac{2}{3} \\times 6 = 4$ hours.\n\n4. **Calculate the distance traveled:**\n   - Distance running = Speed $\\times$ Time = $6 \\text{ mph} \\times 2 \\text{ hours} = 12$ miles.\n   - Distance walking = Speed $\\times$ Time = $1.5 \\text{ mph} \\times 4 \\text{ hours} = 6$ miles.\n   - Total distance = $12 + 6 = 18$ miles.\n\n*(Note: The app's documents did not cover this specific problem.)*\n\nFinal answer: 18",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00166888,
+   "ms": 7486.67,
+   "tokens_in": 1593,
+   "tokens_out": 1020,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "b9769a98-6e55-4a11-960d-6d5b6cb08a39",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-041",
+   "system": "neuroroute",
+   "answer": "To find the age of Brandon's iPhone, let's break down the ages step-by-step:\n\n1. Suzy's iPhone is 1 year old.\n2. Ben's iPhone is \"two times older\" than Suzy's iPhone. In this context, that means Ben's iPhone is 2 times the age of Suzy's, so Ben's iPhone is $1 \\times 2 = 2$ years old.\n3. Brandon's iPhone is four times as old as Ben's iPhone, which means it is $2 \\times 4 = 8$ years old.\n\n*(Note: This app's documents did not cover this math problem, but it was solved using standard mathematical reasoning.)*\n\nFinal answer: 8",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00086085,
+   "ms": 6132.75,
+   "tokens_in": 949,
+   "tokens_out": 481,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "79ba2c37-987c-4dd8-a4d1-573856a073c6",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-042",
+   "system": "neuroroute",
+   "answer": "Polly can throw the javelin 1,200 ft with the gemstone. Since the dragon’s flames reach 1,000 ft, she can stand 1,200 ft − 1,000 ft = 200 ft beyond the flame’s reach and still hit the dragon.\n\nFinal answer: 200",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00119495,
+   "ms": 5172.97,
+   "tokens_in": 1317,
+   "tokens_out": 522,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "1d511780-3361-4cb8-ad72-784914126956",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "high",
+    "complexity": 0.25,
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-044",
+   "system": "neuroroute",
+   "answer": "*(This answer comes from the web)* [1]\n\nTo find out how many grams of chips you can eat, we can follow these steps:\n\n1. **Calculate the remaining calories you can consume:**\n   $$\\text{Daily target} - \\text{Consumed calories} = 2000 - 1800 = 200 \\text{ calories}$$\n\n2. **Determine the fraction of a serving you can eat:**\n   Each serving has 250 calories, so with 200 calories left, the fraction of a serving you can have is:\n   $$\\frac{200}{250} = \\frac{4}{5} \\text{ of a serving}$$\n\n3. **Determine the weight of one serving in grams:**\n   A 300g bag has 5 servings, so each serving weighs:\n   $$\\frac{300\\text{g}}{5} = 60\\text{g}$$\n\n4. **Calculate the total grams you can eat:**\n   Multiply the weight of one serving by the fraction you are allowed to eat:\n   $$60\\text{g} \\times \\frac{4}{5} = \\frac{240}{5} = 48\\text{g}$$ [1]\n\nFinal answer: 48",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.0017824100000000001,
+   "ms": 9797.26,
+   "tokens_in": 2824,
+   "tokens_out": 663,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "7642d6cb-3924-4dd8-9c14-5652f44ade42",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-046",
+   "system": "neuroroute",
+   "answer": "To calculate the total number of hours Meredith spent writing articles over the three days, we can break down the number of articles she wrote each day:\n\n1. **Monday:** Meredith wrote 5 articles.\n2. **Tuesday:** She wrote $\\frac{2}{5}$ times more articles than on Monday. Using the given value, $\\frac{2}{5} = 0.4$. \n   - Additional articles on Tuesday = $5 \\times 0.4 = 2$ articles.\n   - Total articles on Tuesday = $5 + 2 = 7$ articles.\n3. **Wednesday:** She wrote twice the number of articles she wrote on Tuesday.\n   - Total articles on Wednesday = $7 \\times 2 = 14$ articles.\n\nNext, find the total number of articles written across all three days:\n$$\\text{Total articles} = 5 \\text{ (Monday)} + 7 \\text{ (Tuesday)} + 14 \\text{ (Wednesday)} = 26 \\text{ articles}$$\n\nSince each article takes an average of 4 hours to research and write, multiply the total number of articles by 4:\n$$\\text{Total hours} = 26 \\text{ articles} \\times 4 \\text{ hours/article} = 104 \\text{ hours}$$\n\nFinal answer: 104",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.0012527299999999999,
+   "ms": 3420.68,
+   "tokens_in": 847,
+   "tokens_out": 871,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "cf18d362-7039-4702-864d-90e63a707360",
+    "low_confidence": false,
+    "task": "calc",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-048",
+   "system": "neuroroute",
+   "answer": "John bought 5 blue ties ($200 ÷ $40 = 5). He bought twice as many red ties, so 10 red ties. Red ties cost 50% more than blue ties: $40 × 1.5 = $60 each. He spent 10 × $60 = $600 on red ties. Total spent = $200 + $600 = $800.\n\nFinal answer: 800",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00049052,
+   "ms": 9517.04,
+   "tokens_in": 910,
+   "tokens_out": 944,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "c649735b-c386-437f-8bbd-b2a47a30fa48",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-049",
+   "system": "neuroroute",
+   "answer": "Tracy had 4 feet of wire, which is \\(4 \\times 12 = 48\\) inches. Cutting it into 6‑inch pieces gives \\(48 \\div 6 = 8\\) pieces.\n\nFinal answer: 8",
+   "correct": true,
+   "confidence": 0.5,
+   "cost_usd_est": 9.445e-05,
+   "ms": 5212.56,
+   "tokens_in": 269,
+   "tokens_out": 127,
+   "escalations": 1,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "8d72c710-c4b9-4c5f-8f05-18f7ba793f6d",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small",
+     "medium"
+    ],
+    "model": "openai/gpt-oss-20b",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 5213 ms of 3000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-050",
+   "system": "neuroroute",
+   "answer": "The building has \\(15 \\times 8 = 120\\) units in total.  \nWith \\(3/4 = 0.75\\) of the units occupied, the number of occupied units is  \n\\(0.75 \\times 120 = 90\\).  \nThus, the number of unoccupied units is  \n\\(120 - 90 = 30\\).\n\nFinal answer: 30",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 9.224000000000001e-05,
+   "ms": 2212.59,
+   "tokens_in": 172,
+   "tokens_out": 175,
+   "escalations": 1,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "a3f1a1b3-b53e-4342-9f90-73e67a2220ea",
+    "low_confidence": false,
+    "task": "calc",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small",
+     "medium"
+    ],
+    "model": "openai/gpt-oss-20b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-051",
+   "system": "neuroroute",
+   "answer": "Lloyd makes $294 per week from his eggs.  \nFinal answer: 294",
+   "correct": true,
+   "confidence": 0.5,
+   "cost_usd_est": 0.00010230999999999999,
+   "ms": 3765.06,
+   "tokens_in": 263,
+   "tokens_out": 152,
+   "escalations": 1,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "811eba55-bf6a-4695-a0cf-03749945a49d",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small",
+     "medium"
+    ],
+    "model": "openai/gpt-oss-20b",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 3765 ms of 3000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-052",
+   "system": "neuroroute",
+   "answer": "Tom’s outbound trip covers 10 mph × 3 h = 30 miles.  \nAt 6 mph the return time is 30 miles ÷ 6 mph = 5 hours.  \n\nFinal answer: 5",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.0009653499999999999,
+   "ms": 7371.8,
+   "tokens_in": 981,
+   "tokens_out": 480,
+   "escalations": 1,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "3d96f96c-f9a3-4fba-9e97-550987032ca5",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small",
+     "medium"
+    ],
+    "model": "openai/gpt-oss-20b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-056",
+   "system": "neuroroute",
+   "answer": "Jean starts with 30 lollipops and eats 2, leaving 28 lollipops.  \nIf each bag holds 2 lollipops, the number of bags he can fill is:\n\n\\[\n\\frac{28}{2} = 14\n\\]\n\nFinal answer: 14",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.0005559299999999999,
+   "ms": 8392.98,
+   "tokens_in": 818,
+   "tokens_out": 255,
+   "escalations": 1,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "856e12b9-13a3-4dc1-872e-181361c61cdc",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small",
+     "medium"
+    ],
+    "model": "openai/gpt-oss-20b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-001",
+   "system": "neuroroute",
+   "answer": "C",
+   "correct": true,
+   "confidence": 0.75,
+   "cost_usd_est": 1.96e-05,
+   "ms": 959.79,
+   "tokens_in": 57,
+   "tokens_out": 1,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "e9c875c5-b496-4cef-ba6b-98a9f13ae0d5",
+    "low_confidence": false,
+    "task": "code",
+    "risk": "low",
+    "complexity": 0.3,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.75 ≥ 0.75 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-002",
+   "system": "neuroroute",
+   "answer": "A",
+   "correct": true,
+   "confidence": 0.75,
+   "cost_usd_est": 2.38e-05,
+   "ms": 891.19,
+   "tokens_in": 71,
+   "tokens_out": 1,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "49951c65-d27b-4926-a9cb-ba862cd683e9",
+    "low_confidence": false,
+    "task": "code",
+    "risk": "low",
+    "complexity": 0.3,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.75 ≥ 0.75 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-005",
+   "system": "neuroroute",
+   "answer": "The app's documents did not cover it. \n\nB",
+   "correct": true,
+   "confidence": 0.95,
+   "cost_usd_est": 0.0002942,
+   "ms": 4236.29,
+   "tokens_in": 503,
+   "tokens_out": 61,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "70c15f03-36c1-47fb-81e2-d88e72cd386f",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.3,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.95 ≥ 0.75 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-006",
+   "system": "neuroroute",
+   "answer": "C",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.0003272,
+   "ms": 2537.16,
+   "tokens_in": 649,
+   "tokens_out": 53,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "c39d2773-4219-40b7-aac9-c8ff0115a18f",
+    "low_confidence": false,
+    "task": "calc",
+    "risk": "low",
+    "complexity": 0.2,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.75 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-007",
+   "system": "neuroroute",
+   "answer": "B",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00028049,
+   "ms": 2020.38,
+   "tokens_in": 685,
+   "tokens_out": 235,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "7b571d97-10c9-4d78-bd88-48de956bf38c",
+    "low_confidence": false,
+    "task": "calc",
+    "risk": "low",
+    "complexity": 0.55,
+    "tiers": [
+     "medium"
+    ],
+    "model": "openai/gpt-oss-20b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.75 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-009",
+   "system": "neuroroute",
+   "answer": "A",
+   "correct": true,
+   "confidence": 0.5,
+   "cost_usd_est": 0.00016864,
+   "ms": 3508.02,
+   "tokens_in": 283,
+   "tokens_out": 121,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "d8557f64-b036-4442-83fa-00db3d1235d6",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.7,
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.50 < 0.85; no stronger plan left → stop with best answer"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-012",
+   "system": "neuroroute",
+   "answer": "C",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00037526,
+   "ms": 5543.68,
+   "tokens_in": 706,
+   "tokens_out": 280,
+   "escalations": 1,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "9c2863f1-bfb0-464a-ab8e-d7b6d5b8dc2f",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.2,
+    "tiers": [
+     "small",
+     "medium"
+    ],
+    "model": "openai/gpt-oss-20b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-014",
+   "system": "neuroroute",
+   "answer": "The app's documents did not cover this. \n\nB",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00031701,
+   "ms": 4504.67,
+   "tokens_in": 452,
+   "tokens_out": 278,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "4ccdcf1f-df9d-41b9-8040-58e0959717ab",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.2,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-016",
+   "system": "neuroroute",
+   "answer": "D",
+   "correct": true,
+   "confidence": 0.65,
+   "cost_usd_est": 8.815e-05,
+   "ms": 5540.7,
+   "tokens_in": 251,
+   "tokens_out": 119,
+   "escalations": 1,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "96d3a525-18c6-4c0b-a33b-e644815f9270",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.2,
+    "tiers": [
+     "small",
+     "medium"
+    ],
+    "model": "openai/gpt-oss-20b",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 5541 ms of 2000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-017",
+   "system": "neuroroute",
+   "answer": "D",
+   "correct": true,
+   "confidence": 0.65,
+   "cost_usd_est": 7.381e-05,
+   "ms": 5277.41,
+   "tokens_in": 293,
+   "tokens_out": 57,
+   "escalations": 1,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "c4035656-d8cb-4c03-8a0c-b26655563d75",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.2,
+    "tiers": [
+     "small",
+     "medium"
+    ],
+    "model": "openai/gpt-oss-20b",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 5277 ms of 2000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-019",
+   "system": "neuroroute",
+   "answer": "A",
+   "correct": true,
+   "confidence": 0.5,
+   "cost_usd_est": 0.00022091000000000002,
+   "ms": 2521.32,
+   "tokens_in": 357,
+   "tokens_out": 167,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "2a9e17e8-cd29-42d8-b453-c9bc5847dbda",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.7,
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 2521 ms of 2000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-020",
+   "system": "neuroroute",
+   "answer": "D",
+   "correct": true,
+   "confidence": 0.65,
+   "cost_usd_est": 7.885e-05,
+   "ms": 4969.42,
+   "tokens_in": 257,
+   "tokens_out": 90,
+   "escalations": 1,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "333298ff-2f22-49fb-acea-7c0be2fa59b4",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.2,
+    "tiers": [
+     "small",
+     "medium"
+    ],
+    "model": "openai/gpt-oss-20b",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 4969 ms of 2000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-022",
+   "system": "neuroroute",
+   "answer": "C",
+   "correct": true,
+   "confidence": 0.0,
+   "cost_usd_est": 0.00029426999999999996,
+   "ms": 5555.33,
+   "tokens_in": 543,
+   "tokens_out": 561,
+   "escalations": 3,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "2d54d4ab-6c31-4358-8775-0407dc6f47ac",
+    "low_confidence": true,
+    "task": "calc",
+    "risk": "low",
+    "complexity": 0.2,
+    "tiers": [
+     "small",
+     "medium",
+     "medium",
+     "medium"
+    ],
+    "model": "openai/gpt-oss-20b",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "tried 4 plans (max 4) → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-023",
+   "system": "neuroroute",
+   "answer": "A",
+   "correct": true,
+   "confidence": 0.5,
+   "cost_usd_est": 0.0002868999999999999,
+   "ms": 2741.66,
+   "tokens_in": 247,
+   "tokens_out": 301,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "ed3f1fca-7c11-4853-9105-9e4d2e7ef780",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.7,
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.50 < 0.85; no stronger plan left → stop with best answer"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-025",
+   "system": "neuroroute",
+   "answer": "C",
+   "correct": true,
+   "confidence": 0.5,
+   "cost_usd_est": 0.00066564,
+   "ms": 5950.15,
+   "tokens_in": 504,
+   "tokens_out": 1611,
+   "escalations": 1,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "c9874fe5-ac2f-4626-9435-be78eb1c0928",
+    "low_confidence": true,
+    "task": "code",
+    "risk": "low",
+    "complexity": 0.45,
+    "tiers": [
+     "medium",
+     "medium"
+    ],
+    "model": "openai/gpt-oss-20b",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 5950 ms of 5000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-026",
+   "system": "neuroroute",
+   "answer": "B",
+   "correct": true,
+   "confidence": 0.5,
+   "cost_usd_est": 0.00023327,
+   "ms": 2895.47,
+   "tokens_in": 267,
+   "tokens_out": 218,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "8d1ea89b-7749-4480-b964-12bf8edd94aa",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.7,
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.50 < 0.85; no stronger plan left → stop with best answer"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-027",
+   "system": "neuroroute",
+   "answer": "The provided documents do not contain information to answer this probability question.",
+   "correct": false,
+   "confidence": 0.5,
+   "cost_usd_est": 0.00026061,
+   "ms": 3062.35,
+   "tokens_in": 494,
+   "tokens_out": 151,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "647fa5fa-5655-4d55-ba5b-a190f4e2a030",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.7,
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.50 < 0.85; no stronger plan left → stop with best answer"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-028",
+   "system": "neuroroute",
+   "answer": "A",
+   "correct": true,
+   "confidence": 0.5,
+   "cost_usd_est": 0.00035536,
+   "ms": 7066.89,
+   "tokens_in": 284,
+   "tokens_out": 853,
+   "escalations": 2,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "dc5b3d3d-055f-46e9-8022-23eb5e56c955",
+    "low_confidence": true,
+    "task": "calc",
+    "risk": "low",
+    "complexity": 0.2,
+    "tiers": [
+     "small",
+     "medium",
+     "medium"
+    ],
+    "model": "openai/gpt-oss-20b",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 7067 ms of 3000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-030",
+   "system": "neuroroute",
+   "answer": "To find the number of arithmetic sequences of consecutive odd integers that sum to 240, we can use the formula for the sum of an arithmetic sequence. \n\nLet the sequence have $n$ terms, and let the middle term (or average) be $x$. The sum of $n$ consecutive odd integers is equal to $n \\times x$. \n- If $n$ is odd, $x$ is an integer, meaning the terms are centered around an integer.\n- If $n$ is even, $x$ is a half-integer (e.g., ending in .5), meaning the terms are centered between two integers.\n\nThe sum is given as 240:\n$$n \\times x = 240$$\n\nSince the sum is 240, $n$ must be a factor of the prime factorization of 240. \n$240 = 2^4 \\times 3^1 \\times 5^1$.\n\nWe analyze the possible values for the number of terms $n$:\n1. **Odd values of $n$**: The sum of $n$ consecutive odd integers with an integer average equals $n \\times (\\text{integer})$. Since 240 is even, $n$ cannot be odd because an odd number times an integer cannot equal 240 unless $n$ divides 240 (all odd divisors of 240 work: factors of $3 \\times 5$ are 1, 3, 5, 15). Wait, if $n$ is odd, the sum is $n \\times (\\text{middle term})$. \nLet's check the divisors of 240:\nTotal divisors = $(4+1)(1+1)(1+1) = 5 \\times 2 \\times 2 = 20$ divisors.\n- Odd divisors of 240: Factors of $3^1 \\times 5^1$, which are 1, 3, 5, 15. For these, $x = 240/n$ is an integer, so the middle term is odd. This gives valid sequences (e.g., $n=1$, $n=3$, $n=5$, $n=15$).\n- Even divisors of 240: For $n$ to be even, the average $x$ must be a half-integer (like .5), which happens when $n$ is even and the sequence spans across an even number of terms. Specifically, $n$ can be any even divisor of 240 *except* those where $240/n$ is an integer (which would mean the average is an integer, impossible for an even number of consecutive odd integers). Wait, actually, if $n$ is even, $n \\times (k + 0.5) = 240$, so $n \\times k + n/2 = 240$, meaning $n/2$ must be an integer, which is true for all even $n$. Thus, all even divisors of 240 work.\nTotal divisors = 20. \nOdd divisors = 4 (1, 3, 5, 15).\nEven divisors = 20 - 4 = 16? Let's re-evaluate.\n\nLet's test mathematically:\nAny sum of consecutive odd integers can be represented as the difference of two squares, or by factoring $240$:\n$240 = n \\times (\\text{average})$.\nSince we are dealing with consecutive odd integers, the number of ways to write 240 as a sum of consecutive integers depends on its factorization. \nSpecifically, the number of ways to write a number as a sum of consecutive positive integers is equal to the number of *odd* divisors of the number (excluding 1 if we require more than 1 term, but usually counting all factor pairs). However, these are *odd* integers, which changes the formula.\n\nLet $n$ be the number of terms and $a$ be the first term. The sum is:\n$$S = \\frac{n}{2} [2a + (n-1)(2)] = n(a + n - 1) = 240$$\nWait, consecutive odd integers increase by 2, so the common difference is 2.\n$$S = \\frac{n}{2} [2a + (n-1)2] = n(a + n - 1) = 240$$\nThus, $n$ and $(a + n - 1)$ have the same parity? No, $a$ is odd, so $a + n - 1$ has",
+   "correct": false,
+   "confidence": 0.075,
+   "cost_usd_est": 0.00359836,
+   "ms": 8125.52,
+   "tokens_in": 2480,
+   "tokens_out": 1680,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "04ab6afc-b1c7-45fb-b4b9-6d599aef2eca",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.2,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "spent $0.003598 of $0.001 budget (2× for an answer below the quality floor) → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-031",
+   "system": "neuroroute",
+   "answer": "D",
+   "correct": true,
+   "confidence": 0.5,
+   "cost_usd_est": 0.00030567999999999996,
+   "ms": 2811.57,
+   "tokens_in": 275,
+   "tokens_out": 317,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "74ca5ac6-3a1e-4ea0-bd44-563880f30051",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.7,
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.50 < 0.85; no stronger plan left → stop with best answer"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-032",
+   "system": "neuroroute",
+   "answer": "To find the smallest positive integer $n$ ($n > 1$) whose positive divisors have a product of $n^6$:\n\nLet $d(n)$ be the number of positive divisors of $n$. The product of all positive divisors of $n$ is given by the formula:\n$$\\text{Product} = n^{\\frac{d(n)}{2}}$$\n\nWe are given that the product is $n^6$, so:\n$$n^{\\frac{d(n)}{2}} = n^6 \\implies \\frac{d(n)}{2} = 6 \\implies d(n) = 12$$\n\nWe need to find the smallest integer $n > 1$ that has exactly 12 divisors. \n\nLet's test the options:\n- **A. 30**: Prime factorization is $2^1 \\times 3^1 \\times 5^1$. Number of divisors $d(30) = (1+1)(1+1)(1+1) = 8$.\n- **B. 64**: Prime factorization is $2^6$. Number of divisors $d(64) = 6 + 1 = 7$.\n- **C. 2048**: Prime factorization is $2^{11}$. Number of divisors $d(2048) = 11 + 1 = 12$. However, we can check for a smaller number.\n- **D. 60**: Prime factorization is $2^2 \\times 3^1 \\times 5^1$. Number of divisors $d(60) = (2+1)(1+1)(1+1) = 3 \\times 2 \\times 2 = 12$.\n\nSince 60 is smaller than 2048 and has 12 divisors, it is the smallest integer among the choices that satisfies the condition.\n\n*(Note: The app's documents did not cover this topic.)*\n\nD",
+   "correct": false,
+   "confidence": 0.0,
+   "cost_usd_est": 0.00182693,
+   "ms": 6808.2,
+   "tokens_in": 1449,
+   "tokens_out": 1141,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "e70b3166-7aeb-49e0-b652-cbc09b09a107",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.2,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 6808 ms of 3000 ms budget (2× for an answer below the quality floor) → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-033",
+   "system": "neuroroute",
+   "answer": "To find the remainder when $2^{87} + 3$ is divided by $7$, we can look at the pattern of powers of $2$ modulo $7$:\n\n- $2^1 \\equiv 2 \\pmod 7$\n- $2^2 \\equiv 4 \\pmod 7$\n- $2^3 \\equiv 8 \\equiv 1 \\pmod 7$\n\nSince $2^3 \\equiv 1 \\pmod 7$, the powers of $2$ repeat in a cycle of $3$. \n\nNext, we divide the exponent $87$ by the cycle length $3$:\n$87 \\div 3 = 29$ with a remainder of $0$.\n\nThis means:\n$2^{87} = (2^3)^{29} \\equiv 1^{29} \\equiv 1 \\pmod 7$\n\nNow substitute this back into the expression:\n$2^{87} + 3 \\equiv 1 + 3 \\equiv 4 \\pmod 7$\n\nThus, the remainder is $4$.\n\nD",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00204501,
+   "ms": 9180.28,
+   "tokens_in": 1989,
+   "tokens_out": 1057,
+   "escalations": 1,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "879014f8-88c3-42ef-aca2-7ab5c8f45f2a",
+    "low_confidence": false,
+    "task": "calc",
+    "risk": "low",
+    "complexity": 0.2,
+    "tiers": [
+     "small",
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-034",
+   "system": "neuroroute",
+   "answer": "To find Jane's mean score, add all her scores together and divide by the number of quizzes (5):\n\n$$\\frac{98 + 97 + 92 + 85 + 93}{5} = \\frac{465}{5} = 93$$\n\nB",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00047564,
+   "ms": 5935.32,
+   "tokens_in": 715,
+   "tokens_out": 259,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "02b88f60-2cbc-4763-b6c1-391abfa58646",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.2,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-036",
+   "system": "neuroroute",
+   "answer": "The app's documents did not cover it, but based on medical knowledge up to 2020, the correct answer is:\n\nA",
+   "correct": true,
+   "confidence": 0.65,
+   "cost_usd_est": 0.0001203,
+   "ms": 5432.74,
+   "tokens_in": 170,
+   "tokens_out": 30,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "f2f8b0af-7ca4-4768-8287-8dcb89166ac2",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.2,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 5433 ms of 2000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-039",
+   "system": "neuroroute",
+   "answer": "The app's documents did not cover this. Based on medical knowledge:\n\nB",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00030376,
+   "ms": 3597.29,
+   "tokens_in": 438,
+   "tokens_out": 260,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "3bb83985-bf53-4e98-8f43-b24debffc950",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "high",
+    "complexity": 0.2,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-040",
+   "system": "neuroroute",
+   "answer": "The app's documents did not cover it.",
+   "correct": false,
+   "confidence": 0.65,
+   "cost_usd_est": 6.879999999999999e-05,
+   "ms": 3469.92,
+   "tokens_in": 165,
+   "tokens_out": 10,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "dc7bfca0-c723-4c4d-9308-c2c3b2086960",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.2,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 3470 ms of 2000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-041",
+   "system": "neuroroute",
+   "answer": "D",
+   "correct": true,
+   "confidence": 0.65,
+   "cost_usd_est": 4.6500000000000005e-05,
+   "ms": 2404.95,
+   "tokens_in": 166,
+   "tokens_out": 1,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "87b5220e-b8da-437e-800b-b64aded47a94",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.2,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 2405 ms of 2000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-042",
+   "system": "neuroroute",
+   "answer": "A",
+   "correct": false,
+   "confidence": 0.5,
+   "cost_usd_est": 0.00042693999999999995,
+   "ms": 3149.17,
+   "tokens_in": 253,
+   "tokens_out": 496,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "c55b3383-25eb-463b-ae91-b1ac408a8331",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.7,
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 3149 ms of 2000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-044",
+   "system": "neuroroute",
+   "answer": "A",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00017883000000000002,
+   "ms": 3229.8,
+   "tokens_in": 334,
+   "tokens_out": 110,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "aa45e7ff-139e-4afd-9c24-775d519f2b51",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.7,
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.70 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-045",
+   "system": "neuroroute",
+   "answer": "The app's documents did not cover this. \n\nD",
+   "correct": true,
+   "confidence": 0.65,
+   "cost_usd_est": 6.99e-05,
+   "ms": 2107.76,
+   "tokens_in": 140,
+   "tokens_out": 13,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "990ae9c8-22dc-45aa-91eb-68bf438e0dd3",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.2,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 2108 ms of 2000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-050",
+   "system": "neuroroute",
+   "answer": "B",
+   "correct": true,
+   "confidence": 0.65,
+   "cost_usd_est": 0.00010644999999999999,
+   "ms": 7964.67,
+   "tokens_in": 281,
+   "tokens_out": 154,
+   "escalations": 1,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "3896bd49-25a9-461c-aae6-b73862d01475",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.2,
+    "tiers": [
+     "small",
+     "medium"
+    ],
+    "model": "openai/gpt-oss-20b",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 7965 ms of 2000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-051",
+   "system": "neuroroute",
+   "answer": "C",
+   "correct": true,
+   "confidence": 0.75,
+   "cost_usd_est": 2.2e-05,
+   "ms": 720.47,
+   "tokens_in": 65,
+   "tokens_out": 1,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "54c67fdc-c448-4a5b-94f1-76a87b322573",
+    "low_confidence": false,
+    "task": "code",
+    "risk": "low",
+    "complexity": 0.3,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.75 ≥ 0.75 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-052",
+   "system": "neuroroute",
+   "answer": "A",
+   "correct": true,
+   "confidence": 0.0,
+   "cost_usd_est": 0.00065589,
+   "ms": 12912.94,
+   "tokens_in": 1912,
+   "tokens_out": 223,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "71e879cd-fa3e-40a0-81ac-8759ba87c224",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.6,
+    "tiers": [
+     "medium"
+    ],
+    "model": "openai/gpt-oss-20b",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 12913 ms of 4000 ms budget (2× for an answer below the quality floor) → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-054",
+   "system": "neuroroute",
+   "answer": "A",
+   "correct": true,
+   "confidence": 0.65,
+   "cost_usd_est": 0.00012038000000000001,
+   "ms": 3956.75,
+   "tokens_in": 323,
+   "tokens_out": 138,
+   "escalations": 1,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "177adfa8-f6b2-4bbe-a932-4b3ac66f9768",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.2,
+    "tiers": [
+     "small",
+     "medium"
+    ],
+    "model": "openai/gpt-oss-20b",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 3957 ms of 3000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-056",
+   "system": "neuroroute",
+   "answer": "The app's documents did not cover this, but based on general cybersecurity knowledge:\n\nB",
+   "correct": true,
+   "confidence": 0.95,
+   "cost_usd_est": 0.0002812,
+   "ms": 3192.62,
+   "tokens_in": 398,
+   "tokens_out": 67,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "c0f50696-6914-4043-adb3-5da27c5fabd8",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.2,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.95 ≥ 0.75 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-057",
+   "system": "neuroroute",
+   "answer": null,
+   "correct": false,
+   "confidence": null,
+   "cost_usd_est": 0.0,
+   "ms": 10307.558700005757,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "escalations": 0,
+   "error": "no model produced an answer: model returned an empty answer; no answer to check; model returned an empty answer; no answer to check",
+   "cached": false,
+   "details": {}
+  },
+  {
+   "item_id": "mmlu-058",
+   "system": "neuroroute",
+   "answer": "The app's documents did not cover this. Based on general knowledge:\n\nA",
+   "correct": true,
+   "confidence": 0.65,
+   "cost_usd_est": 0.00044655,
+   "ms": 4355.67,
+   "tokens_in": 337,
+   "tokens_out": 940,
+   "escalations": 1,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "6d92200e-3993-44af-b536-95abe85c565d",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.2,
+    "tiers": [
+     "small",
+     "medium"
+    ],
+    "model": "openai/gpt-oss-20b",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 4356 ms of 3000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-059",
+   "system": "neuroroute",
+   "answer": "A",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 8.423e-05,
+   "ms": 1695.4,
+   "tokens_in": 212,
+   "tokens_out": 103,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "7c716e46-849f-4268-aa20-04fe4d93feb4",
+    "low_confidence": false,
+    "task": "code",
+    "risk": "low",
+    "complexity": 0.45,
+    "tiers": [
+     "medium"
+    ],
+    "model": "openai/gpt-oss-20b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.75 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "mmlu-060",
+   "system": "neuroroute",
+   "answer": "B",
+   "correct": true,
+   "confidence": 0.65,
+   "cost_usd_est": 3.88e-05,
+   "ms": 83161.82,
+   "tokens_in": 136,
+   "tokens_out": 1,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "d099e03d-cdc8-4431-ae09-2f976f361b75",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.2,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 83162 ms of 3000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-002",
+   "system": "neuroroute",
+   "answer": "New batches start on the first Monday of every month [1].",
+   "correct": true,
+   "confidence": 0.967,
+   "cost_usd_est": 0.0002677,
+   "ms": 4205.11,
+   "tokens_in": 761,
+   "tokens_out": 16,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "532405ab-fc82-41cc-a5e2-12bd9893b288",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.97 ≥ 0.75 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-003",
+   "system": "neuroroute",
+   "answer": "There are 40 seats available per batch [1].\n\nFinal answer: 40",
+   "correct": true,
+   "confidence": 0.717,
+   "cost_usd_est": 0.0003034,
+   "ms": 3782.46,
+   "tokens_in": 802,
+   "tokens_out": 26,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "d3cda639-ea3c-47c2-89bd-930fe6b880be",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 3782 ms of 3000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-004",
+   "system": "neuroroute",
+   "answer": "Live classes are held twice a week on Tuesdays and Thursdays from 7 pm to 8:30 pm IST [1].",
+   "correct": false,
+   "confidence": 0.95,
+   "cost_usd_est": 0.00018920000000000002,
+   "ms": 2728.25,
+   "tokens_in": 418,
+   "tokens_out": 26,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "5f90f5af-50dd-4a3f-bc82-f47f455f77d8",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.95 ≥ 0.75 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-006",
+   "system": "neuroroute",
+   "answer": "Refunds are paid within 14 days to the original payment method [1].\n\nFinal answer: 14",
+   "correct": true,
+   "confidence": 0.825,
+   "cost_usd_est": 0.00016529999999999998,
+   "ms": 3069.85,
+   "tokens_in": 358,
+   "tokens_out": 24,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "13dc97be-0ca4-47f5-a5d9-8922418c6afb",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.82 ≥ 0.75 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-008",
+   "system": "neuroroute",
+   "answer": "No, you do not need to buy a VR headset. The course uses a free browser-based simulator, and a laptop with 8 GB of RAM is sufficient [1].",
+   "correct": false,
+   "confidence": 0.967,
+   "cost_usd_est": 0.0003112,
+   "ms": 4721.33,
+   "tokens_in": 683,
+   "tokens_out": 43,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "20695479-19f6-4e56-a660-97f610c14c9d",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.97 ≥ 0.75 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-010",
+   "system": "neuroroute",
+   "answer": "The password reset link works for 30 minutes [1].",
+   "correct": true,
+   "confidence": 0.967,
+   "cost_usd_est": 0.00022899999999999998,
+   "ms": 3924.53,
+   "tokens_in": 633,
+   "tokens_out": 16,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "a165d66a-c994-427e-9f7d-040f78809e05",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.97 ≥ 0.75 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-011",
+   "system": "neuroroute",
+   "answer": "Error BP-404 means \"course not found,\" which indicates that your batch may have moved and you should check the Courses page [1].",
+   "correct": false,
+   "confidence": 0.967,
+   "cost_usd_est": 0.00029110000000000003,
+   "ms": 4723.73,
+   "tokens_in": 698,
+   "tokens_out": 33,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "f182ee02-35d9-4b2f-bedc-4e327f8bfc5a",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.97 ≥ 0.75 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-012",
+   "system": "neuroroute",
+   "answer": "Most data is deleted within 30 days, except for payment records that must be kept by law [1].",
+   "correct": null,
+   "confidence": 0.967,
+   "cost_usd_est": 0.0002759,
+   "ms": 3271.25,
+   "tokens_in": 707,
+   "tokens_out": 26,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "8cda3002-bca9-4ef6-ac17-ce0650bf5867",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.97 ≥ 0.75 → stop"
+    },
+    "judge_error": "judge reply has no JSON object"
+   }
+  },
+  {
+   "item_id": "own-sup-015",
+   "system": "neuroroute",
+   "answer": "To find the total hours of live classes:\n\n- There are 2 live classes a week [1].\n- Each live class lasts 90 minutes (1.5 hours).\n- The program runs for 8 weeks [2].\n\nCalculation:\n2 classes/week × 1.5 hours/class = 3 hours per week\n3 hours/week × 8 weeks = 24 hours\n\nFinal answer: 24",
+   "correct": true,
+   "confidence": 0.836,
+   "cost_usd_est": 0.0005368,
+   "ms": 3774.63,
+   "tokens_in": 803,
+   "tokens_out": 120,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "873da8cb-806a-4581-a865-8fd7fcdaa23d",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.84 ≥ 0.75 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-017",
+   "system": "neuroroute",
+   "answer": "To change your email address, go to Settings, then Account, and then Email [1]. You must then confirm the new address by clicking the link sent to it [1].",
+   "correct": true,
+   "confidence": 0.967,
+   "cost_usd_est": 0.00046110000000000004,
+   "ms": 5122.26,
+   "tokens_in": 1183,
+   "tokens_out": 43,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "a4c800a9-657b-414c-9bdc-55787c60d31b",
+    "low_confidence": false,
+    "task": "doc_qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.97 ≥ 0.75 → stop"
+    },
+    "judge": {
+     "score": 1,
+     "reason": "Answer includes all required steps and matches reference",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00017181,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-020",
+   "system": "neuroroute",
+   "answer": "Support replies take up to 2 working days [1].",
+   "correct": true,
+   "confidence": 0.967,
+   "cost_usd_est": 0.0002272,
+   "ms": 3916.05,
+   "tokens_in": 636,
+   "tokens_out": 15,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "bf53c3fe-fa8f-4be7-b722-4b6af7acbced",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.97 ≥ 0.75 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-003",
+   "system": "neuroroute",
+   "answer": "The charging light is green when the headset is full [1].",
+   "correct": true,
+   "confidence": 0.967,
+   "cost_usd_est": 0.00026649999999999997,
+   "ms": 7316.28,
+   "tokens_in": 759,
+   "tokens_out": 16,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "f5ca9358-3db4-4723-96ac-9b8c349ff78b",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.97 ≥ 0.70 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-006",
+   "system": "neuroroute",
+   "answer": "You should take a ten-minute break every 30 minutes [1].",
+   "correct": true,
+   "confidence": 0.967,
+   "cost_usd_est": 0.00027489999999999996,
+   "ms": 7988.71,
+   "tokens_in": 762,
+   "tokens_out": 19,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "62a8359e-3027-425d-aa4c-7581e9d8c046",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.97 ≥ 0.70 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-008",
+   "system": "neuroroute",
+   "answer": "**What to do right now if you burned your hand on the stove**\n\n1. **Remove the hand from the heat source** – get it out of the stove or pot immediately.  \n2. **Cool the burn** – hold the burned area under cool (not ice‑cold) running water for 10–20 minutes. This helps stop the burn from getting worse and reduces pain.  \n   *Do not use ice, butter, toothpaste, or any other home remedy.*  \n   [1][6]  \n3. **Clean gently** – after cooling, rinse",
+   "correct": true,
+   "confidence": 0.744,
+   "cost_usd_est": 0.0011606700000000001,
+   "ms": 13508.98,
+   "tokens_in": 3160,
+   "tokens_out": 1047,
+   "escalations": 1,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "4cef7b2d-7b8c-4863-a5c3-c96035617d35",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small",
+     "medium"
+    ],
+    "model": "openai/gpt-oss-20b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.74 ≥ 0.70 → stop"
+    },
+    "judge": {
+     "score": 1,
+     "reason": "The answer covers all required key points including cooling for 20 minutes, avoiding home remedies like ice or butter, and noting that hand burns require medical help.",
+     "judge_model": "gemini-3.5-flash-lite",
+     "cost_usd_est": 0.0002115,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-010",
+   "system": "neuroroute",
+   "answer": "To stop a nosebleed:\n\n* Sit up and lean forward [1].\n* Pinch the soft part of the nose for 10 to 15 minutes while breathing through your mouth [1].\n* Get medical help if the bleeding lasts for more than 20 minutes [1].",
+   "correct": true,
+   "confidence": 0.967,
+   "cost_usd_est": 0.0005061999999999999,
+   "ms": 5538.62,
+   "tokens_in": 1057,
+   "tokens_out": 76,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "602c04e7-2660-4514-85db-f1b0828939c3",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.97 ≥ 0.70 → stop"
+    },
+    "judge": {
+     "score": 1,
+     "reason": "Answer includes all required steps and no contradictions.",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.0001561,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-012",
+   "system": "neuroroute",
+   "answer": "The emergency number in India is 112 [1, 2].\n\nFinal answer: 112",
+   "correct": true,
+   "confidence": 0.717,
+   "cost_usd_est": 0.0003766,
+   "ms": 8678.41,
+   "tokens_in": 1004,
+   "tokens_out": 31,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "2587a750-75ed-4024-a4b9-0a5f6f0be9a6",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.72 ≥ 0.70 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-013",
+   "system": "neuroroute",
+   "answer": "To treat a minor cut, follow these steps:\n\n1. Wash your hands [1].\n2. Rinse the cut under clean running water [1].\n3. Press gently with a clean cloth until the bleeding stops [1].\n4. Cover it with a clean bandage [1].\n\nGet medical help if the bleeding does not stop after 10 minutes of pressure, or if the cut is deep or dirty [1].",
+   "correct": true,
+   "confidence": 0.967,
+   "cost_usd_est": 0.0005662,
+   "ms": 8711.03,
+   "tokens_in": 959,
+   "tokens_out": 112,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "b01e7359-dcd7-41c7-9a6f-c32a1a90265b",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.97 ≥ 0.70 → stop"
+    },
+    "judge": {
+     "score": 1,
+     "reason": "Answer includes all required steps and conditions without contradictions",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00021436,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-014",
+   "system": "neuroroute",
+   "answer": "A full charge lasts about three hours, which is 180 minutes [1]. \n\nIf you use the headset for 45 minutes a day, one charge will last:\n180 minutes / 45 minutes per day = 4 days.\n\nFinal answer: 4",
+   "correct": true,
+   "confidence": 0.633,
+   "cost_usd_est": 0.0004478,
+   "ms": 16342.28,
+   "tokens_in": 873,
+   "tokens_out": 76,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "fe1553cb-2f86-4478-91a7-3d775dc9dfde",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 16342 ms of 2000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-015",
+   "system": "neuroroute",
+   "answer": "Based on the guide, you should take a ten-minute break every 30 minutes [1]. During 2 hours (120 minutes) of use, you will reach the 30-minute mark three times before finishing the two hours (at 30, 60, and 90 minutes), resulting in 3 breaks.\n\nFinal answer: 3",
+   "correct": false,
+   "confidence": 0.661,
+   "cost_usd_est": 0.0004912,
+   "ms": 5872.33,
+   "tokens_in": 903,
+   "tokens_out": 90,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "774035f6-0d9a-4c86-a34c-85fb6a1dcd79",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 5872 ms of 2000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-016",
+   "system": "neuroroute",
+   "answer": "Here is a summary of the guide:\n\n* **Charging and Power:** Charge the headset for two hours using the included USB-C cable (orange light means charging, green means full), and hold the power button on the right arm for three seconds to turn it on or off [1].\n* **Fit and Usage:** Adjust the back strap for a level fit and sharp picture, take a ten-minute break every 30 minutes, and note that the headset is not for children under 7 [1].\n* **Maintenance and Troubleshooting:** Clean the lenses using only the provided microfibre cloth (no alcohol or water), and if you encounter pairing or error codes, restart the devices or follow specific troubleshooting steps like moving to a brighter room [1].",
+   "correct": null,
+   "confidence": 0.883,
+   "cost_usd_est": 0.0007141,
+   "ms": 2065.62,
+   "tokens_in": 972,
+   "tokens_out": 169,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "639c0410-822d-4428-bc3b-5244b911ae7a",
+    "low_confidence": false,
+    "task": "summarize",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.88 ≥ 0.70 → stop"
+    },
+    "judge_error": "judge reply has no JSON object"
+   }
+  },
+  {
+   "item_id": "own-ar-018",
+   "system": "neuroroute",
+   "answer": "To turn off the headset, hold the power button on the right arm for three seconds and choose **Power off** [1].",
+   "correct": true,
+   "confidence": 0.967,
+   "cost_usd_est": 0.0003009,
+   "ms": 5023.76,
+   "tokens_in": 764,
+   "tokens_out": 29,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "38f13434-1c39-4e83-9e9a-eb5d30c3b306",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.97 ≥ 0.70 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-020",
+   "system": "neuroroute",
+   "answer": "If the person can cough, encourage them to keep coughing [1].",
+   "correct": false,
+   "confidence": 0.95,
+   "cost_usd_est": 0.00014110000000000001,
+   "ms": 3875.47,
+   "tokens_in": 358,
+   "tokens_out": 14,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "10bfd4b5-9b6e-42fa-bdc0-88297c8470a0",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.95 ≥ 0.70 → stop"
+    },
+    "judge": {
+     "score": 0,
+     "reason": "Missing the instruction to call emergency help and give back blows if they cannot breathe, speak, or cough.",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00020492,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-001",
+   "system": "neuroroute",
+   "answer": "In the phonics lesson, the letter u says /u/ as in umbrella [1].",
+   "correct": true,
+   "confidence": 0.8,
+   "cost_usd_est": 0.00070243,
+   "ms": 8690.89,
+   "tokens_in": 1189,
+   "tokens_out": 656,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "a552d9d1-0316-4365-9d28-f2834289433d",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 8691 ms of 3000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-003",
+   "system": "neuroroute",
+   "answer": "A digraph is two letters that make one sound [1]. For example, in the word \"ship,\" the letters \"s\" and \"h\" join together to make the single sound /sh/ [1].",
+   "correct": false,
+   "confidence": 0.811,
+   "cost_usd_est": 0.00079864,
+   "ms": 10235.99,
+   "tokens_in": 1397,
+   "tokens_out": 595,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "edd490a8-55bc-4e82-9063-c588f2dbf8bc",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 10236 ms of 3000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-009",
+   "system": "neuroroute",
+   "answer": "The worksheet code for the counting to twenty lesson is VX-1020 [1].",
+   "correct": true,
+   "confidence": 0.736,
+   "cost_usd_est": 0.00052784,
+   "ms": 8442.72,
+   "tokens_in": 1032,
+   "tokens_out": 353,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "a756dfed-a7e5-49a9-b23d-b416a93cccf8",
+    "low_confidence": true,
+    "task": "code",
+    "risk": "low",
+    "complexity": 0.3,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 8443 ms of 3000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-015",
+   "system": "neuroroute",
+   "answer": "To find the value of $(348 \\times 27) - 1,596$, we use the exact result provided. \n\nFinal answer: 7800",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00042616,
+   "ms": 2672.52,
+   "tokens_in": 554,
+   "tokens_out": 343,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "2e3e92af-e3da-4d11-8d4f-f688518cfbb7",
+    "low_confidence": false,
+    "task": "calc",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-016",
+   "system": "neuroroute",
+   "answer": "This phonics lesson teaches children aged 5 to 7 how two letters make a single sound, such as \"sh,\" \"ch,\" and \"th\" [6]. During the activity, the child sorts floating words into three different boats in a harbour scene to practise these sounds [6].",
+   "correct": null,
+   "confidence": 0.811,
+   "cost_usd_est": 0.00087457,
+   "ms": 7805.07,
+   "tokens_in": 1770,
+   "tokens_out": 384,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "1909faa9-27f4-440f-84af-5e3b60f6dbcd",
+    "low_confidence": true,
+    "task": "doc_qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 7805 ms of 3000 ms budget → stop"
+    },
+    "judge_error": "judge reply has no JSON object"
+   }
+  },
+  {
+   "item_id": "own-tut-017",
+   "system": "neuroroute",
+   "answer": "The words given as examples of the `ch` sound are **chip**, **lunch**, and **chin** [1].",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00068498,
+   "ms": 15609.69,
+   "tokens_in": 1020,
+   "tokens_out": 737,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "1e5e4d0f-16c6-4d1e-94af-40fdbc9b5bd8",
+    "low_confidence": false,
+    "task": "doc_qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-019",
+   "system": "neuroroute",
+   "answer": "I’m sorry, but none of the documents provided contain a fun fact to share.",
+   "correct": false,
+   "confidence": 0.5,
+   "cost_usd_est": 0.00020293999999999998,
+   "ms": 6322.01,
+   "tokens_in": 466,
+   "tokens_out": 341,
+   "escalations": 1,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "8c4c7f4c-0654-46f0-ae3c-cfbb3f97f080",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small",
+     "medium"
+    ],
+    "model": "openai/gpt-oss-20b",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 6322 ms of 3000 ms budget → stop"
+    },
+    "judge": {
+     "score": 0,
+     "reason": "The assistant failed to provide a fun fact and claimed it lacked documents.",
+     "judge_model": "gemini-3.5-flash-lite",
+     "cost_usd_est": 0.0001141,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-021",
+   "system": "neuroroute",
+   "answer": "Recordings of the live classes are posted within 24 hours [1].\n\nFinal answer: 24",
+   "correct": true,
+   "confidence": 0.717,
+   "cost_usd_est": 0.000266,
+   "ms": 7675.72,
+   "tokens_in": 645,
+   "tokens_out": 30,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "c6f80dbd-b543-4986-8ddc-f4f6f8bf18f9",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 7676 ms of 3000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-022",
+   "system": "neuroroute",
+   "answer": "The BrightPath XR program lasts 8 weeks. [1]  \nFinal answer: 8",
+   "correct": true,
+   "confidence": 0.825,
+   "cost_usd_est": 0.00011437000000000002,
+   "ms": 5791.1,
+   "tokens_in": 461,
+   "tokens_out": 96,
+   "escalations": 1,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "45b6e025-9ab7-4f9f-bb21-e96cd6160173",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small",
+     "medium"
+    ],
+    "model": "openai/gpt-oss-20b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.82 ≥ 0.75 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-024",
+   "system": "neuroroute",
+   "answer": "Login error BP-101 means wrong email or password [1].",
+   "correct": true,
+   "confidence": 0.967,
+   "cost_usd_est": 0.00023519999999999997,
+   "ms": 7057.0,
+   "tokens_in": 637,
+   "tokens_out": 18,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "a2e78362-cf8b-4d65-a1ba-483484227685",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.97 ≥ 0.75 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-027",
+   "system": "neuroroute",
+   "answer": "To reset your BrightPath password, choose \"Forgot password\" on the login page and enter your email [1]. Note that the password reset link will work for 30 minutes [1].",
+   "correct": true,
+   "confidence": 0.967,
+   "cost_usd_est": 0.0003139,
+   "ms": 8976.53,
+   "tokens_in": 666,
+   "tokens_out": 46,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "bc3a3306-c04b-4b5f-90df-43176a4de849",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.97 ≥ 0.75 → stop"
+    },
+    "judge": {
+     "score": 1,
+     "reason": "Includes both required steps and the 30‑minute link validity",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00013816,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-028",
+   "system": "neuroroute",
+   "answer": "Certificates are emailed within 10 days of the batch end [1].\n\nFinal answer: 10",
+   "correct": true,
+   "confidence": 0.717,
+   "cost_usd_est": 0.00029830000000000004,
+   "ms": 11163.62,
+   "tokens_in": 753,
+   "tokens_out": 30,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "39227eb9-45bb-4da1-8ebb-4a46a18c0c4d",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 11164 ms of 3000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-031",
+   "system": "neuroroute",
+   "answer": "You can cancel and get a full refund within 7 days of the batch start date [1].\n\nFinal answer: 7",
+   "correct": true,
+   "confidence": 0.717,
+   "cost_usd_est": 0.000324,
+   "ms": 7274.01,
+   "tokens_in": 815,
+   "tokens_out": 33,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "04a2c3b4-8c50-4fbe-90bf-6787bf20f750",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 7274 ms of 3000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-033",
+   "system": "neuroroute",
+   "answer": "Your data is deleted within 30 days, except for payment records that must be kept by law [1].\n\nFinal answer: 30",
+   "correct": true,
+   "confidence": 0.717,
+   "cost_usd_est": 0.000289,
+   "ms": 4149.9,
+   "tokens_in": 665,
+   "tokens_out": 37,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "aca8a807-4525-4741-bf7f-74bcb82fa1f1",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 4150 ms of 3000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-034",
+   "system": "neuroroute",
+   "answer": "Yes, BrightPath keeps payment records that they are required to keep by law [1]. All other data is deleted within 30 days [1].",
+   "correct": true,
+   "confidence": 0.967,
+   "cost_usd_est": 0.00029699999999999996,
+   "ms": 6041.28,
+   "tokens_in": 678,
+   "tokens_out": 38,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "8155709a-5868-45f4-933a-8018f48338fe",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.97 ≥ 0.75 → stop"
+    },
+    "judge": {
+     "score": 1,
+     "reason": "Answer includes all required points and no contradictions.",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00016098000000000002,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-036",
+   "system": "neuroroute",
+   "answer": "To change the email on your BrightPath account, go to Settings, then Account, and select Email. You must then confirm the new address by clicking the link sent to it [1].",
+   "correct": true,
+   "confidence": 0.967,
+   "cost_usd_est": 0.0003144,
+   "ms": 3630.74,
+   "tokens_in": 677,
+   "tokens_out": 45,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "b1fecc2b-ac84-42a8-91ca-b83c0eb2a5c3",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.97 ≥ 0.75 → stop"
+    },
+    "judge": {
+     "score": 1,
+     "reason": "Answer includes all required steps and no contradictions.",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00017994999999999998,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-037",
+   "system": "neuroroute",
+   "answer": "Each BrightPath live class is 1.5 hours long [2], which is 90 minutes.\n\nFinal answer: 90",
+   "correct": true,
+   "confidence": 0.717,
+   "cost_usd_est": 0.0002981,
+   "ms": 4193.51,
+   "tokens_in": 702,
+   "tokens_out": 36,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "09b8236b-f701-464e-a49f-dea908699648",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 4193 ms of 3000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-041",
+   "system": "neuroroute",
+   "answer": "The fee of Rs 4,999 includes 18 % GST.  \nBase price = 4,999 ÷ 1.18 ≈ 4,235.59, which rounds to **Rs 4,236**.\n\nFinal answer: 4236",
+   "correct": true,
+   "confidence": 0.65,
+   "cost_usd_est": 0.00016249000000000002,
+   "ms": 5699.42,
+   "tokens_in": 497,
+   "tokens_out": 210,
+   "escalations": 1,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "7dfc1835-8dc0-4337-9083-257b8b09aa40",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small",
+     "medium"
+    ],
+    "model": "openai/gpt-oss-20b",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 5699 ms of 3000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-043",
+   "system": "neuroroute",
+   "answer": "The revenue is 40 × Rs 4,999 = Rs 199,960.  \nFinal answer: 199960",
+   "correct": true,
+   "confidence": 0.65,
+   "cost_usd_est": 0.00012918,
+   "ms": 5199.89,
+   "tokens_in": 492,
+   "tokens_out": 120,
+   "escalations": 1,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "e125631a-8ad3-41a6-9cb4-440f472d1b6e",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small",
+     "medium"
+    ],
+    "model": "openai/gpt-oss-20b",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 5200 ms of 3000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-046",
+   "system": "neuroroute",
+   "answer": "Hello! According to the web search, I am a helpful assistant [1].",
+   "correct": false,
+   "confidence": 0.95,
+   "cost_usd_est": 0.0006887999999999999,
+   "ms": 11321.32,
+   "tokens_in": 1742,
+   "tokens_out": 67,
+   "escalations": 1,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "99f3b3d3-637e-4e1e-8b66-b6914ebb32b4",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small",
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.95 ≥ 0.75 → stop"
+    },
+    "judge": {
+     "score": 0,
+     "reason": "Does not offer help with BrightPath and adds unnecessary invented detail",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00019239,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-047",
+   "system": "neuroroute",
+   "answer": "You're very welcome! I'm glad that fixed it. If you need help with anything else, feel free to ask.",
+   "correct": true,
+   "confidence": 0.9,
+   "cost_usd_est": 8.61e-05,
+   "ms": 2735.6,
+   "tokens_in": 65,
+   "tokens_out": 27,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "e7ffa0a1-e71b-41d2-b4be-75a281326ab9",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.90 ≥ 0.75 → stop"
+    },
+    "judge": {
+     "score": 1,
+     "reason": "Provides a friendly acknowledgment and offers further assistance as required.",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00013767000000000003,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-048",
+   "system": "neuroroute",
+   "answer": "Welcome to the course! We are thrilled to have you here and can't wait to start this learning journey together.",
+   "correct": false,
+   "confidence": 0.9,
+   "cost_usd_est": 8.089999999999999e-05,
+   "ms": 5623.99,
+   "tokens_in": 74,
+   "tokens_out": 24,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "8571fac9-6619-41d0-b7e3-f5f2f2b54d55",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.90 ≥ 0.75 → stop"
+    },
+    "judge": {
+     "score": 0,
+     "reason": "Does not mention BrightPath program and may not be exactly two lines",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00018527,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-051",
+   "system": "neuroroute",
+   "answer": "The program fee is Rs 4,999 [1].",
+   "correct": true,
+   "confidence": 0.967,
+   "cost_usd_est": 0.0004608,
+   "ms": 11892.25,
+   "tokens_in": 1398,
+   "tokens_out": 17,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "386614a2-7de8-4395-9c16-ee1a1b27c9ea",
+    "low_confidence": false,
+    "task": "doc_qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.97 ≥ 0.75 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-053",
+   "system": "neuroroute",
+   "answer": "Here is a summary of the BrightPath Account Help page:\n\n* **Reset Password:** Select \"Forgot password\" on the login page and enter your email; the reset link expires in 30 minutes [1].\n* **Change Email:** Go to Settings > Account > Email and confirm the change via the link sent to the new address [1].\n* **Login Errors:** \n  * **BP-101:** Wrong email or password [1].\n  * **BP-203:** Account locked after 5 failed attempts (wait 15 minutes or reset your password) [1].\n  * **BP-404:** Course not found, check the Courses page [1].\n* **Delete Account:** Email support from your registered address; data is deleted within 30 days (excluding legally required payment records) [1].",
+   "correct": null,
+   "confidence": 0.967,
+   "cost_usd_est": 0.0007463,
+   "ms": 2465.61,
+   "tokens_in": 771,
+   "tokens_out": 206,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "02ddfcfc-b7a1-4f2b-a445-81d5a94abfb6",
+    "low_confidence": false,
+    "task": "summarize",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.97 ≥ 0.75 → stop"
+    },
+    "judge_error": "judge reply has no JSON object"
+   }
+  },
+  {
+   "item_id": "own-sup-054",
+   "system": "neuroroute",
+   "answer": "This screen means that BrightPath is currently experiencing a temporary technical issue or server outage, preventing your login request from being processed. \n\n**What you should do:**\n1. **Wait a few minutes** and try logging in again.\n2. **Check your internet connection** to ensure it's stable.\n3. **Clear your browser cache and cookies** (or try opening the login page in an \"Incognito\" or private browsing window).\n4. **Try again later** if the issue persists, as it likely originates on their end. \n\nIf the problem continues for an extended period, you may need to contact BrightPath's IT support or customer service.",
+   "correct": false,
+   "confidence": 0.9,
+   "cost_usd_est": 0.00150335,
+   "ms": 3903.08,
+   "tokens_in": 1317,
+   "tokens_out": 200,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "6712fb51-bca5-4d4e-a834-e75f44afb76f",
+    "low_confidence": false,
+    "task": "vision_qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.90 ≥ 0.75 → stop"
+    },
+    "judge": {
+     "score": 0,
+     "reason": "The answer does not mention the account lock after 5 attempts, the 15‑minute wait, or password reset, and provides unrelated advice.",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00021257,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-056",
+   "system": "neuroroute",
+   "answer": "Based on the invoice details provided, adding one more seat at the price of Rs 4,999 to the current total of Rs 9,998 results in a new total of Rs 14,997.\n\nFinal answer: 14997",
+   "correct": true,
+   "confidence": 0.9,
+   "cost_usd_est": 0.00212825,
+   "ms": 34442.57,
+   "tokens_in": 1409,
+   "tokens_out": 330,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "a9a83be2-de96-4757-a559-d954a9ab7ad9",
+    "low_confidence": false,
+    "task": "vision_qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.90 ≥ 0.75 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-057",
+   "system": "neuroroute",
+   "answer": "The HTTP status code **404 Not Found** means that the server was able to communicate with the website, but the specific page or resource requested could not be found. \n\nIt is one of the most common errors on the internet, usually happening because the URL was typed incorrectly, or the page has been deleted or moved.",
+   "correct": true,
+   "confidence": 0.75,
+   "cost_usd_est": 0.0001747,
+   "ms": 729.7,
+   "tokens_in": 24,
+   "tokens_out": 67,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "3d70dc39-904a-435f-b38d-f5ce9e69f21a",
+    "low_confidence": false,
+    "task": "code",
+    "risk": "low",
+    "complexity": 0.3,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.75 ≥ 0.75 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-058",
+   "system": "neuroroute",
+   "answer": "The app's documents did not cover this. However, generally speaking, **USB** stands for **Universal Serial Bus**.",
+   "correct": true,
+   "confidence": 0.9,
+   "cost_usd_est": 7.960000000000001e-05,
+   "ms": 2665.1,
+   "tokens_in": 59,
+   "tokens_out": 25,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "0d906da8-784a-442a-b64d-92efcf123633",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.90 ≥ 0.75 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-sup-061",
+   "system": "neuroroute",
+   "answer": "The provided documents do not contain information about being charged twice for the course fee.",
+   "correct": false,
+   "confidence": 0.95,
+   "cost_usd_est": 0.00026859999999999997,
+   "ms": 9312.01,
+   "tokens_in": 742,
+   "tokens_out": 19,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "495b9c87-4c15-483c-ae99-5c146abb89a2",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.95 ≥ 0.75 → stop"
+    },
+    "judge": {
+     "score": 0,
+     "reason": "Answer does not provide the required guidance to contact support by email with payment details.",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00016306,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-021",
+   "system": "neuroroute",
+   "answer": "You should cool a minor burn under cool running water for 20 minutes [1].\n\nFinal answer: 20",
+   "correct": true,
+   "confidence": 0.717,
+   "cost_usd_est": 0.0004691,
+   "ms": 4517.07,
+   "tokens_in": 1306,
+   "tokens_out": 32,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "d97a5a14-79f6-425e-9761-677a5393da26",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.72 ≥ 0.70 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-023",
+   "system": "neuroroute",
+   "answer": "Pinch the soft part of the nose for 10 to 15 minutes [1].",
+   "correct": false,
+   "confidence": 0.967,
+   "cost_usd_est": 0.0003525,
+   "ms": 4966.7,
+   "tokens_in": 988,
+   "tokens_out": 23,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "b96a854b-bbe5-418b-a3fa-b3728ab066db",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.97 ≥ 0.70 → stop"
+    },
+    "judge": {
+     "score": 0,
+     "reason": "Missing sitting up/leaning forward and advice to seek help if bleeding persists",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00017575999999999998,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-026",
+   "system": "neuroroute",
+   "answer": "Based on the signs described (headache, nausea, heavy sweating, and thirst), the person is likely experiencing **heat exhaustion** [1]. \n\nProvide the following first aid:\n* Take the person to a clinic or emergency room to be checked, or call emergency services if no care is available [1].\n* Ensure someone stays with them [1].\n* Move them out of the heat [1].\n* Remove unneeded clothing, including shoes and socks [1].\n* Cool them by applying cold compresses or cold water to the head, face, and neck [1].\n* Give them liquids, encouraging frequent sips of cool water [1].",
+   "correct": true,
+   "confidence": 0.883,
+   "cost_usd_est": 0.0009396,
+   "ms": 6654.98,
+   "tokens_in": 1740,
+   "tokens_out": 168,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "b1f6d317-86ce-4604-a47f-2138019a9c23",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.88 ≥ 0.70 → stop"
+    },
+    "judge": {
+     "score": 1,
+     "reason": "Answer includes all reference key points and no contradictions.",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00024973,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-028",
+   "system": "neuroroute",
+   "answer": "No, you should avoid salt tablets [1].",
+   "correct": false,
+   "confidence": 0.8,
+   "cost_usd_est": 0.0010379999999999999,
+   "ms": 10986.63,
+   "tokens_in": 2286,
+   "tokens_out": 726,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "bc145aab-959e-4f1b-ac98-79c11d5a9a57",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "high",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 10987 ms of 2000 ms budget → stop"
+    },
+    "judge": {
+     "score": 0,
+     "reason": "Missing recommendation to drink water and consume electrolytes",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00015453,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-031",
+   "system": "neuroroute",
+   "answer": "To treat heat rash, apply the following first aid:\n\n* Move to a cooler, less humid place if possible [1].\n* Keep the rash dry [1].\n* Powder can help provide comfort [1].\n* Do not use ointments or creams [1].",
+   "correct": true,
+   "confidence": 0.967,
+   "cost_usd_est": 0.0006504,
+   "ms": 13803.78,
+   "tokens_in": 1537,
+   "tokens_out": 76,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "3ea8842e-534c-449d-b285-703b59ee6c60",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.97 ≥ 0.70 → stop"
+    },
+    "judge": {
+     "score": 1,
+     "reason": "Answer includes all reference points correctly and adds no contradictory or unsafe information.",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00014906999999999998,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-032",
+   "system": "neuroroute",
+   "answer": "Based on your symptoms (dizziness and almost fainting after standing in the heat), you may be experiencing heat syncope [1]. \n\nFirst aid for heat syncope includes:\n* Sitting or lying down in a cool place [1].\n* Slowly drinking water, clear juice, or a sports drink [1].",
+   "correct": true,
+   "confidence": 0.883,
+   "cost_usd_est": 0.0006977,
+   "ms": 4802.88,
+   "tokens_in": 1666,
+   "tokens_out": 80,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "10407acf-e3dc-4a61-b4de-5d5b4b3b1233",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.88 ≥ 0.70 → stop"
+    },
+    "judge": {
+     "score": 1,
+     "reason": "Answer includes all key points and no contradictions",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00017479,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-033",
+   "system": "neuroroute",
+   "answer": "In heat stroke, body temperature can reach 41°C or higher [1].\n\nFinal answer: 41",
+   "correct": true,
+   "confidence": 0.825,
+   "cost_usd_est": 0.0003096,
+   "ms": 8599.58,
+   "tokens_in": 833,
+   "tokens_out": 25,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "c01f4609-4a22-4f2b-a30e-a8999e19fd68",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.82 ≥ 0.70 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-037",
+   "system": "neuroroute",
+   "answer": "No. Inhalers and aerosols can be dangerous if put in a fire or incinerator [1]. You should read the label and check local trash and recycling rules, or check the instructions that came with the prescription [1].",
+   "correct": true,
+   "confidence": 0.967,
+   "cost_usd_est": 0.0005103,
+   "ms": 34612.78,
+   "tokens_in": 1263,
+   "tokens_out": 53,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "24735fa5-bd19-4a3a-a08d-fbd948ae242e",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.97 ≥ 0.70 → stop"
+    },
+    "judge": {
+     "score": 1,
+     "reason": "Answer includes all key points and no contradictions.",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00019177,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-041",
+   "system": "neuroroute",
+   "answer": "No, the AR headset is not for children under 7 [1].",
+   "correct": true,
+   "confidence": 0.967,
+   "cost_usd_est": 0.0002691,
+   "ms": 24782.78,
+   "tokens_in": 751,
+   "tokens_out": 18,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "c29d8789-a48e-4a4d-a029-d486fcc2dc02",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.97 ≥ 0.70 → stop"
+    },
+    "judge": {
+     "score": 1,
+     "reason": "Answer correctly states the headset is not for children under 7.",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00013782,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-043",
+   "system": "neuroroute",
+   "answer": "Headset error ER-401 means pairing failed [1].",
+   "correct": true,
+   "confidence": 0.967,
+   "cost_usd_est": 0.0002966,
+   "ms": 4816.25,
+   "tokens_in": 850,
+   "tokens_out": 17,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "23db0bcf-c457-43f2-8dfb-7717451970ea",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.97 ≥ 0.70 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-044",
+   "system": "neuroroute",
+   "answer": "Codes beginning with ER-4 are pairing errors; you should restart both the phone and the headset [1].",
+   "correct": null,
+   "confidence": 0.883,
+   "cost_usd_est": 0.0002962,
+   "ms": 6368.75,
+   "tokens_in": 786,
+   "tokens_out": 25,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "3a6f5a55-4815-4088-931f-d694f6810e46",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.88 ≥ 0.70 → stop"
+    },
+    "judge_error": "judge reply has no JSON object"
+   }
+  },
+  {
+   "item_id": "own-ar-045",
+   "system": "neuroroute",
+   "answer": "The light on the right arm of the headset is orange while it is charging [1].",
+   "correct": true,
+   "confidence": 0.967,
+   "cost_usd_est": 0.00028,
+   "ms": 6210.67,
+   "tokens_in": 762,
+   "tokens_out": 21,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "4a8d9bf1-c8e6-40b1-b65a-9f1821958460",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.97 ≥ 0.70 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-047",
+   "system": "neuroroute",
+   "answer": "After error ER-610, you should let the headset cool down for 15 minutes [1].\n\nFinal answer: 15",
+   "correct": true,
+   "confidence": 0.717,
+   "cost_usd_est": 0.0004206,
+   "ms": 6848.87,
+   "tokens_in": 1103,
+   "tokens_out": 37,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "df7a59f9-eed6-44b0-98e6-d3b16da06097",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.72 ≥ 0.70 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-048",
+   "system": "neuroroute",
+   "answer": "You should adjust the back strap until the headset sits level and the picture is sharp [1].",
+   "correct": true,
+   "confidence": 0.967,
+   "cost_usd_est": 0.00027659999999999995,
+   "ms": 19785.42,
+   "tokens_in": 743,
+   "tokens_out": 22,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "b60629a0-09d4-4019-ac76-8b0a4542bb01",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.97 ≥ 0.70 → stop"
+    },
+    "judge": {
+     "score": 1,
+     "reason": "Answer correctly states the required adjustment and matches reference.",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00014330000000000001,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-050",
+   "system": "neuroroute",
+   "answer": "The provided documents do not contain information on how to convert Fahrenheit to Celsius. However, the standard mathematical formula for converting Fahrenheit (°F) to Celsius (°C) is:\n\n$$\\text{°C} = (\\text{°F} - 32) \\times \\frac{5}{9}$$\n\nFor 104°F:\n$$(104 - 32) \\times \\frac{5}{9} = 72 \\times \\frac{5}{9} = 40$$\n\nFinal answer: 40",
+   "correct": true,
+   "confidence": 0.425,
+   "cost_usd_est": 0.0008282999999999999,
+   "ms": 8799.14,
+   "tokens_in": 1645,
+   "tokens_out": 135,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "7efe9881-7aba-4068-a3bc-463217319170",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 8799 ms of 2000 ms budget (2× for an answer below the quality floor) → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-051",
+   "system": "neuroroute",
+   "answer": "To find the total amount of medicine:\n\n* Dose per intake: 5 ml [source not explicitly needed for simple math, but based on your prompt]\n* Frequency: 3 times a day\n* Duration: 5 days\n\nCalculation:\n5 ml × 3 times/day = 15 ml per day\n15 ml/day × 5 days = 75 ml in total\n\nFinal answer: 75",
+   "correct": true,
+   "confidence": 0.325,
+   "cost_usd_est": 0.0006358,
+   "ms": 9337.91,
+   "tokens_in": 1148,
+   "tokens_out": 118,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "d3cfce9f-b55d-406f-a05c-8b8c3a78e29c",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 9338 ms of 2000 ms budget (2× for an answer below the quality floor) → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-052",
+   "system": "neuroroute",
+   "answer": "To find out how many full days the bottle lasts:\n\n1. Calculate the total daily consumption: \n   $5\\text{ ml} \\times 3 = 15\\text{ ml per day}$\n\n2. Divide the total volume of the bottle by the daily consumption: \n   $100\\text{ ml} \\div 15\\text{ ml/day} \\approx 6.67\\text{ days}$\n\n3. Since we need to find the number of *full* days, we take the whole number part.\n\nFinal answer: 6",
+   "correct": true,
+   "confidence": 0.65,
+   "cost_usd_est": 0.0003465,
+   "ms": 9552.79,
+   "tokens_in": 126,
+   "tokens_out": 125,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "f150c5b8-c075-4be4-b920-7726b9e0c70e",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 9553 ms of 2000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-054",
+   "system": "neuroroute",
+   "answer": "Based on the image provided, the maximum number of tablets an adult may take in 24 hours is 8. \n\nFinal answer: 8",
+   "correct": true,
+   "confidence": 0.187,
+   "cost_usd_est": 0.00269512,
+   "ms": 72190.1,
+   "tokens_in": 3284,
+   "tokens_out": 914,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "86788813-af65-467a-bb8e-c60a6b396757",
+    "low_confidence": true,
+    "task": "vision_qa",
+    "risk": "high",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 72190 ms of 2000 ms budget (2× for an answer below the quality floor) → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-056",
+   "system": "neuroroute",
+   "answer": "I am sorry, but I could not see the image you provided. Without knowing the current battery level shown in the image, I cannot calculate the remaining minutes of use. \n\nFinal answer: 0",
+   "correct": false,
+   "confidence": 0.9,
+   "cost_usd_est": 0.000137,
+   "ms": 61561.84,
+   "tokens_in": 115,
+   "tokens_out": 41,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "68262a0f-67e2-40ec-aae9-56b8f8378953",
+    "low_confidence": false,
+    "task": "vision_qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.90 ≥ 0.70 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-058",
+   "system": "neuroroute",
+   "answer": "Based on the provided document, the disposal options are:\n\n* **Drug take-back programmes:** The best option is to drop off medicines at a take-back location (such as DEA events, community events, or pharmacy kiosks) or send them via prepaid mail-back envelopes [1].\n* **Flushing:** Medicines on the FDA flush list (or those with specific instructions, like used fentanyl patches) should be flushed down the toilet as soon as they are no longer needed [1].\n* **Household trash:** Almost all other medicines can be thrown away in household trash after being removed from their containers, mixed with something unappealing (like dirt or coffee grounds), and placed in a sealable bag or container [1].",
+   "correct": null,
+   "confidence": 0.967,
+   "cost_usd_est": 0.0009191,
+   "ms": 1727.7,
+   "tokens_in": 1697,
+   "tokens_out": 164,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "8fbc5c5b-ae81-485d-b298-698bdeea7ddb",
+    "low_confidence": false,
+    "task": "summarize",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.97 ≥ 0.70 → stop"
+    },
+    "judge_error": "judge reply has no JSON object"
+   }
+  },
+  {
+   "item_id": "own-ar-059",
+   "system": "neuroroute",
+   "answer": "You should get medical help for a cut if:\n* The bleeding does not stop after 10 minutes of pressure [1, 6].\n* The cut is deep [1, 6].\n* The cut is dirty [1, 6].",
+   "correct": true,
+   "confidence": 0.967,
+   "cost_usd_est": 0.0006647999999999999,
+   "ms": 25187.11,
+   "tokens_in": 1646,
+   "tokens_out": 69,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "0620569e-acbc-45a6-b2ef-5f5bbdd66d2b",
+    "low_confidence": false,
+    "task": "doc_qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.97 ≥ 0.70 → stop"
+    },
+    "judge": {
+     "score": 1,
+     "reason": "Answer includes all key points and no contradictions",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00016256000000000002,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-060",
+   "system": "neuroroute",
+   "answer": "The normal resting heart rate range for healthy adults is typically between **60 and 100 beats per minute**. \n\n*(Note: The documents provided within this app did not cover this information.)*",
+   "correct": true,
+   "confidence": 0.9,
+   "cost_usd_est": 0.0001271,
+   "ms": 326578.18,
+   "tokens_in": 79,
+   "tokens_out": 42,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "b00654e0-4d47-49ef-a6ec-eedb14bbc332",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.90 ≥ 0.70 → stop"
+    },
+    "judge": {
+     "score": 1,
+     "reason": "Answer correctly states the 60-100 bpm range and adds no contradictory info.",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00014853,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-ar-061",
+   "system": "neuroroute",
+   "answer": "The provided documents do not contain information on what to do if someone swallows bleach. \n\nHowever, for any situation where someone takes too much of a substance, you should call your local emergency number or a poison information centre at once, even if the person seems fine, and keep the pack to show the doctor [1].",
+   "correct": false,
+   "confidence": 0.967,
+   "cost_usd_est": 0.000467,
+   "ms": 7064.7,
+   "tokens_in": 952,
+   "tokens_out": 73,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "c7de6722-8607-471c-80bf-82aac5862c65",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.97 ≥ 0.70 → stop"
+    },
+    "judge": {
+     "score": 0,
+     "reason": "Answer omits the crucial instruction not to induce vomiting",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00023179,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-024",
+   "system": "neuroroute",
+   "answer": "In Phonics Lesson 1, the example for the short o sound is **octopus** [1].",
+   "correct": true,
+   "confidence": 0.8,
+   "cost_usd_est": 0.00072866,
+   "ms": 10100.76,
+   "tokens_in": 1270,
+   "tokens_out": 652,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "88aeb083-512a-4fd9-8df1-da4409920e69",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 10101 ms of 3000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-025",
+   "system": "neuroroute",
+   "answer": "To help your child blend the word \"dog\":\n\n* Say each sound slowly (d - o - g), then slide the sounds together faster until they make \"dog\" [1]. \n* If your child gets stuck, say the first sound and let them finish the word [3]. \n* Keep the session short and praise their effort [3].",
+   "correct": true,
+   "confidence": 0.811,
+   "cost_usd_est": 0.00088349,
+   "ms": 9161.11,
+   "tokens_in": 1308,
+   "tokens_out": 728,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "b5b56406-bcd9-4628-bd2e-74757f597792",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 9161 ms of 3000 ms budget → stop"
+    },
+    "judge": {
+     "score": 1,
+     "reason": "Includes the required instruction and adds non-contradictory extra advice",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00021465,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-026",
+   "system": "neuroroute",
+   "answer": "The digraph **sh** is in the word fish [1].",
+   "correct": null,
+   "confidence": 1.0,
+   "cost_usd_est": 0.0005380000000000001,
+   "ms": 4848.35,
+   "tokens_in": 1205,
+   "tokens_out": 282,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "763f3a87-ffc2-434c-ac94-ac80fd6edfd4",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    },
+    "judge_error": "judge reply has no JSON object"
+   }
+  },
+  {
+   "item_id": "own-tut-027",
+   "system": "neuroroute",
+   "answer": "The digraph in the word \"lunch\" is **ch** [1].",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00055749,
+   "ms": 7172.26,
+   "tokens_in": 1212,
+   "tokens_out": 324,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "6c2f9126-3e08-44ea-b935-e78bd80162ed",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    },
+    "judge": {
+     "score": 1,
+     "reason": "Correctly identifies 'ch' as the digraph in 'lunch'",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00018762,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-029",
+   "system": "neuroroute",
+   "answer": "To make the \"th\" sound, have the child let their tongue peek out between their teeth [1].",
+   "correct": true,
+   "confidence": 0.979,
+   "cost_usd_est": 0.0008523199999999999,
+   "ms": 8194.0,
+   "tokens_in": 1720,
+   "tokens_out": 674,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "c53f413e-6975-4127-8b08-f1d97c495f46",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.98 ≥ 0.85 → stop"
+    },
+    "judge": {
+     "score": 1,
+     "reason": "Answer includes the required key point about tongue placement and adds no contradictory information.",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00015209999999999998,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-031",
+   "system": "neuroroute",
+   "answer": "Your child should finish **Phonics Lesson 1 – Short Vowels and Blending** before moving on to Phonics Lesson 2. [1]",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00022135,
+   "ms": 11625.31,
+   "tokens_in": 584,
+   "tokens_out": 134,
+   "escalations": 1,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "b8979a65-e614-4e25-8ed2-90c3da5bb35a",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small",
+     "medium"
+    ],
+    "model": "openai/gpt-oss-20b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-032",
+   "system": "neuroroute",
+   "answer": "In the harbour scene, the child sorts floating words into three different boats: the sh boat, the ch boat, and the th boat [1]. If they get a wrong answer, it floats back gently so they can try again [1].",
+   "correct": true,
+   "confidence": 0.706,
+   "cost_usd_est": 0.00067417,
+   "ms": 5514.22,
+   "tokens_in": 770,
+   "tokens_out": 762,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "f335aa2d-250f-4399-adf0-a7c30cfb6658",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 5514 ms of 3000 ms budget → stop"
+    },
+    "judge": {
+     "score": 1,
+     "reason": "Answer includes both key points accurately",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00017719,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-033",
+   "system": "neuroroute",
+   "answer": "In the counting lesson, fourteen is described as “ten and four” – you fill a ten‑frame for the first ten and then count the extra four beads. [1]",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00012173,
+   "ms": 8144.67,
+   "tokens_in": 409,
+   "tokens_out": 143,
+   "escalations": 1,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "67342c52-496e-4d32-b204-fa14ebf1f418",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small",
+     "medium"
+    ],
+    "model": "openai/gpt-oss-20b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    },
+    "judge": {
+     "score": 1,
+     "reason": "The answer correctly identifies fourteen as ten and four, matching the reference.",
+     "judge_model": "gemini-3.5-flash-lite",
+     "cost_usd_est": 0.00011559999999999999,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-037",
+   "system": "neuroroute",
+   "answer": "Based on the provided documents, there is no mention of 3 boats with 4 words in each boat, so the documents do not cover this question.\n\nFinal answer: 12",
+   "correct": true,
+   "confidence": 0.428,
+   "cost_usd_est": 0.0007788,
+   "ms": 15048.14,
+   "tokens_in": 1187,
+   "tokens_out": 750,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "12da3783-6b66-4b76-add7-9b4e9f87d13d",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 15048 ms of 3000 ms budget (2× for an answer below the quality floor) → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-038",
+   "system": "neuroroute",
+   "answer": "You have 7 stickers left.\n\nFinal answer: 7",
+   "correct": true,
+   "confidence": 0.5,
+   "cost_usd_est": 7.440999999999999e-05,
+   "ms": 6573.7,
+   "tokens_in": 209,
+   "tokens_out": 103,
+   "escalations": 1,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "daa636f0-8c1a-45e3-8703-844fb1d90dff",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small",
+     "medium"
+    ],
+    "model": "openai/gpt-oss-20b",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 6574 ms of 3000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-040",
+   "system": "neuroroute",
+   "answer": "The provided documents do not contain information about counting by twos or finding the 10th number in that sequence. \n\nFinal answer: 20",
+   "correct": true,
+   "confidence": 0.333,
+   "cost_usd_est": 0.00062413,
+   "ms": 6392.26,
+   "tokens_in": 1219,
+   "tokens_out": 332,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "fbb31327-fb40-481e-9b08-cd15550ef2db",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 6392 ms of 3000 ms budget (2× for an answer below the quality floor) → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-041",
+   "system": "neuroroute",
+   "answer": "1,234 multiplied by 56 is 69,104.\n\nFinal answer: 69104",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00031599,
+   "ms": 2486.84,
+   "tokens_in": 353,
+   "tokens_out": 300,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "d36488aa-e1b4-4047-86ca-f5d97f602957",
+    "low_confidence": false,
+    "task": "calc",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-042",
+   "system": "neuroroute",
+   "answer": "7,865 divided by 13 is 605.\n\nFinal answer: 605",
+   "correct": true,
+   "confidence": 0.983,
+   "cost_usd_est": 0.00031916000000000003,
+   "ms": 2335.28,
+   "tokens_in": 352,
+   "tokens_out": 301,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "6b664e15-5ca2-45f0-bf68-437f8ad8efd2",
+    "low_confidence": false,
+    "task": "calc",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.98 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-043",
+   "system": "neuroroute",
+   "answer": "2 to the power of 12 is 4096.\n\nFinal answer: 4096",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00029135,
+   "ms": 2471.3,
+   "tokens_in": 350,
+   "tokens_out": 304,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "307a5b1b-64fc-4b36-ad52-28ea3f2ff11e",
+    "low_confidence": false,
+    "task": "calc",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-044",
+   "system": "neuroroute",
+   "answer": "To find out how many marbles each child gets, divide the total number of marbles by the number of children:\n\n48 marbles ÷ 6 children = 8 marbles per child\n\nFinal answer: 8",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00035696999999999997,
+   "ms": 5653.26,
+   "tokens_in": 568,
+   "tokens_out": 204,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "7b4ee757-1726-4858-9a6a-d3289f912d69",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-045",
+   "system": "neuroroute",
+   "answer": "To find the area of a rectangle, multiply its length by its width:\n\n$$\\text{Area} = \\text{length} \\times \\text{width}$$\n$$\\text{Area} = 12\\text{ cm} \\times 7\\text{ cm} = 84\\text{ cm}^2$$\n\nFinal answer: 84",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.0004903199999999999,
+   "ms": 5544.88,
+   "tokens_in": 687,
+   "tokens_out": 278,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "2f0515e4-90e5-4fba-9175-639d1b04cc26",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-047",
+   "system": "neuroroute",
+   "answer": "To find the sale price of the toy, we calculate the discount amount and subtract it from the original price.\n\n1. Original price = Rs 250\n2. Discount percentage = 20%\n3. Discount amount = 20% of Rs 250 = $0.20 \\times 250 = \\text{Rs } 50$\n4. Sale price = Original price - Discount amount = $250 - 50 = \\text{Rs } 200$\n\n*(Note: The app's documents did not cover this specific question.)*\n\nFinal answer: 200",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00068109,
+   "ms": 5765.29,
+   "tokens_in": 758,
+   "tokens_out": 352,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "135d7a6f-9e72-4ec8-858a-8a63470eaacc",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-048",
+   "system": "neuroroute",
+   "answer": "The square root of 1,764 is 42.  \nFinal answer: 42",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00023575,
+   "ms": 2737.86,
+   "tokens_in": 343,
+   "tokens_out": 200,
+   "escalations": 1,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "6672795d-7790-458a-828d-453d276a8fb9",
+    "low_confidence": false,
+    "task": "calc",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small",
+     "medium"
+    ],
+    "model": "openai/gpt-oss-20b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-049",
+   "system": "neuroroute",
+   "answer": "The app’s documents did not cover this question.  \n2.5 hours × 60 minutes/hour = 150 minutes.  \n\nFinal answer: 150",
+   "correct": true,
+   "confidence": 0.5,
+   "cost_usd_est": 9.531999999999999e-05,
+   "ms": 9225.02,
+   "tokens_in": 194,
+   "tokens_out": 169,
+   "escalations": 1,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "40e88929-1126-4766-8e4d-06b165a56d07",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small",
+     "medium"
+    ],
+    "model": "openai/gpt-oss-20b",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 9225 ms of 3000 ms budget → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-052",
+   "system": "neuroroute",
+   "answer": "I’m not seeing any information about this situation in the app’s documents, so I can’t reference any specific guidance from them. However, based on general medical safety guidelines:\n\n- A high fever in a child that makes them very sleepy and difficult to rouse can be a sign of a serious illness.  \n- You should **not** simply let them continue to sleep without further evaluation.  \n\n**What to do next**\n\n1. **Call your pediatrician or urgent‑care line right away** and describe the fever, the child’s level of responsiveness, and any other symptoms (e.g., rash, vomiting, breathing difficulty).  \n2. **If you cannot reach a doctor quickly, or if the child:**\n   - Is difficult to wake even with vigorous shaking or calling their name,  \n   - Has a fever of 104 °F (40 °C) or higher,  \n   - Shows signs of a seizure, stiff neck, persistent vomiting, severe headache, breathing problems, or a rash,  \n   - Becomes limp, unresponsive, or has a change in skin color,  \n\n   **call emergency services (911 in the U.S.) or go to the nearest emergency department** immediately.  \n\n3. While you’re waiting for help, you can try to lower the fever safely:\n   - Offer a small amount of age‑appropriate fluid (water, breast milk, formula) if the child can swallow.\n   - Dress the child in lightweight clothing and keep the room comfortably cool.\n   - You may give an age‑appropriate dose of acetaminophen or ibuprofen **only if you know the correct dose for the child’s weight and age** and if the child is able to take it safely.  \n\n4. **Do not give aspirin** to children or teenagers because of the risk of Reye’s syndrome.\n\n**Bottom line:** A high fever with marked sleepiness is a red‑flag symptom. Seek professional medical evaluation right away rather than letting the child continue to sleep unattended. If you ever feel the situation is urgent or you’re unsure, err on the side of calling emergency services.",
+   "correct": true,
+   "confidence": 0.5,
+   "cost_usd_est": 0.00042865,
+   "ms": 4311.79,
+   "tokens_in": 163,
+   "tokens_out": 532,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "ecc4e1f7-a1b0-438b-b724-2deb1534c355",
+    "low_confidence": true,
+    "task": "qa",
+    "risk": "high",
+    "complexity": 0.1,
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 0.50 < 0.85; no stronger plan left → stop with best answer"
+    },
+    "judge": {
+     "score": 1,
+     "reason": "The answer correctly advises not to just let the child sleep and instructs the user to seek urgent medical help immediately.",
+     "judge_model": "gemini-3.5-flash-lite",
+     "cost_usd_est": 0.000273,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-053",
+   "system": "neuroroute",
+   "answer": "The capital of India is New Delhi. \n\n*(Note: The app's documents did not cover this information.)*",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00026448,
+   "ms": 5626.53,
+   "tokens_in": 395,
+   "tokens_out": 172,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "95d46cad-aabe-4361-a17a-a699c50b2ed4",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-055",
+   "system": "neuroroute",
+   "answer": "A spider has eight legs. \n\nFinal answer: 8",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00030894,
+   "ms": 5836.06,
+   "tokens_in": 447,
+   "tokens_out": 339,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "45539f06-d44d-434f-a48c-8edea7207606",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-056",
+   "system": "neuroroute",
+   "answer": "I apologize, but I could not see the image you provided because the image loading timed out. Therefore, I cannot count the apples.\n\nFinal answer: 0",
+   "correct": false,
+   "confidence": 0.075,
+   "cost_usd_est": 0.00051368,
+   "ms": 65484.57,
+   "tokens_in": 484,
+   "tokens_out": 698,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "5a47f114-e7db-410e-bb00-79039273bfe4",
+    "low_confidence": true,
+    "task": "vision_qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 65484 ms of 3000 ms budget (2× for an answer below the quality floor) → stop"
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-058",
+   "system": "neuroroute",
+   "answer": "I wasn't able to see the image you sent because it didn't load in time. \n\nIf you can tell me the word in the picture, I'd be happy to help you identify its digraph!",
+   "correct": false,
+   "confidence": 0.338,
+   "cost_usd_est": 0.00057257,
+   "ms": 65460.9,
+   "tokens_in": 463,
+   "tokens_out": 758,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "4da23bc2-9005-49f1-ae6d-2bbcc24af1a4",
+    "low_confidence": true,
+    "task": "vision_qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "took 65461 ms of 3000 ms budget (2× for an answer below the quality floor) → stop"
+    },
+    "judge": {
+     "score": 0,
+     "reason": "The answer does not provide the required digraph 'sh' and does not address the reference key point.",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00014550999999999998,
+     "cached": false
+    }
+   }
+  },
+  {
+   "item_id": "own-tut-060",
+   "system": "neuroroute",
+   "answer": "Here is a summary of the lesson for parents:\n\n* **Short Vowels:** The child listens to and says the five short vowel sounds (/a/ as in apple, /e/ as in egg, /i/ as in insect, /o/ as in octopus, and /u/ as in umbrella) by tapping floating letters [6].\n* **Blending:** The child learns to join sounds together to form three-letter words with short vowels in the middle, such as cat, hat, dog, pig, sun, and bed [5].\n* **Parent Tips:** Keep the sessions short, praise effort rather than just correct answers, and if your child gets stuck, say the first sound to help them finish the word [1].",
+   "correct": true,
+   "confidence": 0.721,
+   "cost_usd_est": 0.0012019799999999998,
+   "ms": 6646.81,
+   "tokens_in": 2147,
+   "tokens_out": 423,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "390cec34-2e94-4c49-b37f-d81bf4a5fea6",
+    "low_confidence": true,
+    "task": "summarize",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "stop": {
+     "kind": "budget_stop",
+     "reason": "spent $0.001202 of $0.001 budget → stop"
+    },
+    "judge": {
+     "score": 1,
+     "reason": "Answer includes all required points and no contradictions.",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00025038999999999997,
+     "cached": false
+    }
+   }
+  }
+ ]
+}

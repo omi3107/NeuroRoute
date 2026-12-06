@@ -1,0 +1,633 @@
+{
+ "name": "smoke_d70",
+ "split": "test",
+ "dry_run": false,
+ "systems": [
+  "neuroroute",
+  "fixed_b"
+ ],
+ "tiers": {
+  "small": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "medium": "openai/gpt-oss-20b",
+  "large": "openai/gpt-oss-120b"
+ },
+ "calibration": null,
+ "summary": {
+  "neuroroute": {
+   "items": 8,
+   "scored": 8,
+   "unscored": 0,
+   "correct": 8,
+   "accuracy": 1.0,
+   "cost_usd_est": 0.0020711,
+   "cost_per_item": 0.00025889,
+   "p50_ms": 2493.0,
+   "p95_ms": 3736.08,
+   "escalation_rate": 0.0,
+   "errors": 0
+  },
+  "fixed_b": {
+   "items": 8,
+   "scored": 8,
+   "unscored": 0,
+   "correct": 8,
+   "accuracy": 1.0,
+   "cost_usd_est": 0.00015332,
+   "cost_per_item": 1.917e-05,
+   "p50_ms": 848.65,
+   "p95_ms": 2946.31,
+   "escalation_rate": 0.0,
+   "errors": 0
+  }
+ },
+ "report": {
+  "systems": {
+   "neuroroute": {
+    "items": 8,
+    "scored": 8,
+    "unscored": 0,
+    "correct": 8,
+    "accuracy": 1.0,
+    "cost_usd_est": 0.0020711,
+    "cost_per_item": 0.00025889,
+    "p50_ms": 2493.0,
+    "p95_ms": 3736.08,
+    "escalation_rate": 0.0,
+    "errors": 0
+   },
+   "fixed_b": {
+    "items": 8,
+    "scored": 8,
+    "unscored": 0,
+    "correct": 8,
+    "accuracy": 1.0,
+    "cost_usd_est": 0.00015332,
+    "cost_per_item": 1.917e-05,
+    "p50_ms": 848.65,
+    "p95_ms": 2946.31,
+    "escalation_rate": 0.0,
+    "errors": 0
+   }
+  },
+  "savings": {
+   "fixed_b": {
+    "vs": "fixed_b",
+    "saving_pct": -1250.83,
+    "accuracy_delta": 0.0
+   }
+  },
+  "by_task": {
+   "calc": {
+    "neuroroute": {
+     "items": 8,
+     "scored": 8,
+     "unscored": 0,
+     "correct": 8,
+     "accuracy": 1.0,
+     "cost_usd_est": 0.0020711,
+     "cost_per_item": 0.00025889,
+     "p50_ms": 2493.0,
+     "p95_ms": 3736.08,
+     "escalation_rate": 0.0,
+     "errors": 0
+    },
+    "fixed_b": {
+     "items": 8,
+     "scored": 8,
+     "unscored": 0,
+     "correct": 8,
+     "accuracy": 1.0,
+     "cost_usd_est": 0.00015332,
+     "cost_per_item": 1.917e-05,
+     "p50_ms": 848.65,
+     "p95_ms": 2946.31,
+     "escalation_rate": 0.0,
+     "errors": 0
+    }
+   }
+  },
+  "task_savings": {
+   "calc": {
+    "fixed_b": {
+     "vs": "fixed_b",
+     "saving_pct": -1250.83,
+     "accuracy_delta": 0.0
+    }
+   }
+  }
+ },
+ "results": [
+  {
+   "item_id": "gsm8k-001",
+   "system": "neuroroute",
+   "answer": "Janet's ducks lay 16 eggs per day. She uses 3 for breakfast and 4 for muffins, totaling 7 eggs used. The remaining eggs are 16 - 7 = 9. She sells these at $2 per egg, so she makes 9 × $2 = $18 every day.\n\nFinal answer: 18",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00022428,
+   "ms": 1934.31,
+   "tokens_in": 376,
+   "tokens_out": 243,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "d82d13d8-ed17-4e5e-9f20-5502cf22f3a8",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    },
+    "step_costs": {
+     "generate": {
+      "cost_usd_est": 1.902e-05,
+      "ms": 841.0
+     },
+     "verify": {
+      "cost_usd_est": 0.00020526,
+      "ms": 719.1
+     },
+     "check": {
+      "cost_usd_est": 0.0,
+      "ms": 0.2
+     }
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-001",
+   "system": "fixed_b",
+   "answer": "Janet's ducks lay 16 eggs per day. She eats 3 and uses 4 for muffins, leaving 16 - 3 - 4 = 9 eggs to sell. At $2 per egg, she makes 9 × 2 = $18 every day.\n\nFinal answer: 18",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 1.7740000000000003e-05,
+   "ms": 717.5736999779474,
+   "tokens_in": 109,
+   "tokens_out": 70,
+   "escalations": 0,
+   "error": null,
+   "cached": true,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+   }
+  },
+  {
+   "item_id": "gsm8k-003",
+   "system": "neuroroute",
+   "answer": "Josh's initial investment was $80,000 (purchase) + $50,000 (repairs) = $130,000. The repairs increased the house's value by 150% of the original $80,000, which is $120,000. The final value of the house is $80,000 + $120,000 = $200,000. His profit is the final value minus his total investment: $200,000 - $130,000 = $70,000.\n\nFinal answer: 70000",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00029089999999999997,
+   "ms": 3063.16,
+   "tokens_in": 653,
+   "tokens_out": 461,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "5e282145-2f67-4ac1-8014-1fb7e9f21568",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    },
+    "step_costs": {
+     "generate": {
+      "cost_usd_est": 3.036e-05,
+      "ms": 1064.1
+     },
+     "verify": {
+      "cost_usd_est": 0.0,
+      "ms": 816.3
+     },
+     "check": {
+      "cost_usd_est": 0.00026054,
+      "ms": 1165.0
+     }
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-003",
+   "system": "fixed_b",
+   "answer": "Josh's total investment was $80,000 (purchase) + $50,000 (repairs) = $130,000. The repairs increased the house's value by 150% of the original purchase price, which is 150% of $80,000 = $120,000. Therefore, the final value of the house is $80,000 + $120,000 = $200,000. His profit is the final value minus his total investment: $200,000 - $130,000 = $70,000.\n\nFinal answer: 70000",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 3.2120000000000004e-05,
+   "ms": 1272.9478999972343,
+   "tokens_in": 98,
+   "tokens_out": 164,
+   "escalations": 0,
+   "error": null,
+   "cached": true,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+   }
+  },
+  {
+   "item_id": "gsm8k-010",
+   "system": "neuroroute",
+   "answer": "Eliza's regular weekly earnings: $10 × 40 = $400. Overtime hours: 45 − 40 = 5. Overtime rate: $10 × 1.2 = $12 per hour. Overtime pay: $12 × 5 = $60. Total earnings: $400 + $60 = $460.\n\nFinal answer: 460",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00025053,
+   "ms": 3468.9,
+   "tokens_in": 1523,
+   "tokens_out": 197,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "8e6100f5-c9dd-42d3-9a78-a21415b2324c",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    },
+    "step_costs": {
+     "tool": {
+      "cost_usd_est": 0.0,
+      "ms": 2191.2
+     },
+     "generate": {
+      "cost_usd_est": 9.076e-05,
+      "ms": 831.2
+     },
+     "verify": {
+      "cost_usd_est": 0.00015977,
+      "ms": 437.8
+     },
+     "check": {
+      "cost_usd_est": 0.0,
+      "ms": 0.2
+     }
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-010",
+   "system": "fixed_b",
+   "answer": "Eliza's regular pay for 40 hours is 40 × $10 = $400. Her overtime rate is 1.2 × $10 = $12 per hour. For 5 overtime hours, she earns 5 × $12 = $60. Total earnings = $400 + $60 = $460.\n\nFinal answer: 460",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 2.014e-05,
+   "ms": 1087.81659998931,
+   "tokens_in": 101,
+   "tokens_out": 88,
+   "escalations": 0,
+   "error": null,
+   "cached": true,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+   }
+  },
+  {
+   "item_id": "gsm8k-014",
+   "system": "neuroroute",
+   "answer": "Melanie started with 18 vacuum cleaners.\n\nFinal answer: 18",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00017482,
+   "ms": 1845.66,
+   "tokens_in": 260,
+   "tokens_out": 404,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "cdff9a41-c6b5-4968-b85e-506adafd4b89",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    },
+    "step_costs": {
+     "generate": {
+      "cost_usd_est": 9e-06,
+      "ms": 420.4
+     },
+     "verify": {
+      "cost_usd_est": 0.0,
+      "ms": 646.6
+     },
+     "check": {
+      "cost_usd_est": 0.00016582,
+      "ms": 768.0
+     }
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-014",
+   "system": "fixed_b",
+   "answer": "Melanie started with 18 vacuum cleaners.\n\nFinal answer: 18",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 9e-06,
+   "ms": 404.14259998942725,
+   "tokens_in": 102,
+   "tokens_out": 18,
+   "escalations": 0,
+   "error": null,
+   "cached": true,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+   }
+  },
+  {
+   "item_id": "gsm8k-016",
+   "system": "neuroroute",
+   "answer": "Final answer: 125",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00048267000000000004,
+   "ms": 3879.95,
+   "tokens_in": 1845,
+   "tokens_out": 442,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "f1c3aa4a-b38f-4e6d-9f98-c0852bd533a5",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    },
+    "step_costs": {
+     "tool": {
+      "cost_usd_est": 0.0,
+      "ms": 1413.4
+     },
+     "generate": {
+      "cost_usd_est": 7.196e-05,
+      "ms": 478.4
+     },
+     "verify": {
+      "cost_usd_est": 0.00021823,
+      "ms": 945.5
+     },
+     "check": {
+      "cost_usd_est": 0.00019248,
+      "ms": 1010.2
+     }
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-016",
+   "system": "fixed_b",
+   "answer": "To maximize profit, the merchant should choose the purchase plan with the higher percentage increase.\n\n- **Jewelry**: $5,000 × 2.5% = $125 profit\n- **Electronic Gadgets**: $8,000 × 1.2% = $96 profit\n\nSince $125 > $96, the merchant should choose the jewelry plan.\n\nFinal answer: 125",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 2.316e-05,
+   "ms": 979.7170000092592,
+   "tokens_in": 138,
+   "tokens_out": 93,
+   "escalations": 0,
+   "error": null,
+   "cached": true,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+   }
+  },
+  {
+   "item_id": "gsm8k-019",
+   "system": "neuroroute",
+   "answer": "Claire eats 3 eggs per day. Over 4 weeks (28 days), she will eat 3 × 28 = 84 eggs. Since 1 dozen equals 12 eggs, 84 ÷ 12 = 7 dozens.\n\nFinal answer: 7",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00018064000000000003,
+   "ms": 1291.54,
+   "tokens_in": 285,
+   "tokens_out": 197,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "5b5f35f7-1778-4ae7-84bd-73d6d81f8053",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.1,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    },
+    "step_costs": {
+     "generate": {
+      "cost_usd_est": 1.422e-05,
+      "ms": 773.1
+     },
+     "verify": {
+      "cost_usd_est": 0.00016642,
+      "ms": 512.7
+     },
+     "check": {
+      "cost_usd_est": 0.0,
+      "ms": 0.1
+     }
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-019",
+   "system": "fixed_b",
+   "answer": "Claire eats 3 eggs per day. Over 4 weeks (28 days), she eats 3 × 28 = 84 eggs. Since 1 dozen = 12 eggs, 84 ÷ 12 = 7 dozens.\n\nFinal answer: 7",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 1.422e-05,
+   "ms": 623.8301999983378,
+   "tokens_in": 69,
+   "tokens_out": 63,
+   "escalations": 0,
+   "error": null,
+   "cached": true,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+   }
+  },
+  {
+   "item_id": "gsm8k-021",
+   "system": "neuroroute",
+   "answer": "The orange drink initially contains 10 liters × (2/3) = 20/3 liters of water. After spilling 1 liter, 9 liters remain, contributing 9 × (2/3) = 6 liters of water. The pineapple drink has 15 liters × (3/5) = 9 liters of water. The total water is 6 + 9 = 15 liters.\n\nFinal answer: 15",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00026863999999999995,
+   "ms": 3051.69,
+   "tokens_in": 615,
+   "tokens_out": 416,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "c8c696f0-7b8d-44a7-855e-e26362d4e618",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    },
+    "step_costs": {
+     "generate": {
+      "cost_usd_est": 2.318e-05,
+      "ms": 1036.3
+     },
+     "verify": {
+      "cost_usd_est": 0.0,
+      "ms": 868.7
+     },
+     "check": {
+      "cost_usd_est": 0.00024546,
+      "ms": 1137.4
+     }
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-021",
+   "system": "fixed_b",
+   "answer": "The orange drink originally had 10 liters × (2/3) = 20/3 liters of water. After spilling 1 liter, 9 liters remain, contributing 9 × (2/3) = 6 liters of water. The pineapple drink has 15 liters × (3/5) = 9 liters of water. The total water is 6 + 9 = 15 liters.\n\nFinal answer: 15",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 2.3179999999999998e-05,
+   "ms": 3847.3580999998376,
+   "tokens_in": 109,
+   "tokens_out": 104,
+   "escalations": 0,
+   "error": null,
+   "cached": true,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+   }
+  },
+  {
+   "item_id": "gsm8k-022",
+   "system": "neuroroute",
+   "answer": "Raymond is 37 years old (31 + 6). He had his son 14 years ago (37 - 23). \n\nFinal answer: 14",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00019862,
+   "ms": 1335.48,
+   "tokens_in": 299,
+   "tokens_out": 206,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "e3c16670-5218-4345-ba0b-3c80ce39ce4e",
+    "low_confidence": false,
+    "task": "qa",
+    "risk": "low",
+    "complexity": 0.25,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    },
+    "step_costs": {
+     "generate": {
+      "cost_usd_est": 1.184e-05,
+      "ms": 568.7
+     },
+     "verify": {
+      "cost_usd_est": 0.00018678,
+      "ms": 754.8
+     },
+     "check": {
+      "cost_usd_est": 0.0,
+      "ms": 0.3
+     }
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-022",
+   "system": "fixed_b",
+   "answer": "Raymond is 37 years old (31 + 6). He had his son at 23, so the son was born 14 years ago (37 - 23 = 14).\n\nFinal answer: 14",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 1.376e-05,
+   "ms": 675.3066999954171,
+   "tokens_in": 88,
+   "tokens_out": 53,
+   "escalations": 0,
+   "error": null,
+   "cached": true,
+   "details": {
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+   }
+  }
+ ]
+}
