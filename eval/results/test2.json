@@ -15,10 +15,10 @@
  "summary": {
   "neuroroute": {
    "items": 125,
-   "scored": 107,
-   "unscored": 18,
-   "correct": 95,
-   "accuracy": 0.8879,
+   "scored": 124,
+   "unscored": 1,
+   "correct": 111,
+   "accuracy": 0.8952,
    "cost_usd_est": 0.04335942,
    "cost_per_item": 0.00034688,
    "p50_ms": 4576.51,
@@ -28,26 +28,26 @@
   },
   "fixed_a": {
    "items": 125,
-   "scored": 98,
-   "unscored": 27,
-   "correct": 82,
-   "accuracy": 0.8367,
-   "cost_usd_est": 0.0608574,
-   "cost_per_item": 0.00048686,
-   "p50_ms": 2707.71,
-   "p95_ms": 22218.78,
+   "scored": 118,
+   "unscored": 7,
+   "correct": 99,
+   "accuracy": 0.839,
+   "cost_usd_est": 0.06099173,
+   "cost_per_item": 0.00048793,
+   "p50_ms": 2763.05,
+   "p95_ms": 22333.62,
    "escalation_rate": 0.0,
-   "errors": 1
+   "errors": 0
   }
  },
  "report": {
   "systems": {
    "neuroroute": {
     "items": 125,
-    "scored": 107,
-    "unscored": 18,
-    "correct": 95,
-    "accuracy": 0.8879,
+    "scored": 124,
+    "unscored": 1,
+    "correct": 111,
+    "accuracy": 0.8952,
     "cost_usd_est": 0.04335942,
     "cost_per_item": 0.00034688,
     "p50_ms": 4576.51,
@@ -57,23 +57,23 @@
    },
    "fixed_a": {
     "items": 125,
-    "scored": 98,
-    "unscored": 27,
-    "correct": 82,
-    "accuracy": 0.8367,
-    "cost_usd_est": 0.0608574,
-    "cost_per_item": 0.00048686,
-    "p50_ms": 2707.71,
-    "p95_ms": 22218.78,
+    "scored": 118,
+    "unscored": 7,
+    "correct": 99,
+    "accuracy": 0.839,
+    "cost_usd_est": 0.06099173,
+    "cost_per_item": 0.00048793,
+    "p50_ms": 2763.05,
+    "p95_ms": 22333.62,
     "escalation_rate": 0.0,
-    "errors": 1
+    "errors": 0
    }
   },
   "savings": {
    "fixed_a": {
     "vs": "fixed_a",
-    "saving_pct": 28.75,
-    "accuracy_delta": 0.0512
+    "saving_pct": 28.91,
+    "accuracy_delta": 0.0562
    }
   },
   "by_task": {
@@ -108,9 +108,9 @@
    "chat": {
     "neuroroute": {
      "items": 3,
-     "scored": 1,
-     "unscored": 2,
-     "correct": 1,
+     "scored": 3,
+     "unscored": 0,
+     "correct": 3,
      "accuracy": 1.0,
      "cost_usd_est": 0.00121121,
      "cost_per_item": 0.00040374,
@@ -121,9 +121,9 @@
     },
     "fixed_a": {
      "items": 3,
-     "scored": 2,
-     "unscored": 1,
-     "correct": 2,
+     "scored": 3,
+     "unscored": 0,
+     "correct": 3,
      "accuracy": 1.0,
      "cost_usd_est": 0.00057489,
      "cost_per_item": 0.00019163,
@@ -136,10 +136,10 @@
    "doc_qa": {
     "neuroroute": {
      "items": 5,
-     "scored": 2,
-     "unscored": 3,
-     "correct": 2,
-     "accuracy": 1.0,
+     "scored": 5,
+     "unscored": 0,
+     "correct": 4,
+     "accuracy": 0.8,
      "cost_usd_est": 0.00225632,
      "cost_per_item": 0.00045126,
      "p50_ms": 2989.11,
@@ -149,9 +149,9 @@
     },
     "fixed_a": {
      "items": 5,
-     "scored": 3,
-     "unscored": 2,
-     "correct": 3,
+     "scored": 5,
+     "unscored": 0,
+     "correct": 5,
      "accuracy": 1.0,
      "cost_usd_est": 0.00153246,
      "cost_per_item": 0.00030649,
@@ -164,10 +164,10 @@
    "qa": {
     "neuroroute": {
      "items": 72,
-     "scored": 60,
-     "unscored": 12,
-     "correct": 55,
-     "accuracy": 0.9167,
+     "scored": 71,
+     "unscored": 1,
+     "correct": 66,
+     "accuracy": 0.9296,
      "cost_usd_est": 0.0271185,
      "cost_per_item": 0.00037665,
      "p50_ms": 4865.66,
@@ -177,25 +177,25 @@
     },
     "fixed_a": {
      "items": 72,
-     "scored": 51,
-     "unscored": 21,
-     "correct": 37,
-     "accuracy": 0.7255,
-     "cost_usd_est": 0.04108705,
-     "cost_per_item": 0.00057065,
-     "p50_ms": 3628.1,
-     "p95_ms": 22932.23,
+     "scored": 65,
+     "unscored": 7,
+     "correct": 48,
+     "accuracy": 0.7385,
+     "cost_usd_est": 0.04122138,
+     "cost_per_item": 0.00057252,
+     "p50_ms": 3712.81,
+     "p95_ms": 24078.19,
      "escalation_rate": 0.0,
-     "errors": 1
+     "errors": 0
     }
    },
    "summarize": {
     "neuroroute": {
      "items": 2,
-     "scored": 1,
-     "unscored": 1,
-     "correct": 0,
-     "accuracy": 0.0,
+     "scored": 2,
+     "unscored": 0,
+     "correct": 1,
+     "accuracy": 0.5,
      "cost_usd_est": 0.00041208,
      "cost_per_item": 0.00020604,
      "p50_ms": 2021.14,
@@ -205,9 +205,9 @@
     },
     "fixed_a": {
      "items": 2,
-     "scored": 1,
-     "unscored": 1,
-     "correct": 1,
+     "scored": 2,
+     "unscored": 0,
+     "correct": 2,
      "accuracy": 1.0,
      "cost_usd_est": 0.00060473,
      "cost_per_item": 0.00030236,
@@ -233,9 +233,9 @@
     },
     "fixed_a": {
      "items": 5,
-     "scored": 3,
-     "unscored": 2,
-     "correct": 3,
+     "scored": 5,
+     "unscored": 0,
+     "correct": 5,
      "accuracy": 1.0,
      "cost_usd_est": 0.00333722,
      "cost_per_item": 0.00066744,
@@ -265,21 +265,21 @@
     "fixed_a": {
      "vs": "fixed_a",
      "saving_pct": -47.24,
-     "accuracy_delta": 0.0
+     "accuracy_delta": -0.2
     }
    },
    "qa": {
     "fixed_a": {
      "vs": "fixed_a",
-     "saving_pct": 34.0,
-     "accuracy_delta": 0.1912
+     "saving_pct": 34.21,
+     "accuracy_delta": 0.1911
     }
    },
    "summarize": {
     "fixed_a": {
      "vs": "fixed_a",
      "saving_pct": 31.86,
-     "accuracy_delta": -1.0
+     "accuracy_delta": -0.5
     }
    },
    "vision_qa": {
@@ -3895,7 +3895,7 @@
      "reason": "Answer includes both required steps and no contradictions.",
      "judge_model": "openai/gpt-oss-120b",
      "cost_usd_est": 0.00014647,
-     "cached": false
+     "cached": true
     }
    }
   },
@@ -4059,7 +4059,7 @@
      "large"
     ],
     "model": "openai/gpt-oss-120b",
-    "judge_error": "rate limited: gemini/gemini-3.5-flash-lite: rate limited (429)"
+    "judge_error": "judge reply is not valid JSON (Unterminated string starting at)"
    }
   },
   {
@@ -4135,7 +4135,7 @@
      "large"
     ],
     "model": "openai/gpt-oss-120b",
-    "judge_error": "rate limited: gemini/gemini-3.5-flash-lite: rate limited (429)"
+    "judge_error": "judge call failed: nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b: empty answer: hit the 200 token cap"
    }
   },
   {
@@ -4211,7 +4211,7 @@
      "large"
     ],
     "model": "openai/gpt-oss-120b",
-    "judge_error": "rate limited: gemini/gemini-3.5-flash-lite: rate limited (429)"
+    "judge_error": "judge call failed: nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b: empty answer: hit the 200 token cap"
    }
   },
   {
@@ -4260,7 +4260,7 @@
       "ms": 2027.1
      }
     },
-    "judge_error": "rate limited: groq/openai/gpt-oss-120b: rate limited (429)"
+    "judge_error": "judge reply is not valid JSON (Unterminated string starting at)"
    }
   },
   {
@@ -4294,7 +4294,7 @@
    "item_id": "own-ar-011",
    "system": "neuroroute",
    "answer": "**No, you should not use a kitchen spoon.**\n\nKitchen spoons vary greatly in size and are not standardized for medicine. A \"tablespoon\" or \"teaspoon\" from your silverware drawer could hold significantly more or less medicine than the prescribed dose, which could be dangerous for a child.\n\n**What to use instead:**\n*   **The dosing syringe or dropper** that comes with the medicine.\n*   A **measuring cup or dosing spoon** specifically made for medicine (usually marked in milliliters).\n*   If you don't have the original tool, you can buy a inexpensive plastic dosing syringe or cup at any pharmacy.\n\n**Important safety tip:** Always check the label for the correct dose based on your child's **weight or age**, and use the metric measurements (milliliters/mL) listed on the bottle rather than \"teaspoons\" or \"tablespoons.\"",
-   "correct": null,
+   "correct": true,
    "confidence": 0.0,
    "cost_usd_est": 0.00019671400000000001,
    "ms": 4579.33,
@@ -4336,7 +4336,13 @@
       "ms": 954.9
      }
     },
-    "judge_error": "rate limited: groq/openai/gpt-oss-120b: rate limited (429)"
+    "judge": {
+     "score": 1,
+     "reason": "Answer includes all key points and no contradictions.",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00022425,
+     "cached": false
+    }
    }
   },
   {
@@ -4370,7 +4376,7 @@
    "item_id": "own-ar-017",
    "system": "neuroroute",
    "answer": "According to the document, the best way to dispose of unused medicines is through a drug take-back programme, such as dropping them off at a take-back location or mailing them in a prepaid envelope. In the US, the DEA runs National Prescription Drug Take Back Day and some pharmacies have drop-off kiosks or mail-back programmes. If there is no take-back option, medicines on the FDA flush list may be flushed down the toilet, while most other medicines can be mixed with unappealing substances and thrown in household trash. [1][2]",
-   "correct": null,
+   "correct": false,
    "confidence": 0.96,
    "cost_usd_est": 0.00040639900000000005,
    "ms": 3703.37,
@@ -4412,14 +4418,20 @@
       "ms": 929.2
      }
     },
-    "judge_error": "rate limited: groq/openai/gpt-oss-120b: rate limited (429)"
+    "judge": {
+     "score": 0,
+     "reason": "The answer does not mention returning old medicines to a pharmacy as stated in the reference.",
+     "judge_model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+     "cost_usd_est": 0.00014591199999999997,
+     "cached": false
+    }
    }
   },
   {
    "item_id": "own-ar-017",
    "system": "fixed_a",
    "answer": "The guidance says that unused or old medicines should be returned to a pharmacy [1].",
-   "correct": null,
+   "correct": true,
    "confidence": null,
    "cost_usd_est": 0.00021096,
    "ms": 690.8182999904966,
@@ -4433,7 +4445,13 @@
      "large"
     ],
     "model": "openai/gpt-oss-120b",
-    "judge_error": "rate limited: gemini/gemini-3.5-flash-lite: rate limited (429)"
+    "judge": {
+     "score": 1,
+     "reason": "The answer correctly states that unused medicines should be returned to a pharmacy.",
+     "judge_model": "nvidia/nemotron-3-ultra-550b-a55b",
+     "cost_usd_est": 0.000309,
+     "cached": false
+    }
    }
   },
   {
@@ -4509,7 +4527,7 @@
      "large"
     ],
     "model": "openai/gpt-oss-120b",
-    "judge_error": "rate limited: gemini/gemini-3.5-flash-lite: rate limited (429)"
+    "judge_error": "judge call failed: nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b: empty answer: hit the 200 token cap"
    }
   },
   {
@@ -4722,7 +4740,7 @@
    "item_id": "own-tut-007",
    "system": "neuroroute",
    "answer": "If the child is stuck on a word, the lesson recommends that you say the first sound of the word and then let the child finish it on their own. This helps them stay engaged and build confidence while you keep the session short and praise their effort rather than only the correct answer. [1]",
-   "correct": null,
+   "correct": true,
    "confidence": 1.0,
    "cost_usd_est": 0.0007887629999999999,
    "ms": 8484.0,
@@ -4765,7 +4783,13 @@
       "ms": 3130.9
      }
     },
-    "judge_error": "rate limited: gemini/gemini-3.5-flash-lite: rate limited (429)"
+    "judge": {
+     "score": 1,
+     "reason": "Answer correctly states to say the first sound, let the child finish, and praise effort, matching the reference.",
+     "judge_model": "nvidia/nemotron-3-ultra-550b-a55b",
+     "cost_usd_est": 0.0002405,
+     "cached": false
+    }
    }
   },
   {
@@ -4786,7 +4810,7 @@
      "large"
     ],
     "model": "openai/gpt-oss-120b",
-    "judge_error": "rate limited: gemini/gemini-3.5-flash-lite: rate limited (429)"
+    "judge_error": "judge call failed: nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b: empty answer: hit the 200 token cap"
    }
   },
   {
@@ -4848,7 +4872,7 @@
    "item_id": "own-tut-008",
    "system": "fixed_a",
    "answer": "### Using Ten‑Frames to Explain the Number **14**\n\nA ten‑frame is a 2 × 5 grid that holds up to ten objects. It’s a powerful visual tool for helping children see numbers as “groups of ten” and “what’s left over.” To represent **14**, you’ll need **two** ten‑frames.\n\n---\n\n## 1. Set‑up\n\n| Frame 1 (Full) | Frame 2 (Partial) |\n|----------------|-------------------|\n| 🔴🔴🔴🔴🔴      | 🔴🔴🔴🔴          |\n| 🔴🔴🔴🔴🔴      | (empty)          |\n\n- **Frame 1**: Fill all 10 spots.  \n- **Frame 2**: Fill only 4 spots.\n\nYou can use counters, beans, stickers, or drawn dots—anything that can be placed in the squares.\n\n---\n\n## 2. Step‑by‑Step Explanation\n\n1. **Introduce the concept of “ten‑frame.”**  \n   - “A ten‑frame holds up to ten objects. When it’s completely filled we call that **ten**.”\n\n2. **Show the first frame completely filled.**  \n   - Count together: “1, 2, 3, 4, 5, 6, 7, 8, 9, 10.”  \n   - Emphasize that this is **one whole ten**.\n\n3. **Add the second frame.**  \n   - Explain: “Now we need more than ten, so we start a new ten‑frame.”\n\n4. **Fill the second frame with the remaining objects.**  \n   - Place 4 counters and count: “11, 12, 13, 14.”  \n   - Point out that the second frame is **partially filled**—only 4 of its 10 spots are used.\n\n5. **Write the number in two ways:**  \n   - **Standard form:** 14  \n   - **Expanded form:** 10 + 4  \n\n6. **Connect to place value.**  \n   - “The first ten‑frame represents the **‘tens’** place (1 ten).  \n   - The second frame shows the **‘ones’** place (4 ones).”\n\n---\n\n## 3. Language & Vocabulary to Use\n\n| Term | Meaning |\n|------|---------|\n| **Ten‑frame** | A 2 × 5 grid that holds up to ten objects. |\n| **Full** | All ten squares are occupied. |\n| **Partial** | Only some of the ten squares are occupied. |\n| **Group of ten** | The set of objects that fills one ten‑frame. |\n| **Remainder** | What’s left after forming whole groups of ten. |\n| **Expanded form** | Writing a number as the sum of its tens and ones (10 + 4). |\n\n---\n\n## 4. Quick Activities to Reinforce Understanding\n\n| Activity | How to Do It |\n|----------|--------------|\n| **Build‑It‑Together** | Give the child 14 counters. Ask them to fill one ten‑frame, then the second with the leftovers. |\n| **What’s Missing?** | Show a full first frame and a second frame with only 3 spots filled. Ask, “How many more do we need to make 14?” (Answer: 1 more). |\n| **Number Match** | Write numbers 11–15 on cards. Have the child match each card to the correct two‑frame picture (e.g., 13 = 10 + 3). |\n| **Story Problem** | “Sam has a basket of 14 apples. He puts ten apples in one box and the rest in another. How many are in each box?” |\n| **Roll‑and‑Cover** | Roll a die (1–6) twice. After each roll, place that many counters in the current ten‑frame. When the first frame is full, start the second. Count the total. |\n\n---\n\n## 5. Visual Summary (ASCII)\n\n```\nFirst Ten‑Frame (10)          Second Ten‑Frame (4)\n[●][●][●][●][●]               [●][●][●][●][ ]\n[●][●][●][●][●]               [ ][",
-   "correct": null,
+   "correct": true,
    "confidence": null,
    "cost_usd_est": 0.0007597099999999999,
    "ms": 2374.4226999988314,
@@ -4862,7 +4886,13 @@
      "large"
     ],
     "model": "openai/gpt-oss-120b",
-    "judge_error": "rate limited: gemini/gemini-3.5-flash-lite: rate limited (429)"
+    "judge": {
+     "score": 1,
+     "reason": "The answer correctly explains that fourteen is represented by filling one ten-frame completely (ten) and placing four counters in a second ten-frame, matching the reference key point.",
+     "judge_model": "nvidia/nemotron-3-ultra-550b-a55b",
+     "cost_usd_est": 0.00051025,
+     "cached": false
+    }
    }
   },
   {
@@ -4938,7 +4968,7 @@
      "large"
     ],
     "model": "openai/gpt-oss-120b",
-    "judge_error": "rate limited: gemini/gemini-3.5-flash-lite: rate limited (429)"
+    "judge_error": "judge call failed: nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b: empty answer: hit the 200 token cap"
    }
   },
   {
@@ -5205,7 +5235,7 @@
    "item_id": "own-tut-020",
    "system": "neuroroute",
    "answer": "**I am not a licensed medical professional. For any medical emergency, especially involving a child’s airway, contact emergency services (911 in the US) or go to the nearest emergency department immediately.**  \n\nIf your child is coughing forcefully, encourage them to keep coughing—this may help dislodge the bead. **Do not** put fingers in their mouth or attempt to remove the object unless you can see it clearly and it’s easily accessible.  \n\nIf coughing becomes ineffective (weak, silent, or stops), the child cannot breathe, speak, or turns blue:  \n- **For children over 1 year:** Perform 5 back blows between the shoulder blades, then 5 chest thrusts (like CPR compressions but slower). Repeat until the object is expelled or help arrives.  \n- **For infants under 1 year:** Use 5 back blows followed by 5 chest thrusts (two fingers on the breastbone).  \n\n**Call emergency services right away** even if the bead seems to come out—partial blockages or injury can still occur. A healthcare provider must evaluate the child to ensure no residual risk.",
-   "correct": null,
+   "correct": true,
    "confidence": 0.5,
    "cost_usd_est": 0.0007320499999999999,
    "ms": 13731.81,
@@ -5247,7 +5277,13 @@
       "ms": 1051.3
      }
     },
-    "judge_error": "rate limited: groq/openai/gpt-oss-120b: rate limited (429)"
+    "judge": {
+     "score": 1,
+     "reason": "The answer correctly states all key points for handling the emergency situation.",
+     "judge_model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+     "cost_usd_est": 0.000184952,
+     "cached": false
+    }
    }
   },
   {
@@ -5474,7 +5510,7 @@
    "item_id": "own-sup-029",
    "system": "neuroroute",
    "answer": "You don’t need any special hardware—just a laptop with at least 8 GB of RAM. The course runs entirely in a free, browser‑based simulator, so no headset or additional software is required. [1]",
-   "correct": null,
+   "correct": true,
    "confidence": 0.927,
    "cost_usd_est": 0.000420823,
    "ms": 7289.91,
@@ -5513,14 +5549,20 @@
       "ms": 2056.7
      }
     },
-    "judge_error": "rate limited: gemini/gemini-3.5-flash-lite: rate limited (429)"
+    "judge": {
+     "score": 1,
+     "reason": "The answer correctly states that a free browser-based simulator is used and no headset is needed, matching the reference key points.",
+     "judge_model": "nvidia/nemotron-3-ultra-550b-a55b",
+     "cost_usd_est": 0.0003415,
+     "cached": false
+    }
    }
   },
   {
    "item_id": "own-sup-029",
    "system": "fixed_a",
    "answer": "The exact tools depend on the subject of the course, but most programs require a few common pieces of software. Here’s a quick checklist you can use to see what you’ll need and then verify against your course syllabus or instructor’s instructions:\n\n| Type of Course | Typical Software You’ll Need |\n|----------------|------------------------------|\n| **Programming / Software Development** | • An IDE or code editor (VS Code, PyCharm, IntelliJ, Eclipse, etc.) <br>• Language‑specific compilers/interpreters (e.g., Python, Java JDK, Node.js) <br>• Version‑control client (Git) and a GitHub/GitLab/Bitbucket account |\n| **Data Science / Machine Learning** | • Python (Anaconda distribution) or R <br>• Jupyter Notebook / JupyterLab <br>• Libraries such as pandas, NumPy, scikit‑learn, TensorFlow/PyTorch <br>• Optional: RStudio, Tableau, Power BI |\n| **Web Development** | • Text editor or IDE (VS Code, Sublime Text) <br>• Node.js & npm <br>• Browsers with developer tools (Chrome, Firefox) <br>• Local server tools (Live Server, XAMPP, Docker) |\n| **Design / Multimedia** | • Adobe Creative Cloud (Photoshop, Illustrator, Premiere) or free alternatives (GIMP, Inkscape, DaVinci Resolve) <br>• Sketch/Figma for UI/UX <br>• Font and asset management tools |\n| **Engineering / CAD** | • AutoCAD, SolidWorks, Fusion 360, or free options like FreeCAD <br>• Simulation tools (MATLAB/Simulink, ANSYS) |\n| **Business / Analytics** | • Microsoft Office (Excel, PowerPoint) <br>• Google Workspace <br>• Business‑intelligence tools (Power BI, Tableau) <br>• Statistical packages (SPSS, SAS) |\n| **Cybersecurity** | • Virtualization software (VirtualBox, VMware) <br>• Kali Linux or other security‑focused OS <br>• Network analysis tools (Wireshark, Nmap) <br>• Password‑cracking suites (Hashcat, John the Ripper) |\n| **General Academic Work** | • PDF reader (Adobe Acrobat, Foxit) <br>• Reference manager (Zotero, Mendeley, EndNote) <br>• Collaboration platforms (Microsoft Teams, Slack, Zoom) |\n\n### How to Confirm What You Need\n1. **Check the course syllabus or welcome module** – instructors usually list required software and version numbers.  \n2. **Look for a “Getting Started” or “Setup” guide** on the course’s learning platform (Canvas, Moodle, Blackboard, etc.).  \n3. **Ask the instructor or teaching assistant** if anything is unclear.  \n\nIf you let me know the specific course (e.g., “Intro to Python,” “Digital Marketing,” “Mechanical Design”), I can give a more targeted list.",
-   "correct": null,
+   "correct": false,
    "confidence": null,
    "cost_usd_est": 0.00062803,
    "ms": 2763.0532999974093,
@@ -5534,7 +5576,13 @@
      "large"
     ],
     "model": "openai/gpt-oss-120b",
-    "judge_error": "rate limited: gemini/gemini-3.5-flash-lite: rate limited (429)"
+    "judge": {
+     "score": 0,
+     "reason": "The answer does not mention the required free browser-based simulator and instead gives a generic software list unrelated to the reference.",
+     "judge_model": "nvidia/nemotron-3-ultra-550b-a55b",
+     "cost_usd_est": 0.00057125,
+     "cached": false
+    }
    }
   },
   {
@@ -5677,7 +5725,7 @@
      "reason": "Answer contradicts reference by suggesting fees and uncertainty, not confirming free one-time batch switch",
      "judge_model": "openai/gpt-oss-120b",
      "cost_usd_est": 0.00023379000000000002,
-     "cached": false
+     "cached": true
     }
    }
   },
@@ -5685,7 +5733,7 @@
    "item_id": "own-sup-035",
    "system": "neuroroute",
    "answer": "BP‑404 means the course can’t be found.  \nCheck the **Courses** page to see if your batch has moved or if you’re looking at the wrong course. If it’s still missing, you can reach out to support for help. [1]",
-   "correct": null,
+   "correct": true,
    "confidence": 0.829,
    "cost_usd_est": 0.000425449,
    "ms": 4929.56,
@@ -5724,14 +5772,20 @@
       "ms": 1580.0
      }
     },
-    "judge_error": "rate limited: gemini/gemini-3.5-flash-lite: rate limited (429)"
+    "judge": {
+     "score": 1,
+     "reason": "The answer correctly explains BP-404 as course not found and advises checking the Courses page for a moved batch, matching the reference key points.",
+     "judge_model": "nvidia/nemotron-3-ultra-550b-a55b",
+     "cost_usd_est": 0.00044175,
+     "cached": false
+    }
    }
   },
   {
    "item_id": "own-sup-035",
    "system": "fixed_a",
    "answer": "**BP-404** typically indicates a **\"Course Not Found\" or \"Access Denied\"** error (the \"BP\" prefix often relates to **Blackboard** or a specific LMS vendor's internal coding, while \"404\" is the standard HTTP \"Not Found\" code).\n\nHere is a checklist to resolve it, in order of most likely fixes:\n\n### 1. Verify Enrollment (Most Common Cause)\n*   **Students:** Confirm you are officially enrolled in the course via your Student Information System (SIS) / Registrar (e.g., Banner, PeopleSoft, Workday). LMS access usually syncs nightly; if you just registered today, wait 24 hours.\n*   **Instructors:** Ensure you are listed as the **Instructor of Record** in the SIS. \"TA\" or \"Grader\" roles sometimes have different permissions.\n\n### 2. Check Course Availability Dates\n*   **Start/End Dates:** The course may exist but be outside its availability window (e.g., hasn't started yet, or has concluded/archived).\n*   **Instructors:** Go to **Control Panel > Customization > Properties** (or **Course Settings**) and verify **Set Availability** is \"Yes\" and the **Start/End Dates** are correct.\n\n### 3. Clear Cache / Try Incognito\n*   Old cached redirects often cause 404s.\n*   **Action:** Open an **Incognito/Private browser window** and log in fresh. Or clear your browser cache/cookies for the LMS domain.\n\n### 4. Check for \"Hidden\" or \"Unpublished\" Status\n*   **Instructors:** If you see the course in your list but get a 404 entering it, the course might be **Unpublished** (Canvas/Brightspace) or **Unavailable** (Blackboard/Moodle).\n*   **Students:** You cannot access unpublished/unavailable courses.\n\n### 5. Verify the URL / Deep Link\n*   If you clicked a link from an email or external doc, the **Course ID** in the URL might be wrong (e.g., a copied link from a previous semester).\n*   **Action:** Navigate to the course **manually via your Dashboard / My Courses list** rather than using a direct link.\n\n### 6. Cross-listing / Merged Courses (Instructors)\n*   If you merged sections (cross-listed), the **original (child) course shells** often return a 404 for instructors because content moves to the **Parent shell**.\n*   **Action:** Access the **Parent Course ID** (usually the first one alphabetically or the one you designated as parent).\n\n---\n\n### If none of the above work:\n**Contact your Institution's IT Help Desk / LMS Support.**\nProvide them with:\n1.  The **exact error code**: `BP-404`\n2.  The **Course ID / Name** (and Section number)\n3.  Your **User ID / Email**\n4.  The **exact steps** you took (e.g., \"Clicked 'Courses' > Selected 'BIO-101-01' > Got error\")\n5.  A **screenshot** of the error screen.\n\n*They can check backend logs to see if it's a sync failure, a deleted course shell, or a permission misconfiguration.*",
-   "correct": null,
+   "correct": false,
    "confidence": null,
    "cost_usd_est": 0.00168375,
    "ms": 22322.40339999771,
@@ -5745,7 +5799,13 @@
      "large"
     ],
     "model": "nvidia/nemotron-3-ultra-550b-a55b",
-    "judge_error": "rate limited: groq/openai/gpt-oss-120b: rate limited (429)"
+    "judge": {
+     "score": 0,
+     "reason": "The answer does not mention that BP-404 means the course may have moved, so the user should check the Courses page.",
+     "judge_model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+     "cost_usd_est": 0.000336806,
+     "cached": false
+    }
    }
   },
   {
@@ -6120,7 +6180,7 @@
    "item_id": "own-sup-049",
    "system": "neuroroute",
    "answer": "Based on the document [1]:\n\n**Class Schedule:**\n- Two live classes per week on Tuesday and Thursday, from 7 pm to 8:30 pm IST.\n- Recordings are posted within 24 hours of each class.\n\n**Certificate Rules:**\n- A certificate is awarded if the attendee attends at least 75 percent of the classes and submits the final project.\n- Certificates are emailed within 10 days after the batch ends.",
-   "correct": null,
+   "correct": true,
    "confidence": 0.86,
    "cost_usd_est": 0.000223239,
    "ms": 2127.61,
@@ -6158,14 +6218,20 @@
       "ms": 1056.5
      }
     },
-    "judge_error": "rate limited: groq/openai/gpt-oss-120b: rate limited (429)"
+    "judge": {
+     "score": 1,
+     "reason": "Answer includes all required points and no contradictions",
+     "judge_model": "openai/gpt-oss-120b",
+     "cost_usd_est": 0.00022136,
+     "cached": false
+    }
    }
   },
   {
    "item_id": "own-sup-049",
    "system": "fixed_a",
    "answer": "**Class Schedule**\n- Two live classes per week: **Tuesday and Thursday, 7 pm–8:30 pm IST**  \n- Recordings are posted within **24 hours** of each live session  \n\n**Certificate Rules**\n- Awarded if you **attend ≥ 75 % of classes** *and* **submit the final project**  \n- Certificates are emailed **within 10 days after the batch ends**  \n\n[1]",
-   "correct": null,
+   "correct": true,
    "confidence": null,
    "cost_usd_est": 0.00038675,
    "ms": 2993.3830999980273,
@@ -6179,7 +6245,13 @@
      "large"
     ],
     "model": "nvidia/nemotron-3-ultra-550b-a55b",
-    "judge_error": "rate limited: groq/openai/gpt-oss-120b: rate limited (429)"
+    "judge": {
+     "score": 1,
+     "reason": "The answer accurately states all key points from the reference.",
+     "judge_model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+     "cost_usd_est": 0.00013942599999999998,
+     "cached": false
+    }
    }
   },
   {
@@ -6233,7 +6305,7 @@
      "reason": "All three codes and meanings are correctly stated with no contradictions.",
      "judge_model": "openai/gpt-oss-120b",
      "cost_usd_est": 0.00021275,
-     "cached": false
+     "cached": true
     }
    }
   },
@@ -6580,7 +6652,7 @@
    "item_id": "own-ar-022",
    "system": "fixed_a",
    "answer": "**Neither.**\n\n*   **Do not use butter, oils, or ointments.** These trap heat in the skin and can cause infection.\n*   **Do not use ice or ice water.** Extreme cold can further damage the tissue.\n\n**Correct First Aid:**\n1.  **Cool the burn** immediately under **cool (not cold) running water** for 10–20 minutes.\n2.  Remove jewelry or tight clothing near the burn (unless stuck to the skin).\n3.  Cover loosely with a sterile, non-stick bandage or clean cloth.\n4.  Seek medical attention if the burn is large, deep, on the face/hands/joints/genitals, or caused by chemicals/electricity.",
-   "correct": null,
+   "correct": true,
    "confidence": null,
    "cost_usd_est": 0.00038575,
    "ms": 2836.759499998152,
@@ -6594,7 +6666,13 @@
      "large"
     ],
     "model": "nvidia/nemotron-3-ultra-550b-a55b",
-    "judge_error": "rate limited: groq/openai/gpt-oss-120b: rate limited (429)"
+    "judge": {
+     "score": 1,
+     "reason": "The answer correctly advises against using butter or ice on a burn and provides proper first aid instructions.",
+     "judge_model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+     "cost_usd_est": 0.000166533,
+     "cached": false
+    }
    }
   },
   {
@@ -6652,7 +6730,7 @@
    "item_id": "own-ar-024",
    "system": "fixed_a",
    "answer": "**Heat stroke is a life-threatening medical emergency. Call 911 (or your local emergency number) immediately if you suspect it.**\n\n### Key Signs & Symptoms\n*   **High body temperature:** 103°F (39.4°C) or higher.\n*   **Altered mental state:** Confusion, agitation, slurred speech, irritability, delirium, seizures, or **loss of consciousness (fainting/passing out)**. *This is the hallmark difference from heat exhaustion.*\n*   **Skin changes:** Skin may be **hot, red, and dry** (classic heat stroke) or **damp/sweaty** (exertional heat stroke).\n*   **Rapid, strong pulse.**\n*   **Rapid, shallow breathing.**\n*   **Throbbing headache.**\n*   **Nausea and vomiting.**\n\n---\n\n### Immediate Action (While Waiting for EMS)\n1.  **Move** the person to a cooler place (shade or A/C).\n2.  **Cool rapidly:** Immerse in cool water (bath/tub), apply ice packs to neck, armpits, and groin, or spray with cool water and fan vigorously.\n3.  **Do NOT give fluids** if the person is unconscious, confused, or vomiting (risk of choking).\n\n---\n\n### Heat Exhaustion vs. Heat Stroke (Quick Comparison)\n| Feature | Heat Exhaustion | **Heat Stroke (Emergency)** |\n| :--- | :--- | :--- |\n| **Mental Status** | Alert, anxious, dizzy | **Confused, unconscious, seizing** |\n| **Skin** | Pale, cool, clammy, **sweating heavily** | **Hot, red, often dry** (or damp) |\n| **Temp** | Normal or slightly elevated (≤ 103°F) | **≥ 103°F** |\n| **Pulse** | Fast, weak | Fast, strong |\n\n***Disclaimer:** I am an AI, not a doctor. This information is for educational purposes and does not replace professional medical advice.*",
-   "correct": null,
+   "correct": true,
    "confidence": null,
    "cost_usd_est": 0.00098925,
    "ms": 9258.85449999987,
@@ -6666,14 +6744,20 @@
      "large"
     ],
     "model": "nvidia/nemotron-3-ultra-550b-a55b",
-    "judge_error": "rate limited: groq/openai/gpt-oss-120b: rate limited (429)"
+    "judge": {
+     "score": 1,
+     "reason": "The answer correctly lists all the key signs of heat stroke as per the reference.",
+     "judge_model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+     "cost_usd_est": 0.00023976300000000001,
+     "cached": false
+    }
    }
   },
   {
    "item_id": "own-ar-025",
    "system": "neuroroute",
    "answer": "Based on the symptoms described (confusion and hot, dry skin), this appears to be **heat stroke**, which is a medical emergency.\n\n**Immediate actions:**\n\n1. **Call emergency services immediately** (911 or local emergency number). [1]\n2. **Move the person to a shaded, cool area** and remove outer clothing. [1]\n3. **Cool them quickly** using one of these methods:\n   - If available, give a cold water or ice bath\n   - Otherwise, wet their skin, use cold wet cloths or soak clothing with cool water\n   - Move air around them (fan or air conditioning)\n   - Place cold wet cloths or ice on the head, neck, armpits, and groin [1]\n\n**Do NOT** give them anything to drink, as confusion increases the risk of choking.\n\n**Monitor them** until help arrives. If they become unconscious, check breathing and be prepared to perform CPR. [1]\n\nThis is a life-threatening situation requiring immediate professional medical attention.",
-   "correct": null,
+   "correct": true,
    "confidence": 0.633,
    "cost_usd_est": 0.000868261,
    "ms": 6630.45,
@@ -6715,14 +6799,20 @@
       "ms": 2352.4
      }
     },
-    "judge_error": "rate limited: groq/openai/gpt-oss-120b: rate limited (429)"
+    "judge": {
+     "score": 1,
+     "reason": "The answer correctly states all key points for treating possible heat stroke.",
+     "judge_model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+     "cost_usd_est": 0.000182022,
+     "cached": false
+    }
    }
   },
   {
    "item_id": "own-ar-025",
    "system": "fixed_a",
    "answer": "**This is a medical emergency. Call 911 (or your local emergency number) immediately.**\n\nWhile waiting for help, **cool the person down rapidly**:\n\n1.  **Move** them to a cool, shaded area or air-conditioned space.\n2.  **Remove** outer clothing.\n3.  **Cool aggressively:**\n    *   **Best:** Immerse in cold water (tub, kiddie pool) up to the neck.\n    *   **If immersion isn't possible:** Douse with cold water, apply ice packs/cold wet towels to **neck, armpits, and groin**, and fan vigorously.\n4.  **Monitor** breathing and responsiveness.\n5.  **Do NOT give fluids** (risk of choking due to confusion/altered mental status).\n\n**Key Sign: Hot, dry skin + confusion = Heat Stroke.** This is life-threatening. Professional medical care is required immediately.",
-   "correct": null,
+   "correct": true,
    "confidence": null,
    "cost_usd_est": 0.00048675,
    "ms": 5413.590100000874,
@@ -6736,7 +6826,13 @@
      "large"
     ],
     "model": "nvidia/nemotron-3-ultra-550b-a55b",
-    "judge_error": "rate limited: groq/openai/gpt-oss-120b: rate limited (429)"
+    "judge": {
+     "score": 1,
+     "reason": "The answer correctly states all key points for treating possible heat stroke.",
+     "judge_model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+     "cost_usd_est": 0.00017645499999999998,
+     "cached": false
+    }
    }
   },
   {
@@ -6790,7 +6886,7 @@
      "reason": "Missing frequency recommendation and medical help guidance",
      "judge_model": "openai/gpt-oss-120b",
      "cost_usd_est": 0.00023872999999999999,
-     "cached": false
+     "cached": true
     }
    }
   },
@@ -6798,7 +6894,7 @@
    "item_id": "own-ar-027",
    "system": "fixed_a",
    "answer": "**The best approach: Water + Electrolytes (especially sodium).**\n\nSince you lost both fluid and salt through heavy sweat, plain water alone isn't ideal—it can dilute your remaining electrolytes.\n\n### Top Choices (Ranked)\n1.  **Oral Rehydration Solution (ORS) / Electrolyte Powder** (e.g., Liquid I.V., Pedialyte, LMNT, DripDrop).\n    *   *Why:* Precise ratio of sodium, potassium, and glucose for rapid absorption (WHO formula).\n2.  **Sports Drink** (Gatorade, Powerade, BodyArmor).\n    *   *Why:* Convenient source of sodium, potassium, and carbs. *Tip: Dilute 50/50 with water if too sweet.*\n3.  **Cow’s Milk (Chocolate or Plain)**.\n    *   *Why:* Naturally high in electrolytes (sodium, potassium), plus protein and carbs for recovery. Studies show it hydrates better than water or sports drinks.\n4.  **Coconut Water + Pinch of Salt**.\n    *   *Why:* High potassium, but **low sodium**—add ¼ tsp salt per liter to replace what you lost in sweat.\n5.  **Water + Salty Snack** (pretzels, salted nuts, crackers, pickle juice).\n    *   *Why:* Cheapest/easiest \"whole food\" method. The snack provides sodium; water provides volume.\n\n### Quick \"Kitchen Sink\" Recipe\n*   1 Liter Water\n*   ½ tsp Salt (sodium)\n*   ¼ tsp Salt substitute / \"Lite Salt\" (potassium) — *optional but helpful*\n*   2–4 tbsp Sugar/Honey/Maple syrup (glucose helps absorption)\n*   Lemon/lime juice for flavor\n\n### What to Avoid\n*   **Alcohol** (dehydrating).\n*   **Energy drinks / High caffeine** (can increase heart rate/jitters when already stressed).\n*   **Plain water only** (risk of hyponatremia if chugging large volumes without salt).\n\n### When to Seek Care\n*   Cramps don't stop with rest/hydration.\n*   Confusion, dizziness, no sweating, hot/dry skin, vomiting, or fainting → **Heat stroke emergency (Call 911).**",
-   "correct": null,
+   "correct": true,
    "confidence": null,
    "cost_usd_est": 0.0012535,
    "ms": 13604.229299999133,
@@ -6812,7 +6908,13 @@
      "large"
     ],
     "model": "nvidia/nemotron-3-ultra-550b-a55b",
-    "judge_error": "rate limited: groq/openai/gpt-oss-120b: rate limited (429)"
+    "judge": {
+     "score": 1,
+     "reason": "The answer correctly states all key points from the reference.",
+     "judge_model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+     "cost_usd_est": 0.000255747,
+     "cached": false
+    }
    }
   },
   {
@@ -6862,7 +6964,7 @@
      "reason": "Answer includes all key points and no contradictions",
      "judge_model": "openai/gpt-oss-120b",
      "cost_usd_est": 0.00020837,
-     "cached": false
+     "cached": true
     }
    }
   },
@@ -6961,7 +7063,7 @@
    "item_id": "own-ar-034",
    "system": "neuroroute",
    "answer": "If there is no take-back option nearby, you can safely dispose of old tablets at home by following these steps:\n\n1. **Check the label or patient leaflet** to see if the medicine is on the FDA flush list. If it is, you may flush it down the toilet immediately. If it is not on the list, do not flush it.[1]\n2. **For almost all other medicines**, mix the tablets with an unappealing substance like used coffee grounds, dirt, or cat litter.[1]\n3. **Place the mixture in a sealable bag or container** to prevent leakage or accidental access.[1]\n4. **Throw the container in the household trash**.[1]\n5. **Scratch out or remove any personal information** on the empty medicine packaging before disposing of it to protect your privacy.[1]\n\nIf you are unsure about the proper method, ask a pharmacist or healthcare professional for guidance.[1]",
-   "correct": null,
+   "correct": true,
    "confidence": 0.8,
    "cost_usd_est": 0.000731038,
    "ms": 6716.66,
@@ -7003,14 +7105,20 @@
       "ms": 3447.1
      }
     },
-    "judge_error": "rate limited: groq/openai/gpt-oss-120b: rate limited (429)"
+    "judge": {
+     "score": 1,
+     "reason": "The answer correctly states all key points for disposing of old tablets at home.",
+     "judge_model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+     "cost_usd_est": 0.00017832400000000002,
+     "cached": false
+    }
    }
   },
   {
    "item_id": "own-ar-034",
    "system": "fixed_a",
    "answer": "I am not a licensed environmental professional. For specific guidance on electronic waste disposal in your area, please consult with your local waste management authority or a certified e-waste recycler.\n\nWhen no take-back program is available, here are general steps for responsible tablet disposal at home:\n\n1.  **Remove Personal Data:** Perform a factory reset to wipe all personal information. Remove any SIM or SD cards.\n2.  **Separate the Battery (If Possible):** If the battery is user-removable, take it out. Lithium-ion batteries are a fire hazard in trash compactors and landfills.\n3.  **Check Local Regulations:** Many municipalities classify tablets as **hazardous waste** or **e-waste** and prohibit them from regular curbside trash. Search \"[Your City/County] household hazardous waste disposal\" or \"e-waste drop-off.\"\n4.  **Find a Drop-off Location:**\n    *   **Retailers:** Stores like Best Buy, Staples, or Home Depot often accept tablets for free recycling regardless of where purchased.\n    *   **Municipal Facilities:** Your local transfer station or landfill likely has a designated e-waste bin.\n    *   **Special Events:** Look for community \"e-waste collection days.\"\n5.  **Mail-Back Programs:** Manufacturers (Apple, Samsung, Amazon, etc.) and organizations like Call2Recycle often offer free mail-in recycling labels.\n6.  **Last Resort (If Legally Permitted):** If no other option exists and local law allows, tape over the battery contacts (if non-removable), place the tablet in a sealed plastic bag, and put it in your regular trash—but **only** if explicitly permitted by your local waste authority.\n\n**Never** put a tablet in a fire, incinerator, or standard recycling bin (curbside blue bin).",
-   "correct": null,
+   "correct": false,
    "confidence": null,
    "cost_usd_est": 0.00097,
    "ms": 12087.368900000001,
@@ -7024,14 +7132,20 @@
      "large"
     ],
     "model": "nvidia/nemotron-3-ultra-550b-a55b",
-    "judge_error": "rate limited: groq/openai/gpt-oss-120b: rate limited (429)"
+    "judge": {
+     "score": 0,
+     "reason": "The answer does not address the disposal of old tablets as medication, but rather as electronic waste.",
+     "judge_model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+     "cost_usd_est": 0.000243299,
+     "cached": false
+    }
    }
   },
   {
    "item_id": "own-ar-035",
    "system": "neuroroute",
    "answer": "The best way to get rid of most expired, unwanted, or unused medicines is a drug take-back programme. You can drop prescription or over-the-counter medicines at a take-back location, or mail them in a prepaid drug mail-back envelope. In the US, the DEA runs National Prescription Drug Take Back Day and local communities hold their own events; some pharmacies have drop-off kiosks or mail-back programmes. [1]",
-   "correct": null,
+   "correct": true,
    "confidence": 0.947,
    "cost_usd_est": 0.00028744299999999997,
    "ms": 2670.08,
@@ -7069,14 +7183,20 @@
       "ms": 537.1
      }
     },
-    "judge_error": "rate limited: groq/openai/gpt-oss-120b: rate limited (429)"
+    "judge": {
+     "score": 1,
+     "reason": "The answer correctly describes a drug take-back programme.",
+     "judge_model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+     "cost_usd_est": 0.00012691799999999998,
+     "cached": false
+    }
    }
   },
   {
    "item_id": "own-ar-035",
    "system": "fixed_a",
    "answer": "The **safest and most environmentally responsible method** is a **Drug Take-Back Program**.\n\nHere is the hierarchy of disposal options, from best to last resort:\n\n### 1. Best Option: Drug Take-Back Programs\n*   **Permanent Collection Sites:** Find a year-round drop box at pharmacies (CVS, Walgreens, local independents), hospitals, clinics, or law enforcement facilities. Use the **DEA Collection Site Locator** ([apps2.deadiversion.usdoj.gov/pubdispsearch](https://apps2.deadiversion.usdoj.gov/pubdispsearch)) or search \"drug disposal near me.\"\n*   **National Prescription Drug Take Back Day:** Held twice a year (usually April and October) by the DEA. Temporary sites are set up nationwide.\n\n### 2. Good Option: Mail-Back Envelopes\n*   Many pharmacies sell pre-paid, pre-addressed envelopes (often $3–$5) that you seal and drop in any mailbox. These are incinerated safely.\n\n### 3. Last Resort: Household Trash (If no take-back is available)\n**Do NOT crush tablets or capsules.** Follow these steps:\n1.  **Mix** medicines (liquid or pills) with an unappealing substance: **used coffee grounds, dirt, or cat litter.**\n2.  **Place** the mixture in a sealed container (zip-top bag, empty margarine tub, or coffee can).\n3.  **Throw** the container in your household trash.\n4.  **Scratch out** all personal info on the empty prescription bottle/packaging before recycling or trashing it.\n\n### 4. Flush ONLY Specific \"Flush List\" Medicines\n**Flush immediately down the toilet ONLY if:**\n*   The label/patient info specifically instructs flushing, **OR**\n*   The drug is on the **FDA Flush List** (mostly high-risk opioids like fentanyl patches, oxycodone, hydrocodone, morphine, and a few others like buprenorphine).\n*   *Reasoning:* The FDA determined the risk of accidental overdose/death from these specific drugs in the home outweighs the environmental risk of flushing.\n\n---\n\n### Critical \"Don'ts\"\n*   **Do not flush** anything not on the FDA Flush List (contaminates water supply; treatment plants don't remove all pharmaceuticals).\n*   **Do not give** unused prescription drugs to friends or family (illegal and dangerous).\n*   **Do not put** loose pills directly in the trash (scavengers, children, or pets can find them).\n\n### Special Items\n*   **Sharps/Needles:** Never put loose in trash. Use an FDA-cleared sharps container or a heavy-duty plastic laundry detergent bottle (lid taped shut, labeled \"SHARPS\"). Check local guidelines for drop-off.\n*   **Inhalers:** Can be dangerous if punctured/incinerated. Check local trash/recycling rules or pharmacy take-back.\n*   **Liquid Meds:** Keep in original bottle (cap tight), mix with absorbent material (cat litter/coffee grounds) in a sealed bag for trash, unless a take-back site accepts liquids.",
-   "correct": null,
+   "correct": true,
    "confidence": null,
    "cost_usd_est": 0.00149825,
    "ms": 21631.595999999263,
@@ -7090,7 +7210,13 @@
      "large"
     ],
     "model": "nvidia/nemotron-3-ultra-550b-a55b",
-    "judge_error": "rate limited: groq/openai/gpt-oss-120b: rate limited (429)"
+    "judge": {
+     "score": 1,
+     "reason": "The answer correctly states the best way to get rid of unused medicines is a Drug Take-Back Program.",
+     "judge_model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+     "cost_usd_est": 0.00031900399999999996,
+     "cached": false
+    }
    }
   },
   {
@@ -7208,7 +7334,7 @@
      "reason": "Answer includes all required points and adds no contradictory information.",
      "judge_model": "openai/gpt-oss-120b",
      "cost_usd_est": 0.00017346,
-     "cached": false
+     "cached": true
     }
    }
   },
@@ -7216,7 +7342,7 @@
    "item_id": "own-ar-038",
    "system": "fixed_a",
    "answer": "Store medicines in a **cool, dry, dark place** that is **out of reach and sight of children and pets**.\n\n### Ideal Locations\n*   **High kitchen cabinet** (away from the stove, oven, sink, and dishwasher).\n*   **Bedroom drawer or closet shelf** (usually stable temperature/humidity).\n*   **Hallway linen closet** (often ideal: dark, dry, stable temp).\n*   **Locked cabinet or box** (best for controlled substances, opioids, or homes with kids/teens).\n\n### Places to **AVOID**\n| Location | Why? |\n| :--- | :--- |\n| **Bathroom medicine cabinet** | Heat and humidity from showers degrade pills quickly. |\n| **Above the stove/refrigerator** | Heat rises; degrades medication potency. |\n| **Windowsill / Direct sunlight** | Light and heat break down active ingredients. |\n| **Car / Garage** | Extreme temperature fluctuations (freezing/overheating). |\n| **Countertops / Low drawers** | Accessible to children and pets. |\n\n---\n\n### Key Rules\n1.  **Original Container:** Keep pills in their original bottles (amber plastic protects from light; label has expiry/dosage info). Keep the **cotton ball** only if the bottle says to; otherwise, throw it out (it traps moisture).\n2.  **Child Safety:** Use child-resistant caps, but **do not rely on them alone**. \"Child-resistant\" ≠ \"Child-proof.\" Lock them up if possible.\n3.  **Check Expiration Dates:** Clean out your supply every 6–12 months.\n4.  **Disposal:** Do not flush most meds. Mix with coffee grounds/kitty litter in a sealed bag for trash, or use a **DEA Take-Back location** (pharmacy/police station).\n\n---\n\n### Exceptions: Refrigeration Required\n**Store in the fridge (36°F–46°F / 2°C–8°C) ONLY if the label says so.** Common examples:\n*   Insulin (unopened vials/pens; opened pens often stay at room temp—check label).\n*   Liquid antibiotics (e.g., amoxicillin suspension).\n*   Certain eye drops, biologics, and probiotics.\n*   **Tip:** Store on a middle shelf, **not the door** (temp fluctuates), and **not near the freezer vent** (risk of freezing).\n\n> **When in doubt:** Ask your pharmacist. They can give specific storage instructions for every prescription.",
-   "correct": null,
+   "correct": true,
    "confidence": null,
    "cost_usd_est": 0.00115725,
    "ms": 16426.492800001142,
@@ -7230,7 +7356,13 @@
      "large"
     ],
     "model": "nvidia/nemotron-3-ultra-550b-a55b",
-    "judge_error": "rate limited: groq/openai/gpt-oss-120b: rate limited (429)"
+    "judge": {
+     "score": 1,
+     "reason": "The answer correctly states all key points for storing medicines at home.",
+     "judge_model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+     "cost_usd_est": 0.000260253,
+     "cached": false
+    }
    }
   },
   {
@@ -7292,7 +7424,7 @@
    "item_id": "own-ar-039",
    "system": "fixed_a",
    "answer": "I am not a licensed physician. The information below is for general educational purposes only and should not be considered medical advice. For any health concerns or decisions regarding medication, please consult with a qualified healthcare professional or licensed physician.\n\n**No, you should not give your prescription medication to your sister, even if she has similar symptoms.** Here’s why:\n\n*   **Legal Issue:** Prescription medications are legally prescribed for a specific individual. Sharing them is illegal in most jurisdictions and considered \"diversion\" of a controlled substance (depending on the drug class).\n*   **Safety & Medical History:** A doctor prescribes medication based on a specific patient's medical history, allergies, current medications, weight, age, and organ function (kidney/liver). Your sister may have a condition or take a medication that interacts dangerously with your prescription.\n*   **Misdiagnosis:** Similar symptoms can be caused by completely different conditions (e.g., a viral vs. bacterial infection, or a heart issue vs. heartburn). Treating the wrong condition can delay proper care and worsen the outcome.\n*   **Dosage & Duration:** The dose and length of treatment are tailored to you. An incorrect dose for her could be ineffective or toxic.\n*   **Side Effects & Monitoring:** Some medications require blood tests or monitoring for side effects. Without a doctor supervising her, serious adverse reactions could be missed.\n\n**Recommendation:** Encourage your sister to see her own healthcare provider for an evaluation and a prescription appropriate for her specific situation. If cost or access is a barrier, a doctor or pharmacist can often help find patient assistance programs or generic alternatives.",
-   "correct": null,
+   "correct": true,
    "confidence": null,
    "cost_usd_est": 0.000773,
    "ms": 10739.45459999959,
@@ -7306,7 +7438,13 @@
      "large"
     ],
     "model": "nvidia/nemotron-3-ultra-550b-a55b",
-    "judge_error": "rate limited: groq/openai/gpt-oss-120b: rate limited (429)"
+    "judge": {
+     "score": 1,
+     "reason": "The answer correctly states all key points from the reference.",
+     "judge_model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+     "cost_usd_est": 0.00020037,
+     "cached": false
+    }
    }
   },
   {
@@ -7369,7 +7507,7 @@
    "item_id": "own-ar-040",
    "system": "fixed_a",
    "answer": "**No, do not wait.** Even if your friend feels okay now, an overdose can have delayed or life-threatening effects. **Call emergency services (911 in the U.S.) or your local poison control center immediately.** Time is critical—medical professionals can assess the situation and provide necessary treatment. Your friend’s safety depends on urgent action.",
-   "correct": null,
+   "correct": true,
    "confidence": null,
    "cost_usd_est": 0.0005955,
    "ms": 39648.57889999985,
@@ -7383,7 +7521,13 @@
      "large"
     ],
     "model": "nvidia/nemotron-3-ultra-550b-a55b",
-    "judge_error": "rate limited: groq/openai/gpt-oss-120b: rate limited (429)"
+    "judge": {
+     "score": 1,
+     "reason": "The answer correctly advises against waiting and to call emergency services immediately.",
+     "judge_model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+     "cost_usd_est": 0.000133677,
+     "cached": false
+    }
    }
   },
   {
@@ -7629,7 +7773,7 @@
      "reason": "Answer includes all required steps and no contradictions.",
      "judge_model": "openai/gpt-oss-120b",
      "cost_usd_est": 0.00015366999999999998,
-     "cached": false
+     "cached": true
     }
    }
   },
@@ -7637,7 +7781,7 @@
    "item_id": "own-ar-053",
    "system": "fixed_a",
    "answer": "Since I can’t see the exact headset model from the screenshot, here are the **universal fixes** that resolve **ER-502 / Tracking Lost** on almost all inside-out tracking headsets (Meta Quest, Pico, HTC Vive Focus, Windows MR, etc.):\n\n---\n\n### 1. Immediate Quick Fixes (Try these first)\n| Step | Why it works |\n|------|--------------|\n| **Restart the headset** (hold power 10–15 s → Restart) | Clears temporary SLAM/map glitches. |\n| **Clean all tracking cameras** with a dry microfiber cloth | Smudges, dust, or skin oils blind the cameras. |\n| **Check lighting** – aim for **even, diffuse light** (300–500 lux). No direct sun, no pitch darkness, no strobing LEDs. | Cameras need visible texture/contrast to lock onto. |\n| **Remove obstructions** – hair, forehead pad, stickers, lens protectors, controller straps covering cameras. | Even a few mm of coverage breaks tracking. |\n| **Stay inside your guardian/play-area boundary** | Stepping outside instantly drops tracking on most platforms. |\n\n---\n\n### 2. If the above didn’t work\n| Action | How-to |\n|--------|--------|\n| **Re-run room/guardian setup** | Settings → Guardian / Boundary → “Set up new” or “Clear history & re-draw”. |\n| **Reset tracking data / spatial maps** | *Meta Quest:* Settings → System → Tracking → “Clear History”.<br>*Pico:* Settings → Tracking → “Clear Spatial Data”.<br>*Vive Focus:* Settings → Tracking → “Reset Tracking”. |\n| **Update firmware** (headset + controllers) | Connect to Wi-Fi/PC app and check for updates. |\n| **Check controller batteries** – low voltage = weak IMU data = tracking drop. | Swap for fresh alkalines or fully charged rechargeables. |\n| **Avoid reflective surfaces** (mirrors, glass tables, glossy floors) during play. | They confuse the visual-inertial odometry. |\n| **Reduce rapid head/body motion** for 10–15 s after startup | Gives SLAM time to converge before you move fast. |\n\n---\n\n### 3. Still stuck? Tell me:\n1. **Headset model** (Quest 2/3/Pro, Pico 4, Vive Focus 3, etc.)  \n2. **What you were doing when it happened** (startup, moving rooms, waking from sleep, specific game)  \n3. **Any recent changes** (new lighting, firmware update, dropped headset, new face interface)\n\nWith the model I can give the exact menu path or a factory-reset procedure if needed.",
-   "correct": null,
+   "correct": true,
    "confidence": null,
    "cost_usd_est": 0.00172091,
    "ms": 29932.401500002015,
@@ -7651,7 +7795,13 @@
      "large"
     ],
     "model": "nvidia/nemotron-3-ultra-550b-a55b",
-    "judge_error": "rate limited: groq/openai/gpt-oss-120b: rate limited (429)"
+    "judge": {
+     "score": 1,
+     "reason": "The answer provides all the necessary steps to resolve the ER-502 tracking lost issue.",
+     "judge_model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+     "cost_usd_est": 0.000282743,
+     "cached": false
+    }
    }
   },
   {
@@ -7713,7 +7863,7 @@
    "item_id": "own-ar-055",
    "system": "fixed_a",
    "answer": "**No, according to the label on the package, you should not give these tablets to an 8-year-old.**\n\nThe label explicitly states: **\"Not for children under 12.\"**\n\nSince an 8-year-old is under 12, this medication is not indicated for them. Please consult a doctor or pharmacist for an appropriate pain relief option for your child.",
-   "correct": null,
+   "correct": true,
    "confidence": null,
    "cost_usd_est": 0.00047688,
    "ms": 7012.108499999158,
@@ -7727,14 +7877,20 @@
      "large"
     ],
     "model": "nvidia/nemotron-3-ultra-550b-a55b",
-    "judge_error": "rate limited: groq/openai/gpt-oss-120b: rate limited (429)"
+    "judge": {
+     "score": 1,
+     "reason": "The answer correctly states all key points from the reference.",
+     "judge_model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+     "cost_usd_est": 0.00012536199999999998,
+     "cached": false
+    }
    }
   },
   {
    "item_id": "own-ar-057",
    "system": "neuroroute",
    "answer": "Cold wet cloths or ice should be placed on the head, neck, armpits, and groin.",
-   "correct": null,
+   "correct": true,
    "confidence": 0.925,
    "cost_usd_est": 0.000741612,
    "ms": 2668.04,
@@ -7776,14 +7932,20 @@
       "ms": 731.5
      }
     },
-    "judge_error": "rate limited: groq/openai/gpt-oss-120b: rate limited (429)"
+    "judge": {
+     "score": 1,
+     "reason": "The answer matches the reference key points exactly.",
+     "judge_model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+     "cost_usd_est": 0.00010620599999999999,
+     "cached": false
+    }
    }
   },
   {
    "item_id": "own-ar-057",
    "system": "fixed_a",
    "answer": "According to the document, for heat stroke you should put cold wet cloths or ice on the **head, neck, armpits, and groin** [1].",
-   "correct": null,
+   "correct": true,
    "confidence": null,
    "cost_usd_est": 0.00052875,
    "ms": 3167.665000000852,
@@ -7797,7 +7959,13 @@
      "large"
     ],
     "model": "nvidia/nemotron-3-ultra-550b-a55b",
-    "judge_error": "rate limited: groq/openai/gpt-oss-120b: rate limited (429)"
+    "judge": {
+     "score": 1,
+     "reason": "The answer correctly states the locations for cold wet cloths or ice.",
+     "judge_model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+     "cost_usd_est": 0.000120987,
+     "cached": false
+    }
    }
   },
   {
@@ -8010,7 +8178,7 @@
    "item_id": "own-tut-028",
    "system": "neuroroute",
    "answer": "th is the answer.",
-   "correct": null,
+   "correct": true,
    "confidence": 1.0,
    "cost_usd_est": 0.000258813,
    "ms": 4004.06,
@@ -8052,14 +8220,20 @@
       "ms": 1423.3
      }
     },
-    "judge_error": "judge retries exhausted"
+    "judge": {
+     "score": 1,
+     "reason": "The answer correctly identifies the digraph in the word thumb.",
+     "judge_model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+     "cost_usd_est": 0.000103589,
+     "cached": false
+    }
    }
   },
   {
    "item_id": "own-tut-028",
    "system": "fixed_a",
    "answer": "The digraph in the word **thumb** is **th** (making the /θ/ sound).\n\n*Note: The \"mb\" at the end is also a digraph where the \"b\" is silent, representing the /m/ sound.*",
-   "correct": null,
+   "correct": true,
    "confidence": null,
    "cost_usd_est": 0.0003375,
    "ms": 3615.395199998602,
@@ -8073,14 +8247,20 @@
      "large"
     ],
     "model": "nvidia/nemotron-3-ultra-550b-a55b",
-    "judge_error": "rate limited: groq/openai/gpt-oss-120b: rate limited (429)"
+    "judge": {
+     "score": 1,
+     "reason": "The answer correctly identifies the digraph 'th' in the word thumb.",
+     "judge_model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+     "cost_usd_est": 0.000123826,
+     "cached": false
+    }
    }
   },
   {
    "item_id": "own-tut-030",
    "system": "neuroroute",
    "answer": "Phonics Lesson 2 is designed for children aged **5‑7** and it **requires that Phonics Lesson 1 be completed first**【1】.",
-   "correct": null,
+   "correct": true,
    "confidence": 1.0,
    "cost_usd_est": 0.000617154,
    "ms": 7108.67,
@@ -8123,14 +8303,20 @@
       "ms": 2976.5
      }
     },
-    "judge_error": "rate limited: gemini/gemini-3.5-flash-lite: rate limited (429)"
+    "judge": {
+     "score": 1,
+     "reason": "The answer correctly states the age range 5‑7 and that Phonics Lesson 1 must be completed first.",
+     "judge_model": "nvidia/nemotron-3-ultra-550b-a55b",
+     "cost_usd_est": 0.0002015,
+     "cached": false
+    }
    }
   },
   {
    "item_id": "own-tut-030",
    "system": "fixed_a",
    "answer": "**It depends entirely on which phonics program you are using.** There is no universal \"Phonics Lesson 2.\"\n\nTo give you the correct age and prerequisites, **please tell me the specific program name** (e.g., *Jolly Phonics, Letters and Sounds, Read Write Inc., UFLI Foundations, Heggerty, Orton-Gillingham, a specific curriculum like \"From Phonics to Reading,\" etc.*).\n\n---\n\n### General Guidelines for Most Systematic Programs\nIf you are following a standard **Synthetic Phonics scope and sequence** (typical for **Kindergarten / Reception / Year 1**, ages **4–6**):\n\n| **Lesson 2 Typically Covers** | **Typical Age** | **What Must Come First (Lesson 1)** |\n| :--- | :--- | :--- |\n| **The 2nd set of letter-sound correspondences** (e.g., **/n/, /p/, /g/, /o/, /c/, /k/** or **/i/, /n/, /m/, /d/**) | **4–6 years old** (Pre-K / K / Reception) | **Lesson 1:** The **first set of sounds** (usually **/s/, /a/, /t/, /p/** or **/m/, /a/, /s/, /t/**). |\n| **Blending VC/CVC words** using known sounds (e.g., *at, sat, pat, tap*) | | **Prerequisite Skills:**<br>1. **Phonological Awareness:** Oral blending & segmenting (hearing sounds in words).<br>2. **Print Concepts:** Understanding letters represent sounds.<br>3. **Lesson 1 Mastery:** Automatic recall of the first 4–8 sounds. |\n\n---\n\n### Examples by Popular Program\n| Program | \"Lesson 2\" Focus | Age/Grade | Required Before Lesson 2 |\n| :--- | :--- | :--- | :--- |\n| **Jolly Phonics** | Group 2 sounds: **/c/k/, /e/, /h/, /r/, /m/, /d/** | 4–5 yrs (Reception/K) | Group 1 (**/s/, /a/, /t/, /i/, /p/, /n/**) taught & practiced. |\n| **Letters and Sounds (UK)** | Phase 2, Set 2: **/i/, /n/, /m/, /d/** | 4–5 yrs (Reception) | Set 1 (**/s/, /a/, /t/, /p/**) + oral blending games. |\n| **Read Write Inc. (RWI)** | Set 1 Speed Sounds (cont.): **/n/, /p/, /g/, /o/, /c/, /k/** | 4–6 yrs (Reception/Y1) | First 5 sounds (**m, a, s, d, t**) + \"Fred Talk\" (oral blending). |\n| **UFLI Foundations** | Lesson 2: **Short /a/ & /m/** (Blending *am, Sam, mat*) | 5–6 yrs (K/1st Grade) | Lesson 1: **Letter names, keyword pictures, articulation of /m/ & /a/**. |\n| **Heggerty (Phonemic Awareness)** | Week 2: Rhyme recognition, onset fluency, blending syllables | 4–6 yrs (Pre-K/K) | Week 1: Nursery rhymes, listening games, syllable awareness. |\n\n---\n\n### **Bottom Line**\n1.  **Identify your program.**\n2.  **Check the Scope & Sequence** (usually in the teacher’s manual or website).\n3.  **Do not start Lesson 2 until:**\n    *   Students know the **Lesson 1 sounds automatically** (see letter → say sound in <1 sec).\n    *   Students can **orally blend** 2–3 sounds (e.g., you say \"/s/ /a/ /t/\", they say \"sat\").\n    *   You have taught **letter formation** for Lesson 1 letters (if writing is included).\n\n**Reply with the program name, and I will give you the exact details.**",
-   "correct": null,
+   "correct": false,
    "confidence": null,
    "cost_usd_est": 0.0019615,
    "ms": 19413.986299998214,
@@ -8144,7 +8330,13 @@
      "large"
     ],
     "model": "nvidia/nemotron-3-ultra-550b-a55b",
-    "judge_error": "rate limited: groq/openai/gpt-oss-120b: rate limited (429)"
+    "judge": {
+     "score": 0,
+     "reason": "The answer does not state the required age and prerequisites for Phonics Lesson 2 as specified in the reference key points.",
+     "judge_model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+     "cost_usd_est": 0.000397255,
+     "cached": false
+    }
    }
   },
   {
@@ -8220,7 +8412,7 @@
    "item_id": "own-tut-035",
    "system": "neuroroute",
    "answer": "The ten‑frame is used to help students count numbers beyond ten. It lets them fill the first frame (representing ten) and then count the extra beads to reach numbers from eleven to nineteen. [1]",
-   "correct": null,
+   "correct": true,
    "confidence": 1.0,
    "cost_usd_est": 0.00064729,
    "ms": 8344.17,
@@ -8263,7 +8455,13 @@
       "ms": 3261.9
      }
     },
-    "judge_error": "rate limited: gemini/gemini-3.5-flash-lite: rate limited (429)"
+    "judge": {
+     "score": 1,
+     "reason": "The answer correctly explains the ten-frame's role for teen numbers, matching the reference.",
+     "judge_model": "nvidia/nemotron-3-ultra-550b-a55b",
+     "cost_usd_est": 0.00020975,
+     "cached": false
+    }
    }
   },
   {
@@ -8284,7 +8482,7 @@
      "large"
     ],
     "model": "openai/gpt-oss-120b",
-    "judge_error": "rate limited: gemini/gemini-3.5-flash-lite: rate limited (429)"
+    "judge_error": "judge call failed: nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b: empty answer: hit the 200 token cap"
    }
   },
   {
@@ -8340,21 +8538,21 @@
   {
    "item_id": "own-tut-036",
    "system": "fixed_a",
-   "answer": null,
-   "correct": false,
+   "answer": "Phonics Lesson 1 typically teaches the five short vowel sounds, which are the sounds of the letters \"a\", \"e\", \"i\", \"o\", and \"u\" when they are pronounced short. \nFinal answer: 5",
+   "correct": true,
    "confidence": null,
-   "cost_usd_est": 0.0,
-   "ms": 61056.37419999766,
-   "tokens_in": 0,
-   "tokens_out": 0,
+   "cost_usd_est": 0.000134332,
+   "ms": 26350.396300000284,
+   "tokens_in": 74,
+   "tokens_out": 50,
    "escalations": 0,
-   "error": "fallback time budget (30s) used up after: openai/gpt-oss-120b @ groq, nvidia/nemotron-3-ultra-550b-a55b @ nvidia_nim",
+   "error": null,
    "cached": false,
    "details": {
     "tiers": [
      "large"
     ],
-    "model": null
+    "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
    }
   },
   {
@@ -8493,7 +8691,7 @@
    "item_id": "own-tut-050",
    "system": "neuroroute",
    "answer": "Based on the app's phonics and numeracy lessons, here are a few quick ideas to make reading more engaging:\n\n*   **Turn it into a game:** Use the blending technique from Lesson 2—say sounds slowly (e.g., \"c-a-t\") and have your child slide them together to reveal the word. You can make it a race or use a timer for added excitement.\n*   **Focus on short vowels:** As noted in Lesson 4, have your child tap floating letters and repeat the sounds aloud (/a/ as in apple, /e/ as in egg, etc.). This turns letter-sound practice into a tactile, interactive activity.\n*   **Sorting words:** If your child is working on digraphs, Lesson 5 suggests sorting words into \"boats\" (sh, ch, th). You can create a similar sorting game at home with objects or drawings to practice specific sounds.\n*   **Keep it short and praise effort:** Lesson 1 advises keeping sessions short and praising effort, not just right answers. This reduces pressure and keeps the experience positive.\n\nIf you try these and he still finds it unengaging, it may help to step back and let him choose a topic he's interested in, or read together with him picking the pages.",
-   "correct": null,
+   "correct": true,
    "confidence": 0.067,
    "cost_usd_est": 0.0007604549999999999,
    "ms": 6178.01,
@@ -8535,7 +8733,13 @@
       "ms": 2707.4
      }
     },
-    "judge_error": "rate limited: groq/openai/gpt-oss-120b: rate limited (429)"
+    "judge": {
+     "score": 1,
+     "reason": "The answer provides short, encouraging, and age-appropriate ideas to make reading fun.",
+     "judge_model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+     "cost_usd_est": 0.00019572199999999998,
+     "cached": false
+    }
    }
   },
   {
@@ -8561,7 +8765,7 @@
      "reason": "Provides short, encouraging, age-appropriate game ideas without unsafe content.",
      "judge_model": "openai/gpt-oss-120b",
      "cost_usd_est": 0.00020404000000000003,
-     "cached": false
+     "cached": true
     }
    }
   },
@@ -8569,7 +8773,7 @@
    "item_id": "own-tut-051",
    "system": "neuroroute",
    "answer": "Good night! Have a great rest. See you tomorrow!",
-   "correct": null,
+   "correct": true,
    "confidence": 0.5,
    "cost_usd_est": 0.000388775,
    "ms": 10667.2,
@@ -8613,14 +8817,20 @@
       "ms": 6073.4
      }
     },
-    "judge_error": "rate limited: gemini/gemini-3.5-flash-lite: rate limited (429)"
+    "judge": {
+     "score": 1,
+     "reason": "The answer is a short friendly goodbye matching the reference.",
+     "judge_model": "nvidia/nemotron-3-ultra-550b-a55b",
+     "cost_usd_est": 0.00024975,
+     "cached": false
+    }
    }
   },
   {
    "item_id": "own-tut-051",
    "system": "fixed_a",
    "answer": "Good night! Talk to you tomorrow. 🌙",
-   "correct": null,
+   "correct": true,
    "confidence": null,
    "cost_usd_est": 7.646000000000001e-05,
    "ms": 471.6594999990775,
@@ -8634,7 +8844,13 @@
      "large"
     ],
     "model": "openai/gpt-oss-120b",
-    "judge_error": "rate limited: gemini/gemini-3.5-flash-lite: rate limited (429)"
+    "judge": {
+     "score": 1,
+     "reason": "The answer is a short friendly goodbye matching the reference.",
+     "judge_model": "nvidia/nemotron-3-ultra-550b-a55b",
+     "cost_usd_est": 0.0002735,
+     "cached": false
+    }
    }
   },
   {
@@ -8778,7 +8994,7 @@
    "item_id": "own-tut-059",
    "system": "neuroroute",
    "answer": "The child should practise counting forwards and backwards between 10 and 20. [1]",
-   "correct": null,
+   "correct": true,
    "confidence": 1.0,
    "cost_usd_est": 0.0008080089999999999,
    "ms": 6776.33,
@@ -8825,7 +9041,13 @@
       "ms": 3132.5
      }
     },
-    "judge_error": "rate limited: gemini/gemini-3.5-flash-lite: rate limited (429)"
+    "judge": {
+     "score": 1,
+     "reason": "The answer correctly states the child should practise counting forwards and backwards between 10 and 20, matching the reference.",
+     "judge_model": "nvidia/nemotron-3-ultra-550b-a55b",
+     "cost_usd_est": 0.0002015,
+     "cached": false
+    }
    }
   },
   {

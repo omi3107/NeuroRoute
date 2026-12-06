@@ -116,18 +116,19 @@ Every number here is copied from a file the eval harness wrote. **Measured** = f
 
 | Run | Split | System | Accuracy | Cost / item (est.) | p50 / p95 latency | Escalation |
 |---|---|---|---|---|---|---|
-| **`test2` (7 Dec, final build, held out)** | test, 125 items | **NeuroRoute** | **88.8%** (95/107) | $0.000347 | 4.6 / 17.1 s | 26.4% |
-| | | Fixed A (always large) | 83.7% (82/98) | $0.000487* | 2.7 / 22.2 s | 0% |
+| **`test3` (7 Dec, final build, held out)** | test, 125 items | **NeuroRoute** | **88.8%** (111/125) | **$0.000165** | 3.6 / 15.3 s | 19.2% |
+| | | Fixed A (always large) | 80.8% (101/125) | $0.000488 (fair: $0.000279\*) | 2.8 / 22.3 s | 0% |
+| | | Fixed B (always small) | 76.0% (95/125) | $0.000052 | 1.0 / 7.6 s | 0% |
 | `train2` (6 Dec, tuning split) | train, 175 items | NeuroRoute | 88.2% (150/170) | $0.000358 | 3.6 / 64.3 s | 18.3% |
 | | | Fixed A (always large) | 78.9% (138/175) | $0.000241 | 0.8 / 5.2 s | 0% |
 
-Sources: [eval/results/test2.json](eval/results/test2.json) + [report](eval/results/test2-report/report.md), [eval/results/train2.json](eval/results/train2.json). Older `run1` (5 Dec, before the D64–D79 fixes: 45.2% vs 59.5%) is kept in [eval/results/run1.json](eval/results/run1.json).
+Sources: [eval/results/test3.json](eval/results/test3.json) + [report](eval/results/test3-report/report.md), [eval/results/train2.json](eval/results/train2.json). Earlier runs: `test2` (same items, before the D84 cost fix: NeuroRoute $0.000347/item), `run1` (before the D64–D79 fixes).
 
 What this honestly shows:
-- **On the held-out test split, NeuroRoute is +5.1 points more accurate than always-large.** On the 93 items both systems got graded on: **90.3% vs 82.8%**. Same direction as `train2` (+9.3), so the gain is not just tuning.
-- **Cost (\*): not a real saving yet.** Fixed A's large model (gpt-oss-120b) hit free-tier rate limits on 66 of 125 items and fell back to the pricier Nemotron Ultra, which inflates its cost. At gpt-oss-120b's own price Fixed A is ~$0.000266/item, so NeuroRoute costs **~30% more** per item. It buys accuracy and a reliability signal, not lower cost against a cheap large model.
-- **Ungraded items:** 18 NeuroRoute and 27 Fixed A open answers stayed unscored because the rubric judges hit their daily rate limits (`judge_error` in the results file). Accuracy is over graded items only.
-- NeuroRoute answered 93 of 125 items with the small model and escalated 26.4%.
+- **NeuroRoute beats always-large on both accuracy and cost** on the held-out test split: **+8.0 points**, and **41% cheaper** even at the large model's own price (\*Fixed A's gpt-oss-120b was rate-limited on 69/125 items and fell back to pricier Nemotron Ultra; $0.000279 re-prices all its tokens at gpt-oss-120b).
+- **How the cost dropped (D84):** traces showed the confidence check was 56% of NeuroRoute's cost. Fix: helper calls on the cheapest model (Nemotron Lightning, no thinking), no second opinion when the calculator or the docs already back the answer, and short second-opinion replies. Cost/item fell 52% with the same accuracy.
+- **Always-small is cheaper still** ($0.000052) but **12.8 points less accurate**. NeuroRoute pays ~3x that to get large-model-plus accuracy.
+- All 375 answers graded (rubric judge falls back to another judge on rate limits or bad replies).
 
 ### Estimator: rules vs + fine-tuned classifier (held-out test split, 113 text items)
 
@@ -147,7 +148,7 @@ Source: [eval/results/estimator_compare.json](eval/results/estimator_compare.jso
 - Live smoke: classifier runs on the server in 228–509 ms; the moderate example retrieved and cited the KB, score 0.76, 13.5 s end to end (US backend, DB in Singapore). D81, D82, smoke table in [T-09.02](docs/tickets/SPEC-09/T-09.02-final-deploy-warmup.md).
 
 ### Designed, not yet measured end to end
-- Confidence is a **reliability score, not a probability**: calibration (ECE 0.106 on `test2`, target ≤ 0.10) is close but not yet good enough to call it calibrated.
+- Confidence is a **reliability score, not a probability**: calibration (ECE 0.116 on `test3`, target ≤ 0.10) is close but not yet good enough to call it calibrated.
 - Semantic cache savings, per-app rate limits, fallback chains under 429s: unit- and integration-tested with fake clients, not benchmarked.
 
 ## Run it yourself
@@ -229,10 +230,10 @@ docker run --rm -e TEST_DATABASE_URL=postgresql://neuroroute:neuroroute@host.doc
 
 ## Known limits
 - **Free tiers:** Render free sleeps after 15 min idle (first request ~1 min) and has 512 MB RAM; Groq gpt-oss has 200K tokens/day per model, OpenRouter `:free` 50 requests/day. Under heavy use the fallback chains kick in, so answers may come from a backup model.
-- **Latency:** the backend is in the US and the DB in Singapore (D82), and checks/judges add calls: p50 4.6 s, p95 17 s on `test2` (long tail = escalations and provider waits).
-- **Cost:** costs are *shadow* estimates at paid prices; at the large model's own price NeuroRoute costs ~30% more per item than always-large (see Results).
+- **Latency:** the backend is in the US and the DB in Singapore (D82), and checks/judges add calls: p50 3.6 s, p95 15 s on `test3` (long tail = escalations and provider waits).
+- **Cost:** costs are *shadow* estimates at paid prices; NeuroRoute is 41% cheaper than always-large but ~3x always-small (see Results).
 - **Confidence** is a reliability score, not a calibrated probability.
-- **Held-out evidence:** `test2` has 125 items, but 45 open answers went ungraded (judge rate limits).
+- **Held-out evidence:** `test3` is 125 items; 1 item = 0.8 points.
 - **Knowledge base** is small own-written sample docs (fictional company) plus 2 public-domain pages; not real SpectoV content.
 - **Safety:** high-risk answers get a stricter pass mark and a second check, but NeuroRoute is not a medical or security authority.
 

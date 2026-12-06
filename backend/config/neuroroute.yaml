@@ -163,7 +163,9 @@ embedding:
   price_in_per_1m: 0.20   # Gemini API Standard paid tier
 
 # Short helper calls (judge, checks, extraction, notes): fast, no long thinking (D60).
-helper_model: gemini-3.5-flash-lite
+# D84: the small tier (Nemotron Lightning, thinking off) is ~5x cheaper in and
+# ~15x cheaper out than flash-lite; on test2 helper checks were 56% of the cost.
+helper_model: nvidia/nemotron-3.5-lightning-30b-a3b
 
 # Which model answers for each tier (D11).
 tiers:
@@ -184,7 +186,7 @@ fallbacks:
           nvidia/nemotron-3-ultra-550b-a55b:free]
   vision: [gemini-3.6-flash, nvidia/nemotron-3.5-super-vl-120b-a12b,
            "@cf/mistralai/mistral-small-3.1-24b-instruct", nvidia/nemotron-3.5-super-vl:free]
-  helper: ["@cf/mistralai/mistral-small-3.1-24b-instruct"]  # helper_model's backups
+  helper: [gemini-3.5-flash-lite, "@cf/mistralai/mistral-small-3.1-24b-instruct"]  # helper_model's backups
 
 # Confidence pass mark per risk level. Tuned on the train split (T-06.07, D79):
 # `uv run python -m neuroroute.tuning ../eval/results/train2.json ...`.

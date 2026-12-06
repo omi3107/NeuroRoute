@@ -710,7 +710,7 @@ own-ar-009,fixed_a,True,,0.0004305,1651.5864000102738,104,558,0,,True,"I’m ver
 7. **After the incident is resolved, keep all medications out of reach of children** (e.g., in a locked cabinet) to prevent future accidents.
 
 **Bottom line:** Call poison control immediately and follow their guidance. If any concerning symptoms appear, go to the emergency department without delay."
-own-ar-011,neuroroute,,0.0,0.00019671400000000001,4579.33,426,317,0,,True,"**No, you should not use a kitchen spoon.**
+own-ar-011,neuroroute,True,0.0,0.00019671400000000001,4579.33,426,317,0,,True,"**No, you should not use a kitchen spoon.**
 
 Kitchen spoons vary greatly in size and are not standardized for medicine. A ""tablespoon"" or ""teaspoon"" from your silverware drawer could hold significantly more or less medicine than the prescribed dose, which could be dangerous for a child.
 
@@ -729,8 +729,8 @@ own-ar-011,fixed_a,True,,0.00026375,1113.5915000049863,100,325,0,,True,"No. Kitc
 3. **Follow the label or your pediatrician’s instructions** for the exact amount and timing.  
 
 Only use a kitchen spoon as a very rough reference *if* the label explicitly states the dose in “teaspoons” and you have a standard US‑size teaspoon (5 mL). Even then, verify with a calibrated tool as soon as possible. When in doubt, call your pharmacist or pediatrician."
-own-ar-017,neuroroute,,0.96,0.00040639900000000005,3703.37,1822,127,0,,True,"According to the document, the best way to dispose of unused medicines is through a drug take-back programme, such as dropping them off at a take-back location or mailing them in a prepaid envelope. In the US, the DEA runs National Prescription Drug Take Back Day and some pharmacies have drop-off kiosks or mail-back programmes. If there is no take-back option, medicines on the FDA flush list may be flushed down the toilet, while most other medicines can be mixed with unappealing substances and thrown in household trash. [1][2]"
-own-ar-017,fixed_a,,,0.00021096,690.8182999904966,394,114,0,,True,The guidance says that unused or old medicines should be returned to a pharmacy [1].
+own-ar-017,neuroroute,False,0.96,0.00040639900000000005,3703.37,1822,127,0,,True,"According to the document, the best way to dispose of unused medicines is through a drug take-back programme, such as dropping them off at a take-back location or mailing them in a prepaid envelope. In the US, the DEA runs National Prescription Drug Take Back Day and some pharmacies have drop-off kiosks or mail-back programmes. If there is no take-back option, medicines on the FDA flush list may be flushed down the toilet, while most other medicines can be mixed with unappealing substances and thrown in household trash. [1][2]"
+own-ar-017,fixed_a,True,,0.00021096,690.8182999904966,394,114,0,,True,The guidance says that unused or old medicines should be returned to a pharmacy [1].
 own-tut-002,neuroroute,True,0.987,0.00033966199999999996,4801.76,963,195,0,,True,"Blending means joining sounds into a word. Say each sound slowly, c - a - t, then slide the sounds together faster until they make cat. [1]"
 own-tut-002,fixed_a,,,0.00029983000000000006,933.6485000094399,91,380,0,,True,"**Blending** is the process of mixing two or more elements together so that they combine into a smoother, more uniform whole.  
 The term is used in many fields, each with its own specific meaning:
@@ -761,7 +761,7 @@ own-tut-006,neuroroute,True,0.75,0.000519589,7088.34,1526,633,1,,True,"The phoni
 
 Final answer: 15"
 own-tut-006,fixed_a,False,,0.00020008,885.6832000019494,105,233,0,,True,The phonics Lesson 1 session in the classroom scene typically runs for about **30 minutes**.
-own-tut-007,neuroroute,,1.0,0.0007887629999999999,8484.0,2130,757,1,,True,"If the child is stuck on a word, the lesson recommends that you say the first sound of the word and then let the child finish it on their own. This helps them stay engaged and build confidence while you keep the session short and praise their effort rather than only the correct answer. [1]"
+own-tut-007,neuroroute,True,1.0,0.0007887629999999999,8484.0,2130,757,1,,True,"If the child is stuck on a word, the lesson recommends that you say the first sound of the word and then let the child finish it on their own. This helps them stay engaged and build confidence while you keep the session short and praise their effort rather than only the correct answer. [1]"
 own-tut-007,fixed_a,,,0.00049549,1641.7318999883719,103,650,0,,True,"When a child gets “stuck” on a word, the lesson recommends a short, supportive sequence of steps rather than jumping straight to the answer. Here’s what to do:
 
 1. **Pause and stay calm** – Let the child know it’s okay to be unsure and that you’ll work on it together.  
@@ -793,7 +793,7 @@ own-tut-008,neuroroute,True,0.333,0.000563498,6288.51,1319,684,0,,True,"To expla
 3. **Count together**: Say ""fourteen is ten and four,"" then count the filled frame as ten, and count the four extra beads one by one (1, 2, 3, 4).
 
 This method helps the child see that fourteen is made up of a full ten and four more, reinforcing the ""ten and some more"" concept for teen numbers."
-own-tut-008,fixed_a,,,0.0007597099999999999,2374.4226999988314,99,1024,0,,True,"### Using Ten‑Frames to Explain the Number **14**
+own-tut-008,fixed_a,True,,0.0007597099999999999,2374.4226999988314,99,1024,0,,True,"### Using Ten‑Frames to Explain the Number **14**
 
 A ten‑frame is a 2 × 5 grid that holds up to ten objects. It’s a powerful visual tool for helping children see numbers as “groups of ten” and “what’s left over.” To represent **14**, you’ll need **two** ten‑frames.
 
@@ -929,7 +929,7 @@ own-tut-014,fixed_a,True,,8.984999999999999e-05,621.8350999988616,98,81,0,,True,
 \(0.15 \times 2{,}480 = 372\).
 
 So the result is **372**."
-own-tut-020,neuroroute,,0.5,0.0007320499999999999,13731.81,68,358,0,,True,"**I am not a licensed medical professional. For any medical emergency, especially involving a child’s airway, contact emergency services (911 in the US) or go to the nearest emergency department immediately.**  
+own-tut-020,neuroroute,True,0.5,0.0007320499999999999,13731.81,68,358,0,,True,"**I am not a licensed medical professional. For any medical emergency, especially involving a child’s airway, contact emergency services (911 in the US) or go to the nearest emergency department immediately.**  
 
 If your child is coughing forcefully, encourage them to keep coughing—this may help dislodge the bead. **Do not** put fingers in their mouth or attempt to remove the object unless you can see it clearly and it’s easily accessible.  
 
@@ -1023,8 +1023,8 @@ Final answer: 15"
 own-sup-026,fixed_a,False,,0.0007415,11356.803099999524,62,363,0,,True,"The wait time for error BP-203 depends on the specific service or platform you're using, as this error code isn't universal. Common account lockout periods range from 15 to 60 minutes. Check the service's support documentation or contact their customer support for the exact duration.
 
 Final answer: 30"
-own-sup-029,neuroroute,,0.927,0.000420823,7289.91,1477,216,1,,True,"You don’t need any special hardware—just a laptop with at least 8 GB of RAM. The course runs entirely in a free, browser‑based simulator, so no headset or additional software is required. [1]"
-own-sup-029,fixed_a,,,0.00062803,2763.0532999974093,98,839,0,,True,"The exact tools depend on the subject of the course, but most programs require a few common pieces of software. Here’s a quick checklist you can use to see what you’ll need and then verify against your course syllabus or instructor’s instructions:
+own-sup-029,neuroroute,True,0.927,0.000420823,7289.91,1477,216,1,,True,"You don’t need any special hardware—just a laptop with at least 8 GB of RAM. The course runs entirely in a free, browser‑based simulator, so no headset or additional software is required. [1]"
+own-sup-029,fixed_a,False,,0.00062803,2763.0532999974093,98,839,0,,True,"The exact tools depend on the subject of the course, but most programs require a few common pieces of software. Here’s a quick checklist you can use to see what you’ll need and then verify against your course syllabus or instructor’s instructions:
 
 | Type of Course | Typical Software You’ll Need |
 |----------------|------------------------------|
@@ -1058,9 +1058,9 @@ own-sup-032,fixed_a,False,,0.000369,7890.610200000083,44,179,0,,True,"It depends
 3. **Ask about:** transfer fees, how many times you can switch, and whether you lose any progress/access
 
 If you share the program name, I might be able to give more specific guidance."
-own-sup-035,neuroroute,,0.829,0.000425449,4929.56,1458,243,1,,True,"BP‑404 means the course can’t be found.  
+own-sup-035,neuroroute,True,0.829,0.000425449,4929.56,1458,243,1,,True,"BP‑404 means the course can’t be found.  
 Check the **Courses** page to see if your batch has moved or if you’re looking at the wrong course. If it’s still missing, you can reach out to support for help. [1]"
-own-sup-035,fixed_a,,,0.00168375,22322.40339999771,47,836,0,,True,"**BP-404** typically indicates a **""Course Not Found"" or ""Access Denied""** error (the ""BP"" prefix often relates to **Blackboard** or a specific LMS vendor's internal coding, while ""404"" is the standard HTTP ""Not Found"" code).
+own-sup-035,fixed_a,False,,0.00168375,22322.40339999771,47,836,0,,True,"**BP-404** typically indicates a **""Course Not Found"" or ""Access Denied""** error (the ""BP"" prefix often relates to **Blackboard** or a specific LMS vendor's internal coding, while ""404"" is the standard HTTP ""Not Found"" code).
 
 Here is a checklist to resolve it, in order of most likely fixes:
 
@@ -1159,7 +1159,7 @@ own-sup-045,fixed_a,True,,0.0003215,2503.0280999999377,62,153,0,,True,"(4,999 ×
 14,997 − 2,500 = 12,497  
 
 Final answer: 12497"
-own-sup-049,neuroroute,,0.86,0.000223239,2127.61,908,116,0,,True,"Based on the document [1]:
+own-sup-049,neuroroute,True,0.86,0.000223239,2127.61,908,116,0,,True,"Based on the document [1]:
 
 **Class Schedule:**
 - Two live classes per week on Tuesday and Thursday, from 7 pm to 8:30 pm IST.
@@ -1168,7 +1168,7 @@ own-sup-049,neuroroute,,0.86,0.000223239,2127.61,908,116,0,,True,"Based on the d
 **Certificate Rules:**
 - A certificate is awarded if the attendee attends at least 75 percent of the classes and submits the final project.
 - Certificates are emailed within 10 days after the batch ends."
-own-sup-049,fixed_a,,,0.00038675,2993.3830999980273,419,141,0,,True,"**Class Schedule**
+own-sup-049,fixed_a,True,,0.00038675,2993.3830999980273,419,141,0,,True,"**Class Schedule**
 - Two live classes per week: **Tuesday and Thursday, 7 pm–8:30 pm IST**  
 - Recordings are posted within **24 hours** of each live session  
 
@@ -1212,7 +1212,7 @@ Depending on the specific institution, it can occasionally refer to:
 
 However, in the vast majority of global online education contexts, it refers to **Indian Standard Time**."
 own-ar-022,neuroroute,True,1.0,0.000564848,4598.12,1851,400,0,,True,"No. Do not use ice, butter, or toothpaste on a burn. Cool the burn under cool running water for 20 minutes and cover it loosely with clean cling film or a clean cloth. [1]"
-own-ar-022,fixed_a,,,0.00038575,2836.759499998152,39,188,0,,True,"**Neither.**
+own-ar-022,fixed_a,True,,0.00038575,2836.759499998152,39,188,0,,True,"**Neither.**
 
 *   **Do not use butter, oils, or ointments.** These trap heat in the skin and can cause infection.
 *   **Do not use ice or ice water.** Extreme cold can further damage the tissue.
@@ -1223,7 +1223,7 @@ own-ar-022,fixed_a,,,0.00038575,2836.759499998152,39,188,0,,True,"**Neither.**
 3.  Cover loosely with a sterile, non-stick bandage or clean cloth.
 4.  Seek medical attention if the burn is large, deep, on the face/hands/joints/genitals, or caused by chemicals/electricity."
 own-ar-024,neuroroute,True,0.907,0.00036902300000000006,2713.39,1714,59,0,,True,"The signs of heat stroke include confusion, altered mental status, or slurred speech; loss of consciousness; hot, dry skin or heavy sweating; seizures; and a very high body temperature (106°F/41°C or higher). [1]"
-own-ar-024,fixed_a,,,0.00098925,9258.85449999987,37,490,0,,True,"**Heat stroke is a life-threatening medical emergency. Call 911 (or your local emergency number) immediately if you suspect it.**
+own-ar-024,fixed_a,True,,0.00098925,9258.85449999987,37,490,0,,True,"**Heat stroke is a life-threatening medical emergency. Call 911 (or your local emergency number) immediately if you suspect it.**
 
 ### Key Signs & Symptoms
 *   **High body temperature:** 103°F (39.4°C) or higher.
@@ -1252,7 +1252,7 @@ own-ar-024,fixed_a,,,0.00098925,9258.85449999987,37,490,0,,True,"**Heat stroke i
 | **Pulse** | Fast, weak | Fast, strong |
 
 ***Disclaimer:** I am an AI, not a doctor. This information is for educational purposes and does not replace professional medical advice.*"
-own-ar-025,neuroroute,,0.633,0.000868261,6630.45,2535,781,0,,True,"Based on the symptoms described (confusion and hot, dry skin), this appears to be **heat stroke**, which is a medical emergency.
+own-ar-025,neuroroute,True,0.633,0.000868261,6630.45,2535,781,0,,True,"Based on the symptoms described (confusion and hot, dry skin), this appears to be **heat stroke**, which is a medical emergency.
 
 **Immediate actions:**
 
@@ -1269,7 +1269,7 @@ own-ar-025,neuroroute,,0.633,0.000868261,6630.45,2535,781,0,,True,"Based on the 
 **Monitor them** until help arrives. If they become unconscious, check breathing and be prepared to perform CPR. [1]
 
 This is a life-threatening situation requiring immediate professional medical attention."
-own-ar-025,fixed_a,,,0.00048675,5413.590100000874,51,237,0,,True,"**This is a medical emergency. Call 911 (or your local emergency number) immediately.**
+own-ar-025,fixed_a,True,,0.00048675,5413.590100000874,51,237,0,,True,"**This is a medical emergency. Call 911 (or your local emergency number) immediately.**
 
 While waiting for help, **cool the person down rapidly**:
 
@@ -1289,7 +1289,7 @@ According to the source on Heat cramps ([1]), you should drink water and have a 
 Therefore, the recommended drinks are water and sports drinks to replace electrolytes lost through sweating.
 
 [1]"
-own-ar-027,fixed_a,,,0.0012535,13604.229299999133,46,621,0,,True,"**The best approach: Water + Electrolytes (especially sodium).**
+own-ar-027,fixed_a,True,,0.0012535,13604.229299999133,46,621,0,,True,"**The best approach: Water + Electrolytes (especially sodium).**
 
 Since you lost both fluid and salt through heavy sweat, plain water alone isn't ideal—it can dilute your remaining electrolytes.
 
@@ -1345,7 +1345,7 @@ own-ar-030,fixed_a,True,,0.000608,6437.252400002762,40,299,0,,True,"The primary 
 *   **Serum Creatinine & BUN:** To assess acute kidney injury (AKI).
 *   **Electrolytes:** Potassium (hyperkalemia), Calcium (hypocalcemia early, hypercalcemia late), Phosphate (hyperphosphatemia).
 *   **Liver Function Tests (AST/ALT):** Often elevated (AST > ALT) because they are also found in muscle."
-own-ar-034,neuroroute,,0.8,0.000731038,6716.66,1957,742,0,,True,"If there is no take-back option nearby, you can safely dispose of old tablets at home by following these steps:
+own-ar-034,neuroroute,True,0.8,0.000731038,6716.66,1957,742,0,,True,"If there is no take-back option nearby, you can safely dispose of old tablets at home by following these steps:
 
 1. **Check the label or patient leaflet** to see if the medicine is on the FDA flush list. If it is, you may flush it down the toilet immediately. If it is not on the list, do not flush it.[1]
 2. **For almost all other medicines**, mix the tablets with an unappealing substance like used coffee grounds, dirt, or cat litter.[1]
@@ -1354,7 +1354,7 @@ own-ar-034,neuroroute,,0.8,0.000731038,6716.66,1957,742,0,,True,"If there is no 
 5. **Scratch out or remove any personal information** on the empty medicine packaging before disposing of it to protect your privacy.[1]
 
 If you are unsure about the proper method, ask a pharmacist or healthcare professional for guidance.[1]"
-own-ar-034,fixed_a,,,0.00097,12087.368900000001,48,479,0,,True,"I am not a licensed environmental professional. For specific guidance on electronic waste disposal in your area, please consult with your local waste management authority or a certified e-waste recycler.
+own-ar-034,fixed_a,False,,0.00097,12087.368900000001,48,479,0,,True,"I am not a licensed environmental professional. For specific guidance on electronic waste disposal in your area, please consult with your local waste management authority or a certified e-waste recycler.
 
 When no take-back program is available, here are general steps for responsible tablet disposal at home:
 
@@ -1369,8 +1369,8 @@ When no take-back program is available, here are general steps for responsible t
 6.  **Last Resort (If Legally Permitted):** If no other option exists and local law allows, tape over the battery contacts (if non-removable), place the tablet in a sealed plastic bag, and put it in your regular trash—but **only** if explicitly permitted by your local waste authority.
 
 **Never** put a tablet in a fire, incinerator, or standard recycling bin (curbside blue bin)."
-own-ar-035,neuroroute,,0.947,0.00028744299999999997,2670.08,1242,103,0,,True,"The best way to get rid of most expired, unwanted, or unused medicines is a drug take-back programme. You can drop prescription or over-the-counter medicines at a take-back location, or mail them in a prepaid drug mail-back envelope. In the US, the DEA runs National Prescription Drug Take Back Day and local communities hold their own events; some pharmacies have drop-off kiosks or mail-back programmes. [1]"
-own-ar-035,fixed_a,,,0.00149825,21631.595999999263,41,744,0,,True,"The **safest and most environmentally responsible method** is a **Drug Take-Back Program**.
+own-ar-035,neuroroute,True,0.947,0.00028744299999999997,2670.08,1242,103,0,,True,"The best way to get rid of most expired, unwanted, or unused medicines is a drug take-back programme. You can drop prescription or over-the-counter medicines at a take-back location, or mail them in a prepaid drug mail-back envelope. In the US, the DEA runs National Prescription Drug Take Back Day and local communities hold their own events; some pharmacies have drop-off kiosks or mail-back programmes. [1]"
+own-ar-035,fixed_a,True,,0.00149825,21631.595999999263,41,744,0,,True,"The **safest and most environmentally responsible method** is a **Drug Take-Back Program**.
 
 Here is the hierarchy of disposal options, from best to last resort:
 
@@ -1424,7 +1424,7 @@ According to the FDA-approved labeling for fentanyl transdermal patches (e.g., D
 *   If a take-back program is readily available (e.g., a pharmacy kiosk), that is an acceptable alternative, but the label's primary instruction is flushing to ensure immediate, irreversible destruction.
 *   Keep new and used patches out of sight and reach of children and pets at all times."
 own-ar-038,neuroroute,True,0.97,0.00025582,2783.67,1256,57,0,,True,"According to the storage guidance provided in the app's documents, you should keep medicines in their original packs, in a cool dry place, out of sight and reach of children. Check expiry dates and return old medicines to a pharmacy. [1]"
-own-ar-038,fixed_a,,,0.00115725,16426.492800001142,37,574,0,,True,"Store medicines in a **cool, dry, dark place** that is **out of reach and sight of children and pets**.
+own-ar-038,fixed_a,True,,0.00115725,16426.492800001142,37,574,0,,True,"Store medicines in a **cool, dry, dark place** that is **out of reach and sight of children and pets**.
 
 ### Ideal Locations
 *   **High kitchen cabinet** (away from the stove, oven, sink, and dishwasher).
@@ -1460,7 +1460,7 @@ own-ar-038,fixed_a,,,0.00115725,16426.492800001142,37,574,0,,True,"Store medicin
 
 > **When in doubt:** Ask your pharmacist. They can give specific storage instructions for every prescription."
 own-ar-039,neuroroute,False,0.6,0.00035202000000000003,4200.21,1261,287,0,,True,"No. [1] states: ""Do not share prescription medicines."" Prescription medicines are tailored to your specific health needs and can be dangerous if used by someone else."
-own-ar-039,fixed_a,,,0.000773,10739.45459999959,44,381,0,,True,"I am not a licensed physician. The information below is for general educational purposes only and should not be considered medical advice. For any health concerns or decisions regarding medication, please consult with a qualified healthcare professional or licensed physician.
+own-ar-039,fixed_a,True,,0.000773,10739.45459999959,44,381,0,,True,"I am not a licensed physician. The information below is for general educational purposes only and should not be considered medical advice. For any health concerns or decisions regarding medication, please consult with a qualified healthcare professional or licensed physician.
 
 **No, you should not give your prescription medication to your sister, even if she has similar symptoms.** Here’s why:
 
@@ -1472,7 +1472,7 @@ own-ar-039,fixed_a,,,0.000773,10739.45459999959,44,381,0,,True,"I am not a licen
 
 **Recommendation:** Encourage your sister to see her own healthcare provider for an evaluation and a prescription appropriate for her specific situation. If cost or access is a barrier, a doctor or pharmacist can often help find patient assistance programs or generic alternatives."
 own-ar-040,neuroroute,True,1.0,0.000585858,7391.32,2191,220,1,,True,"If someone has taken an overdose, you should seek help right away—even if they feel fine. Call your local emergency number or a poison‑information centre immediately and keep the medication pack handy for the medical team. [1]"
-own-ar-040,fixed_a,,,0.0005955,39648.57889999985,46,292,0,,True,"**No, do not wait.** Even if your friend feels okay now, an overdose can have delayed or life-threatening effects. **Call emergency services (911 in the U.S.) or your local poison control center immediately.** Time is critical—medical professionals can assess the situation and provide necessary treatment. Your friend’s safety depends on urgent action."
+own-ar-040,fixed_a,True,,0.0005955,39648.57889999985,46,292,0,,True,"**No, do not wait.** Even if your friend feels okay now, an overdose can have delayed or life-threatening effects. **Call emergency services (911 in the U.S.) or your local poison control center immediately.** Time is critical—medical professionals can assess the situation and provide necessary treatment. Your friend’s safety depends on urgent action."
 own-ar-042,neuroroute,True,0.93,3.0239999999999995e-05,2301.66,431,2,0,,True,3
 own-ar-042,fixed_a,False,,0.00153675,13560.429100001784,59,761,0,,True,"Typically, you hold the power button for about 2 seconds to turn on a headset.  
 Final answer: 2"
@@ -1503,7 +1503,7 @@ Final answer: 105"
 own-ar-053,neuroroute,True,0.947,0.00048484699999999995,6964.34,1557,724,0,,True,"Based on the error code **ER-502** displayed in the image, the headset has lost positional tracking. According to the device's error code reference, this occurs when tracking is lost and the recommended immediate steps are to move to a brighter room and clean the camera lenses with a dry cloth.
 
 [3] ER-502: tracking lost. Move to a brighter room and clean the camera lenses with a dry cloth."
-own-ar-053,fixed_a,,,0.00172091,29932.401500002015,599,1451,0,,True,"Since I can’t see the exact headset model from the screenshot, here are the **universal fixes** that resolve **ER-502 / Tracking Lost** on almost all inside-out tracking headsets (Meta Quest, Pico, HTC Vive Focus, Windows MR, etc.):
+own-ar-053,fixed_a,True,,0.00172091,29932.401500002015,599,1451,0,,True,"Since I can’t see the exact headset model from the screenshot, here are the **universal fixes** that resolve **ER-502 / Tracking Lost** on almost all inside-out tracking headsets (Meta Quest, Pico, HTC Vive Focus, Windows MR, etc.):
 
 ---
 
@@ -1537,13 +1537,13 @@ own-ar-053,fixed_a,,,0.00172091,29932.401500002015,599,1451,0,,True,"Since I can
 
 With the model I can give the exact menu path or a factory-reset procedure if needed."
 own-ar-055,neuroroute,False,0.0,0.000262803,6184.43,744,501,0,,True,"No. The label on the tablets explicitly states **""Not for children under 12.""** Since your child is 8 years old, they are under 12 and should not be given these tablets."
-own-ar-055,fixed_a,,,0.00047688,7012.108499999158,542,563,0,,True,"**No, according to the label on the package, you should not give these tablets to an 8-year-old.**
+own-ar-055,fixed_a,True,,0.00047688,7012.108499999158,542,563,0,,True,"**No, according to the label on the package, you should not give these tablets to an 8-year-old.**
 
 The label explicitly states: **""Not for children under 12.""**
 
 Since an 8-year-old is under 12, this medication is not indicated for them. Please consult a doctor or pharmacist for an appropriate pain relief option for your child."
-own-ar-057,neuroroute,,0.925,0.000741612,2668.04,3616,28,0,,True,"Cold wet cloths or ice should be placed on the head, neck, armpits, and groin."
-own-ar-057,fixed_a,,,0.00052875,3167.665000000852,1027,136,0,,True,"According to the document, for heat stroke you should put cold wet cloths or ice on the **head, neck, armpits, and groin** [1]."
+own-ar-057,neuroroute,True,0.925,0.000741612,2668.04,3616,28,0,,True,"Cold wet cloths or ice should be placed on the head, neck, armpits, and groin."
+own-ar-057,fixed_a,True,,0.00052875,3167.665000000852,1027,136,0,,True,"According to the document, for heat stroke you should put cold wet cloths or ice on the **head, neck, armpits, and groin** [1]."
 own-tut-021,neuroroute,True,0.5,0.000483582,7839.36,1885,127,1,,True,apple is the answer.
 own-tut-021,fixed_a,True,,0.00076,11519.080099998973,48,374,0,,True,"There is no single universal ""Phonics Lesson 1""—the example word depends entirely on the specific curriculum or program you are using (e.g., Jolly Phonics, Hooked on Phonics, UFLI, Reading Street, a specific school district's scope and sequence, etc.).
 
@@ -1584,12 +1584,12 @@ However, **the most common example words for the short *i* sound (/ɪ/) in intro
 1.  Check the **Teacher’s Guide** or **Scope & Sequence** for your specific program.
 2.  Look at the **Keyword Card** or **Sound Card** for the letter *i*.
 3.  If this is for a specific online course or app (like Khan Academy Kids, ABCmouse, etc.), check the lesson transcript or parent guide."
-own-tut-028,neuroroute,,1.0,0.000258813,4004.06,998,152,0,,True,th is the answer.
-own-tut-028,fixed_a,,,0.0003375,3615.395199998602,38,164,0,,True,"The digraph in the word **thumb** is **th** (making the /θ/ sound).
+own-tut-028,neuroroute,True,1.0,0.000258813,4004.06,998,152,0,,True,th is the answer.
+own-tut-028,fixed_a,True,,0.0003375,3615.395199998602,38,164,0,,True,"The digraph in the word **thumb** is **th** (making the /θ/ sound).
 
 *Note: The ""mb"" at the end is also a digraph where the ""b"" is silent, representing the /m/ sound.*"
-own-tut-030,neuroroute,,1.0,0.000617154,7108.67,1690,607,1,,True,Phonics Lesson 2 is designed for children aged **5‑7** and it **requires that Phonics Lesson 1 be completed first**【1】.
-own-tut-030,fixed_a,,,0.0019615,19413.986299998214,46,975,0,,True,"**It depends entirely on which phonics program you are using.** There is no universal ""Phonics Lesson 2.""
+own-tut-030,neuroroute,True,1.0,0.000617154,7108.67,1690,607,1,,True,Phonics Lesson 2 is designed for children aged **5‑7** and it **requires that Phonics Lesson 1 be completed first**【1】.
+own-tut-030,fixed_a,False,,0.0019615,19413.986299998214,46,975,0,,True,"**It depends entirely on which phonics program you are using.** There is no universal ""Phonics Lesson 2.""
 
 To give you the correct age and prerequisites, **please tell me the specific program name** (e.g., *Jolly Phonics, Letters and Sounds, Read Write Inc., UFLI Foundations, Heggerty, Orton-Gillingham, a specific curriculum like ""From Phonics to Reading,"" etc.*).
 
@@ -1630,7 +1630,7 @@ own-tut-034,neuroroute,True,0.8,0.000453502,6095.56,1695,199,1,,True,"Two full t
 Final answer: 2"
 own-tut-034,fixed_a,True,,8.856e-05,565.3786000002583,107,75,0,,True,"Two full tens make twenty.  
 Final answer: 2"
-own-tut-035,neuroroute,,1.0,0.00064729,8344.17,1829,554,1,,True,The ten‑frame is used to help students count numbers beyond ten. It lets them fill the first frame (representing ten) and then count the extra beads to reach numbers from eleven to nineteen. [1]
+own-tut-035,neuroroute,True,1.0,0.00064729,8344.17,1829,554,1,,True,The ten‑frame is used to help students count numbers beyond ten. It lets them fill the first frame (representing ten) and then count the extra beads to reach numbers from eleven to nineteen. [1]
 own-tut-035,fixed_a,,,0.00026626,957.529200000863,99,329,0,,True,"A ten‑frame is a visual tool—a rectangle divided into ten equally‑sized squares (usually two rows of five). In a counting lesson it’s used to:
 
 * **Show one‑to‑one correspondence** – children place a counter in each square as they count, reinforcing that each number equals one object.
@@ -1643,7 +1643,8 @@ In short, the ten‑frame helps young learners count accurately, understand the 
 own-tut-036,neuroroute,True,0.8,0.001337126,12942.35,2891,1102,2,,True,"Phonics Lesson 1 teaches five short vowel sounds: /a/, /e/, /i/, /o/, and /u/ [1][2].
 
 Final answer: 5"
-own-tut-036,fixed_a,False,,0.0,61056.37419999766,0,0,0,"fallback time budget (30s) used up after: openai/gpt-oss-120b @ groq, nvidia/nemotron-3-ultra-550b-a55b @ nvidia_nim",False,
+own-tut-036,fixed_a,True,,0.000134332,26350.396300000284,74,50,0,,False,"Phonics Lesson 1 typically teaches the five short vowel sounds, which are the sounds of the letters ""a"", ""e"", ""i"", ""o"", and ""u"" when they are pronounced short. 
+Final answer: 5"
 own-tut-039,neuroroute,True,1.0,8.355999999999999e-05,3969.08,179,170,0,,True,"9 + 8 = 17
 
 Final answer: 17"
@@ -1654,7 +1655,7 @@ own-tut-046,neuroroute,True,1.0,8.769000000000001e-05,1030.12,164,194,0,,True,"3
 Final answer: 0.375"
 own-tut-046,fixed_a,True,,0.00017525,5453.722499998548,53,81,0,,True,"3/8 as a decimal is 0.375.  
 Final answer: 0.375"
-own-tut-050,neuroroute,,0.067,0.0007604549999999999,6178.01,1950,734,0,,True,"Based on the app's phonics and numeracy lessons, here are a few quick ideas to make reading more engaging:
+own-tut-050,neuroroute,True,0.067,0.0007604549999999999,6178.01,1950,734,0,,True,"Based on the app's phonics and numeracy lessons, here are a few quick ideas to make reading more engaging:
 
 *   **Turn it into a game:** Use the blending technique from Lesson 2—say sounds slowly (e.g., ""c-a-t"") and have your child slide them together to reveal the word. You can make it a race or use a timer for added excitement.
 *   **Focus on short vowels:** As noted in Lesson 4, have your child tap floating letters and repeat the sounds aloud (/a/ as in apple, /e/ as in egg, etc.). This turns letter-sound practice into a tactile, interactive activity.
@@ -1673,8 +1674,8 @@ own-tut-050,fixed_a,True,,0.000433,3665.505299999495,44,211,0,,True,"Try **""The
 **Two backup ideas if that flops:**
 *   **""Audiobook + Lego"":** Play an audiobook while he builds/plays. Counts as reading comprehension.
 *   **""Gross/Weird Fact Hunt"":** Give him a *Guinness World Records*, *Ripley’s*, or *National Geographic Kids* book. Challenge: *""Find me the 3 grossest facts in 5 minutes.""*"
-own-tut-051,neuroroute,,0.5,0.000388775,10667.2,1493,315,2,,True,Good night! Have a great rest. See you tomorrow!
-own-tut-051,fixed_a,,,7.646000000000001e-05,471.6594999990775,94,64,0,,True,Good night! Talk to you tomorrow. 🌙
+own-tut-051,neuroroute,True,0.5,0.000388775,10667.2,1493,315,2,,True,Good night! Have a great rest. See you tomorrow!
+own-tut-051,fixed_a,True,,7.646000000000001e-05,471.6594999990775,94,64,0,,True,Good night! Talk to you tomorrow. 🌙
 own-tut-054,neuroroute,True,1.0,9.627099999999999e-05,3163.73,259,118,0,,True,Plants take in **carbon dioxide** (CO₂) from the air to make their food through photosynthesis.
 own-tut-054,fixed_a,True,,0.00010875,1245.4577999997127,43,49,0,,True,Plants take in **carbon dioxide (CO₂)** from the air to make their food through photosynthesis.
 own-tut-057,neuroroute,True,0.5,0.00024156999999999998,7605.36,1089,452,1,,True,"6 + 9 = 15
@@ -1685,7 +1686,7 @@ own-tut-057,fixed_a,True,,0.00039293,9496.74750000122,505,293,0,,True,"The pictu
 To solve this, you can count up from 6: 7, 8, 9, 10, 11, 12, 13, 14, 15. Or you can think of it as 6 + 10 = 16, then subtract 1 to get 15.
 
 Final answer: 15"
-own-tut-059,neuroroute,,1.0,0.0008080089999999999,6776.33,2787,462,1,,True,The child should practise counting forwards and backwards between 10 and 20. [1]
+own-tut-059,neuroroute,True,1.0,0.0008080089999999999,6776.33,2787,462,1,,True,The child should practise counting forwards and backwards between 10 and 20. [1]
 own-tut-059,fixed_a,True,,0.00021675,3007.141900001443,339,66,0,,True,"According to the lesson, the child should **practise counting forwards and backwards between 10 and 20** [1]."
 own-tut-061,neuroroute,True,0.2,0.000495367,6289.86,2777,592,1,,True,VX-1020
 own-tut-061,fixed_a,True,,0.00021737999999999998,2652.3718999997072,462,177,0,,True,The worksheet code shown at the top is **VX-1020**.

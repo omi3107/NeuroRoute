@@ -1,5 +1,6 @@
-"""D60: short helper calls use `helper_model` (flash-lite), not the small tier
-(Gemma 4 always thinks first, so tight token caps would come back empty)."""
+"""D60: short helper calls use `helper_model`, a model with no thinking phase
+(tight token caps would come back empty). D84: that is now the small tier
+(Nemotron Lightning, thinking off), the cheapest model."""
 
 import re
 from pathlib import Path
@@ -27,13 +28,12 @@ def _real():
     return cfg.model_copy(update={"cache": cfg.cache.model_copy(update={"enabled": False})})
 
 
-async def test_estimator_judge_calls_helper_not_small():
+async def test_estimator_judge_calls_helper():
     cfg = _real()
-    assert cfg.helper != cfg.tiers["small"]
+    assert cfg.model(cfg.helper).thinking is False  # D60/D84: no thinking phase
     reg = fake_registry(cfg, {cfg.helper: [FakeReply(_reply())]}, default=None)
     _, (step,) = await JudgeLayer(cfg, reg).refine(REQ, UNSURE)
     assert step.model_id == cfg.helper and step.error is None
-    assert reg.model(cfg.tiers["small"]).calls == []
 
 
 def test_context_notes_use_helper(tmp_path):

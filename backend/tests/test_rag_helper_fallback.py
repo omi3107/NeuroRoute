@@ -1,5 +1,5 @@
-"""RAG helper calls under the final providers (D67): helper = Flash-Lite, backup =
-Cloudflare Mistral via `fallbacks.helper`. Fake clients only (D25, D30)."""
+"""RAG helper calls under the final providers (D67, D84): helper and its backups
+via `fallbacks.helper`; "both 429" means every helper in the chain. Fake clients only (D25, D30)."""
 
 import asyncio
 
@@ -119,7 +119,12 @@ def test_clean_note_strips_labels_and_quotes():
 async def test_both_helpers_429_note_is_left_empty_and_retried_later(config, ids, tmp_path):
     helper, backup = ids
     reg = fake_registry(
-        config, {helper: [RateLimited("429")], backup: [RateLimited("429")]}, default="Later note."
+        config,
+        {
+            helper: [RateLimited("429")],
+            **{b: [RateLimited("429")] for b in config.fallbacks["helper"]},
+        },
+        default="Later note.",
     )
     noter = ContextNoter(config, reg, tmp_path / "n.sqlite")
     try:
@@ -132,7 +137,13 @@ async def test_both_helpers_429_note_is_left_empty_and_retried_later(config, ids
 async def test_both_helpers_429_grounding_raises_for_the_checker_to_catch(config, ids):
     # ConfidenceChecker catches the ProviderError -> no grounding signal (fail soft)
     helper, backup = ids
-    reg = fake_registry(config, {helper: [RateLimited("429")], backup: [RateLimited("429")]})
+    reg = fake_registry(
+        config,
+        {
+            helper: [RateLimited("429")],
+            **{b: [RateLimited("429")] for b in config.fallbacks["helper"]},
+        },
+    )
     with pytest.raises(RateLimited):
         await GroundingChecker(config, reg).check(CLAIMS, SOURCES)
 
@@ -141,7 +152,13 @@ def test_both_helpers_429_crag_retry_still_answers(config, db_url, tmp_path, ids
     """Weak docs -> CRAG rewrite fails on both helpers -> search the original question
     again, then abstain; the request still answers instead of erroring."""
     helper, backup = ids
-    reg = fake_registry(config, {helper: [RateLimited("429")], backup: [RateLimited("429")]})
+    reg = fake_registry(
+        config,
+        {
+            helper: [RateLimited("429")],
+            **{b: [RateLimited("429")] for b in config.fallbacks["helper"]},
+        },
+    )
     reg.web_search = None
     asyncio.run(_load(db_url, tmp_path, reg))
     body = _post(open_app(config, reg, Database(db_url)), UNRELATED).json()

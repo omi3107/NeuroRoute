@@ -104,11 +104,38 @@ async def test_empty_answer_scores_zero_without_a_call(config, tmp_path):
     assert not any(reg.model(m.id).calls for m in config.models)
 
 
-async def test_judge_rate_limit_is_retryable(config, tmp_path):
-    jm = RubricJudge(config, fake_registry(config), DiskCache(tmp_path)).judge_model(None)
-    reg = fake_registry(config, {jm: [RateLimited("429")]}, default=None)
+async def test_judge_rate_limit_on_every_judge_is_retryable(config, tmp_path):
+    j = RubricJudge(config, fake_registry(config), DiskCache(tmp_path))
+    limited = {m: [RateLimited("429")] for m in j.judge_models(None)}
+    reg = fake_registry(config, limited, default=None)
     with pytest.raises(Retryable):
         await RubricJudge(config, reg, DiskCache(tmp_path)).grade(mk(), "x", None)
+
+
+def test_backup_judges_are_other_family_strongest_first(config, registry, tmp_path):
+    j = RubricJudge(config, registry, DiskCache(tmp_path))
+    for answer in (config.tiers["small"], config.tiers["large"]):
+        ms = j.judge_models(answer)
+        assert ms[0] == j.judge_model(answer) and len(ms) >= 2 and len(set(ms)) == len(ms)
+        fam = config.model(answer).family
+        assert all(config.model(m).family != fam and config.model(m).skill == "general" for m in ms)
+        assert not any(m.endswith(":free") for m in ms)
+
+
+async def test_rate_limited_judge_falls_back_to_next_judge(config, tmp_path):
+    """test2: 45 open answers stayed unscored when the one judge hit its daily limit."""
+    j = RubricJudge(config, fake_registry(config), DiskCache(tmp_path))
+    first, second = j.judge_models(None)[:2]
+    reg = fake_registry(
+        config,
+        {first: [RateLimited("429")], second: ['{"score": 1, "reason": "ok"}']},
+        default=None,
+    )
+    judge = RubricJudge(config, reg, DiskCache(tmp_path))
+    v = await judge.grade(mk(), "x", None)
+    assert v.score == 1 and v.judge_model == second
+    v2 = await judge.grade(mk(), "x", None)  # cached under the backup: no new calls
+    assert v2.cached and len(reg.model(first).calls) == 1
 
 
 @pytest.mark.parametrize("reply", [ProviderError("boom"), "not json"])
@@ -284,3 +311,14 @@ async def test_runner_judge_retries_exhausted_leaves_item_unscored(tmp_path):
     res = await r.run([mk()])
     assert judge.calls == n + 2
     assert res[0].correct is None and "exhausted" in res[0].details["judge_error"]
+
+
+@pytest.mark.parametrize("bad", [ProviderError("empty answer: token cap"), '{"score": 1, "r'])
+async def test_failed_judge_falls_back_to_next_judge(config, tmp_path, bad):
+    """test2: a cut-off JSON verdict or an empty thinking reply left items unscored."""
+    j = RubricJudge(config, fake_registry(config), DiskCache(tmp_path))
+    first, second = j.judge_models(None)[:2]
+    script = {first: [bad], second: ['{"score": 0, "reason": "misses it"}']}
+    reg = fake_registry(config, script, default=None)
+    v = await RubricJudge(config, reg, DiskCache(tmp_path)).grade(mk(), "x", None)
+    assert v.score == 0 and v.judge_model == second

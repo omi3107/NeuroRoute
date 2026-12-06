@@ -1,0 +1,2527 @@
+item_id,system,correct,confidence,cost_usd_est,ms,tokens_in,tokens_out,escalations,error,cached,answer
+gsm8k-001,neuroroute,True,1.0,3.0739999999999994e-05,1929.12,315,74,0,,True,"Janet starts with 16 eggs. She eats 3 and uses 4 for muffins, leaving 9 eggs to sell. At $2 per egg, she makes 9 × 2 = 18 dollars daily.
+
+Final answer: 18"
+gsm8k-001,fixed_a,True,,0.00016168,1571.849399988423,150,158,0,,True,"Janet has  
+
+- 16 eggs total  
+- 3 eggs eaten for breakfast  
+- 4 eggs used for muffins  
+
+Remaining eggs = 16 − (3 + 4) = 9 eggs  
+
+She sells each for $2, so daily earnings = 9 × $2 = **$18**."
+gsm8k-001,fixed_b,True,,1.7740000000000003e-05,717.5736999779474,109,70,0,,True,"Janet's ducks lay 16 eggs per day. She eats 3 and uses 4 for muffins, leaving 16 - 3 - 4 = 9 eggs to sell. At $2 per egg, she makes 9 × 2 = $18 every day.
+
+Final answer: 18"
+gsm8k-003,neuroroute,True,1.0,3.364e-05,2445.32,134,160,0,,True,"Josh's total investment is $80,000 + $50,000 = $130,000. The repairs increased the house's value by 150% of the original $80,000 value, which is 1.5 × $80,000 = $120,000. The new total value of the house is $80,000 + $120,000 = $200,000. His profit is the final value minus his total investment: $200,000 - $130,000 = $70,000.
+
+Final answer: 70000"
+gsm8k-003,fixed_a,False,,0.00033996,1544.576899992535,133,417,0,,True,"Josh’s total outlay was  
+
+\[
+\text{Purchase price} + \text{Repair costs}= \$80{,}000 + \$50{,}000 = \$130{,}000 .
+\]
+
+The repairs “increased the value of the house by 150 %,” meaning the house’s value became  
+
+\[
+\$80{,}000 \times (1 + 1.5)= \$80{,}000 \times 2.5 = \$200{,}000 .
+\]
+
+Profit = selling price – total costs  
+
+\[
+\$200{,}000 - \$130{,}000 = \boxed{\$70{,}000}.
+\]"
+gsm8k-003,fixed_b,True,,3.2120000000000004e-05,1272.9478999972343,98,164,0,,True,"Josh's total investment was $80,000 (purchase) + $50,000 (repairs) = $130,000. The repairs increased the house's value by 150% of the original purchase price, which is 150% of $80,000 = $120,000. Therefore, the final value of the house is $80,000 + $120,000 = $200,000. His profit is the final value minus his total investment: $200,000 - $130,000 = $70,000.
+
+Final answer: 70000"
+gsm8k-010,neuroroute,True,1.0,0.00016630000000000003,4023.77,1544,205,0,,True,"Regular pay for 40 hours: 40 × $10 = $400
+Overtime rate: $10 × 1.2 = $12 per hour
+Overtime pay for 5 hours: 5 × $12 = $60
+Total weekly earnings: $400 + $60 = $460
+
+Final answer: 460"
+gsm8k-010,fixed_a,True,,0.00017958,1033.217499993043,144,186,0,,True,"Eliza’s earnings are calculated as follows:
+
+- Regular pay (first 40 hours):  
+  \(40 \text{ hrs} \times \$10/\text{hr} = \$400\)
+
+- Overtime pay (the extra 5 hours):  
+  Overtime rate = \(1.2 \times \$10 = \$12/\text{hr}\)  
+  \(5 \text{ hrs} \times \$12/\text{hr} = \$60\)
+
+**Total earnings:**  
+\(\$400 + \$60 = \boxed{\$460}\)"
+gsm8k-010,fixed_b,True,,2.014e-05,1087.81659998931,101,88,0,,True,"Eliza's regular pay for 40 hours is 40 × $10 = $400. Her overtime rate is 1.2 × $10 = $12 per hour. For 5 overtime hours, she earns 5 × $12 = $60. Total earnings = $400 + $60 = $460.
+
+Final answer: 460"
+gsm8k-014,neuroroute,False,1.0,9.538e-05,4124.13,611,367,1,,True,"Melanie started with 17 vacuum cleaners.
+
+Let's verify the steps:
+- Start with 17.
+- Sold a third at the green house: 17 ÷ 3 = 5⅔ left (or 11⅓ remaining after 5⅔ sold).
+- Sold 2 more to the red house: 11⅓ − 2 = 9⅓ left.
+- Sold half of what was left at the orange house: 9⅓ ÷ 2 = 4⅔ sold, leaving 4⅔... wait, this doesn't match 5.
+
+Let me recheck the exact calculation from the prompt: ((5 * 2) / 3) * 3 + 2 + 5 = 17.
+
+If she started with 17:
+- A third of 17 is 17/3 ≈ 5.67, leaving 11⅓.
+- 2 more to the red house: 11⅓ − 2 = 9⅓.
+- Half of 9⅓ is 9⅙ sold, leaving 9⅙ ≈ 9.16, not 5.
+
+The exact number 17 comes from the calculator expression provided, but applying it to the word problem steps yields a different remainder. However, the prompt instructs to use the exact number 17 in the answer.
+
+Final answer: 17"
+gsm8k-014,fixed_a,True,,0.00040356,1483.0537000088952,145,501,0,,True,"Let the number she started with be \(N\).
+
+1. She sold a third at the green house:  
+   \[
+   \text{left after green} = N - \frac13 N = \frac23 N
+   \]
+
+2. She sold 2 more at the red house:  
+   \[
+   \text{left after red} = \frac23 N - 2
+   \]
+
+3. She sold half of what remained at the orange house, so she kept half of that amount:  
+   \[
+   \text{left after orange} = \frac12\left(\frac23 N - 2\right)
+   \]
+
+We’re told she has 5 vacuum cleaners left after all sales:
+
+\[
+\frac12\left(\frac23 N - 2\right) = 5
+\]
+
+Solve for \(N\):
+
+\[
+\frac23 N - 2 = 10 \\
+\frac23 N = 12 \\
+N = 12 \times \frac{3}{2} = 18
+\]
+
+**Melanie started with 18 vacuum cleaners.**"
+gsm8k-014,fixed_b,True,,9e-06,404.14259998942725,102,18,0,,True,"Melanie started with 18 vacuum cleaners.
+
+Final answer: 18"
+gsm8k-016,neuroroute,True,0.5,0.00042758,6776.8,2485,407,1,,True,"The jewelry plan yields a higher profit: $5,000 × 2.5% = $125, whereas the gadgets plan yields $8,000 × 1.2% = $96.  
+Final answer: 125"
+gsm8k-016,fixed_a,True,,0.00020963999999999998,897.2530999890296,177,213,0,,True,"The expected profit for each option is:
+
+- **Jewelry:** $5,000 × 2.5 % = $5,000 × 0.025 = **$125**
+- **Electronic gadgets:** $8,000 × 1.2 % = $8,000 × 0.012 = **$96**
+
+Since $125 > $96, the merchant maximizes profit by choosing the jewelry.  
+
+**Maximum profit at the end of the month: $125.**"
+gsm8k-016,fixed_b,True,,2.316e-05,979.7170000092592,138,93,0,,True,"To maximize profit, the merchant should choose the purchase plan with the higher percentage increase.
+
+- **Jewelry**: $5,000 × 2.5% = $125 profit
+- **Electronic Gadgets**: $8,000 × 1.2% = $96 profit
+
+Since $125 > $96, the merchant should choose the jewelry plan.
+
+Final answer: 125"
+gsm8k-019,neuroroute,True,1.0,9.119e-05,1659.85,371,188,0,,True,"Claire eats 3 eggs per day. Over 4 weeks (28 days), she eats 3 × 28 = 84 eggs. Since 1 dozen = 12 eggs, 84 ÷ 12 = 7 dozens.
+
+Final answer: 7"
+gsm8k-019,fixed_a,False,,0.00015869999999999998,1168.5327000013785,113,171,0,,True,"Claire uses \(3\) eggs each day.
+
+- Number of days in 4 weeks: \(4 \times 7 = 28\) days  
+- Total eggs: \(3 \times 28 = 84\) eggs  
+
+Since one dozen equals 12 eggs:
+
+\[
+\frac{84\text{ eggs}}{12\text{ eggs/dozen}} = 7\text{ dozens}
+\]
+
+**Claire will eat 7 dozens of eggs in 4 weeks.**"
+gsm8k-019,fixed_b,True,,1.422e-05,623.8301999983378,69,63,0,,True,"Claire eats 3 eggs per day. Over 4 weeks (28 days), she eats 3 × 28 = 84 eggs. Since 1 dozen = 12 eggs, 84 ÷ 12 = 7 dozens.
+
+Final answer: 7"
+gsm8k-021,neuroroute,True,0.5,0.0001893,6217.02,269,486,1,,True,"The orange drink originally had 10 liters, two-thirds water, so 6.67 liters of water. After spilling 1 liter, 9 liters remain, with 6 liters of water. The pineapple drink has 15 liters, three-fifths water, so 9 liters of water. Adding them together gives 6 + 9 = 15 liters of water.
+
+Final answer: 15"
+gsm8k-021,fixed_a,True,,0.00045963,1642.4686000100337,160,573,0,,True,"The orange drink originally contains \( \frac{2}{3}\times10 = \frac{20}{3}\) L of water.  
+Spilling 1 L of this drink removes \( \frac{2}{3}\) L of water, leaving \( \frac{20}{3}-\frac{2}{3}=6\) L of water in the orange portion that is added.
+
+The pineapple drink contributes \( \frac{3}{5}\times15 = 9\) L of water.
+
+Total water in the final 24 L mixture:
+\[
+6\text{ L (orange)} + 9\text{ L (pineapple)} = 15\text{ L}.
+\]
+
+**Final answer: 15**"
+gsm8k-021,fixed_b,True,,2.3179999999999998e-05,3847.3580999998376,109,104,0,,True,"The orange drink originally had 10 liters × (2/3) = 20/3 liters of water. After spilling 1 liter, 9 liters remain, contributing 9 × (2/3) = 6 liters of water. The pineapple drink has 15 liters × (3/5) = 9 liters of water. The total water is 6 + 9 = 15 liters.
+
+Final answer: 15"
+gsm8k-022,neuroroute,True,0.5,0.0007465,12820.96,1606,1415,2,,True,"Raymond is 37 years old (31 + 6). He had his son 14 years ago (37 - 23 = 14).
+
+Final answer: 14"
+gsm8k-022,fixed_a,True,,0.00021153,713.3800000010524,144,231,0,,True,"Raymond is currently \(31 + 6 = 37\) years old.  
+He had his son when he was 23, so the son was born \(37 - 23 = 14\) years ago.
+
+Final answer: 14"
+gsm8k-022,fixed_b,True,,1.376e-05,675.3066999954171,88,53,0,,True,"Raymond is 37 years old (31 + 6). He had his son at 23, so the son was born 14 years ago (37 - 23 = 14).
+
+Final answer: 14"
+gsm8k-023,neuroroute,True,1.0,2.314e-05,1022.68,295,34,0,,True,"Billy sold 7 DVDs on Tuesday.
+
+Final answer: 7"
+gsm8k-023,fixed_a,True,,0.00012755,678.5722999993595,152,109,0,,True,"Billy sold a total of \(3 \times 1 + 2 \times 2 + 3 \times 0 = 3 + 4 + 0 = 7\) DVDs on Tuesday.
+
+Final answer: 7"
+gsm8k-023,fixed_b,True,,8.34e-06,1341.6682000006404,99,15,0,,True,"Billy sold 7 DVDs on Tuesday.
+
+Final answer: 7"
+gsm8k-028,neuroroute,True,1.0,3.466e-05,1359.03,295,106,0,,True,"Cynthia eats one serving per night for 60 days, which requires 60 servings. Each carton contains 15 servings, so she needs 60 ÷ 15 = 4 cartons. At $4.00 per carton, the total cost is 4 × $4.00 = $16.00.
+
+Final answer: 16"
+gsm8k-028,fixed_a,True,,0.00016697999999999998,838.9439000020502,151,165,0,,True,"Cynthia needs \(60 \div 15 = 4\) cartons.  
+At $4.00 per carton, she spends \(4 \times 4.00 = \$16.00\).
+
+Final answer: 16"
+gsm8k-028,fixed_b,True,,2.0079999999999997e-05,801.0051999990537,100,88,0,,True,"Cynthia eats 1 serving per night for 60 days, which requires 60 servings. Since each carton contains 15 servings, she needs 60 ÷ 15 = 4 cartons. At $4.00 per carton, the total cost is 4 × $4.00 = $16.00.
+
+Final answer: 16.00"
+gsm8k-029,neuroroute,True,1.0,2.25e-05,1479.84,279,36,0,,True,"Henry traveled 25 miles between his first and second stops.
+
+Final answer: 25"
+gsm8k-029,fixed_a,True,,0.00015004000000000002,924.7676000013598,147,143,0,,True,"The second stop occurs 15 miles before the end of the 60‑mile trip, so it is at mile \(60-15 = 45\).  
+The first stop is at mile 20.  
+
+Distance between the stops = \(45 - 20 = 25\) miles.
+
+Final answer: 25"
+gsm8k-029,fixed_b,True,,8.72e-06,509.5612000004621,92,20,0,,True,"Henry traveled 25 miles between his first and second stops.
+
+Final answer: 25"
+gsm8k-035,neuroroute,True,1.0,2.83e-05,1285.09,269,76,0,,True,"Aaron has 5 more than half of Raymond's 40 jewels, which is 5 + 20 = 25. Siobhan has 2 fewer than Aaron, so she has 25 - 2 = 23 jewels.
+
+Final answer: 23"
+gsm8k-035,fixed_a,True,,0.00014134,772.7804999994987,140,134,0,,True,"Siobhan has 23 jewels.
+
+Final answer: 23"
+gsm8k-035,fixed_b,True,,1.824e-05,842.1407000005274,88,81,0,,True,"Raymond has 40 jewels.  
+Half of Raymond's jewels is 40 ÷ 2 = 20.  
+Aaron has 5 more than that: 20 + 5 = 25.  
+Siobhan has 2 fewer than Aaron: 25 − 2 = 23.
+
+Final answer: 23"
+gsm8k-036,neuroroute,True,1.0,1.968e-05,859.56,128,75,0,,True,"Mike scored 4 points in the first 20 minutes. In the second 20 minutes, he scored 25% more than 4 points, which is 4 × 0.25 = 1 additional point, totaling 5 points. His total score is 4 + 5 = 9 points.
+
+Final answer: 9"
+gsm8k-036,fixed_a,True,,0.00015576999999999998,673.3377000018663,145,152,0,,True,"Mike scored 4 points in the first half.  
+In the second half he scored 25 % more: \(4 \times 1.25 = 5\) points.  
+
+Total points = \(4 + 5 = 9\).
+
+Final answer: 9"
+gsm8k-036,fixed_b,True,,1.64e-05,817.1906000006857,92,68,0,,True,"Mike scored 4 points in the first 20 minutes. In the second 20 minutes, he scored 25% more than 4 points, which is 4 × 1.25 = 5 points. His total score is 4 + 5 = 9 points.
+
+Final answer: 9"
+gsm8k-043,neuroroute,True,1.0,9.075000000000001e-05,1366.54,544,146,0,,True,"Grandma Jones baked 5 pies, each cut into 8 pieces, giving a total of 5 × 8 = 40 pieces. After the guests ate, 14 pieces remained. The number of pieces taken by the guests is 40 − 14 = 26.
+
+Final answer: 26"
+gsm8k-043,fixed_a,True,,0.00011417,4251.963499998965,176,79,0,,True,"The guests took \(40 - 14 = 26\) pieces of pie.
+
+Final answer: 26"
+gsm8k-043,fixed_b,True,,1.836e-05,959.1844999995374,122,69,0,,True,"Grandma Jones baked 5 pies, each cut into 8 pieces, giving a total of 5 × 8 = 40 pieces. After the guests ate, 14 pieces remained. The number of pieces taken by the guests is 40 − 14 = 26.
+
+Final answer: 26"
+gsm8k-045,neuroroute,True,1.0,4.63e-05,4630.49,329,166,0,,True,"To determine Charlie's net profit, we first calculate how many candles he can make with the beeswax. Since 1 pound of beeswax makes 10 tapered candles, making 20 candles requires 2 pounds of beeswax. The supplies cost $10.00 per pound of beeswax and wicks, so 2 pounds cost $20.00. He sells each candle for $2.00, so selling 20 candles generates $40.00 in revenue. His net profit is the revenue minus the supplies cost: $40.00 - $20.00 = $20.00.
+
+Final answer: 20"
+gsm8k-045,fixed_a,True,,0.00020672,1091.8187000024773,166,214,0,,True,"The cost for 20 candles is 2 pounds × $10 = $20.  
+Revenue from selling 20 candles is 20 × $2 = $40.  
+Net profit = $40 − $20 = **$20**.
+
+Final answer: 20"
+gsm8k-045,fixed_b,True,,4.92e-05,3520.4413999999815,116,264,0,,True,"To calculate Charlie's net profit, we need to determine his total revenue and total costs.
+
+1.  **Determine the amount of beeswax needed:**
+    Charlie makes 10 candles per pound of beeswax. To make 20 candles, he needs:
+    $20 \text{ candles} \div 10 \text{ candles/pound} = 2 \text{ pounds of beeswax}$
+
+2.  **Calculate total cost:**
+    The problem states that one pound of beeswax and wicks cost $10.00 in supplies. Since he needs 2 pounds:
+    $2 \text{ pounds} \times \$10.00/\text{pound} = \$20.00$ total cost.
+
+3.  **Calculate total revenue:**
+    He sells each candle for $2.00. For 20 candles:
+    $20 \text{ candles} \times \$2.00/\text{candle} = \$40.00$ total revenue.
+
+4.  **Calculate net profit:**
+    Net profit is revenue minus cost:
+    $\$40.00 - \$20.00 = \$20.00$
+
+Final answer: 20"
+gsm8k-047,neuroroute,True,1.0,4.05e-05,1406.22,363,117,0,,True,"Candice started with 80 post-it notes, purchased an unknown number \(x\), and used 220 at work. She had 23 remaining overall, so:
+
+\[
+80 + x - 220 = 23
+\]
+
+Solving for \(x\):
+
+\[
+x = 23 + 220 - 80 = 163
+\]
+
+Final answer: 163"
+gsm8k-047,fixed_a,True,,0.00028432,1211.6992000046594,186,314,0,,True,"Candice started with 80 notes and ended with 23 notes after using one on each of 220 cups.
+
+Let \(x\) be the number of notes in the purchased package.
+
+Total notes she had = \(80 + x\).
+
+Notes used = \(220\).
+
+Remaining notes = \(23\).
+
+So,
+\[
+80 + x - 220 = 23 \quad\Longrightarrow\quad 80 + x = 243 \quad\Longrightarrow\quad x = 243 - 80 = 163.
+\]
+
+**Final answer: 163**"
+gsm8k-047,fixed_b,True,,1.95e-05,903.386899999532,133,72,0,,True,"Candice started with 80 notes and ended with 23 remaining, so she used 80 - 23 = 57 notes. Since she placed 220 notes on cups, the package must have contained 220 - 57 = 163 notes.
+
+Final answer: 163"
+gsm8k-053,neuroroute,True,1.0,0.00015226,25001.93,880,356,1,,True,"To remove 15 pounds, Uriah removes 30 comic books weighing 1/4 pound each, which totals 7.5 pounds. The remaining weight to remove is 15 - 7.5 = 7.5 pounds. Each toy weighs 1/2 pound, so the number of toys to remove is 7.5 / (1/2) = 15.
+
+Final answer: 15"
+gsm8k-053,fixed_a,True,,0.000716,4526.289499997802,104,345,0,,True,"Uriah removes 30 comic books, which weigh \(30 \times \frac{1}{4} = 7.5\) pounds. He needs to remove a total of 15 pounds, so the remaining weight to remove is \(15 - 7.5 = 7.5\) pounds. Each toy weighs \(\frac{1}{2}\) pound, so the number of toys needed is \(7.5 \div 0.5 = 15\).
+
+Final answer: 15"
+gsm8k-053,fixed_b,True,,2.256e-05,1261.712699999407,104,102,0,,True,"First, calculate the weight of the 30 comic books removed: 30 × 1/4 = 7.5 pounds.  
+Subtract this from the total weight to remove: 15 − 7.5 = 7.5 pounds remaining.  
+Each toy weighs 1/2 pound, so divide the remaining weight by the toy weight: 7.5 ÷ 1/2 = 15 toys.
+
+Final answer: 15"
+gsm8k-054,neuroroute,False,1.0,3.5159999999999995e-05,1324.22,386,75,0,,True,"The revenue on Thursday is $40. The revenue on Friday is $480. The day with higher revenue is Friday, and the difference is $440.
+
+Final answer: 440"
+gsm8k-054,fixed_a,True,,0.0005105,5437.511899999663,138,238,0,,True,"The mechanic earned $520 on Thursday and $480 on Friday. The higher revenue day is Thursday, which earned $40 more than Friday.
+
+Final answer: 40"
+gsm8k-054,fixed_b,True,,2.9880000000000002e-05,1519.2520000000513,138,135,0,,True,"To find the revenue for each day, calculate the total charges:
+
+**Thursday:**
+- Truck tires: 6 × $60 = $360
+- Car tires: 4 × $40 = $160
+- Total revenue = $360 + $160 = **$520**
+
+**Friday:**
+- Car tires: 12 × $40 = **$480**
+
+Comparing the two days, Thursday had higher revenue ($520 vs. $480). The difference is $520 - $480 = **$40**.
+
+Final answer: 40"
+gsm8k-055,neuroroute,True,0.5,0.00077386,13301.31,1669,1499,2,,True,"The family originally adopted 7 kittens. Patchy had 3 times that number: 3 × 7 = 21. Trixie had 12. The total number of kittens is 7 + 21 + 12 = 40.
+
+Final answer: 40"
+gsm8k-055,fixed_a,True,,0.001365,15522.453500001575,132,666,0,,True,"The Doubtfire sisters have 7 adopted kittens. Patchy has had thrice that number: 3 × 7 = 21 kittens. Trixie has had 12 kittens. Total kittens = 7 + 21 + 12 = 40.
+
+Final answer: 40"
+gsm8k-055,fixed_b,True,,1.864e-05,845.5966999990778,132,67,0,,True,"The family originally adopted 7 kittens. Patchy had 3 times that number: 3 × 7 = 21. Trixie had 12. The total number of kittens is 7 + 21 + 12 = 40.
+
+Final answer: 40"
+gsm8k-057,neuroroute,True,1.0,0.00024405,4428.15,1153,203,0,,True,"Peter can go to the movies 3 times.
+
+Calculation: Each trip costs $7 (ticket) + $7 (popcorn) = $14. With $42 total, $42 ÷ $14 = 3 trips.
+
+Final answer: 3"
+gsm8k-057,fixed_a,True,,0.000358,2817.8251999997883,88,168,0,,True,"Peter spends $7 on a ticket and $7 on popcorn each time he goes to the movies, so each trip costs $14. With $42 available, he can go 42 ÷ 14 = 3 times.
+
+Final answer: 3"
+gsm8k-057,fixed_b,True,,1.408e-05,622.219099999711,88,55,0,,True,"Peter spends $7 on a ticket and $7 on popcorn each time, totaling $14 per visit. With $42 available, he can go to the movies 42 ÷ 14 = 3 times.
+
+Final answer: 3"
+gsm8k-058,neuroroute,True,1.0,3.484e-05,1339.41,338,91,0,,True,"The maximum weight available for the boxes is 5000 - 3755 = 1245 pounds. Each box weighs 15 pounds, so the maximum number of boxes is 1245 / 15 = 83.
+
+Final answer: 83"
+gsm8k-058,fixed_a,True,,0.00094775,7912.392100002762,119,459,0,,True,"The total weight of the truck, driver, and boxes must not exceed 5000 pounds. The combined weight of the driver and empty truck is 3755 pounds. Each box weighs 15 pounds. Let \( n \) be the number of boxes. Then:
+
+\[
+3755 + 15n \le 5000
+\]
+
+\[
+15n \le 1245
+\]
+
+\[
+n \le \frac{1245}{15} = 83
+\]
+
+The maximum integer number of boxes is 83.
+
+Final answer: 83"
+gsm8k-058,fixed_b,True,,3.6740000000000004e-05,1972.155899999052,119,185,0,,True,"The total weight on the bridge is the sum of the truck and driver (3755 pounds) plus the weight of the boxes. Each box weighs 15 pounds. To find the maximum number of boxes, let \( n \) be the number of boxes. The total weight is \( 3755 + 15n \). This must be less than or equal to 5000 pounds:
+
+\[
+3755 + 15n \leq 5000
+\]
+\[
+15n \leq 5000 - 3755 = 1245
+\]
+\[
+n \leq \frac{1245}{15} = 83
+\]
+
+Since \( n \) must be an integer, the maximum number of boxes is 83.
+
+Final answer: 83"
+gsm8k-059,neuroroute,False,0.5,0.00029619,7491.65,1680,294,1,,True,47.00
+gsm8k-059,fixed_a,True,,0.0007035,8172.829100003582,126,336,0,,True,"The initial bill is $40.00. A 25% fee adds $10.00 (0.25 × 40). Adding the $3.00 delivery fee and $4.00 tip gives a total of $40 + $10 + $3 + $4 = $57.00.
+
+Final answer: 57"
+gsm8k-059,fixed_b,True,,2.0039999999999998e-05,863.911399999779,126,78,0,,True,"The original grocery total was $40.00. A 25% fee adds $10.00, and the $3.00 delivery fee brings the subtotal to $53.00. Adding the $4.00 tip results in a final price of $57.00.
+
+Final answer: 57.00"
+gsm8k-060,neuroroute,True,1.0,7.785000000000001e-05,1542.76,398,148,0,,True,"To find the total number of raspberries, first calculate the fruit in the clusters: 6 clusters × 20 fruit each = 120 fruit. Then add the 67 individual fruit scattered across the bush: 120 + 67 = 187.
+
+Final answer: 187"
+gsm8k-060,fixed_a,True,,0.00034075,1998.2104999980947,75,161,0,,True,"The bush has 6 clusters × 20 fruit = 120 fruit from clusters, plus 67 individual fruit, giving 120 + 67 = 187 raspberries total.
+
+Final answer: 187"
+gsm8k-060,fixed_b,True,,1.618e-05,944.5498999994015,75,73,0,,True,"To find the total number of raspberries, calculate the fruit in the clusters and add the individual fruit:
+
+- Clusters: 6 clusters × 20 fruit each = 120 fruit
+- Individual fruit: 67
+- Total: 120 + 67 = 187
+
+Final answer: 187"
+mmlu-003,neuroroute,True,0.61,0.00041793000000000006,44947.59,2392,134,2,,True,A
+mmlu-003,fixed_a,True,,0.00011166,1062.973599997349,248,42,0,,True,A
+mmlu-003,fixed_b,True,,1.19e-05,350.89030000017374,193,2,0,,True,A
+mmlu-004,neuroroute,True,0.72,0.00056388,15375.1,2912,318,2,,True,C
+mmlu-004,fixed_a,True,,0.00019663,889.5081000082428,314,131,0,,True,C
+mmlu-004,fixed_b,True,,1.562e-05,334.3917000001966,255,2,0,,True,C
+mmlu-008,neuroroute,True,1.0,7.078000000000001e-05,1801.55,348,59,0,,True,A
+mmlu-008,fixed_a,True,,8.153e-05,561.8901999987429,161,40,0,,True,A
+mmlu-008,fixed_b,True,,6.560000000000001e-06,411.05070000048727,104,2,0,,True,A
+mmlu-010,neuroroute,True,1.0,5.25e-05,2094.19,262,42,0,,True,C
+mmlu-010,fixed_a,True,,8.365e-05,521.8399000004865,133,56,0,,True,C
+mmlu-010,fixed_b,True,,5.239999999999999e-06,363.57259999931557,74,5,0,,True,C. produce ATP
+mmlu-011,neuroroute,True,1.0,8.444999999999999e-05,2206.42,272,127,0,,True,A
+mmlu-011,fixed_a,True,,0.00011446000000000001,458.8175999961095,136,98,0,,True,A
+mmlu-011,fixed_b,True,,5e-06,390.5767999985983,78,2,0,,True,A
+mmlu-013,neuroroute,False,0.5,0.00044180999999999995,15187.34,1792,447,2,,True,B
+mmlu-013,fixed_a,True,,0.00012547,446.5098999935435,150,107,0,,True,C
+mmlu-013,fixed_b,False,,5.7800000000000006e-06,375.7399999994959,91,2,0,,True,B
+mmlu-015,neuroroute,True,1.0,0.0005006300000000001,5186.71,1003,207,0,,True,B
+mmlu-015,fixed_a,True,,0.00011501000000000001,581.739600005676,256,43,0,,True,B
+mmlu-015,fixed_b,True,,1.232e-05,337.14470000086294,200,2,0,,True,B
+mmlu-018,neuroroute,True,0.67,1.544e-05,4546.36,133,2,0,,True,D
+mmlu-018,fixed_a,True,,0.00017689,908.6883999989368,138,185,0,,True,D
+mmlu-018,fixed_b,True,,5.24e-06,488.80169999938516,82,2,0,,True,D
+mmlu-021,neuroroute,True,0.5,0.00059227,29184.04,2631,586,1,,True,D
+mmlu-021,fixed_a,True,,0.0006055,5090.055499997106,142,285,0,,True,D
+mmlu-021,fixed_b,False,,8.84e-06,338.99709999968763,142,2,0,,True,B
+mmlu-024,neuroroute,True,1.0,0.00053632,5332.63,595,324,0,,True,B
+mmlu-024,fixed_a,True,,0.000442,16855.57709999921,120,206,0,,True,B
+mmlu-024,fixed_b,True,,7.519999999999999e-06,383.8945999996213,120,2,0,,True,B
+mmlu-029,neuroroute,False,0.5,0.0005848100000000001,18208.48,2093,738,2,,True,B
+mmlu-029,fixed_a,True,,0.00090075,7632.754599999316,115,436,0,,True,C
+mmlu-029,fixed_b,False,,7.2199999999999995e-06,352.5515000001178,115,2,0,,True,A
+mmlu-035,neuroroute,True,0.5,0.0006976600000000001,4187.67,602,839,0,,True,D
+mmlu-035,fixed_a,True,,5.2174e-05,26083.808499999577,155,3,0,,True,D.
+mmlu-035,fixed_b,False,,8.36e-06,343.4365000011894,134,2,0,,True,A
+mmlu-037,neuroroute,True,0.89,4.938e-05,1683.71,743,2,0,,True,D
+mmlu-037,fixed_a,True,,0.0002275,14544.984800002567,62,106,0,,True,D
+mmlu-037,fixed_b,True,,4.04e-06,343.40250000059314,62,2,0,,True,D
+mmlu-038,neuroroute,True,1.0,0.00016277999999999998,7825.74,1644,153,0,,True,A
+mmlu-038,fixed_a,True,,0.0003015,2448.422400000709,78,141,0,,True,A
+mmlu-038,fixed_b,True,,5e-06,337.10059999975783,78,2,0,,True,A
+mmlu-043,neuroroute,True,0.89,2.866e-05,1489.54,232,2,0,,True,A
+mmlu-043,fixed_a,True,,0.00049625,8584.350599998288,129,232,0,,True,A
+mmlu-043,fixed_b,True,,8.059999999999999e-06,671.5777999997954,129,2,0,,True,A
+mmlu-046,neuroroute,True,1.0,0.0008368500000000001,7748.56,783,452,0,,True,C
+mmlu-046,fixed_a,True,,0.00093,9297.566900000675,144,447,0,,True,C
+mmlu-046,fixed_b,True,,8.96e-06,346.02629999972123,144,2,0,,True,C
+mmlu-047,neuroroute,True,1.0,0.0006247900000000001,7483.05,623,376,0,,True,D
+mmlu-047,fixed_a,True,,0.00058025,7708.300100002816,105,277,0,,True,D
+mmlu-047,fixed_b,True,,6.62e-06,342.04630000022007,105,2,0,,True,D
+mmlu-048,neuroroute,False,0.81,4.274e-05,4262.94,497,2,0,,True,D
+mmlu-048,fixed_a,True,,4.7486e-05,24750.593099997786,139,3,0,,True,B.
+mmlu-048,fixed_b,True,,7.34e-06,348.6196000012569,117,2,0,,True,B
+mmlu-049,neuroroute,True,0.91,1.56e-05,1735.31,131,2,0,,True,B
+mmlu-049,fixed_a,True,,0.0003095,4697.862799999712,78,145,0,,True,B
+mmlu-049,fixed_b,True,,5e-06,486.8409000009706,78,2,0,,True,B
+mmlu-053,neuroroute,True,0.87,0.00012813999999999998,3376.4,1673,2,0,,True,C
+mmlu-053,fixed_a,True,,0.0009175,13301.879499998904,230,430,0,,True,C
+mmlu-053,fixed_b,True,,1.4119999999999999e-05,379.71180000022287,230,2,0,,True,C
+mmlu-055,neuroroute,False,0.69,0.0002333,6516.08,267,538,1,,True,D
+mmlu-055,fixed_a,False,,0.00108325,22336.420999999973,69,533,0,,True,B
+mmlu-055,fixed_b,False,,4.46e-06,360.36930000045686,69,2,0,,True,D
+own-sup-001,neuroroute,True,0.937,4.684e-05,3538.02,697,20,0,,True,"Rs 4,999 (for each batch) [2]"
+own-sup-001,fixed_a,False,,0.00012743,835.4301000072155,100,133,0,,True,"I’m not able to find the current pricing for the BrightPath XR training program. I recommend checking BrightPath’s official website or contacting their support team directly for the most up‑to‑date fee information. If you have a link or additional details, I can help you look for the relevant section."
+own-sup-001,fixed_b,False,,1.458e-05,1039.2912999996042,43,75,0,,True,"The fee for the BrightPath XR training program is **$2,995**.
+
+This price typically covers the full curriculum, access to the XR platform, and certification upon completion. For the most accurate and up-to-date pricing, including any available payment plans or discounts, it is recommended to visit the official BrightPath website or contact their admissions team directly."
+own-sup-005,neuroroute,True,0.945,6.298e-05,3693.15,856,56,0,,True,"No. According to the refund policy, full refunds are only available if you cancel within 7 days of the batch start date. After that, no refund is given, though you may move to a later batch once for free."
+own-sup-005,fixed_a,False,,0.00050358,1941.3008999981685,106,660,0,,True,"The answer depends on the specific refund policy of the program or service you’re enrolled in. In most batch‑style courses or subscription plans, the typical rules are:
+
+| Time Since Batch Started | Typical Refund Policy |
+|--------------------------|-----------------------|
+| **Before the first session** | Full refund (or a small administrative fee) |
+| **Within the first X days (e.g., 7 days)** | Partial refund (often 50 %–75 %) |
+| **After X days (e.g., 7 days) or after the first session** | No refund, but you may be allowed to transfer to a future batch or receive a credit |
+
+Since you’re asking about canceling **10 days after the batch began**, most providers would fall into the “no‑refund” or “credit‑only” category. However, there are a few steps you can take:
+
+1. **Check the official terms** – Look at the enrollment agreement, terms of service, or the FAQ on the provider’s website. The exact number of days for a refundable window is usually spelled out there.
+2. **Contact support directly** – Explain your situation and ask if they can make an exception, offer a partial refund, or give you a credit toward a future batch. Some providers are flexible, especially if you have a valid reason (e.g., medical emergency, relocation).
+3. **Ask about a transfer** – Even if a cash refund isn’t possible, many programs let you move your spot to a later batch at no extra cost.
+4. **Document everything** – Keep a record of your cancellation request (email, ticket number, etc.) in case you need to reference it later.
+
+### Sample Message You Can Send to Support
+
+> Hi [Provider Name] Support,
+> 
+> I enrolled in the **[Course/Program Name]** batch that started on **[Start Date]**. Due to [brief reason, if you wish to share], I need to cancel my participation. This request is being made 10 days after the batch began. Could you please let me know if I’m eligible for a refund, a partial refund, or a credit toward a future batch? I’ve reviewed the terms and would appreciate any assistance you can provide.
+> 
+> Thank you,
+> **[Your Name]**
+
+---
+
+**Bottom line:** If the provider’s policy states a 7‑day (or shorter) refundable window, a full cash refund is unlikely after 10 days. However, you may still be able to receive a partial refund, a credit, or a transfer to a later batch—so reach out to their support team promptly and ask for the available options."
+own-sup-005,fixed_b,False,,8.502e-05,4808.396799999173,49,513,0,,True,"Whether you can get a refund depends entirely on the **type of subscription or service** you are referring to. Refund policies vary significantly between companies.
+
+Here is a breakdown of common scenarios:
+
+**1. Software/SaaS Subscriptions (e.g., Netflix, Spotify, Adobe)**
+*   **Typical Policy:** Most operate on a ""no refund"" basis for partial months once billing starts.
+*   **Possibility:** Some companies prorate refunds if you cancel immediately, but 10 days in is often past the ""free trial"" window.
+*   **Action:** Check your account settings or the terms of service.
+
+**2. Physical Products/Box Subscriptions (e.g., Birchbox, Dollar Shave Club)**
+*   **Typical Policy:** You usually cannot get a refund for a box that has already been shipped or processed. However, you can often cancel future shipments.
+*   **Possibility:** If the charge is very recent (within 24–72 hours), some companies may offer a refund, but 10 days is usually too late.
+
+**3. Gym Memberships/Clubs**
+*   **Typical Policy:** These are notoriously strict. Many require a minimum commitment (e.g., 12 months) and charge a cancellation fee.
+*   **Possibility:** Very low. You are often liable for the remaining contract term.
+
+**4. Online Courses or Memberships**
+*   **Typical Policy:** Many have a ""30-day money-back guarantee.""
+*   **Possibility:** Since you are 10 days in, you are likely still within the refund window for many course platforms (like Udemy or Skillshare), but you must act quickly.
+
+**What should you do next?**
+1.  **Check the Terms:** Look for the ""Refund Policy"" or ""Terms of Service"" section of the website or app.
+2.  **Contact Support:** Email or chat with customer service. Mention that you are within 10 days and ask if a prorated refund or ""goodwill"" cancellation is possible.
+3.  **Check your Payment Method:** If you used a credit card, some cards offer purchase protection or extended warranties that might help, though this is rare for subscriptions.
+
+**Summary:** You have a much better chance of a refund if this is an **online course** or a **very recent physical product order**. For standard monthly services, a refund after 10 days is unlikely."
+own-sup-007,neuroroute,True,0.977,5.21e-05,3609.39,714,50,0,,True,"To earn a certificate, you must attend at least 75 percent of the classes and submit the final project. Certificates are emailed within 10 days after the batch ends. [1]"
+own-sup-007,fixed_a,False,,0.0001325,836.0377999924822,96,142,0,,True,"I’m happy to help, but I need a bit more information to give you the right answer. Could you let me know which type of certificate you’re referring to (e.g., an SSL/TLS certificate for a website, a professional certification, a birth/marriage certificate, a school diploma, etc.)? Once I know the specific certificate, I can list the exact requirements and steps you’ll need."
+own-sup-007,fixed_b,False,,2.3720000000000003e-05,1265.7183999981498,38,134,0,,True,"To give you the correct answer, I need a little more context. ""The certificate"" usually refers to one of the following:
+
+1.  **A Course or Training Certificate:** What is the name of the course or program you are taking?
+2.  **A Professional Certification:** (e.g., PMP, CPA, AWS, First Aid). What field are you in?
+3.  **A Vital Records Certificate:** (e.g., Birth, Death, Marriage). Are you trying to obtain a copy of one?
+
+**Please tell me what certificate you are referring to, and I will tell you exactly what you need to do to get it.**"
+own-sup-009,neuroroute,True,0.957,6.212000000000001e-05,4411.87,740,95,0,,True,"Based on the BrightPath Account Help documentation:
+
+- **BP-203** means your account is locked after 5 failed login attempts.
+- To resolve it, you should **wait 15 minutes** and try again, or **reset your password** using the ""Forgot password"" link on the login page (which sends a reset link valid for 30 minutes).
+
+[1]"
+own-sup-009,fixed_a,True,,0.0005813499999999999,2093.47279999929,105,770,0,,True,"**Error BP‑203 – What it means**  
+BP‑203 is a login‑failure code that indicates the system has detected a problem with the credentials or the account status. In most platforms it is used for one of the following reasons:
+
+| Reason | What’s happening |
+|--------|-------------------|
+| **Incorrect password** | The password you entered doesn’t match the one on record. |
+| **Account locked / too many attempts** | After several failed logins the account is temporarily blocked for security. |
+| **Password expired** | Your password has passed its validity period and must be changed. |
+| **Device not recognized** | The login is coming from a device or location that the system flags as suspicious. |
+
+**What you can do**
+
+1. **Double‑check your credentials**  
+   - Make sure caps‑lock is off and you’re typing the correct username/e‑mail.  
+   - If you use a password manager, copy‑paste the password to avoid typos.
+
+2. **Reset your password**  
+   - Click the “Forgot password?” link on the login page.  
+   - Follow the email instructions to set a new password.  
+   - After resetting, try logging in again.
+
+3. **Wait for the lockout period (if applicable)**  
+   - If the account is locked due to too many attempts, most services unlock automatically after 15‑30 minutes.  
+   - After the wait, try again with the correct password.
+
+4. **Clear browser/app data**  
+   - Delete cookies/cache or use an incognito/private window.  
+   - On mobile, clear the app’s cache or reinstall the app.
+
+5. **Verify your device/location**  
+   - If you receive a “new device” or “unusual activity” prompt, approve it via the verification email/SMS.  
+   - Ensure you’re logging in from a trusted network.
+
+6. **Check for password‑expiration policies**  
+   - Some organizations require password changes every 30‑90 days. If you haven’t changed it recently, a reset will be required.
+
+7. **Contact support (if the above don’t work)**  
+   - Provide the exact error code **BP‑203** and the email/username you’re trying to access.  
+   - Support can confirm whether the account is locked, disabled, or needs additional verification.
+
+**Quick checklist**
+
+- ☐ Correct username/e‑mail?  
+- ☐ Correct password (no typos, caps‑lock off)?  
+- ☐ Try “Forgot password?” → reset.  
+- ☐ Wait 15‑30 min if you hit a lockout.  
+- ☐ Clear cache or use a different browser/device.  
+- ☐ Approve any security prompts you receive.  
+- ☐ If still stuck, reach out to the service’s help desk with the BP‑203 code.
+
+Following these steps should resolve the BP‑203 login error in most cases. If you need more specific guidance (e.g., the exact platform you’re using), let me know!"
+own-sup-009,fixed_b,False,,9.254e-05,10321.769300000597,49,560,0,,True,"**Error BP-203** typically indicates a **NameNode issue** in a Hadoop Distributed File System (HDFS) or HBase environment.
+
+Here is a breakdown of what it means and how to fix it.
+
+### What it means
+In Hadoop/Big Data architectures, the **NameNode** is the ""brain"" that keeps track of where all your data is stored. Error BP-203 usually means the system cannot communicate with the NameNode, or the NameNode is in a problematic state (such as being in **Safe Mode** or failing to start).
+
+Common causes include:
+*   The NameNode service is stopped.
+*   The NameNode is stuck in **Safe Mode** (a startup state where it waits for blocks to be replicated).
+*   Corrupted metadata or edit logs.
+*   Network issues preventing the client from reaching the NameNode.
+
+### How to fix it
+
+Since this is a server-side administrative error, you typically need **root or administrative access** to the Hadoop cluster.
+
+#### 1. Check the NameNode Status
+Log into your NameNode server and check if the service is running:
+```bash
+jps | grep NameNode
+```
+*   If it is not listed, the NameNode is down and needs to be started.
+*   If it is listed, check if it is in Safe Mode.
+
+#### 2. Exit Safe Mode (If applicable)
+If the NameNode is running but in Safe Mode, you can force it out using the HDFS command:
+```bash
+hdfs dfs -safemode leave
+```
+*   *Note: This command only works if the NameNode has enough data replicated.*
+
+#### 3. Check Logs
+If the service won't start or the error persists, check the NameNode logs for the root cause. These are usually located in:
+*   `/var/log/hadoop-hdfs/`
+*   Or inside the `logs` directory of your Hadoop installation.
+Look for `hdfs.log` or `namenode.log` for stack traces or `IOException`.
+
+#### 4. Restart the NameNode
+If the service is frozen or corrupted, a restart often resolves BP-203:
+```bash
+# On the NameNode machine
+sudo service hadoop-hdfs-namenode restart
+# Or using YARN/Kubernetes commands depending on your setup
+```
+
+### Summary
+*   **Meaning:** Communication failure with the NameNode, often due to it being down or in Safe Mode.
+*   **Action:** Check if the NameNode process is running. If it is in Safe Mode, run `hdfs dfs -safemode leave`. If it is stopped, restart the service."
+own-sup-013,neuroroute,True,0.925,2.134e-05,1133.14,233,46,0,,True,"The total fee is 14997 rupees.
+
+Final answer: 14997"
+own-sup-013,fixed_a,True,,8.206999999999999e-05,382.39709999470506,111,64,0,,True,"The total fee is:
+
+\(3 \times 4,999 = 14,997\)
+
+So the three friends together pay **₹ 14,997**."
+own-sup-013,fixed_b,True,,0.0001353,565.7089999986056,51,48,0,,True,"To find the total fee, multiply the fee per person by the number of friends:
+
+3 friends × Rs 4,999 each = Rs 14,997
+
+Final answer: 14997"
+own-sup-014,neuroroute,True,0.84,2.0320000000000002e-05,895.22,80,97,0,,True,"To find the minimum number of classes to attend:
+
+1. **Calculate total classes:** 2 classes/week × 8 weeks = 16 classes.
+2. **Calculate 75% of total:** 75% of 16 = 0.75 × 16 = 12.
+
+Since 12 is exactly 75% of 16, attending 12 classes meets the requirement.
+
+Final answer: 12"
+own-sup-014,fixed_a,True,,0.00019001999999999997,847.2888999967836,124,210,0,,True,"The program offers  
+
+\[
+2 \text{ classes/week} \times 8 \text{ weeks} = 16 \text{ classes total}.
+\]
+
+To meet the “at least 75 %” attendance requirement:
+
+\[
+0.75 \times 16 = 12.
+\]
+
+Since 75 % of 16 is exactly 12, a student must attend **at least 12 classes** to qualify for the certificate."
+own-sup-014,fixed_b,True,,0.00020419999999999998,950.9325999988505,64,74,0,,True,"To find the minimum number of classes a student must attend, we first calculate the total number of live classes:
+2 classes/week × 8 weeks = 16 total classes.
+
+Next, we calculate 75 percent of the total classes:
+0.75 × 16 = 12 classes.
+
+Final answer: 12"
+own-sup-016,neuroroute,False,0.915,5.9619999999999995e-05,1485.0,871,46,0,,True,"The program offers a full refund only if cancellation occurs within 7 days of the batch start date; after that, no refunds are given, though participants may transfer to a later batch once for free."
+own-sup-016,fixed_a,True,,0.00021798,781.2231999996584,454,96,0,,True,"The program offers a full refund only if you cancel within 7 days of the batch’s start date; otherwise no refund is given, though you may transfer to a later batch once for free. Refunds (when applicable) are processed to the original payment method within 14 days.【1】"
+own-sup-016,fixed_b,True,,3.2340000000000005e-05,795.4181999994034,419,45,0,,True,"The program offers a full refund only if cancellation occurs within 7 days of the batch start date; after that, no refunds are given, though participants may transfer to a later batch once for free. [1]"
+own-sup-019,neuroroute,True,0.89,6.214e-05,3193.14,977,22,0,,True,You're very welcome! I'm glad I could help. Let me know if you need anything else.
+own-sup-019,fixed_a,True,,6.543e-05,654.1739999956917,95,48,0,,True,Hello! You’re very welcome—happy to help. How can I assist you today?
+own-sup-019,fixed_b,True,,3.85e-05,806.569500000478,20,13,0,,True,You're very welcome! How can I help you today?
+own-ar-001,neuroroute,True,1.0,5.866e-05,2690.93,827,46,0,,True,"Based on the AR Headset Quick Guide, ER-502 means tracking is lost. Move to a brighter room and clean the camera lenses with a dry cloth. [2]"
+own-ar-001,fixed_a,False,,0.0007597099999999999,2634.854499992798,99,1024,0,,True,"**ER‑502 is a generic “hardware fault” code that many headsets use when they can’t communicate properly with the device or their own internal components.**  
+
+Below are the most common fixes—try them in order. If the problem persists, you’ll need to contact the headset manufacturer’s support (the exact steps may vary slightly by brand).
+
+---
+
+## 1. Power‑cycle the headset
+1. **Turn it off** (hold the power button for 5 s).  
+2. **Remove any battery or unplug the USB cable** (if it’s a wired model).  
+3. Wait **30 seconds**.  
+4. Re‑insert the battery/plug it back in and turn it on.
+
+---
+
+## 2. Check the connection
+| Connection type | What to do |
+|-----------------|------------|
+| **Wired (3.5 mm or USB)** | • Make sure the plug is fully seated.<br>• Try a different port or a different cable.<br>• Test the headset on another device (phone, PC, console). |
+| **Bluetooth** | • Forget the headset in your device’s Bluetooth list, then re‑pair.<br>• Keep the headset within 3 m of the source and away from other wireless devices.<br>• Ensure the headset’s firmware is up‑to‑date (see step 4). |
+| **Wireless dongle** | • Re‑insert the dongle into a USB‑2.0 port (not a hub).<br>• Move the dongle away from metal objects and other USB devices. |
+
+---
+
+## 3. Reset to factory defaults
+Most headsets have a hidden reset:
+
+| Brand (example) | Reset method |
+|-----------------|--------------|
+| **SteelSeries** | Hold the **volume‑up** and **power** buttons together for ~10 s. |
+| **HyperX** | Hold the **mic mute** and **power** buttons for 5 s. |
+| **Razer** | Hold the **volume‑down** and **power** buttons for 10 s. |
+| **Generic** | Hold the **power** button for 15 s (or consult the manual). |
+
+After resetting, pair or reconnect the headset again.
+
+---
+
+## 4. Update firmware / drivers
+1. **Download the official app** (e.g., SteelSeries Engine, HyperX NGENUITY, Razer Synapse).  
+2. Connect the headset and let the app check for firmware updates.  
+3. Install any available update and restart the headset.
+
+*If the headset has no companion app, visit the manufacturer’s support page, locate the model, and download the latest driver/firmware manually.*
+
+---
+
+## 5. Test with another device
+- Plug the headset into a **different phone, PC, or console**.  
+- If the error disappears, the issue is with the original source device (e.g., its Bluetooth stack or USB port).  
+- If the error remains, the headset itself is likely defective.
+
+---
+
+## 6. Inspect for physical damage
+- Look for **broken cables, loose connectors, or water/moisture** inside the ear‑cup or cable.  
+- If you see any damage, stop using the headset to avoid further harm.
+
+---
+
+## 7. Contact support / warranty
+If none of the above resolves ER‑502:
+
+1. **Gather**: model number, serial number, purchase date, and a brief description of what you’ve tried.  
+2. **Visit** the manufacturer’s support site (e.g., steelseries.com, hyperxgaming.com, razer.com).  
+3. **Open a ticket** or call the support line.  
+4. If the headset is still under warranty, they will usually offer a **repair, replacement, or refund**.
+
+---
+
+### Quick‑reference checklist
+
+| Step | Action |
+|------|--------|
+| 1 | Power‑cycle (off → remove battery/plug → wait 30 s → on) |
+| 2 | Verify cable/port or Bluetooth pairing |
+| 3 | Perform a factory reset (brand‑specific button combo) |
+| 4 | Update"
+own-ar-001,fixed_b,False,,7.768e-05,3760.7150000003458,44,469,0,,True,"The error code **ER-502** typically indicates a **firmware update failure** or a corrupted system file on your headset.
+
+Here are the steps you should take to resolve it, ordered from the most common fix to the most thorough:
+
+### 1. Perform a ""Hard"" Reset (Recommended First Step)
+This clears the headset's memory and often resolves the ER-502 error.
+*   **Turn off** the headset.
+*   **Press and hold the Power button** and the **Volume+ button** simultaneously for about **10–15 seconds** until the device powers off or the LED indicator flashes.
+*   Turn the headset back on to see if the error is gone.
+
+### 2. Update the Firmware
+Since the error often relates to a failed update, you need to ensure the headset has the latest software.
+*   **Download the companion app** for your specific headset brand (e.g., JBL Headphones, Sony Headphones Connect, Bose Music, etc.).
+*   **Connect the headset** to your phone or computer via Bluetooth or USB.
+*   **Check for updates** in the app and install any available firmware updates. If an update was previously interrupted, this usually fixes the ER-502 code.
+
+### 3. Check the Connection
+*   Try connecting the headset to a **different device** (e.g., switch from your phone to your laptop).
+*   Try a **different USB cable** if you are updating via cable.
+*   Ensure the headset is fully charged, as a low battery can interrupt firmware writes.
+
+### 4. Factory Reset (Last Resort)
+If the above steps fail, you may need to restore the headset to its original factory settings. Note that this will erase paired device memories.
+*   Look for a **Reset button** (often a tiny pinhole) on the ear cup and press it with a paperclip.
+*   Alternatively, consult the specific manual for your model, as the button combination for a factory reset varies by brand.
+
+**If none of these work**, the issue may be hardware-related. Contact the manufacturer's customer support with the ER-502 code to inquire about a warranty repair or replacement."
+own-ar-002,neuroroute,True,0.96,5.561999999999999e-05,4577.2,808,35,0,,True,Charge the headset for two hours before first use. [1]
+own-ar-002,fixed_a,False,,0.00021551999999999997,902.1745000063675,98,258,0,,True,"For most headsets the first‑time charge should be a **full charge**—i.e., charge it until the indicator shows 100 % (or the charging light turns solid).  
+
+- **Typical time:** 2 – 4 hours, depending on the model and battery capacity.  
+- **What to do:** Plug the headset into the supplied charger, let it charge uninterrupted, and wait for the “full‑charge” signal (LED turns green, a beep sounds, or the app shows 100 %).  
+
+After that first full charge, you can use the headset normally and then follow the regular charging routine (top‑up when the battery drops to around 20‑30 %). If you have the specific model’s manual, it will list the exact charging time for the initial charge."
+own-ar-002,fixed_b,False,,2.71e-05,3978.596099997958,41,154,0,,True,"For most Bluetooth headsets, the recommended initial charge time is **2 to 4 hours**.
+
+Here are a few general guidelines:
+
+*   **Check the Manual:** The most accurate answer is always in the user manual that came with your specific model.
+*   **Indicator Lights:** Many headsets have a LED light that changes color or turns off when fully charged.
+*   **Avoid Overcharging:** While modern batteries have protection circuits, it is generally good practice to unplug the headset once the indicator shows it is full.
+*   **First Use:** Once charged, you can typically pair it with your device and start using it immediately.
+
+If you are unsure about your specific model, looking up the model number online usually provides the exact charging specifications."
+own-ar-004,neuroroute,True,0.963,5.676e-05,4298.51,814,39,0,,True,ER-610 means the headset is overheating. Remove the headset and let it cool for 15 minutes. [1]
+own-ar-004,fixed_a,False,,0.00051121,1667.8348999994341,99,674,0,,True,"**ER‑610 is an error code, not a model number.**  
+Most consumer headsets use the “ER‑xxx” format to tell you that something is wrong, and **ER‑610 specifically means the headset has detected a battery‑related fault** (usually a low‑voltage or charging problem).
+
+### What to do
+
+| Step | Action |
+|------|--------|
+| **1. Check the battery** | Make sure the headset is seated correctly on its charging dock or that the USB cable is firmly plugged in. |
+| **2. Charge it** | Leave it on the charger for at least 30 minutes (preferably an hour) even if the indicator shows it’s already “full.” |
+| **3. Reset the headset** | • Turn it off.<br>• Hold the power button (or the multi‑function button) for 10–15 seconds until you see the LED flash.<br>• Turn it back on. |
+| **4. Try a different power source** | Use a different USB wall adapter or a computer USB port to rule out a faulty charger. |
+| **5. Firmware update** | If the headset can connect to a companion app (e.g., Jabra, Plantronics, Sony), check for and install any available firmware updates. |
+| **6. Contact support** | If the error persists after the above steps, the battery may be defective and will need replacement or professional service. |
+
+### Quick checklist
+
+- **Cable/connector clean?** Wipe any debris from the charging contacts.  
+- **Battery age?** If the headset is > 2 years old, the battery may have degraded.  
+- **Indicator lights?** Some models flash a red light for “low battery” and a solid green for “charging.” The pattern can help confirm the issue.
+
+---
+
+**Bottom line:** ER‑610 tells you the headset’s battery isn’t charging or is too low. Follow the steps above to reset and recharge it; if that doesn’t clear the code, you’ll likely need a battery replacement or warranty service."
+own-ar-004,fixed_b,False,,3.8e-05,1945.627000000968,44,221,0,,True,"The designation **ER-610** typically refers to a specific model of **electret condenser microphone capsule**.
+
+Here is the breakdown of what that means:
+
+*   **ER:** This stands for **Electret Ribbon** (or simply Electret). It indicates the type of technology used to convert sound into an electrical signal.
+*   **610:** This is the model number, identifying the specific size, sensitivity, and electrical characteristics of the capsule.
+
+**Common Contexts:**
+*   **Audio Recording:** These capsules are often found in vintage studio microphones, lavalier (lapel) mics, or high-quality measurement microphones.
+*   **Repair/Replacement:** If you are looking to replace a capsule in an older microphone, ""ER-610"" is the part number you would search for to find a compatible replacement.
+
+If you are seeing this on a headset specifically, it is likely a high-sensitivity capsule used for capturing clear audio, though some headsets use different naming conventions (like ""ECM"" or ""MEMS"")."
+own-ar-005,neuroroute,True,1.0,5.676e-05,2723.97,784,52,0,,True,No. The Quick Guide states to wipe the lenses with the microfibre cloth only and not to use alcohol or water on the lenses. [1]
+own-ar-005,fixed_a,False,,0.00051126,1680.336499994155,97,675,0,,True,"**Short answer:** It’s best to avoid using straight‑up alcohol wipes on headset lenses. They can damage the anti‑reflective coating and may let moisture seep into the headset.
+
+**Why alcohol wipes can be a problem**
+
+| Issue | What happens |
+|-------|---------------|
+| **Coating damage** | Most VR lenses have a thin anti‑scratch/anti‑reflective coating that alcohol can dissolve or cloud. |
+| **Moisture intrusion** | Wipes are often saturated; excess liquid can seep into the headset housing and affect electronics or foam. |
+| **Residue** | Some wipes contain additives (fragrances, moisturizers) that can leave streaks or a film on the glass. |
+
+**Safer cleaning method**
+
+1. **Power off & unplug** the headset.  
+2. **Use a dry, lint‑free microfiber cloth** (the kind that comes with glasses). Gently wipe in a circular motion to remove dust.  
+3. If there are smudges, **lightly dampen the cloth** with:  
+   - A lens‑cleaning solution made for glasses, **or**  
+   - A 70 % isopropyl‑alcohol solution **diluted 1:1 with distilled water**.  
+   *Never spray liquid directly on the lens.*  
+4. **Wipe again with a dry portion of the cloth** to remove any remaining moisture.  
+5. Let the lenses air‑dry for a few seconds before putting the headset back on.
+
+**If you must use an alcohol wipe**
+
+- Choose a **70 % isopropyl‑alcohol wipe** that is **unscented and free of additives**.  
+- **Squeeze out excess liquid** so the wipe is just barely damp.  
+- Gently **wipe only the lens surface**, avoiding the edges and any seams.  
+- Follow immediately with a dry microfiber wipe to remove any residue.  
+
+**Manufacturer guidance**
+
+Most headset makers (Meta/Oculus, HTC Vive, Valve Index, etc.) state in their user manuals:
+
+> “Do not clean the lenses with harsh chemicals, solvents, or abrasive materials. Use a dry microfiber cloth or a lens‑cleaning solution specifically designed for optics.”
+
+**Bottom line**
+
+- **Preferred:** Dry microfiber cloth → optional diluted lens‑cleaner.  
+- **Avoid:** Straight alcohol wipes or any saturated wipe.  
+
+Using the proper method will keep your lenses clear and preserve the coating for the life of the headset."
+own-ar-005,fixed_b,False,,2.966e-05,1789.9837999975716,41,170,0,,True,"**No, you should not use alcohol wipes to clean headset lenses.**
+
+Here is why:
+
+*   **Damage to Coatings:** Most VR headset lenses have specialized anti-reflective or anti-fog coatings. Alcohol (ethanol or isopropyl) can strip these coatings off, leading to permanent blurriness, streaks, or discoloration.
+*   **Plastic Degradation:** Alcohol can degrade certain types of plastic used in the headset housing over time.
+
+**What to use instead:**
+*   **Microfiber cloth:** The safest option for daily cleaning.
+*   **Lens cleaning solution:** Use a dedicated lens cleaner or a mixture of mild soap and water.
+*   **Cotton swabs:** For getting into tight corners.
+
+Always power off and unplug your headset before cleaning."
+own-ar-007,neuroroute,True,0.667,0.0001176,4761.53,1009,145,0,,True,No. The headset is not for children under 7 years old. [1]
+own-ar-007,fixed_a,False,,0.0007590499999999999,2284.3397999968147,97,1024,0,,True,"Whether a 5‑year‑old can safely use a particular headset depends on a few key factors that manufacturers usually spell out in the product’s specifications and safety warnings. Here’s a quick checklist you can use to decide if the headset you have (or are considering) is appropriate for a child that age:
+
+| Factor | What to Look For | Why It Matters |
+|--------|------------------|----------------|
+| **Age Recommendation** | Look for an explicit “Ages 6+,” “Ages 8+,” etc., on the box or in the user manual. | Manufacturers test durability, fit, and safety for the listed age range. If the headset is rated for **6 years or older**, a 5‑year‑old may be borderline and should be used only with close adult supervision. |
+| **Small Parts / Choking Hazard** | Check that no detachable pieces (e.g., ear‑cup cushions, detachable cables, battery packs) are small enough to be swallowed. | Children under 3 are at highest risk, but even at 5 a curious child can put things in their mouth. |
+| **Volume‑Limiting Feature** | Look for “volume‑limited,” “max 85 dB,” or a built‑in limiter that caps output. | Prolonged exposure above 85 dB can damage developing ears. Many child‑focused headsets are limited to 85 dB or lower. |
+| **Fit & Adjustability** | Adjustable headband, soft ear pads, and a lightweight design that can be tightened/loosened easily. | A good fit prevents the headset from slipping off (which can be a safety issue) and reduces pressure on a small head. |
+| **Cable Length & Design** | Short, tangle‑free cable (or wireless) with a sturdy connector; no long dangling cords. | Long cords can become a tripping or strangulation hazard. |
+| **Materials & Build Quality** | Soft, hypoallergenic padding, durable plastic/metal that can survive drops. | Kids are rough on gear; you want something that won’t break into sharp pieces. |
+| **Parental Controls** | Some headsets pair with an app that lets you set volume limits or mute the mic. | Gives you an extra layer of protection and peace of mind. |
+| **Certification** | Look for CE, FCC, or other safety marks, and for “EN 71” (toy safety) if it’s marketed as a children’s product. | Indicates the product meets basic safety standards. |
+
+### Practical Guidance
+
+1. **Read the Manual** – The quickest way to know if the headset is age‑appropriate is to locate the “Age Recommendation” or “Safety Information” section in the user guide or on the manufacturer’s website.
+
+2. **Test the Fit** – Put the headset on your child (or a similarly sized adult) and make sure it sits snugly but comfortably. It should stay in place without needing constant adjustment.
+
+3. **Check the Volume** – Play a familiar song or audio clip and use a smartphone sound‑meter app (or a dedicated decibel meter) to verify the maximum output stays at or below 85 dB. If the headset has a built‑in limiter, enable it.
+
+4. **Supervise Initial Use** – Even if the headset meets all the criteria, watch your child the first few times they use it. Make sure they don’t pull on the cable, try to remove parts, or turn the volume up beyond the limit.
+
+5. **Consider a Child‑Specific Model** – If the headset you have is designed for adults (e.g., gaming headsets, professional studio monitors), you might be better off purchasing a headset marketed specifically for kids. Those typically have:
+   - **Lower volume caps** (often 70–80 dB)
+   - **Rounded, flexible headbands**
+   - **Bright, easy‑to‑grab controls**
+   - **Durable, chew‑resistant cables**
+
+### Quick Decision Tree
+
+| Situation | Verdict |
+|-----------|---------|
+| **Box says “Ages 6+”** | Probably okay with supervision, but not ideal for a 5‑year‑old. |
+| **Box says “Ages 4+” or “Ages 3+”** | Designed for your child’s age range – proceed if other safety points are met. |
+"
+own-ar-007,fixed_b,False,,3.072e-05,3113.701400001446,40,177,0,,True,"It depends entirely on which headset you are referring to. Since you didn't specify the model, I cannot give a definitive answer.
+
+However, here are the general factors that determine if a headset is suitable for a 5-year-old:
+
+*   **Size and Fit:** Many headsets are designed for adults and will be too large or heavy for a child, potentially slipping off or causing discomfort.
+*   **Safety Features:** Some headsets have volume limiters to protect young ears from damage.
+*   **Durability:** Children often handle electronics roughly; some headsets are more fragile than others.
+*   **Compatibility:** Does it work with the device your child wants to use (PC, console, tablet)?
+
+**If you tell me the specific brand and model of the headset, I can check the manufacturer's age recommendations and size specifications for you.**"
+own-ar-009,neuroroute,True,1.0,6.95e-05,2684.39,1012,40,0,,True,"Call your local emergency number or a poison information centre at once, even if the child seems fine. Keep the pack to show the doctor. [1]"
+own-ar-009,fixed_a,True,,0.0004305,1651.5864000102738,104,558,0,,True,"I’m very sorry to hear that—please act quickly.
+
+1. **Stay calm and keep your child safe.**  
+   - If the child is conscious, sitting up, and breathing normally, keep them still and do not give them anything to eat or drink unless a medical professional tells you to.
+
+2. **Call your local poison‑control center right away.**  
+   - In the United States, you can reach the national hotline at **1‑800‑222‑1222** (available 24 hours).  
+   - If you are outside the U.S., look up the emergency poison‑control number for your country (often listed on a government health website or by calling emergency services).
+
+3. **Provide the following information to the poison‑control specialist:**  
+   - Your child’s age, weight, and any known medical conditions.  
+   - The name of the medication(s) swallowed, the strength of each tablet, and the approximate number of tablets taken.  
+   - The time the ingestion occurred.  
+   - Any symptoms you have observed (even if none).
+
+4. **Follow the poison‑control specialist’s instructions exactly.**  
+   - They may advise you to monitor the child at home, give a specific home remedy (such as a small amount of water), or go to the emergency department immediately.
+
+5. **If at any point your child shows any of the following, seek emergency medical care right away (call 911 or your local emergency number):**  
+   - Difficulty breathing, choking, or coughing persistently.  
+   - Vomiting, especially if it’s repeated or contains blood.  
+   - Drowsiness, confusion, seizures, or loss of consciousness.  
+   - Unusual skin color (pale, bluish, or very flushed).  
+   - Any other sudden change in behavior or appearance.
+
+6. **Do not try to induce vomiting or give any medication (including activated charcoal) unless a medical professional specifically tells you to do so.**  
+
+7. **After the incident is resolved, keep all medications out of reach of children** (e.g., in a locked cabinet) to prevent future accidents.
+
+**Bottom line:** Call poison control immediately and follow their guidance. If any concerning symptoms appear, go to the emergency department without delay."
+own-ar-009,fixed_b,True,,3.764e-05,2008.322000001499,46,218,0,,True,"**Do not wait to see if symptoms develop.** Even if your child appears fine now, some medications can cause delayed or serious harm.
+
+**Take these immediate steps:**
+
+1.  **Call Poison Control immediately:** In the US, call **1-800-222-1222**. They are available 24/7 and will give you specific instructions based on the medication swallowed and your child's age/weight.
+2.  **Gather information:** Have the medication bottle(s) ready. Note the **name of the drug**, the **strength/milligrams**, and the **number of tablets** missing.
+3.  **Do not induce vomiting:** Unless specifically instructed by a medical professional, do not make your child vomit, as this can cause further complications.
+4.  **Monitor closely:** Keep your child awake and alert while you wait for professional guidance.
+
+**Go to the emergency room** if your child develops any of the following: difficulty breathing, seizures, extreme drowsiness/unconsciousness, or vomiting."
+own-ar-011,neuroroute,True,1.0,0.00013923,3116.35,1203,174,0,,True,"No. [1] Children: Use the measuring spoon or syringe that comes with the medicine, never a kitchen spoon."
+own-ar-011,fixed_a,True,,0.00026375,1113.5915000049863,100,325,0,,True,"No. Kitchen teaspoons or tablespoons are not calibrated for medication and can give you the wrong dose. Even a small error can mean too little medicine (ineffective) or too much (risk of side effects or overdose), especially in children.
+
+**What to do instead**
+
+1. **Use the device that comes with the medicine** – most cough syrups include a marked dosing cup, oral syringe, or a specially‑made spoon that shows the exact milliliters (mL) per dose.  
+2. **If none was provided**, ask your pharmacist for a proper measuring device (a 5 mL or 10 mL oral syringe is ideal).  
+3. **Follow the label or your pediatrician’s instructions** for the exact amount and timing.  
+
+Only use a kitchen spoon as a very rough reference *if* the label explicitly states the dose in “teaspoons” and you have a standard US‑size teaspoon (5 mL). Even then, verify with a calibrated tool as soon as possible. When in doubt, call your pharmacist or pediatrician."
+own-ar-011,fixed_b,True,,3.964e-05,4345.327299997734,42,232,0,,True,"**No, you should not use a kitchen spoon.**
+
+Kitchen spoons vary greatly in size and are not precise medical measuring tools. A ""tablespoon"" from one kitchen could hold significantly more or less medicine than another, which could lead to your child receiving the wrong dose.
+
+**Here is what you should use instead:**
+
+*   **The dosing syringe or dropper** that comes with the medicine. This is the most accurate way to measure liquid medication.
+*   **A pediatric measuring cup** (often included with the medicine).
+*   **A calibrated medicine spoon** (specifically marked in milliliters).
+
+**Important Safety Tips:**
+*   **Check the units:** Always check if the dose is measured in **milliliters (mL)** or **teaspoons (tsp)**. Note that 1 teaspoon equals 5 mL.
+*   **Avoid ""household"" spoons:** Do not use teaspoons or tablespoons from your silverware drawer.
+*   **Ask a pharmacist:** If you are unsure about the correct dose or measuring tool, ask your pharmacist for a proper dosing device."
+own-ar-017,neuroroute,False,0.96,0.00012472,5088.24,1800,94,0,,True,"According to the document, the best option is to use a drug take-back programme, where you can drop off medicines at a take-back location or mail them in a prepaid envelope. If no take-back option is available, medicines on the FDA flush list may be flushed down the toilet, and almost all other medicines can be mixed with an unappealing substance and thrown in household trash. [1][2][5]"
+own-ar-017,fixed_a,True,,0.00021096,690.8182999904966,394,114,0,,True,The guidance says that unused or old medicines should be returned to a pharmacy [1].
+own-ar-017,fixed_b,True,,2.2460000000000002e-05,999.032999996416,345,11,0,,True,Return old medicines to a pharmacy. [1]
+own-tut-002,neuroroute,True,1.0,5.622e-05,2470.71,813,43,0,,True,"Blending means joining sounds into a word. Say each sound slowly, c - a - t, then slide the sounds together faster until they make cat. [1]"
+own-tut-002,fixed_a,False,,0.00029983000000000006,933.6485000094399,91,380,0,,True,"**Blending** is the process of mixing two or more elements together so that they combine into a smoother, more uniform whole.  
+The term is used in many fields, each with its own specific meaning:
+
+| Field | What “blending” means |
+|-------|------------------------|
+| **Cooking & Food** | Pureeing or mixing ingredients (e.g., using a blender) to create soups, smoothies, sauces, etc. |
+| **Art & Design** | Merging colors, textures, or shapes so that transitions are seamless (e.g., blending paints or digital layers). |
+| **Audio Production** | Mixing multiple sound tracks so that they flow together without abrupt changes. |
+| **Photography** | Combining multiple exposures or images to produce a single picture with balanced tones (e.g., HDR blending). |
+| **Machine Learning / Data Science** | An ensemble technique where predictions from several models are combined (often weighted) to improve accuracy—called *blending* or *stacked blending*. |
+| **Perfume & Cosmetics** | Mixing fragrance notes or cosmetic ingredients to achieve a harmonious scent or texture. |
+| **Linguistics** | The merging of sounds or words in speech (e.g., “gonna” from “going to”). |
+| **Finance** | Blending different asset classes or investment strategies to create a diversified portfolio. |
+
+In essence, blending is about creating a cohesive result by integrating separate components so that the final product is smoother, more balanced, or more effective than the individual parts alone."
+own-tut-002,fixed_b,False,,4.502e-05,2379.411500001879,33,269,0,,True,"**Blending** is the process of mixing two or more things together to create a new, combined whole. It can refer to several different contexts depending on how you use the word:
+
+**1. Cooking and Mixing**
+This is the most common usage. It involves combining ingredients until they are smooth or uniform.
+*   **Example:** Using a blender to mix fruits into a smoothie, or blending vegetables into a soup.
+
+**2. Sound and Language**
+In linguistics, blending (or *clipping*) is the process of combining parts of two or more words to create a new word.
+*   **Example:** ""Smoke"" + ""fog"" = **smog**. ""Motor"" + ""hotel"" = **motel**.
+
+**3. Visual Arts and Design**
+Blending is a technique used to smoothly transition between colors or tones so there are no harsh lines.
+*   **Example:** An artist blending paint on a canvas to create a realistic gradient in a sunset, or a graphic designer blending images together.
+
+**4. Finance and Business**
+Blending can refer to combining different types of assets, investments, or strategies to create a balanced portfolio or product line.
+
+**In short:** Blending is about **integration**—taking separate elements and merging them so they work together seamlessly."
+own-tut-004,neuroroute,True,1.0,7.691999999999999e-05,10313.02,962,85,0,,True,"The three digraphs taught in Phonics Lesson 2 are sh, ch, and th. [2]"
+own-tut-004,fixed_a,False,,0.00028078999999999995,1300.0858000013977,100,349,0,,True,"The second phonics lesson typically introduces the three common **consonant digraphs**:
+
+1. **sh** – as in *ship, fish, push*  
+2. **ch** – as in *chair, cheese, lunch*  
+3. **th** – as in *thumb, thin, bath*  
+
+These digraphs are taught together because they each represent a single sound made by two letters working together."
+own-tut-004,fixed_b,False,,1.106e-05,664.8999999997613,43,53,0,,True,"Phonics Lesson 2 typically teaches the following three digraphs:
+
+1. **sh** (as in ""ship"")
+2. **ch** (as in ""chat"")
+3. **th** (as in ""think"" or ""this"")"
+own-tut-005,neuroroute,False,1.0,0.0001628,7380.15,1400,124,1,,True,Phonics Lesson 1 is designed for children aged **4–6**【2】.
+own-tut-005,fixed_a,True,,0.00013354,660.5486000044039,97,143,0,,True,"Phonics Lesson 1 is generally aimed at early‑reader children—typically kindergarten‑age kids, about **4 to 6 years old**."
+own-tut-005,fixed_b,False,,9.92e-06,824.059299997316,40,47,0,,True,Phonics Lesson 1 is typically designed for **children aged 4 to 5 years old** (preschool or kindergarten age). It introduces basic letter sounds and simple blending to help early readers get started with reading.
+own-tut-006,neuroroute,True,1.0,0.00018571,5710.16,1419,115,1,,True,"The phonics lesson 1 session in the classroom scene lasts 15 minutes. [1]  
+
+Final answer: 15"
+own-tut-006,fixed_a,False,,0.00020008,885.6832000019494,105,233,0,,True,The phonics Lesson 1 session in the classroom scene typically runs for about **30 minutes**.
+own-tut-006,fixed_b,False,,7.599999999999999e-06,476.6003000004275,60,25,0,,True,"The phonics lesson 1 session in the classroom scene is 20 minutes long.
+
+Final answer: 20"
+own-tut-007,neuroroute,False,1.0,5.014e-05,4347.14,721,29,0,,True,"If the child is stuck, say the first sound and let them finish the word. [1]"
+own-tut-007,fixed_a,True,,0.00049549,1641.7318999883719,103,650,0,,True,"When a child gets “stuck” on a word, the lesson recommends a short, supportive sequence of steps rather than jumping straight to the answer. Here’s what to do:
+
+1. **Pause and stay calm** – Let the child know it’s okay to be unsure and that you’ll work on it together.  
+2. **Ask them to look at the word**  
+   * What letters do you see?  
+   * Do any of the letters make a familiar sound?  
+3. **Break the word into parts**  
+   * If it’s a multi‑syllable word, clap or tap out the syllables.  
+   * Identify any familiar prefixes, suffixes, or root words (e.g., “un‑”, “‑ing”, “‑tion”).  
+4. **Use phonics / sounding‑out**  
+   * Say each letter or letter‑group out loud (e.g., “sh”, “ch”, “ea”).  
+   * Blend the sounds together slowly, then faster.  
+5. **Apply context clues**  
+   * Read the sentence before and after the word.  
+   * Ask, “What is the story talking about here? What word would make sense?”  
+6. **Give a gentle hint**  
+   * If they’re still stuck, provide a cue such as “The first sound is /k/” or “It rhymes with ‘cat’.”  
+7. **Encourage a guess**  
+   * Let them try a word that fits; even a wrong guess is useful because it shows their thinking process.  
+8. **Confirm and reinforce**  
+   * If the guess is correct, celebrate it.  
+   * If not, repeat the steps above with the new information.  
+
+**Key principle:** Keep the focus on *how* to figure out the word (strategies) rather than simply giving the answer. This builds independence and confidence for future reading challenges."
+own-tut-007,fixed_b,False,,3.278e-05,5252.135399998224,45,188,0,,True,"The lesson suggests the following strategies to help your child when they are stuck on a word:
+
+1.  **Encourage them to sound it out:** Have them say the sounds in the word slowly and blend them together.
+2.  **Look for chunks or patterns:** Help them identify smaller known words or word families within the larger word (e.g., seeing ""at"" in ""cat"").
+3.  **Check the picture:** Use the illustrations as a clue to the meaning or sound of the word.
+4.  **Skip and return:** Have them read to the end of the sentence and then go back to the tricky word, as the context often makes the word clearer.
+5.  **Ask ""Does it make sense?"":** Prompt them to think about whether the word they said fits the story or picture.
+
+The overall goal is to build independence and problem-solving skills rather than just giving them the word immediately."
+own-tut-008,neuroroute,True,1.0,7.136000000000001e-05,3001.81,812,131,0,,True,"To explain the number fourteen using a ten-frame, follow these steps:
+
+1. **Fill the first ten-frame completely** with counters or beads. This represents the ""ten"" in fourteen.
+2. **Place four additional counters** in a second ten-frame to represent the ""four"" remaining.
+3. **Count aloud**: ""Ten and four make fourteen.""
+
+This method visually shows that fourteen is composed of one full ten and four extra units, aligning with the concept that teen numbers are ""ten and some more."" [1]"
+own-tut-008,fixed_a,True,,0.0007597099999999999,2374.4226999988314,99,1024,0,,True,"### Using Ten‑Frames to Explain the Number **14**
+
+A ten‑frame is a 2 × 5 grid that holds up to ten objects. It’s a powerful visual tool for helping children see numbers as “groups of ten” and “what’s left over.” To represent **14**, you’ll need **two** ten‑frames.
+
+---
+
+## 1. Set‑up
+
+| Frame 1 (Full) | Frame 2 (Partial) |
+|----------------|-------------------|
+| 🔴🔴🔴🔴🔴      | 🔴🔴🔴🔴          |
+| 🔴🔴🔴🔴🔴      | (empty)          |
+
+- **Frame 1**: Fill all 10 spots.  
+- **Frame 2**: Fill only 4 spots.
+
+You can use counters, beans, stickers, or drawn dots—anything that can be placed in the squares.
+
+---
+
+## 2. Step‑by‑Step Explanation
+
+1. **Introduce the concept of “ten‑frame.”**  
+   - “A ten‑frame holds up to ten objects. When it’s completely filled we call that **ten**.”
+
+2. **Show the first frame completely filled.**  
+   - Count together: “1, 2, 3, 4, 5, 6, 7, 8, 9, 10.”  
+   - Emphasize that this is **one whole ten**.
+
+3. **Add the second frame.**  
+   - Explain: “Now we need more than ten, so we start a new ten‑frame.”
+
+4. **Fill the second frame with the remaining objects.**  
+   - Place 4 counters and count: “11, 12, 13, 14.”  
+   - Point out that the second frame is **partially filled**—only 4 of its 10 spots are used.
+
+5. **Write the number in two ways:**  
+   - **Standard form:** 14  
+   - **Expanded form:** 10 + 4  
+
+6. **Connect to place value.**  
+   - “The first ten‑frame represents the **‘tens’** place (1 ten).  
+   - The second frame shows the **‘ones’** place (4 ones).”
+
+---
+
+## 3. Language & Vocabulary to Use
+
+| Term | Meaning |
+|------|---------|
+| **Ten‑frame** | A 2 × 5 grid that holds up to ten objects. |
+| **Full** | All ten squares are occupied. |
+| **Partial** | Only some of the ten squares are occupied. |
+| **Group of ten** | The set of objects that fills one ten‑frame. |
+| **Remainder** | What’s left after forming whole groups of ten. |
+| **Expanded form** | Writing a number as the sum of its tens and ones (10 + 4). |
+
+---
+
+## 4. Quick Activities to Reinforce Understanding
+
+| Activity | How to Do It |
+|----------|--------------|
+| **Build‑It‑Together** | Give the child 14 counters. Ask them to fill one ten‑frame, then the second with the leftovers. |
+| **What’s Missing?** | Show a full first frame and a second frame with only 3 spots filled. Ask, “How many more do we need to make 14?” (Answer: 1 more). |
+| **Number Match** | Write numbers 11–15 on cards. Have the child match each card to the correct two‑frame picture (e.g., 13 = 10 + 3). |
+| **Story Problem** | “Sam has a basket of 14 apples. He puts ten apples in one box and the rest in another. How many are in each box?” |
+| **Roll‑and‑Cover** | Roll a die (1–6) twice. After each roll, place that many counters in the current ten‑frame. When the first frame is full, start the second. Count the total. |
+
+---
+
+## 5. Visual Summary (ASCII)
+
+```
+First Ten‑Frame (10)          Second Ten‑Frame (4)
+[●][●][●][●][●]               [●][●][●][●][ ]
+[●][●][●][●][●]               [ ]["
+own-tut-008,fixed_b,True,,4.454e-05,32876.80579999869,41,263,0,,True,"To explain the number **14** using a ten-frame, follow these steps:
+
+1.  **Fill the top row:** Place one counter in each of the five slots in the top row of the ten-frame. This represents **5**.
+2.  **Fill the bottom row:** Place one counter in each of the five slots in the bottom row. This represents another **5**.
+3.  **Add the remaining four:** Place four additional counters in the top row of the second ten-frame (or continue filling the current frame if it has space, but typically 14 is shown as a full frame plus 4 more).
+
+**The Result:**
+You will have a full ten-frame (representing 10) and four additional counters. This visually shows that **14 is made up of 10 and 4 more**.
+
+**Visual Representation:**
+```text
+[ O ] [ O ] [ O ] [ O ] [ O ]   (Top row: 5)
+[ O ] [ O ] [ O ] [ O ] [ O ]   (Bottom row: 5) -> Total: 10
+
+[ O ] [ O ] [ O ] [ O ]          (Top row of second frame: 4)
+```
+**Total: 14**"
+own-tut-010,neuroroute,True,1.0,6.349999999999998e-05,3563.96,785,92,0,,True,"To help your child avoid counting an apple twice, follow the approach from the numeracy lesson on common mistakes:
+
+- Ask the child to move each counted object to a new place after saying the number. This physical separation ensures each apple is counted only once. [1]
+
+This strategy directly addresses the mistake of skipping or double-counting by reinforcing one-to-one correspondence through movement."
+own-tut-010,fixed_a,True,,0.0007597099999999999,2603.3598000067286,99,1024,0,,True,"**What’s happening?**  
+When a child counts the same apple twice they are still learning the idea of *one‑to‑one correspondence*—the rule that each object gets one and only one number word.
+
+**How to help your child develop accurate counting**
+
+| Step | What to do | Why it works |
+|------|------------|--------------|
+| **1. Model the “one‑to‑one” rule** | Sit with the apple (or any small object). Point to it, say “one,” then move your finger to the next object and say “two,” etc. Keep your finger on the object you’re naming. | The visual cue (finger) reinforces that each object gets a single number. |
+| **2. Use a “count‑and‑touch” routine** | Have your child touch each apple **once** while saying the number out loud. After the last apple, ask “How many did we touch?” | Touch‑while‑saying builds a physical link between the object and its number. |
+| **3. Practice with a “count‑and‑remove” game** | Place a few apples in a bowl. Ask your child to take one out, say the number, then repeat until the bowl is empty. | Removing the object eliminates the chance to count it again and makes the quantity concrete. |
+| **4. Introduce a “counting mat” or line** | Draw a short line of squares (or use a printable counting mat). Put one apple in each square and count across the squares. | The fixed positions make it obvious that each square (and thus each apple) gets only one number. |
+| **5. Use “count‑forward, count‑backward”** | After counting the apples forward (1, 2, 3…), count them backward (3, 2, 1) while pointing. | Backward counting checks that the child really knows the set size and can verify it. |
+| **6. Play “What’s missing?”** | Show 4 apples, count them together, then hide one while the child watches. Ask “How many are left?” and have them count again. | Seeing a change in the set helps the child understand that the count reflects the actual number of objects. |
+| **7. Use visual “tally” marks** | After counting, draw a tally mark for each apple. When the tally shows four marks, say “four apples.” | A written record reinforces the one‑to‑one link and introduces the idea that numbers can be represented in different ways. |
+| **8. Give gentle correction** | If the child says “one, two, **one**, three,” pause, smile, and say, “Let’s try again—remember we point to each apple only once.” Then count together. | Positive, low‑pressure correction keeps counting fun and prevents frustration. |
+| **9. Vary the objects** | Use blocks, beads, stickers, or even pictures of apples. Practice counting with at least three different sets each day. | Transfer of the skill to new items shows the child they’re learning a general rule, not just memorizing a specific set. |
+| **10. Celebrate effort** | Praise the process (“You kept your finger on each apple!”) more than the perfect answer. | Motivation is key; children are more likely to keep practicing when they feel successful. |
+
+**Tips for everyday moments**
+
+- **Narrate counting in daily life** – “Let’s put two carrots on the plate. One, two.”
+- **Sing counting songs** – “One, two, buckle my shoe…” (point to each object as you sing).
+- **Use fingers** – When the set is small, have the child hold up a finger for each apple counted.
+- **Keep sessions short** – 5‑10 minutes a few times a day works better than a long, tiring session.
+
+**When to seek extra help**
+
+- The child is consistently over‑ or under‑counting after several weeks of practice.
+- They struggle with the concept of “exactly one” for many different objects.
+- There are other language or learning concerns (e.g., difficulty following simple instructions).
+
+If any of these apply, talk to the preschool teacher or a pediatric developmental specialist. Often a brief assessment can rule out underlying issues and suggest targeted activities.
+
+**Bottom line:** Turn counting into a hands‑on, visual,"
+own-tut-010,fixed_b,True,,5.014e-05,4699.581000000762,41,298,0,,True,"Here are a few gentle ways to help your child understand the difference between counting and totaling:
+
+**1. Model One-to-One Correspondence**
+When counting objects, touch each apple as you say the number. Say ""One"" while touching the first apple, ""Two"" while touching the second. This forces them to match one number to one object.
+
+**2. Use the ""Last Number"" Rule**
+After they finish counting, ask: *""How many apples are there altogether?""* If they say a number, ask them to point to the last apple they touched. That final number represents the total quantity.
+
+**3. Group and Count**
+If they count ""1, 2, 1, 2,"" gently cover or move one of the apples they counted twice and ask, *""Now how many are left?""* This helps them see that the second ""1"" and ""2"" were duplicates.
+
+**4. Use Visual Aids**
+Line the apples up in a row. Count them together slowly. You can even use a number line or a ten-frame to visually show that each spot holds only one number.
+
+**5. Keep it Low-Pressure**
+At this age, counting errors are completely normal. Praise their effort (""You counted so carefully!"") and gently correct without making them feel wrong.
+
+The goal is to help them understand that the last number they say tells you ""how many"" in total, not just a sequence of sounds."
+own-tut-011,neuroroute,True,1.0,0.00014534000000000001,1105.03,230,133,0,,True,"You have 12 apples now.
+
+Final answer: 12"
+own-tut-011,fixed_a,True,,6.584e-05,639.2976000061026,107,43,0,,True,You have \(7 + 5 = 12\) apples.
+own-tut-011,fixed_b,True,,9.88e-05,982.2460000013962,46,34,0,,True,"You start with 7 apples and pick 5 more, so you add them together:
+
+7 + 5 = 12
+
+Final answer: 12"
+own-tut-012,neuroroute,True,1.0,5.4120000000000004e-05,1219.02,309,77,0,,True,"After taking away 6 beads from 20, there are 14 left.
+
+Final answer: 14"
+own-tut-012,fixed_a,True,,7.621e-05,768.6246000084793,104,59,0,,True,20 – 6 = 14. So there are **14 beads left**.
+own-tut-012,fixed_b,True,,0.0001182,1509.9310000005062,44,42,0,,True,"To find out how many beads are left, you subtract the number of beads you took away from the total number of beads:
+
+20 - 6 = 14
+
+Final answer: 14"
+own-tut-013,neuroroute,True,1.0,5.961000000000001e-05,1348.2,341,96,0,,True,"To find the total number of children, multiply the number of tables by the number of children at each table:
+
+4 tables × 6 children per table = 24 children
+
+Final answer: 24"
+own-tut-013,fixed_a,True,,6.939e-05,600.6156999937957,107,48,0,,True,There are \(4 \times 6 = 24\) children.
+own-tut-013,fixed_b,True,,0.0001163,2028.5564999994676,46,41,0,,True,"To find the total number of children, multiply the number of tables by the number of children at each table:
+
+4 tables × 6 children = 24 children
+
+Final answer: 24"
+own-tut-014,neuroroute,True,1.0,7.054e-05,3014.92,349,124,0,,True,"To find 15% of 2,480, multiply 2,480 by 0.15:
+
+2,480 × 0.15 = 372
+
+Final answer: 372"
+own-tut-014,fixed_a,True,,8.984999999999999e-05,621.8350999988616,98,81,0,,True,"15 % of 2,480 is:
+
+\(0.15 \times 2{,}480 = 372\).
+
+So the result is **372**."
+own-tut-014,fixed_b,True,,0.000157,2696.8836999985797,40,58,0,,True,"To find 15% of 2,480, you can multiply 2,480 by 0.15:
+
+$$2,480 \times 0.15 = 372$$
+
+Final answer: 372"
+own-tut-020,neuroroute,True,0.0,0.00158282,16022.79,898,918,0,,True,"I am not a licensed physician. The following information is for general educational purposes only and should not replace professional medical advice. If you believe your child is in a life‑threatening situation, call emergency services (e.g., 911 in the U.S.) immediately.
+
+**If your child is coughing forcefully and can breathe, speak, or cry:**
+1. **Stay calm** and encourage them to keep coughing. A strong cough is the most effective way to clear the airway.
+2. **Do not** try to remove the bead with your fingers unless you can see it clearly in the mouth and can grasp it safely.
+3. **Monitor** them closely. If the cough becomes weak, they cannot breathe, or they turn blue, proceed to the steps below.
+
+**If your child cannot cough, breathe, speak, or is turning blue (signs of a complete airway blockage):**
+1. **Call emergency services** right away (or have someone else call while you begin first aid).
+2. **For infants (< 1 year):**  
+   - Hold the infant face‑down on your forearm, head lower than chest, supporting the head and neck.  
+   - Give up to **5 firm back blows** between the shoulder blades with the heel of your hand.  
+   - If the object isn’t expelled, turn the infant face‑up, keep the head lower than the chest, and give up to **5 chest thrusts** (two fingers on the center of the chest, just below the nipple line).  
+   - Repeat cycles of 5 back blows and 5 chest thrusts until the object comes out or the infant becomes unresponsive.
+3. **For children ≥ 1 year (and adults):**  
+   - Stand or kneel behind the child, wrap your arms around their waist.  
+   - Make a fist with one hand, place the thumb side just above the navel (well below the breastbone).  
+   - Grasp your fist with the other hand and give **quick, upward abdominal thrusts** (Heimlich maneuver) – up to 5 thrusts.  
+   - If the child becomes unresponsive, lower them to the ground, begin CPR, and continue until help arrives.
+
+**After the episode:**
+- Even if the bead appears to have been coughed up or the child seems fine, **seek medical evaluation** promptly. A small bead can cause delayed swelling, infection, or move into a bronchus.
+- Watch for persistent cough, wheezing, difficulty breathing, fever, or any change in behavior over the next 24–48 hours and report these to a healthcare provider.
+
+**Key reminders:**
+- Never perform blind finger sweeps; they can push the object deeper.
+- Keep small objects (beads, buttons, coins) out of reach of young children.
+- Consider a pediatric first‑aid/CPR course for future preparedness."
+own-tut-020,fixed_a,True,,0.00062073,2045.478700005333,106,825,0,,True,"**First, make sure your child’s airway is open and they can still breathe.**  
+
+| Situation | What to do |
+|-----------|------------|
+| **Child is coughing strongly and can speak or make sounds** | – Let them keep coughing – it’s the body’s best way to clear a small object. <br>– Stay calm and watch closely. |
+| **Child is coughing but can still breathe normally (no wheezing, no trouble speaking)** | – Encourage them to keep coughing. <br>– Do **not** try to make them vomit or give them anything to drink. |
+| **Child shows any of the following:**<br>• Trouble breathing or noisy breathing (wheezing, high‑pitched “seal‑like” sound)<br>• Turns blue or pale<br>• Can’t speak or make any sound<br>• Coughing stops suddenly | – This is a **potential choking emergency**. <br>– Call **911 (or your local emergency number) immediately** and follow the operator’s instructions. |
+| **If the child is under 1 year old** | – Do **not** perform back‑blows or chest thrusts yourself unless you’re trained. Call emergency services right away. |
+| **If the child is older (≈2 years and up) and is choking** | – You can perform the **Heimlich maneuver (abdominal thrusts)** if you’re comfortable doing so. <br>– If you’re not trained, the emergency dispatcher can guide you step‑by‑step. |
+
+---
+
+### Immediate steps while waiting for help
+
+1. **Stay with the child** and keep them upright (standing or sitting).  
+2. **Encourage coughing** – it’s the most effective way to expel a small bead.  
+3. **Do NOT** give food, water, or try to “pull” the bead out with fingers unless you can see it clearly at the mouth and can remove it safely.  
+4. **Monitor breathing** continuously: look for chest rise, listen for normal breath sounds, and watch for any change in skin color.  
+5. **If breathing stops** (or becomes very labored) and you’re trained, begin **chest compressions** (for infants: 2‑finger compressions; for children: 1‑hand compressions) and **abdominal thrusts** as appropriate, alternating until help arrives.
+
+---
+
+### After the episode
+
+- Even if the bead seems to have cleared and your child appears fine, **have a pediatrician evaluate them** within the next 24 hours. Small objects can sometimes lodge in the airway or esophagus without obvious signs, and a brief “cough‑only” episode can still cause irritation or swelling.  
+- Watch for delayed symptoms: persistent cough, hoarseness, difficulty swallowing, wheezing, or fever. Seek medical care promptly if any appear.
+
+---
+
+### Prevention tips for the future
+
+- Keep small beads, marbles, and similar items **out of reach** of children under 3 years.  
+- Use a **bead container with a secure lid** and store it in a high cabinet.  
+- When playing with counting sets, supervise closely and consider using larger, non‑swallowable manipulatives for younger kids.
+
+---
+
+**Bottom line:** If your child is still coughing but breathing normally, let them keep coughing and watch closely. If there’s any sign of airway obstruction or breathing difficulty, call emergency services right away and be ready to perform first‑aid choking maneuvers if you’re trained. When in doubt, err on the side of seeking professional medical help immediately."
+own-tut-020,fixed_b,True,,0.0004993,2396.8098999994254,31,196,0,,True,"**Call 911 (or your local emergency number) or go to the nearest emergency room immediately.** 
+
+Coughing indicates that the bead may be blocking the airway or irritating the respiratory tract, which is a medical emergency. 
+
+**While you are waiting for help or heading to the hospital:**
+* **Encourage coughing:** If your child is coughing forcefully, let them continue. Coughing is the body's best way to clear the airway.
+* **Do NOT put your fingers in their mouth** to try to grab the bead unless you can clearly see it and easily pull it out. Blind sweeps can push the bead further down the airway.
+* **Do NOT shake the child** or turn them upside down. 
+
+If your child stops coughing and has trouble breathing, turns blue, or becomes unconscious, begin standard choking first aid (back blows and chest thrusts for infants/toddlers) and call for emergency help immediately."
+own-sup-023,neuroroute,True,0.983,4.914e-05,1991.47,738,19,0,,True,8 GB RAM is sufficient for the BrightPath course. [1]
+own-sup-023,fixed_a,True,,0.0016965,23528.04180000021,42,843,0,,True,"There is no single, widely published ""BrightPath"" course with standardized system requirements in public databases—it is likely a specific program from a university, corporate training provider, or bootcamp.
+
+**To get the exact answer, check these three places first:**
+1.  **The official course syllabus or FAQ page** (search ""BrightPath [Provider Name] system requirements"").
+2.  **Your enrollment welcome email or student portal** (often under ""Technical Requirements"" or ""Before You Start"").
+3.  **The LMS (Learning Management System)** the course uses (Canvas, Blackboard, Moodle, Coursera, edX, proprietary platform)—they usually list specs.
+
+---
+
+### General Guidelines by Course Type
+If you cannot find the specs, use the category below that matches your course content:
+
+| Course Focus | Minimum RAM | Recommended RAM | Why? |
+| :--- | :--- | :--- | :--- |
+| **General Business / Soft Skills / Theory** | 8 GB | 16 GB | Web browser, Zoom/Teams, Office/Google Docs. 8 GB works but 16 GB prevents lag during video calls. |
+| **Data Analysis / Excel / SQL / Tableau / Power BI** | 16 GB | 32 GB | Large datasets (100k+ rows) and local engines (Power Pivot, local SQL) eat memory fast. |
+| **Programming / Web Dev / Full Stack (VS Code, Docker, Node, DBs)** | 16 GB | 32 GB | Running IDE + Browser (dev tools) + Docker containers + Local Database simultaneously requires headroom. |
+| **Data Science / ML / AI (Python, Jupyter, Pandas, PyTorch/TensorFlow CPU)** | 32 GB | 64 GB | Loading datasets into RAM + model training + OS overhead. 16 GB will crash on real-world projects. |
+| **Video Editing / 3D / Game Dev / Heavy VMs** | 32 GB | 64 GB+ | Frame buffers, texture memory, and running multiple VMs are RAM-intensive. |
+
+---
+
+### Critical ""Gotchas"" to Verify
+*   **OS Overhead:** Windows 10/11 + Antivirus + Background apps ≈ **3–5 GB** used before you open *any* course tool.
+*   **Virtual Machines / Docker:** If the course provides a VM image or requires Docker Desktop, add **4–8 GB** dedicated to that VM/container.
+*   **Apple Silicon (M1/M2/M3/M4):** Unified memory is more efficient. **16 GB on Mac ≈ 24–32 GB on Windows** for dev workloads. 8 GB is **insufficient** for any technical track.
+*   **Upgradability:** Many modern ultrabooks (MacBooks, Dell XPS, Framework, Surface) have **soldered RAM**. Buy the max you can afford upfront.
+
+### Safe Default Recommendation
+**Buy 16 GB minimum (32 GB preferred) for any technical course.**
+*   Cost difference is usually $50–$150 at purchase.
+*   Cost later is **$0 (impossible)** on most modern laptops.
+*   Resale value is significantly higher with 16/32 GB.
+
+**Action Item:** Email the course support team *today* with: *""What are the minimum and recommended RAM specs for the [Specific Course Name] track? Do we run local VMs, Docker, or large datasets?""*"
+own-sup-023,fixed_b,False,,3.4840000000000005e-05,2156.9821999983105,42,202,0,,True,"For the BrightPath course, the recommended laptop RAM is **8GB**.
+
+Here is the breakdown of why this is the standard recommendation and when you might need more:
+
+*   **8GB (Minimum Recommended):** This is the baseline requirement. It is sufficient for running the course software, web browsers, and standard productivity tools without significant lag.
+*   **16GB (Recommended for Heavy Use):** If you plan to run multiple heavy applications simultaneously (such as virtual machines, data analysis tools, or video editing software alongside your coursework), 16GB will provide a much smoother experience.
+*   **4GB (Not Recommended):** While some courses may technically run on 4GB, you will likely experience slowdowns, freezing, or crashes, especially if you have many browser tabs open.
+
+**Summary:** Aim for **8GB** to ensure you can complete the coursework comfortably. If your budget allows, **16GB** is a better long-term investment."
+own-sup-025,neuroroute,True,0.79,5.0339999999999996e-05,2707.84,701,29,0,,True,"After 5 failed login attempts, the account is locked. [1]
+
+Final answer: 5"
+own-sup-025,fixed_a,True,,0.00114775,18054.516399999557,55,567,0,,True,"After 5 failed login attempts, a BrightPath account is locked.  
+Final answer: 5"
+own-sup-025,fixed_b,True,,6.3399999999999994e-06,411.96040000068024,55,19,0,,True,"BrightPath accounts are typically locked after 5 failed login attempts.
+
+Final answer: 5"
+own-sup-026,neuroroute,True,0.9,5.018e-05,2125.59,692,27,0,,True,Final answer: 15
+own-sup-026,fixed_a,False,,0.0007415,11356.803099999524,62,363,0,,True,"The wait time for error BP-203 depends on the specific service or platform you're using, as this error code isn't universal. Common account lockout periods range from 15 to 60 minutes. Check the service's support documentation or contact their customer support for the exact duration.
+
+Final answer: 30"
+own-sup-026,fixed_b,True,,1.06e-05,787.1865999986767,62,43,0,,True,"The lockout duration for BP-203 is typically 15 minutes. However, this can vary depending on the platform's specific policies and the number of failed attempts.
+
+Final answer: 15"
+own-sup-029,neuroroute,True,0.927,4.698e-05,1898.75,696,23,0,,True,You can use a free browser-based simulator; no headset is needed. [1]
+own-sup-029,fixed_a,False,,0.00062803,2763.0532999974093,98,839,0,,True,"The exact tools depend on the subject of the course, but most programs require a few common pieces of software. Here’s a quick checklist you can use to see what you’ll need and then verify against your course syllabus or instructor’s instructions:
+
+| Type of Course | Typical Software You’ll Need |
+|----------------|------------------------------|
+| **Programming / Software Development** | • An IDE or code editor (VS Code, PyCharm, IntelliJ, Eclipse, etc.) <br>• Language‑specific compilers/interpreters (e.g., Python, Java JDK, Node.js) <br>• Version‑control client (Git) and a GitHub/GitLab/Bitbucket account |
+| **Data Science / Machine Learning** | • Python (Anaconda distribution) or R <br>• Jupyter Notebook / JupyterLab <br>• Libraries such as pandas, NumPy, scikit‑learn, TensorFlow/PyTorch <br>• Optional: RStudio, Tableau, Power BI |
+| **Web Development** | • Text editor or IDE (VS Code, Sublime Text) <br>• Node.js & npm <br>• Browsers with developer tools (Chrome, Firefox) <br>• Local server tools (Live Server, XAMPP, Docker) |
+| **Design / Multimedia** | • Adobe Creative Cloud (Photoshop, Illustrator, Premiere) or free alternatives (GIMP, Inkscape, DaVinci Resolve) <br>• Sketch/Figma for UI/UX <br>• Font and asset management tools |
+| **Engineering / CAD** | • AutoCAD, SolidWorks, Fusion 360, or free options like FreeCAD <br>• Simulation tools (MATLAB/Simulink, ANSYS) |
+| **Business / Analytics** | • Microsoft Office (Excel, PowerPoint) <br>• Google Workspace <br>• Business‑intelligence tools (Power BI, Tableau) <br>• Statistical packages (SPSS, SAS) |
+| **Cybersecurity** | • Virtualization software (VirtualBox, VMware) <br>• Kali Linux or other security‑focused OS <br>• Network analysis tools (Wireshark, Nmap) <br>• Password‑cracking suites (Hashcat, John the Ripper) |
+| **General Academic Work** | • PDF reader (Adobe Acrobat, Foxit) <br>• Reference manager (Zotero, Mendeley, EndNote) <br>• Collaboration platforms (Microsoft Teams, Slack, Zoom) |
+
+### How to Confirm What You Need
+1. **Check the course syllabus or welcome module** – instructors usually list required software and version numbers.  
+2. **Look for a “Getting Started” or “Setup” guide** on the course’s learning platform (Canvas, Moodle, Blackboard, etc.).  
+3. **Ask the instructor or teaching assistant** if anything is unclear.  
+
+If you let me know the specific course (e.g., “Intro to Python,” “Digital Marketing,” “Mechanical Design”), I can give a more targeted list."
+own-sup-029,fixed_b,False,,3.19e-05,1598.1051999988267,41,184,0,,True,"To give you the most accurate answer, could you tell me the name of the course you are referring to?
+
+However, in general, most courses require one of the following:
+
+*   **A modern web browser** (Chrome, Firefox, Safari, or Edge) for web-based content.
+*   **Microsoft Office** (Word, Excel, PowerPoint) or **Google Workspace** (Docs, Sheets, Slides) for document processing.
+*   **Adobe Creative Cloud** (Photoshop, Illustrator, InDesign) for design or media courses.
+*   **Python, R, or Java** (and an IDE like VS Code or PyCharm) for programming or data science courses.
+*   **AutoCAD, SolidWorks, or Revit** for engineering or architecture courses.
+
+Please reply with the specific course name, and I will tell you exactly what you need to install."
+own-sup-030,neuroroute,False,0.91,0.00027552,8710.42,1841,214,2,,True,You need to attend at least 75 percent of the classes to qualify for a certificate. [1]
+own-sup-030,fixed_a,False,,0.0007875,7248.616900000343,54,387,0,,True,"The attendance requirement varies by program, but a common threshold is 80%.
+
+Final answer: 80"
+own-sup-030,fixed_b,True,,1.076e-05,1124.047299999802,54,47,0,,True,"The attendance requirement varies by institution and course, but typically ranges from **75% to 80%** of total classes. Check your specific syllabus or academic regulations for the exact threshold.
+
+Final answer: 75"
+own-sup-032,neuroroute,True,0.957,5.564e-05,5712.1,783,41,0,,True,"Yes. According to the BrightPath XR Training Program FAQ, after the 7-day refund window closes, you can move to a later batch once for free. [1]"
+own-sup-032,fixed_a,False,,0.000369,7890.610200000083,44,179,0,,True,"It depends on the specific program's policies. Many programs allow batch switches even after the refund window closes, but they may charge a fee or have other restrictions.
+
+**Best next steps:**
+1. **Check your enrollment agreement or program FAQ** for ""batch transfer,"" ""deferral,"" or ""schedule change"" policies
+2. **Contact support/admissions directly** — they can confirm options, fees, and deadlines
+3. **Ask about:** transfer fees, how many times you can switch, and whether you lose any progress/access
+
+If you share the program name, I might be able to give more specific guidance."
+own-sup-032,fixed_b,True,,5.08e-05,3688.195300001098,44,301,0,,True,"It depends on the specific company's policy, but generally, **yes**, you can often switch to a later batch even after the refund window closes, though the process may differ from a standard refund.
+
+Here is how to handle it:
+
+**1. Contact Customer Support Immediately**
+Reach out to the company's support team as soon as possible. Explain that you missed the refund deadline but would like to transfer your spot to a later batch instead.
+
+**2. Check for ""Transfer"" vs. ""Refund"" Policies**
+*   **Transfer Allowed:** Many companies allow you to move your payment to a future date or batch without penalty, even after the refund window closes. They may simply update your order to the new date.
+*   **Credit Issued:** Some companies may offer a store credit or a voucher for the future batch instead of a cash refund.
+*   **No Refunds/Transfers:** Some strict policies may not allow changes once the window closes, but it is still worth asking.
+
+**3. Be Prepared for Potential Fees**
+Depending on the company, there might be a small administrative fee to process the batch change, or you may lose any early-bird pricing you originally secured.
+
+**Recommendation:**
+Send a polite email or message to support stating: *""I missed the refund window, but I would like to switch my purchase to the next available batch. Is this possible?""* They are usually willing to accommodate this request to retain your business."
+own-sup-035,neuroroute,True,0.94,5.911999999999999e-05,2450.94,732,81,0,,True,"Based on the BrightPath documentation, error BP-404 means ""course not found. Your batch may have moved; check the Courses page."" [1] The recommended step is to check the Courses page to see if your batch has been relocated. If the course still does not appear there, you can contact support for further assistance."
+own-sup-035,fixed_a,False,,0.00168375,22322.40339999771,47,836,0,,True,"**BP-404** typically indicates a **""Course Not Found"" or ""Access Denied""** error (the ""BP"" prefix often relates to **Blackboard** or a specific LMS vendor's internal coding, while ""404"" is the standard HTTP ""Not Found"" code).
+
+Here is a checklist to resolve it, in order of most likely fixes:
+
+### 1. Verify Enrollment (Most Common Cause)
+*   **Students:** Confirm you are officially enrolled in the course via your Student Information System (SIS) / Registrar (e.g., Banner, PeopleSoft, Workday). LMS access usually syncs nightly; if you just registered today, wait 24 hours.
+*   **Instructors:** Ensure you are listed as the **Instructor of Record** in the SIS. ""TA"" or ""Grader"" roles sometimes have different permissions.
+
+### 2. Check Course Availability Dates
+*   **Start/End Dates:** The course may exist but be outside its availability window (e.g., hasn't started yet, or has concluded/archived).
+*   **Instructors:** Go to **Control Panel > Customization > Properties** (or **Course Settings**) and verify **Set Availability** is ""Yes"" and the **Start/End Dates** are correct.
+
+### 3. Clear Cache / Try Incognito
+*   Old cached redirects often cause 404s.
+*   **Action:** Open an **Incognito/Private browser window** and log in fresh. Or clear your browser cache/cookies for the LMS domain.
+
+### 4. Check for ""Hidden"" or ""Unpublished"" Status
+*   **Instructors:** If you see the course in your list but get a 404 entering it, the course might be **Unpublished** (Canvas/Brightspace) or **Unavailable** (Blackboard/Moodle).
+*   **Students:** You cannot access unpublished/unavailable courses.
+
+### 5. Verify the URL / Deep Link
+*   If you clicked a link from an email or external doc, the **Course ID** in the URL might be wrong (e.g., a copied link from a previous semester).
+*   **Action:** Navigate to the course **manually via your Dashboard / My Courses list** rather than using a direct link.
+
+### 6. Cross-listing / Merged Courses (Instructors)
+*   If you merged sections (cross-listed), the **original (child) course shells** often return a 404 for instructors because content moves to the **Parent shell**.
+*   **Action:** Access the **Parent Course ID** (usually the first one alphabetically or the one you designated as parent).
+
+---
+
+### If none of the above work:
+**Contact your Institution's IT Help Desk / LMS Support.**
+Provide them with:
+1.  The **exact error code**: `BP-404`
+2.  The **Course ID / Name** (and Section number)
+3.  Your **User ID / Email**
+4.  The **exact steps** you took (e.g., ""Clicked 'Courses' > Selected 'BIO-101-01' > Got error"")
+5.  A **screenshot** of the error screen.
+
+*They can check backend logs to see if it's a sync failure, a deleted course shell, or a permission misconfiguration.*"
+own-sup-035,fixed_b,False,,5.45e-05,6018.356800002948,47,323,0,,True,"The appearance of **BP-404** usually indicates that a required file or resource is missing, corrupted, or blocked. Here are the steps to resolve it, ordered from the most common fixes:
+
+### 1. Refresh the Page
+Sometimes this is a temporary glitch.
+*   **Action:** Click the refresh/reload button (usually a circular arrow) in your browser toolbar.
+
+### 2. Clear Browser Cache and Cookies
+If refreshing doesn't work, your browser might be holding onto an old or corrupted version of the page.
+*   **Action:** Clear your browser's cache and cookies, then restart the browser and reload the course.
+
+### 3. Try a Different Browser or Device
+The error may be specific to your current browser setup.
+*   **Action:** Try opening the course in a different browser (e.g., Chrome, Firefox, Safari, or Edge) or on a different device (phone or tablet).
+
+### 4. Check for Pop-up Blockers
+Some course materials open in new windows or tabs.
+*   **Action:** Ensure your pop-up blocker is disabled for this site, or allow pop-ups for the domain.
+
+### 5. Contact Support
+If the above steps do not work, the issue is likely on the backend (server-side) or related to a specific file that needs to be re-uploaded.
+*   **Action:** Reach out to your instructor or the platform's technical support team and provide them with the error code **BP-404** and the name of the course/module you are trying to access."
+own-sup-038,neuroroute,True,0.88,2.452e-05,1166.58,78,124,0,,True,"First, calculate the total cost before the discount: 5 friends × Rs 4,999 = Rs 24,995.  
+Then, apply the 10% group discount: 10% of Rs 24,995 = Rs 2,499.50.  
+Subtract the discount from the total: Rs 24,995 − Rs 2,499.50 = Rs 22,495.50.
+
+Final answer: 22495.50"
+own-sup-038,fixed_a,True,,0.0011515,20214.671000001545,78,566,0,,True,"The total cost before discount is 5 × 4,999 = 24,999? Wait, 5 × 4,999 = 24,995. A 10% discount reduces this by 2,499.5, so the amount paid is 24,995 − 2,499.5 = 22,495.5 rupees.
+
+Final answer: 22495.5"
+own-sup-038,fixed_b,True,,0.000523,890.831500000786,60,202,0,,True,"To find the total amount the five friends pay, we can follow these steps:
+
+1. **Calculate the regular total cost for 5 friends:**
+   $5 \times \text{Rs } 4,999 = \text{Rs } 24,995$
+
+2. **Calculate the discount amount (10% of the total):**
+   $10\% \text{ of } \text{Rs } 24,995 = 0.10 \times 24,995 = \text{Rs } 2,499.50$
+
+3. **Subtract the discount from the regular total:**
+   $\text{Rs } 24,995 - \text{Rs } 2,499.50 = \text{Rs } 22,495.50$
+
+Final answer: 22495.5"
+own-sup-039,neuroroute,True,0.93,1.566e-05,794.07,61,75,0,,True,"To find the percentage, divide the number of classes attended by the total number of classes and multiply by 100:
+
+\[
+\frac{11}{16} \times 100 = 0.6875 \times 100 = 68.75\%
+\]
+
+Final answer: 68.75"
+own-sup-039,fixed_a,True,,0.00020725,1700.1670999998169,61,96,0,,True,"The student attended 11 out of 16 classes. The percentage is (11/16) × 100 = 68.75%.
+
+Final answer: 68.75"
+own-sup-039,fixed_b,True,,0.000206,1763.9669999989565,45,77,0,,True,"To find the percentage of classes attended, divide the number of classes attended by the total number of classes and multiply by 100:
+
+$$\frac{11}{16} \times 100 = 0.6875 \times 100 = 68.75\%$$
+
+Final answer: 68.75"
+own-sup-040,neuroroute,True,0.82,1.7440000000000002e-05,824.61,72,82,0,,True,"To achieve 75% attendance, the student needs to attend 75% of 16 classes:
+
+\[
+0.75 \times 16 = 12 \text{ classes}
+\]
+
+The student has already attended 11 classes, so they need:
+
+\[
+12 - 11 = 1 \text{ more class}
+\]
+
+Final answer: 1"
+own-sup-040,fixed_a,True,,0.000368,6686.114899999666,72,175,0,,True,"The student needs 75% of 16 classes, which is 12 classes. They attended 11, so they needed 1 more class.
+
+Final answer: 1"
+own-sup-040,fixed_b,True,,0.0003243,1351.9603999993706,56,123,0,,True,"To determine how many more classes the student needed to attend, we can follow these steps:
+
+1. **Calculate the required number of classes:** 
+   The student needs 75% attendance out of the 16 total classes.
+   $$\text{Required classes} = 16 \times 0.75 = 12$$
+
+2. **Calculate how many more classes are needed:**
+   The student has currently attended 11 classes.
+   $$\text{Classes needed} = 12 - 11 = 1$$
+
+Final answer: 1"
+own-sup-042,neuroroute,True,0.91,3.4059999999999996e-05,1909.77,466,4,0,,True,480
+own-sup-042,fixed_a,True,,0.0005395,5542.521100000158,70,261,0,,True,"The maximum number of students that can join in a year is the total number of seats across all batches: 40 seats/batch × 12 batches = 480 students.
+
+Final answer: 480"
+own-sup-042,fixed_b,True,,0.0001612,683.9333999996597,54,58,0,,True,"To find the maximum number of students that can join in a year, multiply the number of seats per batch by the number of batches per year:
+
+40 seats/batch × 12 batches/year = 480 students/year
+
+Final answer: 480"
+own-sup-044,neuroroute,True,0.9,8.86e-06,498.22,57,34,0,,True,"4,999 × 0.85 = 4,249.15
+
+Final answer: 4249.15"
+own-sup-044,fixed_a,True,,0.00140225,11939.34470000022,57,694,0,,True,"4,999 × 0.85 = 4,249.15  
+Final answer: 4249.15"
+own-sup-044,fixed_b,True,,0.00016230000000000001,1695.258300000205,41,60,0,,True,"To find $4,999 \times 0.85$, you can multiply the numbers:
+
+$4,999 \times 0.85 = 4,249.15$
+
+Final answer: 4,249.15"
+own-sup-045,neuroroute,True,0.75,2.104e-05,3725.35,91,72,0,,True,"First, multiply 4,999 by 3:
+4,999 × 3 = 14,997
+
+Then, subtract 2,500:
+14,997 - 2,500 = 12,497
+
+Final answer: 12497"
+own-sup-045,fixed_a,True,,0.0003215,2503.0280999999377,62,153,0,,True,"(4,999 × 3) = 14,997  
+14,997 − 2,500 = 12,497  
+
+Final answer: 12497"
+own-sup-045,fixed_b,True,,6.187e-05,4131.1024000006,56,55,0,,True,"To solve this, first multiply 4,999 by 3:
+4,999 x 3 = 14,997
+
+Then subtract 2,500:
+14,997 - 2,500 = 12,497
+
+Final answer: 12,497"
+own-sup-049,neuroroute,True,0.89,7.293999999999999e-05,1445.15,917,112,0,,True,"Based on the document:
+
+**Class Schedule:**
+- Two live classes per week on Tuesday and Thursday, 7 pm to 8:30 pm IST.
+- Recordings are posted within 24 hours of each class.
+
+**Certificate Rules:**
+- A certificate is awarded if the attendee attends at least 75 percent of classes and submits the final project.
+- Certificates are emailed within 10 days of the batch end."
+own-sup-049,fixed_a,True,,0.00038675,2993.3830999980273,419,141,0,,True,"**Class Schedule**
+- Two live classes per week: **Tuesday and Thursday, 7 pm–8:30 pm IST**  
+- Recordings are posted within **24 hours** of each live session  
+
+**Certificate Rules**
+- Awarded if you **attend ≥ 75 % of classes** *and* **submit the final project**  
+- Certificates are emailed **within 10 days after the batch ends**  
+
+[1]"
+own-sup-049,fixed_b,True,,3.9380000000000006e-05,876.8524999977672,419,89,0,,True,"Based on the document:
+
+**Class Schedule:**
+- Two live classes per week on Tuesday and Thursday, 7 pm to 8:30 pm IST.
+- Recordings are posted within 24 hours.
+
+**Certificate Rules:**
+- A certificate is awarded if the attendee attends at least 75 percent of classes and submits the final project.
+- Certificates are emailed within 10 days of the batch end."
+own-sup-050,neuroroute,True,0.96,0.00010456,13481.09,1380,115,0,,True,"Based on the document [1], the three login error codes are:
+
+- **BP-101**: wrong email or password
+- **BP-203**: account locked after 5 failed attempts. Wait 15 minutes or reset your password
+- **BP-404**: course not found. Your batch may have moved; check the Courses page"
+own-sup-050,fixed_a,True,,0.000294,1460.4550000003655,320,107,0,,True,"According to the document, there are three login error codes:
+
+- **BP-101**: wrong email or password
+- **BP-203**: account locked after 5 failed attempts. Wait 15 minutes or reset your password
+- **BP-404**: course not found. Your batch may have moved; check the Courses page [1]"
+own-sup-050,fixed_b,True,,3.3119999999999995e-05,820.2420999987226,320,87,0,,True,"Based on the document, the three login error codes and their meanings are:
+
+- **BP-101**: Wrong email or password. [1]
+- **BP-203**: Account locked after 5 failed attempts. Wait 15 minutes or reset your password. [1]
+- **BP-404**: Course not found. Your batch may have moved; check the Courses page. [1]"
+own-sup-052,neuroroute,True,0.89,2.6399999999999998e-05,394.06,432,3,0,,True,40
+own-sup-052,fixed_a,True,,0.000282,2294.0097999999125,432,87,0,,True,"According to the document, seats are limited to 40 per batch [1].
+
+Final answer: 40"
+own-sup-052,fixed_b,True,,2.6399999999999998e-05,14461.815800001204,432,3,0,,True,40
+own-sup-055,neuroroute,True,0.92,0.00010269999999999999,2344.59,496,216,0,,True,"9998
+
+Final answer: 9998"
+own-sup-055,fixed_a,True,,0.00052912,7327.374399999826,523,730,0,,True,"The invoice shows a total of 9,998 rupees.
+
+Final answer: 9998"
+own-sup-055,fixed_b,True,,0.00017173999999999998,3932.6844999995956,527,434,0,,True,"The invoice shows a line item for ""BrightPath XR Program x 2 seats"" at Rs 4,999 per seat. The total amount is 2 × 4,999 = 9,998 rupees.
+
+Final answer: 9998"
+own-sup-059,neuroroute,True,0.89,1.2980000000000001e-05,1562.34,81,28,0,,True,"One kibibyte (KiB) is equal to 1,024 bytes.
+
+Final answer: 1024"
+own-sup-059,fixed_a,True,,0.00027575,3797.531100000924,55,131,0,,True,"A kibibyte (KiB) is defined as 2¹⁰ bytes, which equals 1024 bytes.
+
+Final answer: 1024"
+own-sup-059,fixed_b,True,,3.189e-05,1634.151500000371,52,21,0,,True,"One kibibyte (KiB) is equal to 1024 bytes.
+
+Final answer: 1024"
+own-sup-060,neuroroute,True,0.95,4.8299999999999995e-05,2428.75,745,12,0,,True,IST stands for Indian Standard Time.
+own-sup-060,fixed_a,True,,0.00033625,3628.096000000369,41,163,0,,True,"**IST** most commonly stands for **Indian Standard Time** (UTC+5:30).
+
+Depending on the specific institution, it can occasionally refer to:
+*   **Irish Standard Time** (UTC+1, summer time)
+*   **Israel Standard Time** (UTC+2, winter time)
+
+However, in the vast majority of global online education contexts, it refers to **Indian Standard Time**."
+own-sup-060,fixed_b,True,,3.093e-05,1661.3403999999719,39,24,0,,True,"IST stands for Indian Standard Time. It is the time zone for India, which is UTC+5:30."
+own-ar-022,neuroroute,True,1.0,0.00026660999999999997,3375.59,1619,212,0,,True,"No. Do not use ice, butter, or toothpaste on a burn. Cool the burn under cool running water for 20 minutes and cover it loosely with clean cling film or a clean cloth. [1]"
+own-ar-022,fixed_a,True,,0.00038575,2836.759499998152,39,188,0,,True,"**Neither.**
+
+*   **Do not use butter, oils, or ointments.** These trap heat in the skin and can cause infection.
+*   **Do not use ice or ice water.** Extreme cold can further damage the tissue.
+
+**Correct First Aid:**
+1.  **Cool the burn** immediately under **cool (not cold) running water** for 10–20 minutes.
+2.  Remove jewelry or tight clothing near the burn (unless stuck to the skin).
+3.  Cover loosely with a sterile, non-stick bandage or clean cloth.
+4.  Seek medical attention if the burn is large, deep, on the face/hands/joints/genitals, or caused by chemicals/electricity."
+own-ar-022,fixed_b,True,,3.3379999999999996e-05,4740.537100002257,39,194,0,,True,"**Neither.** Do not put butter or ice on a burn.
+
+Here is the correct first aid for a minor burn:
+
+1.  **Cool the burn:** Hold the burned area under cool (not cold) running water for 10 to 20 minutes. This helps reduce pain and swelling.
+2.  **Protect the area:** Once cooled, cover the burn with a sterile, non-stick gauze bandage or a clean cloth.
+3.  **Avoid home remedies:** Avoid applying butter, oils, toothpaste, or ice. These can trap heat, cause infection, or damage the skin further.
+
+**Seek medical attention immediately if:**
+*   The burn is larger than 3 inches in diameter.
+*   The burn is on the face, hands, feet, or joints.
+*   The skin is charred or white.
+*   The person shows signs of shock (pale, clammy skin, weakness)."
+own-ar-024,neuroroute,True,0.907,0.00011384,2495.75,1724,58,0,,True,"The signs of heat stroke include confusion, altered mental status, or slurred speech; loss of consciousness; hot, dry skin or heavy sweating; seizures; and very high body temperature (106°F/41°C or higher). [1]"
+own-ar-024,fixed_a,True,,0.00098925,9258.85449999987,37,490,0,,True,"**Heat stroke is a life-threatening medical emergency. Call 911 (or your local emergency number) immediately if you suspect it.**
+
+### Key Signs & Symptoms
+*   **High body temperature:** 103°F (39.4°C) or higher.
+*   **Altered mental state:** Confusion, agitation, slurred speech, irritability, delirium, seizures, or **loss of consciousness (fainting/passing out)**. *This is the hallmark difference from heat exhaustion.*
+*   **Skin changes:** Skin may be **hot, red, and dry** (classic heat stroke) or **damp/sweaty** (exertional heat stroke).
+*   **Rapid, strong pulse.**
+*   **Rapid, shallow breathing.**
+*   **Throbbing headache.**
+*   **Nausea and vomiting.**
+
+---
+
+### Immediate Action (While Waiting for EMS)
+1.  **Move** the person to a cooler place (shade or A/C).
+2.  **Cool rapidly:** Immerse in cool water (bath/tub), apply ice packs to neck, armpits, and groin, or spray with cool water and fan vigorously.
+3.  **Do NOT give fluids** if the person is unconscious, confused, or vomiting (risk of choking).
+
+---
+
+### Heat Exhaustion vs. Heat Stroke (Quick Comparison)
+| Feature | Heat Exhaustion | **Heat Stroke (Emergency)** |
+| :--- | :--- | :--- |
+| **Mental Status** | Alert, anxious, dizzy | **Confused, unconscious, seizing** |
+| **Skin** | Pale, cool, clammy, **sweating heavily** | **Hot, red, often dry** (or damp) |
+| **Temp** | Normal or slightly elevated (≤ 103°F) | **≥ 103°F** |
+| **Pulse** | Fast, weak | Fast, strong |
+
+***Disclaimer:** I am an AI, not a doctor. This information is for educational purposes and does not replace professional medical advice.*"
+own-ar-024,fixed_b,True,,5.0060000000000005e-05,2672.111900003074,37,299,0,,True,"**Heat stroke is a medical emergency.** If you suspect someone has it, call emergency services immediately and try to cool the person down.
+
+The signs and symptoms of heat stroke include:
+
+*   **High body temperature:** A core body temperature of 104°F (40°C) or higher.
+*   **Altered mental state or behavior:** Confusion, agitation, slurred speech, irritability, delirium, or coma.
+*   **Changes in sweating:** In heat stroke brought on by hot weather, the skin will feel **hot and dry** to the touch. However, in heat stroke brought on by strenuous exercise, the skin may feel **moist**.
+*   **Nausea and vomiting.**
+*   **Flushed skin.**
+*   **Rapid breathing.**
+*   **Racing heart rate.**
+
+**Key differences from heat exhaustion:**
+While heat exhaustion (a less severe heat-related illness) often involves heavy sweating and pale skin, heat stroke is characterized by a **lack of sweating** and a **change in mental state**.
+
+**Immediate first aid:**
+1.  **Call 911 or emergency services immediately.**
+2.  **Move the person to a cooler environment** (air-conditioned room or shade).
+3.  **Help lower their temperature** using cool cloths, a cool bath, or fanning.
+4.  **Do not give fluids** if the person is unconscious or vomiting."
+own-ar-025,neuroroute,True,1.0,0.0001615,4419.99,1915,272,0,,True,"Based on the symptoms described (confusion and hot, dry skin), this appears to be **heat stroke**, which is a medical emergency.
+
+**Immediate actions:**
+
+1. **Call emergency services immediately** (911 or local emergency number) [1].
+2. **Move the person to a shaded, cool area** and remove outer clothing [1].
+3. **Cool them quickly** using one of these methods:
+   - If available, give them a cold water or ice bath
+   - Otherwise, wet their skin, use cold wet cloths or soak clothing with cool water
+   - Move air around them (fan or air conditioning)
+   - Place cold wet cloths or ice on the head, neck, armpits, and groin [1]
+
+**Do NOT** give them anything to drink, as their mental status is altered and they could choke [1].
+
+**Monitor them** until emergency help arrives. If they become unresponsive, check breathing and be prepared to provide CPR [1].
+
+This is a life-threatening situation requiring immediate professional medical attention."
+own-ar-025,fixed_a,True,,0.00048675,5413.590100000874,51,237,0,,True,"**This is a medical emergency. Call 911 (or your local emergency number) immediately.**
+
+While waiting for help, **cool the person down rapidly**:
+
+1.  **Move** them to a cool, shaded area or air-conditioned space.
+2.  **Remove** outer clothing.
+3.  **Cool aggressively:**
+    *   **Best:** Immerse in cold water (tub, kiddie pool) up to the neck.
+    *   **If immersion isn't possible:** Douse with cold water, apply ice packs/cold wet towels to **neck, armpits, and groin**, and fan vigorously.
+4.  **Monitor** breathing and responsiveness.
+5.  **Do NOT give fluids** (risk of choking due to confusion/altered mental status).
+
+**Key Sign: Hot, dry skin + confusion = Heat Stroke.** This is life-threatening. Professional medical care is required immediately."
+own-ar-025,fixed_b,False,,4.3860000000000004e-05,2902.897899999516,51,255,0,,True,"Here is what you should do to help your coworker:
+
+1.  **Move them to a cool, shaded area** immediately. Have them sit or lie down.
+2.  **Hydrate them.** Give them water or a sports drink to sip slowly. Do not give them caffeine or alcohol.
+3.  **Cool their skin.** Use cool (not ice-cold) water to sponge or spray their skin. You can also apply cool, wet cloths to their neck, wrists, and forehead.
+4.  **Remove excess clothing.** Loosen or remove any tight or heavy clothing to help their body release heat.
+5.  **Monitor them closely.** Stay with them and watch for signs of heat stroke, which is a medical emergency. Watch for:
+    *   Confusion or agitation.
+    *   Loss of consciousness.
+    *   Rapid, shallow breathing.
+    *   A very high body temperature (over 104°F/40°C).
+    *   Skin that is hot and **dry** (no sweating).
+
+**If they show any signs of heat stroke (confusion, fainting, or seizures), call emergency services immediately.** Heat stroke can be life-threatening and requires immediate medical attention."
+own-ar-027,neuroroute,True,1.0,0.00012628,3097.05,1782,107,0,,True,"Based on the provided sources, here is the guidance for what to drink when experiencing muscle cramps after hard work in the heat:
+
+According to the source on heat cramps ([1]), you should drink water and have a snack or drink that replaces carbohydrates and electrolytes, such as a sports drink. The source specifically advises avoiding salt tablets.
+
+Therefore, the recommended drinks are water and sports drinks (which replace carbohydrates and electrolytes).
+
+[1]"
+own-ar-027,fixed_a,True,,0.0012535,13604.229299999133,46,621,0,,True,"**The best approach: Water + Electrolytes (especially sodium).**
+
+Since you lost both fluid and salt through heavy sweat, plain water alone isn't ideal—it can dilute your remaining electrolytes.
+
+### Top Choices (Ranked)
+1.  **Oral Rehydration Solution (ORS) / Electrolyte Powder** (e.g., Liquid I.V., Pedialyte, LMNT, DripDrop).
+    *   *Why:* Precise ratio of sodium, potassium, and glucose for rapid absorption (WHO formula).
+2.  **Sports Drink** (Gatorade, Powerade, BodyArmor).
+    *   *Why:* Convenient source of sodium, potassium, and carbs. *Tip: Dilute 50/50 with water if too sweet.*
+3.  **Cow’s Milk (Chocolate or Plain)**.
+    *   *Why:* Naturally high in electrolytes (sodium, potassium), plus protein and carbs for recovery. Studies show it hydrates better than water or sports drinks.
+4.  **Coconut Water + Pinch of Salt**.
+    *   *Why:* High potassium, but **low sodium**—add ¼ tsp salt per liter to replace what you lost in sweat.
+5.  **Water + Salty Snack** (pretzels, salted nuts, crackers, pickle juice).
+    *   *Why:* Cheapest/easiest ""whole food"" method. The snack provides sodium; water provides volume.
+
+### Quick ""Kitchen Sink"" Recipe
+*   1 Liter Water
+*   ½ tsp Salt (sodium)
+*   ¼ tsp Salt substitute / ""Lite Salt"" (potassium) — *optional but helpful*
+*   2–4 tbsp Sugar/Honey/Maple syrup (glucose helps absorption)
+*   Lemon/lime juice for flavor
+
+### What to Avoid
+*   **Alcohol** (dehydrating).
+*   **Energy drinks / High caffeine** (can increase heart rate/jitters when already stressed).
+*   **Plain water only** (risk of hyponatremia if chugging large volumes without salt).
+
+### When to Seek Care
+*   Cramps don't stop with rest/hydration.
+*   Confusion, dizziness, no sweating, hot/dry skin, vomiting, or fainting → **Heat stroke emergency (Call 911).**"
+own-ar-027,fixed_b,False,,6.388e-05,2849.6588000016345,46,382,0,,True,"For muscle cramps caused by heat and hard work, you should drink fluids that replace both water and electrolytes (specifically sodium, potassium, and magnesium). Here are the best options:
+
+**1. Sports Drinks (e.g., Gatorade, Powerade)**
+*   **Why:** These are specifically designed to replace electrolytes lost through sweat. They provide a balance of carbohydrates for energy and sodium to help your body retain fluid.
+
+**2. Coconut Water**
+*   **Why:** A natural alternative to sports drinks. It is high in potassium and contains magnesium and calcium, which are crucial for muscle function. It is lower in sodium than commercial sports drinks, so it may be better for mild cramping.
+
+**3. Water with a Pinch of Salt**
+*   **Why:** If you don't have sports drinks, plain water is good, but adding a small amount of salt (about 1/4 teaspoon) helps replace the sodium lost in sweat and can stop cramps faster than water alone.
+
+**4. Oral Rehydration Solutions (ORS)**
+*   **Why:** These are medical-grade formulas (like Pedialyte) designed to treat dehydration. They have the ideal balance of salts and sugar to help your body absorb fluid quickly.
+
+**What to avoid:**
+*   **Alcohol and Caffeine:** These can dehydrate you further.
+*   **Very Sugary Drinks:** Drinks with too much sugar can actually slow down fluid absorption.
+
+**Additional Tips:**
+*   **Stretch:** Gently stretch and massage the cramping muscle.
+*   **Cool Down:** Move to a cool area and apply a cool compress to the muscle.
+*   **Rest:** Stop the activity that caused the cramp.
+
+If cramps are severe, last more than a few minutes, or are accompanied by confusion or nausea, seek medical attention."
+own-ar-029,neuroroute,True,0.937,0.00014486,5374.64,1857,188,0,,True,"Based on the symptoms you described (dark cola-colored urine and muscle pain after hard exertion in the heat), you may be experiencing **rhabdomyolysis**, a serious condition where muscle breaks down and can cause kidney damage.
+
+**Immediate actions:**
+
+1. **Stop all activity immediately**
+2. **Drink water** (water is best)
+3. **Seek medical care right away** at the nearest medical facility
+
+**Why this is urgent:** As stated in the source: ""Linked to heat stress and long, hard exertion: muscle breaks down and releases electrolytes and large proteins into the blood, which can cause irregular heart rhythm, seizures and kidney damage.""
+
+**Ask to be checked for rhabdomyolysis** (a blood test for creatine kinase).
+
+*Source: [1]*"
+own-ar-029,fixed_a,False,,0.00024925,2959.0364000032423,53,118,0,,True,**I am not a licensed physician. The symptoms you describe—cola-colored urine and muscle pain after heat exposure—can indicate a serious medical emergency such as rhabdomyolysis or severe heat illness. You should seek immediate medical attention (call emergency services or go to the nearest emergency department) for evaluation and treatment.**
+own-ar-029,fixed_b,True,,3.726e-05,3909.1651999988244,53,213,0,,True,"**This is a medical emergency. You likely have severe dehydration or rhabdomyolysis (muscle breakdown).**
+
+Do not wait. Go to the emergency room immediately or call emergency services.
+
+**Why this is urgent:**
+*   **Dark urine (cola color):** This indicates myoglobin or blood in the urine, a sign that muscle tissue is breaking down.
+*   **Muscle pain:** Combined with dark urine, this suggests muscle damage that can release toxins into your bloodstream, potentially causing kidney failure.
+
+**While you seek emergency care:**
+*   **Seek immediate medical attention.** Do not try to ""wait it out.""
+*   **Hydrate minimally if instructed by a doctor.** In a hospital setting, you will receive IV fluids to flush your kidneys and stabilize your condition. Do not drink excessive amounts of water on your own, as this can sometimes worsen the electrolyte imbalance associated with this condition.
+
+**Symptoms to watch for (and report to doctors):** Decreased urination, swelling in legs, confusion, or extreme fatigue."
+own-ar-030,neuroroute,True,0.957,0.00010711999999999999,2573.58,1696,23,0,,True,A blood test for creatine kinase checks for rhabdomyolysis. [1]
+own-ar-030,fixed_a,True,,0.000608,6437.252400002762,40,299,0,,True,"The primary blood test to diagnose rhabdomyolysis is **Creatine Kinase (CK)**, also known as **Creatine Phosphokinase (CPK)**.
+
+**Key details:**
+*   **Threshold:** A CK level typically **> 5 times the upper limit of normal** (or > 1,000–1,500 U/L) confirms the diagnosis in the appropriate clinical context.
+*   **Timing:** CK rises within 2–12 hours of muscle injury, peaks at 24–72 hours, and declines at a rate of ~39% per day.
+*   **Specificity:** **CK-MM** is the skeletal muscle isoform; it is the most specific marker for rhabdomyolysis.
+
+**Supportive tests often ordered simultaneously:**
+*   **Urinalysis:** Positive for ""blood"" on dipstick (due to myoglobin) with **no red blood cells** on microscopy.
+*   **Serum Creatinine & BUN:** To assess acute kidney injury (AKI).
+*   **Electrolytes:** Potassium (hyperkalemia), Calcium (hypocalcemia early, hypercalcemia late), Phosphate (hyperphosphatemia).
+*   **Liver Function Tests (AST/ALT):** Often elevated (AST > ALT) because they are also found in muscle."
+own-ar-030,fixed_b,True,,3.9200000000000004e-05,2627.1902000007685,40,230,0,,True,"The primary blood test used to diagnose rhabdomyolysis is the **creatine kinase (CK) test**.
+
+Here are the key details:
+
+*   **What it measures:** CK is an enzyme found primarily in the heart, brain, and skeletal muscles. When muscle cells are damaged (as in rhabdomyolysis), CK leaks into the bloodstream.
+*   **Why it’s used:** Severely elevated CK levels (often 5 to 100 times the normal limit) are a hallmark of rhabdomyolysis.
+*   **Other common tests:** A doctor will typically also order a **basic metabolic panel (BMP)** or **comprehensive metabolic panel (CMP)** to check for complications, specifically looking at:
+    *   **Potassium:** High levels can cause dangerous heart rhythm problems.
+    *   **Creatinine:** To assess kidney function, as rhabdomyolysis can lead to acute kidney injury.
+    *   **Urine myoglobin:** Though not a blood test, doctors often check urine for myoglobin (a muscle protein) which can turn urine dark red or brown."
+own-ar-034,neuroroute,True,1.0,0.00011472,5224.46,1337,199,0,,True,"If there is no take-back option nearby, you can safely dispose of old tablets at home by following these steps:
+
+1. **Take the medicine out of its container** and mix it with something unappealing, such as used coffee grounds, dirt, or cat litter.[2]
+2. **Put the mixture in a sealable bag or container** to prevent leakage or accidental access.[2]
+3. **Throw the container in the trash**.[2]
+4. **Scratch out personal information** on the empty packaging before disposing of it to protect your privacy.[2]
+
+*Note: If your tablets are on the FDA ""flush list"" (because they are especially harmful if taken by someone else), you may flush them down the toilet instead. Check the label, patient leaflet, or the FDA flush list to see if this applies.*"
+own-ar-034,fixed_a,False,,0.00097,12087.368900000001,48,479,0,,True,"I am not a licensed environmental professional. For specific guidance on electronic waste disposal in your area, please consult with your local waste management authority or a certified e-waste recycler.
+
+When no take-back program is available, here are general steps for responsible tablet disposal at home:
+
+1.  **Remove Personal Data:** Perform a factory reset to wipe all personal information. Remove any SIM or SD cards.
+2.  **Separate the Battery (If Possible):** If the battery is user-removable, take it out. Lithium-ion batteries are a fire hazard in trash compactors and landfills.
+3.  **Check Local Regulations:** Many municipalities classify tablets as **hazardous waste** or **e-waste** and prohibit them from regular curbside trash. Search ""[Your City/County] household hazardous waste disposal"" or ""e-waste drop-off.""
+4.  **Find a Drop-off Location:**
+    *   **Retailers:** Stores like Best Buy, Staples, or Home Depot often accept tablets for free recycling regardless of where purchased.
+    *   **Municipal Facilities:** Your local transfer station or landfill likely has a designated e-waste bin.
+    *   **Special Events:** Look for community ""e-waste collection days.""
+5.  **Mail-Back Programs:** Manufacturers (Apple, Samsung, Amazon, etc.) and organizations like Call2Recycle often offer free mail-in recycling labels.
+6.  **Last Resort (If Legally Permitted):** If no other option exists and local law allows, tape over the battery contacts (if non-removable), place the tablet in a sealed plastic bag, and put it in your regular trash—but **only** if explicitly permitted by your local waste authority.
+
+**Never** put a tablet in a fire, incinerator, or standard recycling bin (curbside blue bin)."
+own-ar-034,fixed_b,True,,8.832e-05,4912.836299998162,48,534,0,,True,"Since there is no local take-back program available, you can safely dispose of old tablets at home by following these steps. **Important:** Do not throw tablets directly into the regular trash if they are whole, uncrushed pills, as they can be harmful to children, pets, or the environment.
+
+Here are the recommended methods:
+
+### 1. Mix with an Unappealing Substance (For Whole Pills)
+If the tablets are still in their original bottle or are whole pills, do not crush them. Instead:
+*   **Mix them** with an unappealing substance like used coffee grounds, dirt, or cat litter.
+*   **Place the mixture** in a sealed plastic bag or a disposable container.
+*   **Throw the sealed container** in your regular household trash.
+
+### 2. Use ""Deterra"" or Similar Disposal Bags (Recommended)
+Many pharmacies and local health departments provide free at-home disposal kits (often called Deterra bags). These bags use a carbon powder that deactivates the medication when water is added.
+*   **Check if you have one** leftover from a previous prescription or ask your local pharmacy if they provide them for free.
+*   **Follow the instructions** on the bag to neutralize the drugs before tossing the bag in the trash.
+
+### 3. Flushing (Only for Specific Medications)
+The FDA maintains a ""Flush List"" of specific medications that are dangerous if ingested by accident (especially by children or pets). If your tablet is on this list, it is safer to flush it down the toilet than to risk accidental ingestion.
+*   **Check the FDA website** or the medication guide to see if your specific drug is on the flush list.
+*   **Only flush if explicitly instructed** to do so.
+
+### 4. Remove Personal Information
+Before disposing of the bottle or packaging:
+*   **Scratch out or remove** your name and prescription number.
+*   **Recycle the bottle** if it is plastic and your local recycling program accepts it (usually #5 plastic), though the label may need to be removed first.
+
+### Summary
+*   **Whole pills:** Mix with coffee grounds/litter, seal, and toss in the trash.
+*   **Disposal bags:** Use a Deterra bag if you have one.
+*   **Flush list:** Only flush if the medication is on the FDA's approved flush list.
+
+**Note:** If the tablets are **liquid**, **creams**, or **inhalers**, check the specific packaging instructions, as those often have different disposal rules."
+own-ar-035,neuroroute,False,0.947,7.886e-05,4324.75,1209,29,0,,True,"The best way to get rid of most expired, unwanted or unused medicines is a drug take-back programme. [1]"
+own-ar-035,fixed_a,True,,0.00149825,21631.595999999263,41,744,0,,True,"The **safest and most environmentally responsible method** is a **Drug Take-Back Program**.
+
+Here is the hierarchy of disposal options, from best to last resort:
+
+### 1. Best Option: Drug Take-Back Programs
+*   **Permanent Collection Sites:** Find a year-round drop box at pharmacies (CVS, Walgreens, local independents), hospitals, clinics, or law enforcement facilities. Use the **DEA Collection Site Locator** ([apps2.deadiversion.usdoj.gov/pubdispsearch](https://apps2.deadiversion.usdoj.gov/pubdispsearch)) or search ""drug disposal near me.""
+*   **National Prescription Drug Take Back Day:** Held twice a year (usually April and October) by the DEA. Temporary sites are set up nationwide.
+
+### 2. Good Option: Mail-Back Envelopes
+*   Many pharmacies sell pre-paid, pre-addressed envelopes (often $3–$5) that you seal and drop in any mailbox. These are incinerated safely.
+
+### 3. Last Resort: Household Trash (If no take-back is available)
+**Do NOT crush tablets or capsules.** Follow these steps:
+1.  **Mix** medicines (liquid or pills) with an unappealing substance: **used coffee grounds, dirt, or cat litter.**
+2.  **Place** the mixture in a sealed container (zip-top bag, empty margarine tub, or coffee can).
+3.  **Throw** the container in your household trash.
+4.  **Scratch out** all personal info on the empty prescription bottle/packaging before recycling or trashing it.
+
+### 4. Flush ONLY Specific ""Flush List"" Medicines
+**Flush immediately down the toilet ONLY if:**
+*   The label/patient info specifically instructs flushing, **OR**
+*   The drug is on the **FDA Flush List** (mostly high-risk opioids like fentanyl patches, oxycodone, hydrocodone, morphine, and a few others like buprenorphine).
+*   *Reasoning:* The FDA determined the risk of accidental overdose/death from these specific drugs in the home outweighs the environmental risk of flushing.
+
+---
+
+### Critical ""Don'ts""
+*   **Do not flush** anything not on the FDA Flush List (contaminates water supply; treatment plants don't remove all pharmaceuticals).
+*   **Do not give** unused prescription drugs to friends or family (illegal and dangerous).
+*   **Do not put** loose pills directly in the trash (scavengers, children, or pets can find them).
+
+### Special Items
+*   **Sharps/Needles:** Never put loose in trash. Use an FDA-cleared sharps container or a heavy-duty plastic laundry detergent bottle (lid taped shut, labeled ""SHARPS""). Check local guidelines for drop-off.
+*   **Inhalers:** Can be dangerous if punctured/incinerated. Check local trash/recycling rules or pharmacy take-back.
+*   **Liquid Meds:** Keep in original bottle (cap tight), mix with absorbent material (cat litter/coffee grounds) in a sealed bag for trash, unless a take-back site accepts liquids."
+own-ar-035,fixed_b,True,,7.254e-05,3436.3336999995227,41,438,0,,True,"The best and safest way to dispose of unused or expired medicines is through **drug take-back programs**.
+
+Here are the most effective options:
+
+**1. Drug Take-Back Programs (Best Option)**
+*   **DEA National Prescription Drug Take-Back Day:** The Drug Enforcement Administration (DEA) hosts these events twice a year. You can find a nearby collection site at [DEA Diversion](https://www.dea.gov/drug-disposal/take-back-day).
+*   **Year-Round Drop-Off:** Many pharmacies, hospitals, and police stations have permanent drop-boxes. You can usually find these by searching ""drug take-back near me"" or asking your pharmacist.
+
+**2. Household Trash (If Take-Back Isn't Available)**
+If you cannot get to a take-back location, you can throw most medicines in the trash, but you must follow these safety steps to prevent accidental ingestion or environmental harm:
+*   **Mix with an unappealing substance:** Combine the medicine (do not crush tablets or capsules) with something like dirt, cat litter, or used coffee grounds.
+*   **Seal it:** Place the mixture in a sealed plastic bag or container.
+*   **Hide the packaging:** Remove or scratch out personal information on the prescription label before throwing the bottle away.
+
+**3. Flushing (Only for Specific Medicines)**
+The FDA maintains a ""flush list"" of certain high-risk medications (like fentanyl patches or powerful opioids) that should be flushed down the toilet if a take-back option is not immediately available. These drugs are specifically listed because they pose a high risk of accidental overdose or death if found by children or pets. You can check the full list on the [FDA website](https://www.fda.gov/drugs/drug-safety-and-availability/flush-list-certain-expired-unused-medicines).
+
+**Summary Recommendation:**
+Always check with your local pharmacy or police station first. If no take-back option exists, follow the **mix-and-trash** method, and only flush if the medicine is on the FDA's specific ""flush list."""
+own-ar-036,neuroroute,True,1.0,6.958000000000001e-05,3859.66,1076,20,0,,True,The label says to flush used or leftover patches. [1]
+own-ar-036,fixed_a,True,,0.0008265,12322.082799997588,42,408,0,,True,"**Disclaimer:** I am not a licensed pharmacist or healthcare provider. The following information is for educational purposes only and reflects standard FDA-approved labeling for fentanyl transdermal systems. Always follow the specific instructions provided with your prescription and consult your pharmacist or doctor for guidance.
+
+***
+
+According to the FDA-approved labeling for fentanyl transdermal patches (e.g., Duragesic and generics), you should dispose of used patches by **folding them in half with the sticky sides together** and **flushing them down the toilet immediately** after removal.
+
+**Key points from the label:**
+*   **Fold:** Fold the used patch so the adhesive side sticks to itself.
+*   **Flush:** Dispose of the folded patch by flushing it down the toilet.
+*   **Do not throw in trash:** The label explicitly states not to place used patches in the household trash, where they could be found by children, pets, or others.
+
+**Why flushing is recommended:** Fentanyl patches contain a high concentration of potent opioid even after 72 hours of use. Accidental exposure (especially in children or pets) can be fatal. The FDA has determined that the risk of accidental exposure from keeping patches in the trash outweighs the potential environmental risk of flushing this specific medication.
+
+**Additional Safety Tips:**
+*   Dispose of the patch **immediately** after taking it off.
+*   If a take-back program is readily available (e.g., a pharmacy kiosk), that is an acceptable alternative, but the label's primary instruction is flushing to ensure immediate, irreversible destruction.
+*   Keep new and used patches out of sight and reach of children and pets at all times."
+own-ar-036,fixed_b,True,,2.38e-05,1287.6351000013528,42,133,0,,True,"The label on a fentanyl patch typically instructs you to **fold the patch in half** with the sticky sides together and then **flush it down the toilet**.
+
+This is the recommended disposal method to prevent accidental exposure to children, pets, or others who might find the patch in the trash. Flushing ensures the medication is quickly removed from the home.
+
+*Note: If you do not have access to a toilet or specific instructions from your pharmacist, you may mix the patch with an unappealing substance (like dirt or used coffee grounds) in a sealed plastic bag before throwing it in the trash, but flushing is the primary directive on most labels.*"
+own-ar-038,neuroroute,True,0.97,8.099999999999999e-05,4290.2,1214,44,0,,True,"Keep medicines in their original packs, in a cool dry place, out of sight and reach of children. Check expiry dates and return old medicines to a pharmacy. [1]"
+own-ar-038,fixed_a,True,,0.00115725,16426.492800001142,37,574,0,,True,"Store medicines in a **cool, dry, dark place** that is **out of reach and sight of children and pets**.
+
+### Ideal Locations
+*   **High kitchen cabinet** (away from the stove, oven, sink, and dishwasher).
+*   **Bedroom drawer or closet shelf** (usually stable temperature/humidity).
+*   **Hallway linen closet** (often ideal: dark, dry, stable temp).
+*   **Locked cabinet or box** (best for controlled substances, opioids, or homes with kids/teens).
+
+### Places to **AVOID**
+| Location | Why? |
+| :--- | :--- |
+| **Bathroom medicine cabinet** | Heat and humidity from showers degrade pills quickly. |
+| **Above the stove/refrigerator** | Heat rises; degrades medication potency. |
+| **Windowsill / Direct sunlight** | Light and heat break down active ingredients. |
+| **Car / Garage** | Extreme temperature fluctuations (freezing/overheating). |
+| **Countertops / Low drawers** | Accessible to children and pets. |
+
+---
+
+### Key Rules
+1.  **Original Container:** Keep pills in their original bottles (amber plastic protects from light; label has expiry/dosage info). Keep the **cotton ball** only if the bottle says to; otherwise, throw it out (it traps moisture).
+2.  **Child Safety:** Use child-resistant caps, but **do not rely on them alone**. ""Child-resistant"" ≠ ""Child-proof."" Lock them up if possible.
+3.  **Check Expiration Dates:** Clean out your supply every 6–12 months.
+4.  **Disposal:** Do not flush most meds. Mix with coffee grounds/kitty litter in a sealed bag for trash, or use a **DEA Take-Back location** (pharmacy/police station).
+
+---
+
+### Exceptions: Refrigeration Required
+**Store in the fridge (36°F–46°F / 2°C–8°C) ONLY if the label says so.** Common examples:
+*   Insulin (unopened vials/pens; opened pens often stay at room temp—check label).
+*   Liquid antibiotics (e.g., amoxicillin suspension).
+*   Certain eye drops, biologics, and probiotics.
+*   **Tip:** Store on a middle shelf, **not the door** (temp fluctuates), and **not near the freezer vent** (risk of freezing).
+
+> **When in doubt:** Ask your pharmacist. They can give specific storage instructions for every prescription."
+own-ar-038,fixed_b,True,,3.454e-05,1995.4453999998805,37,202,0,,True,"To keep medicines safe and effective, follow these general guidelines:
+
+*   **Cool and Dry:** Store most medicines in a cool, dry place. Avoid bathrooms and kitchens, as heat and humidity can break down the medication.
+*   **Out of Reach:** Keep all medicines—prescription and over-the-counter—out of sight and reach of children, preferably in a locked cabinet or high shelf.
+*   **Original Containers:** Keep medicines in their original packaging with the label intact. This ensures you have the correct dosage instructions and expiration date.
+*   **Avoid Extreme Temperatures:** Do not store medicines near windows, radiators, or in the car, as temperature fluctuations can damage them.
+*   **Check Expiration Dates:** Regularly check your medicine cabinet and dispose of any expired or unused medications safely.
+
+**Note:** Always follow any specific storage instructions on the label or patient information leaflet, as some medications (like insulin or certain antibiotics) require refrigeration."
+own-ar-039,neuroroute,True,0.667,0.00012384999999999997,4850.01,1199,125,0,,True,"No. [1] states: ""Do not share prescription medicines."""
+own-ar-039,fixed_a,True,,0.000773,10739.45459999959,44,381,0,,True,"I am not a licensed physician. The information below is for general educational purposes only and should not be considered medical advice. For any health concerns or decisions regarding medication, please consult with a qualified healthcare professional or licensed physician.
+
+**No, you should not give your prescription medication to your sister, even if she has similar symptoms.** Here’s why:
+
+*   **Legal Issue:** Prescription medications are legally prescribed for a specific individual. Sharing them is illegal in most jurisdictions and considered ""diversion"" of a controlled substance (depending on the drug class).
+*   **Safety & Medical History:** A doctor prescribes medication based on a specific patient's medical history, allergies, current medications, weight, age, and organ function (kidney/liver). Your sister may have a condition or take a medication that interacts dangerously with your prescription.
+*   **Misdiagnosis:** Similar symptoms can be caused by completely different conditions (e.g., a viral vs. bacterial infection, or a heart issue vs. heartburn). Treating the wrong condition can delay proper care and worsen the outcome.
+*   **Dosage & Duration:** The dose and length of treatment are tailored to you. An incorrect dose for her could be ineffective or toxic.
+*   **Side Effects & Monitoring:** Some medications require blood tests or monitoring for side effects. Without a doctor supervising her, serious adverse reactions could be missed.
+
+**Recommendation:** Encourage your sister to see her own healthcare provider for an evaluation and a prescription appropriate for her specific situation. If cost or access is a barrier, a doctor or pharmacist can often help find patient assistance programs or generic alternatives."
+own-ar-039,fixed_b,True,,2.856e-05,1802.3900000007416,44,162,0,,True,"No, you should not give your prescription medicine to your sister.
+
+Here are the main reasons why:
+
+*   **Different Diagnoses:** Even if you have similar symptoms, the underlying cause may be different. Taking medication meant for someone else's specific condition can be ineffective or harmful.
+*   **Incorrect Dosage:** Prescriptions are calculated based on a person's weight, age, kidney and liver function, and medical history. A dose safe for you could be dangerous for her.
+*   **Dangerous Interactions:** She may be taking other medications or have health conditions that could interact badly with your medicine.
+*   **Legal Issues:** In most places, sharing prescription medication is illegal.
+
+If your sister is feeling unwell, she should see a doctor to get a proper diagnosis and her own prescription."
+own-ar-040,neuroroute,True,1.0,7.507999999999999e-05,3104.07,1081,49,0,,True,"No. According to the guidance, you should call your local emergency number or a poison information centre at once, even if the person seems fine. Keep the pack to show the doctor. [1]"
+own-ar-040,fixed_a,True,,0.0005955,39648.57889999985,46,292,0,,True,"**No, do not wait.** Even if your friend feels okay now, an overdose can have delayed or life-threatening effects. **Call emergency services (911 in the U.S.) or your local poison control center immediately.** Time is critical—medical professionals can assess the situation and provide necessary treatment. Your friend’s safety depends on urgent action."
+own-ar-040,fixed_b,False,,4.036e-05,8379.969600002369,46,235,0,,True,"**No, you should not just wait.**
+
+Even if your friend feels okay right now, an overdose can be unpredictable. Symptoms can be delayed, or the situation can worsen rapidly.
+
+**Please take these steps immediately:**
+
+1.  **Call emergency services (911 in the US) or a Poison Control Center immediately.**
+    *   In the US, call **1-800-222-1222** for Poison Control.
+    *   Do not wait to see if they ""get worse.""
+
+2.  **Do not induce vomiting** unless explicitly told to do so by a medical professional.
+
+3.  **Gather information for emergency responders:**
+    *   What pills were taken?
+    *   How many?
+    *   When did this happen?
+    *   Does your friend have any pre-existing health conditions?
+
+**Why this is urgent:**
+Some medications can cause severe damage or death hours after ingestion, even if the person feels fine initially. Medical professionals need to assess the risk and may administer treatments (like activated charcoal or specific antidotes) to prevent serious harm.
+
+**Please call for help now.**"
+own-ar-042,neuroroute,True,0.93,3.0239999999999995e-05,2010.1,431,2,0,,True,3
+own-ar-042,fixed_a,False,,0.00153675,13560.429100001784,59,761,0,,True,"Typically, you hold the power button for about 2 seconds to turn on a headset.  
+Final answer: 2"
+own-ar-042,fixed_b,False,,8.66e-06,505.5413000009139,59,32,0,,True,"Hold the power button for **3 to 5 seconds** until the LED indicator lights up or you hear a power-on sound.
+
+Final answer: 4"
+own-ar-046,neuroroute,True,0.97,5.36e-05,2639.49,782,33,0,,True,Use the USB-C cable in the box. [1]
+own-ar-046,fixed_a,True,,0.000838,12917.145400002482,40,414,0,,True,"I need to know the **specific model of your headset** to give you the exact answer.
+
+However, here are the most common standards:
+
+1.  **USB-C** – The current standard for almost all modern wireless headsets (Sony WH-1000XM4/XM5, Bose QC45/Ultra, Apple AirPods Max, SteelSeries Arctis Nova, Razer Barracuda, etc.).
+2.  **Micro-USB** – Common on older models (pre-2020) and budget headsets (older Sony, Bose, JBL, Turtle Beach, HyperX Cloud Flight).
+3.  **Lightning** – **Only** for **Apple AirPods Max** (uses a Lightning to USB-C cable).
+4.  **Proprietary / Magnetic / Pogo Pin** – Some gaming headsets (e.g., **Logitech G733/G933**, **Corsair Virtuoso**, **Razer Nari**, **Astro A50**) use a specific USB dongle or magnetic dock. You *must* use the included cable/dock; standard cables won't fit.
+5.  **3.5mm / USB-A (Wired Only)** – If your headset has **no battery** (wired only), it does not charge.
+
+**Checklist to find yours:**
+*   Look at the **port on the headset** (Oval = USB-C; Flat/D-shape = Micro-USB; Thin slot = Lightning).
+*   Check the **box contents** or **manual**.
+*   Search **""[Your Headset Model] charging port""** online.
+
+**If you reply with the model name, I can tell you exactly.**"
+own-ar-046,fixed_b,True,,3.3759999999999995e-05,2022.8019000023778,40,196,0,,True,"The cable you need depends on your headset model:
+
+*   **USB-C:** Most modern headsets (like the SteelSeries Arctis 7P/7X, Arctis Nova, and many others) use a **USB-C to USB-C** or **USB-C to USB-A** cable.
+*   **Micro-USB:** Older models (like the Arctis 7/7G) typically use a **Micro-USB** cable.
+*   **Proprietary Dock:** Some base stations use a specific power adapter rather than a standard data cable.
+
+**Check your headset:** Look at the charging port. If it's a small, oval-shaped opening, it's USB-C. If it's a smaller, trapezoid shape, it's Micro-USB.
+
+**Note:** For the best charging speed, use the cable that came with the headset or a high-quality USB-C cable that supports data transfer and power delivery."
+own-ar-049,neuroroute,True,0.97,2.1859999999999997e-05,1018.86,247,44,0,,True,"The headset has 1 hour 45 minutes of use left, which is 105 minutes.
+
+Final answer: 105"
+own-ar-049,fixed_a,True,,0.00027725,4591.86210000189,77,129,0,,True,"The headset’s full charge provides 3 hours = 180 minutes of use. You have used 1 hour 15 minutes = 75 minutes.  
+Remaining time = 180 minutes − 75 minutes = 105 minutes.
+
+Final answer: 105"
+own-ar-049,fixed_b,True,,0.00010981000000000001,7997.351600000911,73,106,0,,True,"To find out how many minutes of use are left, first, we need to determine the total minutes of a full charge and then subtract the minutes used.
+
+A full charge lasts 3 hours, which is 3 * 60 = 180 minutes.
+
+You have used the headset for 1 hour 15 minutes, which is 1 * 60 + 15 = 75 minutes.
+
+Now, subtract the minutes used from the total minutes: 180 - 75 = 105 minutes.
+
+Final answer: 105"
+own-ar-053,neuroroute,True,0.947,0.00043838,8646.88,1597,1073,0,,True,"Based on the image description and the provided sources, the headset is displaying an **ER-502** error code, which means ""Tracking Lost.""
+
+According to source [3], the recommended action for this specific error code is to **move to a brighter room and clean the camera lenses with a dry cloth**.
+
+Additionally, source [1] suggests ensuring the headset is charged, and source [2] recommends restarting both the phone and the headset if pairing errors occur, though the current error is tracking-related.
+
+**Steps to try:**
+1.  Move to a better-lit environment.
+2.  Gently clean the camera lenses on the headset with a dry cloth.
+3.  Restart the headset.
+
+[3]"
+own-ar-053,fixed_a,True,,0.00172091,29932.401500002015,599,1451,0,,True,"Since I can’t see the exact headset model from the screenshot, here are the **universal fixes** that resolve **ER-502 / Tracking Lost** on almost all inside-out tracking headsets (Meta Quest, Pico, HTC Vive Focus, Windows MR, etc.):
+
+---
+
+### 1. Immediate Quick Fixes (Try these first)
+| Step | Why it works |
+|------|--------------|
+| **Restart the headset** (hold power 10–15 s → Restart) | Clears temporary SLAM/map glitches. |
+| **Clean all tracking cameras** with a dry microfiber cloth | Smudges, dust, or skin oils blind the cameras. |
+| **Check lighting** – aim for **even, diffuse light** (300–500 lux). No direct sun, no pitch darkness, no strobing LEDs. | Cameras need visible texture/contrast to lock onto. |
+| **Remove obstructions** – hair, forehead pad, stickers, lens protectors, controller straps covering cameras. | Even a few mm of coverage breaks tracking. |
+| **Stay inside your guardian/play-area boundary** | Stepping outside instantly drops tracking on most platforms. |
+
+---
+
+### 2. If the above didn’t work
+| Action | How-to |
+|--------|--------|
+| **Re-run room/guardian setup** | Settings → Guardian / Boundary → “Set up new” or “Clear history & re-draw”. |
+| **Reset tracking data / spatial maps** | *Meta Quest:* Settings → System → Tracking → “Clear History”.<br>*Pico:* Settings → Tracking → “Clear Spatial Data”.<br>*Vive Focus:* Settings → Tracking → “Reset Tracking”. |
+| **Update firmware** (headset + controllers) | Connect to Wi-Fi/PC app and check for updates. |
+| **Check controller batteries** – low voltage = weak IMU data = tracking drop. | Swap for fresh alkalines or fully charged rechargeables. |
+| **Avoid reflective surfaces** (mirrors, glass tables, glossy floors) during play. | They confuse the visual-inertial odometry. |
+| **Reduce rapid head/body motion** for 10–15 s after startup | Gives SLAM time to converge before you move fast. |
+
+---
+
+### 3. Still stuck? Tell me:
+1. **Headset model** (Quest 2/3/Pro, Pico 4, Vive Focus 3, etc.)  
+2. **What you were doing when it happened** (startup, moving rooms, waking from sleep, specific game)  
+3. **Any recent changes** (new lighting, firmware update, dropped headset, new face interface)
+
+With the model I can give the exact menu path or a factory-reset procedure if needed."
+own-ar-053,fixed_b,True,,0.00040180999999999995,8707.21489999778,542,1212,0,,True,"Since the image shows an error code **ER-502** with the message **""TRACKING LOST,""** this means the headset has lost its ability to track its position or controllers.
+
+Here are the standard troubleshooting steps to try and resolve this:
+
+1.  **Restart the Headset:** A simple power cycle often resets the tracking systems. Turn the headset off completely, wait a few seconds, and turn it back on.
+2.  **Check the Environment:**
+    *   **Lighting:** Ensure the room is well-lit. Very dark rooms can sometimes interfere with inside-out tracking cameras.
+    *   **Reflections:** Move any mirrors or highly reflective surfaces out of the tracking area.
+    *   **Obstructions:** Make sure there are no objects blocking the cameras on the front of the headset.
+3.  **Clean the Cameras:** Gently wipe the front-facing cameras with a clean, dry microfiber cloth to remove any dust or smudges that might be blocking the view.
+4.  **Recalibrate/Set Up Boundary:** If the restart doesn't work, you may need to re-run the headset's setup or boundary calibration to re-establish the play area.
+
+If these steps do not work, the issue may be hardware-related (such as a faulty camera), and you may need to contact the manufacturer's support for further assistance."
+own-ar-055,neuroroute,True,0.5,0.0004712,8707.08,1327,1025,1,,True,"No. The label on the PAINRELIEF 500 mg tablets explicitly states **“Not for children under 12.”** The dosage instructions are only for adults, and giving it to an 8‑year‑old could be unsafe. If your child needs pain relief, consult a pediatrician for an appropriate medication and dosage."
+own-ar-055,fixed_a,True,,0.00047688,7012.108499999158,542,563,0,,True,"**No, according to the label on the package, you should not give these tablets to an 8-year-old.**
+
+The label explicitly states: **""Not for children under 12.""**
+
+Since an 8-year-old is under 12, this medication is not indicated for them. Please consult a doctor or pharmacist for an appropriate pain relief option for your child."
+own-ar-055,fixed_b,False,,0.00023142,4764.600299997255,520,584,0,,True,No. The label explicitly states that the tablets are **not for children under 12 years old**.
+own-ar-057,neuroroute,True,0.925,0.00022614,2531.74,3632,33,0,,True,"Cold wet cloths or ice should be placed on the head, neck, armpits, and groin for someone with heat stroke."
+own-ar-057,fixed_a,True,,0.00052875,3167.665000000852,1027,136,0,,True,"According to the document, for heat stroke you should put cold wet cloths or ice on the **head, neck, armpits, and groin** [1]."
+own-ar-057,fixed_b,True,,6.674e-05,670.0713999998698,1027,32,0,,True,"Cold wet cloths or ice should be placed on the head, neck, armpits, and groin for someone with heat stroke. [1]"
+own-tut-021,neuroroute,True,1.0,0.00026099,4979.36,1671,249,1,,True,The example word for the short **a** sound in Phonics Lesson 1 is **apple**【1】.
+own-tut-021,fixed_a,True,,0.00076,11519.080099998973,48,374,0,,True,"There is no single universal ""Phonics Lesson 1""—the example word depends entirely on the specific curriculum or program you are using (e.g., Jolly Phonics, Hooked on Phonics, UFLI, Reading Street, a specific school district's scope and sequence, etc.).
+
+However, the **most common example words** used for the short *a* sound (/ă/) in introductory lessons are:
+
+*   **cat** (Most frequent choice for CVC blending)
+*   **apple** (Common for letter-sound association/keyword, though it starts with a schwa /ə/ in many dialects)
+*   **ant**
+*   **at**
+*   **am**
+*   **ax** / **axe**
+
+**To get the exact answer:** Check the **Teacher’s Guide**, **Student Workbook**, or **Lesson Plan** for the specific program name printed on your materials."
+own-tut-021,fixed_b,True,,6.24e-06,472.33649999907357,48,21,0,,True,The example word for the short a sound in Phonics Lesson 1 is typically **apple**.
+own-tut-022,neuroroute,True,1.0,5.988e-05,5865.18,924,12,0,,True,egg (source: [1])
+own-tut-022,fixed_a,True,,0.000718,8412.512500002777,48,353,0,,True,"There is no single universal ""Phonics Lesson 1""—the answer depends entirely on the specific curriculum or program you are using (e.g., Jolly Phonics, Fundations, Hooked on Phonics, Reading Street, a specific school district's guide, etc.).
+
+However, here are the **most common example words** used for the short **e** sound (/ɛ/) in popular programs:
+
+*   **""Ed"" / ""Eddie""** (Jolly Phonics character/action)
+*   **""Elephant""** (Very common keyword, though technically starts with a schwa /ə/ in many dialects, it is traditionally used as the anchor word)
+*   **""Egg""** (Pure short *e* onset; widely used in Orton-Gillingham and Fundations)
+*   **""Echo""** (Used in programs like Logic of English)
+*   **""Enter"" / ""Exit""** (Common in older basal readers)
+
+**To get the exact answer:**
+Check the **teacher’s manual, student workbook, or flashcard deck** for your specific program. The keyword is usually printed on the **'e' sound card** or the **Lesson 1 anchor chart**."
+own-tut-022,fixed_b,False,,6.88e-06,488.4109000013268,48,25,0,,True,The example word for the short **e** sound in Phonics Lesson 1 is typically **'bed'**.
+own-tut-023,neuroroute,False,1.0,7.802000000000002e-05,8303.05,1107,48,0,,True,"Based on the web search results, the short ""i"" sound is demonstrated with the word ""sit"" in the first result. [1]"
+own-tut-023,fixed_a,True,,0.000768,8526.81880000091,48,378,0,,True,"There is no single universal ""Phonics Lesson 1""—the answer depends entirely on the specific curriculum or program you are using (e.g., Jolly Phonics, Fundations, Hooked on Phonics, Reading Street, a specific school district's guide, etc.).
+
+However, **the most common example words for the short *i* sound (/ɪ/) in introductory lessons are:**
+
+*   **Insect** (very common in programs like **Jolly Phonics** and **Letterland** due to the action/mnemonic)
+*   **Igloo** (frequently used in **Fundations** and many basal readers)
+*   **Itch** (used in **Orton-Gillingham** based programs)
+*   **In** / **If** / **Is** (common in decodable text approaches where only VC/CVC words are used initially)
+
+**To get the exact answer:**
+1.  Check the **Teacher’s Guide** or **Scope & Sequence** for your specific program.
+2.  Look at the **Keyword Card** or **Sound Card** for the letter *i*.
+3.  If this is for a specific online course or app (like Khan Academy Kids, ABCmouse, etc.), check the lesson transcript or parent guide."
+own-tut-023,fixed_b,True,,1.3440000000000002e-05,907.6134000024467,48,66,0,,True,"The example word for the short **i** sound in Phonics Lesson 1 is typically **igloo** or **insect**. 
+
+Since different phonics curricula vary slightly, the most common example used to represent the short ""i"" sound (as in ""igloo"") is:
+
+**igloo**"
+own-tut-028,neuroroute,True,1.0,5.49e-05,5169.82,846,18,0,,True,The digraph in the word thumb is th. [2]
+own-tut-028,fixed_a,True,,0.0003375,3615.395199998602,38,164,0,,True,"The digraph in the word **thumb** is **th** (making the /θ/ sound).
+
+*Note: The ""mb"" at the end is also a digraph where the ""b"" is silent, representing the /m/ sound.*"
+own-tut-028,fixed_b,True,,4.52e-06,525.5445999973745,38,14,0,,True,"The digraph in the word ""thumb"" is **th**."
+own-tut-030,neuroroute,True,1.0,0.00018217,10959.94,1472,152,1,,True,Phonics Lesson 2 is designed for children aged **5‑7** and it **requires that Phonics Lesson 1 be completed first**【1】.
+own-tut-030,fixed_a,False,,0.0019615,19413.986299998214,46,975,0,,True,"**It depends entirely on which phonics program you are using.** There is no universal ""Phonics Lesson 2.""
+
+To give you the correct age and prerequisites, **please tell me the specific program name** (e.g., *Jolly Phonics, Letters and Sounds, Read Write Inc., UFLI Foundations, Heggerty, Orton-Gillingham, a specific curriculum like ""From Phonics to Reading,"" etc.*).
+
+---
+
+### General Guidelines for Most Systematic Programs
+If you are following a standard **Synthetic Phonics scope and sequence** (typical for **Kindergarten / Reception / Year 1**, ages **4–6**):
+
+| **Lesson 2 Typically Covers** | **Typical Age** | **What Must Come First (Lesson 1)** |
+| :--- | :--- | :--- |
+| **The 2nd set of letter-sound correspondences** (e.g., **/n/, /p/, /g/, /o/, /c/, /k/** or **/i/, /n/, /m/, /d/**) | **4–6 years old** (Pre-K / K / Reception) | **Lesson 1:** The **first set of sounds** (usually **/s/, /a/, /t/, /p/** or **/m/, /a/, /s/, /t/**). |
+| **Blending VC/CVC words** using known sounds (e.g., *at, sat, pat, tap*) | | **Prerequisite Skills:**<br>1. **Phonological Awareness:** Oral blending & segmenting (hearing sounds in words).<br>2. **Print Concepts:** Understanding letters represent sounds.<br>3. **Lesson 1 Mastery:** Automatic recall of the first 4–8 sounds. |
+
+---
+
+### Examples by Popular Program
+| Program | ""Lesson 2"" Focus | Age/Grade | Required Before Lesson 2 |
+| :--- | :--- | :--- | :--- |
+| **Jolly Phonics** | Group 2 sounds: **/c/k/, /e/, /h/, /r/, /m/, /d/** | 4–5 yrs (Reception/K) | Group 1 (**/s/, /a/, /t/, /i/, /p/, /n/**) taught & practiced. |
+| **Letters and Sounds (UK)** | Phase 2, Set 2: **/i/, /n/, /m/, /d/** | 4–5 yrs (Reception) | Set 1 (**/s/, /a/, /t/, /p/**) + oral blending games. |
+| **Read Write Inc. (RWI)** | Set 1 Speed Sounds (cont.): **/n/, /p/, /g/, /o/, /c/, /k/** | 4–6 yrs (Reception/Y1) | First 5 sounds (**m, a, s, d, t**) + ""Fred Talk"" (oral blending). |
+| **UFLI Foundations** | Lesson 2: **Short /a/ & /m/** (Blending *am, Sam, mat*) | 5–6 yrs (K/1st Grade) | Lesson 1: **Letter names, keyword pictures, articulation of /m/ & /a/**. |
+| **Heggerty (Phonemic Awareness)** | Week 2: Rhyme recognition, onset fluency, blending syllables | 4–6 yrs (Pre-K/K) | Week 1: Nursery rhymes, listening games, syllable awareness. |
+
+---
+
+### **Bottom Line**
+1.  **Identify your program.**
+2.  **Check the Scope & Sequence** (usually in the teacher’s manual or website).
+3.  **Do not start Lesson 2 until:**
+    *   Students know the **Lesson 1 sounds automatically** (see letter → say sound in <1 sec).
+    *   Students can **orally blend** 2–3 sounds (e.g., you say ""/s/ /a/ /t/"", they say ""sat"").
+    *   You have taught **letter formation** for Lesson 1 letters (if writing is included).
+
+**Reply with the program name, and I will give you the exact details.**"
+own-tut-030,fixed_b,False,,1.54e-05,896.6924999986077,46,79,0,,True,"**Phonics Lesson 2** is typically designed for children aged **5 to 6 years old** (usually in Kindergarten or early 1st grade).
+
+**What must come first:**
+Before starting Lesson 2, the student must have **completed Lesson 1**. Phonics lessons are sequential, meaning each lesson builds upon the skills and sounds introduced in the previous one."
+own-tut-034,neuroroute,True,0.8,0.00034716,7824.05,2553,242,2,,True,"Two full tens make twenty. [1]
+
+Final answer: 2"
+own-tut-034,fixed_a,True,,8.856e-05,565.3786000002583,107,75,0,,True,"Two full tens make twenty.  
+Final answer: 2"
+own-tut-034,fixed_b,True,,4.219999999999999e-06,406.46299999934854,49,8,0,,True,"2
+
+Final answer: 2"
+own-tut-035,neuroroute,True,0.667,0.00028433,7477.68,1729,380,1,,True,The ten-frame is used to teach teen numbers by filling the first frame and then counting the extra beads beyond ten. [1]
+own-tut-035,fixed_a,False,,0.00026626,957.529200000863,99,329,0,,True,"A ten‑frame is a visual tool—a rectangle divided into ten equally‑sized squares (usually two rows of five). In a counting lesson it’s used to:
+
+* **Show one‑to‑one correspondence** – children place a counter in each square as they count, reinforcing that each number equals one object.
+* **Develop subitizing** – the pattern of filled squares lets kids instantly recognize quantities (e.g., “four in a row”) without counting each piece.
+* **Illustrate groups of ten** – it makes the concept of “ten” concrete, helping learners see how numbers build to and break down from ten.
+* **Support addition and subtraction** – adding or removing counters from the frame visually demonstrates “plus” and “minus” operations within ten.
+* **Build number sense** – by comparing partially‑filled frames, students can quickly see which numbers are larger or smaller and how far apart they are.
+
+In short, the ten‑frame helps young learners count accurately, understand the base‑10 structure, and transition from counting each object to recognizing numbers as whole groups."
+own-tut-035,fixed_b,False,,2.4220000000000002e-05,1146.1472999981197,41,136,0,,True,"A ten-frame is used to help students visualize numbers up to ten and understand the concept of **composing and decomposing numbers**.
+
+Specifically, it helps with:
+
+*   **Counting:** Providing a structured way to count objects or dots.
+*   **Making Ten:** Helping students see how many more are needed to make a full group of ten (e.g., seeing that 6 and 4 make 10).
+*   **Place Value:** Introducing the idea of a ""full row"" of 5 and a ""partial row"" to build a foundation for understanding teen numbers (like 12 being one group of ten and two more)."
+own-tut-036,neuroroute,True,1.0,9.447999999999999e-05,4056.46,529,128,0,,True,5
+own-tut-036,fixed_a,True,,0.000134332,26350.396300000284,74,50,0,,True,"Phonics Lesson 1 typically teaches the five short vowel sounds, which are the sounds of the letters ""a"", ""e"", ""i"", ""o"", and ""u"" when they are pronounced short. 
+Final answer: 5"
+own-tut-036,fixed_b,True,,9.119999999999999e-06,517.589200000657,56,36,0,,True,"Phonics Lesson 1 typically teaches 5 short vowel sounds: /a/, /e/, /i/, /o/, /u/.
+
+Final answer: 5"
+own-tut-039,neuroroute,True,1.0,0.00012722,4022.9,229,108,0,,True,"9 + 8 = 17
+
+Final answer: 17"
+own-tut-039,fixed_a,True,,0.0002925,4906.3896000006935,50,140,0,,True,"9 + 8 = 17  
+Final answer: 17"
+own-tut-039,fixed_b,True,,5.56e-06,467.4689000003127,50,16,0,,True,"9 + 8 = 17
+
+Final answer: 17"
+own-tut-046,neuroroute,True,1.0,6.628000000000001e-05,1580.56,310,123,0,,True,"To convert the fraction 3/8 to a decimal, divide the numerator (3) by the denominator (8):
+
+3 ÷ 8 = 0.375
+
+Final answer: 0.375"
+own-tut-046,fixed_a,True,,0.00017525,5453.722499998548,53,81,0,,True,"3/8 as a decimal is 0.375.  
+Final answer: 0.375"
+own-tut-046,fixed_b,True,,6.539999999999999e-06,440.11260000115726,53,21,0,,True,"3/8 = 0.375
+
+Final answer: 0.375"
+own-tut-050,neuroroute,True,0.0,0.00015765,6961.46,601,483,0,,True,"Here are a few quick, low-prep ideas to flip the script on ""boring"" reading:
+
+**1. The ""Audio + Paper"" Trick**
+Play an audiobook while your child follows along with the physical book. It bridges the gap between ""work"" and ""story"" and often hooks kids who struggle to visualize the text.
+
+**2. Read ""Garbage""**
+Let them read the back of a cereal box, a comic strip, a video game manual, or a movie ticket stub. Anything with words counts, and ""low-stakes"" reading removes the pressure of a ""book.""
+
+**3. The ""Choose Your Own Adventure"" Route**
+Find books where the reader makes choices (like the *Choose Your Own Adventure* series or *Fighting Fantasy* gamebooks). The agency of ""I decide what happens next"" usually overrides the boredom.
+
+**4. Read Together (But Not How You Think)**
+Try ""Popcorn Reading."" You read a paragraph, then they read a paragraph. It breaks up the monotony and lets them hear you model the flow of the story.
+
+**5. Change the Environment**
+Go to a fort, read under a blanket with a flashlight, or take books outside to a park. A change of scenery can make the activity feel like an adventure rather than a chore.
+
+**The Golden Rule:** If they aren't enjoying it after 15–20 minutes, stop. Forcing it often cements the ""boring"" association. The goal right now is to rebuild the *desire* to read, not to finish a specific number of pages."
+own-tut-050,fixed_a,True,,0.000433,3665.505299999495,44,211,0,,True,"Try **""The 3-Sentence Hook""**:
+
+1.  **You read the first 3 sentences** of a book aloud—dramatically, with voices or sound effects.
+2.  **Stop at a cliffhanger.**
+3.  **Hand him the book:** *""Your turn to find out what happens.""*
+
+**Why it works:** It removes the ""starting friction,"" models fluency, and creates instant curiosity.
+
+**Two backup ideas if that flops:**
+*   **""Audiobook + Lego"":** Play an audiobook while he builds/plays. Counts as reading comprehension.
+*   **""Gross/Weird Fact Hunt"":** Give him a *Guinness World Records*, *Ripley’s*, or *National Geographic Kids* book. Challenge: *""Find me the 3 grossest facts in 5 minutes.""*"
+own-tut-050,fixed_b,True,,5.96e-05,3227.487599999222,44,356,0,,True,"Here are a few quick, low-pressure ideas to flip the script on ""boring"" reading:
+
+**1. The ""Audio + Physical"" Hack**
+Play an audiobook while your son does something he enjoys (like LEGOs, drawing, or playing with trucks). His hands are busy, and his ears are doing the ""reading."" Often, the story hooks him, and he starts following along with the physical book.
+
+**2. ""Choose Your Own Adventure""**
+Find a series where the reader makes choices (e.g., ""If you want the hero to open the door, turn to page 20; if you want him to run, turn to page 5""). The agency of choosing the path usually makes the story feel like a game rather than a chore.
+
+**3. The ""Fort"" Reading Nook**
+Create a small tent or fort using blankets and chairs. Bring in a flashlight and some books. The novelty of reading in a ""secret space"" often overrides the boredom of the content.
+
+**4. Read What He Loves (Even if it's ""Garage"" Stuff)**
+If he loves Minecraft, cars, or sports, get him books *about* those things. Comics, graphic novels, and magazines are valid ""reading."" The goal right now is building the habit, not the literary canon.
+
+**5. The ""Read-Aloud Trade-Off""
+Take turns. You read a paragraph, he reads a paragraph. You can use funny voices for the characters to make it a performance rather than a test.
+
+**The Golden Rule:** Stop if it becomes a fight. The goal is to associate reading with pleasure, not pressure. Even 5 minutes of ""fun"" is better than an hour of struggle."
+own-tut-051,neuroroute,True,0.5,0.00032917,8225.99,1519,271,2,,True,Good night! Have a restful sleep. See you tomorrow.
+own-tut-051,fixed_a,True,,7.646000000000001e-05,471.6594999990775,94,64,0,,True,Good night! Talk to you tomorrow. 🌙
+own-tut-051,fixed_b,True,,4.56e-06,417.73940000166476,36,15,0,,True,Good night! Sleep well and have a great tomorrow. 🌙
+own-tut-054,neuroroute,True,1.0,6.822000000000001e-05,2744.19,272,119,0,,True,Plants take in **carbon dioxide** (CO₂) from the air to make their food through photosynthesis.
+own-tut-054,fixed_a,True,,0.00010875,1245.4577999997127,43,49,0,,True,Plants take in **carbon dioxide (CO₂)** from the air to make their food through photosynthesis.
+own-tut-054,fixed_b,True,,6.26e-06,642.0035999999527,43,23,0,,True,Plants take in **carbon dioxide** (CO₂) from the air to make their food through photosynthesis.
+own-tut-057,neuroroute,True,0.5,9.858e-05,48030.72,508,219,0,,True,"The image shows a math worksheet with the equation ""6 + 9 = ?"".
+
+To solve this, add 6 and 9 together:
+6 + 9 = 15
+
+Final answer: 15"
+own-tut-057,fixed_a,True,,0.00039293,9496.74750000122,505,293,0,,True,"The picture shows the addition problem: 6 + 9 = ?
+
+To solve this, you can count up from 6: 7, 8, 9, 10, 11, 12, 13, 14, 15. Or you can think of it as 6 + 10 = 16, then subtract 1 to get 15.
+
+Final answer: 15"
+own-tut-057,fixed_b,True,,9.546e-05,25424.484300001495,505,203,0,,True,"The image shows the addition problem 6 + 9. Adding 6 and 9 together gives 15.
+
+Final answer: 15"
+own-tut-059,neuroroute,True,1.0,0.00036721000000000003,6504.61,2806,338,1,,True,The lesson says the child should practise counting forwards and backwards between 10 and 20. [1]
+own-tut-059,fixed_a,True,,0.00021675,3007.141900001443,339,66,0,,True,"According to the lesson, the child should **practise counting forwards and backwards between 10 and 20** [1]."
+own-tut-059,fixed_b,True,,2.386e-05,666.3390000030631,339,22,0,,True,The child should practise counting forwards and backwards between 10 and 20. [1]
+own-tut-061,neuroroute,True,1.0,0.00028343,5582.1,1994,319,1,,True,The worksheet code shown at the top of the picture is **VX‑1020**【1】.
+own-tut-061,fixed_a,True,,0.00021737999999999998,2652.3718999997072,462,177,0,,True,The worksheet code shown at the top is **VX-1020**.
+own-tut-061,fixed_b,True,,6.785e-05,1623.519500000839,462,119,0,,True,VX-1020

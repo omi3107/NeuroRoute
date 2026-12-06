@@ -393,3 +393,52 @@ async def test_verify_failed_keeps_second_model(config):
     broken = StepResult(node_id="verify", type="verify", output=None, error="timeout")
     _, calls = await _check(config, reg, "4", [_gen_step(config.tiers["small"]), broken], KIDS_EASY)
     assert len(calls) == 1
+
+
+# --- D84: skip the 2nd opinion when exact evidence already backs the answer ----
+
+
+def _retrieve_step(plan_index=0):
+    src = {"title": "Phonics", "section": "Blending", "text": "Blend c-a-t into cat."}
+    out = {"node": "retrieve", "sources": [src]}
+    return StepResult(plan_index=plan_index, node_id="retrieve", type="retrieve", output=out)
+
+
+async def test_tool_agreement_skips_second_opinion(config):
+    """test2: second opinions + same-meaning helpers were 56% of NeuroRoute's cost."""
+    small = config.tiers["small"]
+    reg = fake_registry(config, default=None)  # any model call would fail the test
+    steps = [_calc_step(397.8), _gen_step(small)]
+    conf, calls = await _check(config, reg, "It is 397.8.", steps, MEDIUM_PROFILE)
+    assert calls == [] and conf.signals == {"tool_agreement": 1.0} and conf.passed
+    assert conf.details["second_opinion"] == "skipped: calculator agrees (D84)"
+
+
+async def test_tool_disagreement_still_asks_second_opinion(config):
+    small = config.tiers["small"]
+    second = other_family(config, small, "cheapest").id
+    reg = fake_registry(config, {second: ["398"]})
+    steps = [_calc_step(397.8), _gen_step(small)]
+    _, calls = await _check(config, reg, "It is 398.", steps, MEDIUM_PROFILE)
+    assert second in [c.model_id for c in calls]
+
+
+@pytest.mark.parametrize(("verdict", "asks_second"), [("1: YES", False), ("1: NO", True)])
+async def test_grounded_answer_skips_second_opinion(config, verdict, asks_second):
+    """A 2nd model without the docs can't judge an answer the docs fully support."""
+    small = config.tiers["small"]
+    second = other_family(config, small, "cheapest").id
+    reg = fake_registry(config, {config.helper: [verdict], second: ["Blend the sounds."]})
+    steps = [_retrieve_step(), _gen_step(small)]
+    conf, calls = await _check(config, reg, "Blend c-a-t into cat [1].", steps)
+    assert (second in [c.model_id for c in calls]) is asks_second
+    if not asks_second:
+        assert conf.details["second_opinion"] == "skipped: docs support every claim (D84)"
+
+
+async def test_second_opinion_asks_for_a_short_final_answer(config):
+    medium = config.tiers["medium"]
+    reg = fake_registry(config, {LITE: ["Paris."]})
+    await _check(config, reg, "Paris", [_gen_step(medium)])
+    system = reg.model(LITE).calls[0][0].content
+    assert "final answer" in system.lower()

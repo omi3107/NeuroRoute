@@ -196,7 +196,8 @@ def test_fallback_order_per_role_matches_d67():
         CF_LLAMA,
         "nvidia/nemotron-3-ultra-550b-a55b:free",
     ]
-    assert _chain_ids(reg, cfg.helper, "helper") == ["gemini-3.5-flash-lite", CF_MISTRAL]
+    assert _chain_ids(reg, cfg.helper, "helper") == [
+        cfg.tiers["small"], "gemini-3.5-flash-lite", CF_MISTRAL]  # fmt: skip
     assert vision_chain(cfg, reg) == [
         "gemini-3.6-flash", NIM_VL, CF_MISTRAL, "nvidia/nemotron-3.5-super-vl:free"]  # fmt: skip
 
@@ -228,7 +229,8 @@ async def test_helper_call_falls_back_when_helper_model_fails():
     from neuroroute.pipeline.models import ask
 
     cfg = load_config()
-    reg = fake_registry(cfg, {cfg.helper: [RateLimited("429")], CF_MISTRAL: ["YES"]})
+    limited = {cfg.helper: [RateLimited("429")], "gemini-3.5-flash-lite": [RateLimited("429")]}
+    reg = fake_registry(cfg, limited | {CF_MISTRAL: ["YES"]})
     call = await ask(cfg, reg, cfg.helper, HI, role="helper")
     assert (call.text, call.model_id) == ("YES", CF_MISTRAL)
     assert call.cost_usd_est >= 0 and call.fallbacks[0]["reason"] == "rate_limited"

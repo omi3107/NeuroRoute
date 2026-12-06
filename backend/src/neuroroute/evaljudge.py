@@ -57,6 +57,10 @@ def parse_verdict(text: str) -> tuple[int, str]:
     return int(score), str(data.get("reason", ""))[:300]
 
 
+# test2: 200 cut verdicts mid-JSON and left thinking judges with an empty reply.
+JUDGE_MAX_TOKENS = 600
+
+
 class RubricJudge:
     def __init__(self, config: AppConfig, registry: ProviderRegistry, cache: DiskCache):
         self._config, self._registry, self._cache = config, registry, cache
@@ -68,6 +72,27 @@ class RubricJudge:
         base = answer_model if answer_model in known else self._config.tiers["large"]
         return other_family(self._config, base, prefer="strongest").id
 
+    def judge_models(self, answer_model: str | None) -> list[str]:
+        """Main judge first, then backups for when it is rate-limited (test2:
+        45 answers went unscored on one judge's daily limit). Backups are paid
+        general models of another family, fallback-only ones included,
+        strongest first; `:free` models are skipped (lower daily caps)."""
+        main = self.judge_model(answer_model)
+        known = {m.id for m in self._config.models}
+        base = answer_model if answer_model in known else self._config.tiers["large"]
+        family = self._config.model(base).family
+        rank = {"small": 0, "medium": 1, "large": 2}
+        backups = sorted(
+            (
+                m
+                for m in self._config.models
+                if m.family != family and m.skill == "general" and m.checker
+                and not m.id.endswith(":free") and m.id != main
+            ),
+            key=lambda m: (-rank[m.tier], m.price_in_per_1m, m.id),
+        )  # fmt: skip
+        return [main] + [m.id for m in backups]
+
     def key(self, item: EvalItem, answer: str, judge_model: str) -> str:
         h = hashlib.sha256(f"{PROMPT_VERSION}\n{item.gold}\n{answer}".encode()).hexdigest()[:16]
         safe = judge_model.replace("/", "_").replace(":", "_")
@@ -76,32 +101,43 @@ class RubricJudge:
     async def grade(self, item: EvalItem, answer: str, answer_model: str | None) -> Verdict:
         if not answer.strip():
             return Verdict(score=0, reason="empty answer")
-        jm = self.judge_model(answer_model)
-        key = self.key(item, answer, jm)
-        hit = self._cache.get(key, Verdict)
-        if hit is not None:
-            return hit.model_copy(update={"cached": True})
+        models = self.judge_models(answer_model)
+        for jm in models:  # a verdict from any judge is reused
+            hit = self._cache.get(self.key(item, answer, jm), Verdict)
+            if hit is not None:
+                return hit.model_copy(update={"cached": True})
         user = (
             f"Question:\n{item.input.text or '(file only)'}\n\n"
             f"Reference key points:\n{item.gold}\n\nAnswer to grade:\n{answer}"
         )
-        try:
-            call = await ask(
-                self._config,
-                self._registry,
-                jm,
-                [Message(role="system", content=SYSTEM), Message(role="user", content=user)],
-                max_tokens=200,
-                temperature=0.0,
-            )
-        except RateLimited as e:
-            raise Retryable(str(e)) from e
-        except ProviderError as e:
-            raise JudgeError(f"judge call failed: {e}") from e
-        try:
-            score, reason = parse_verdict(call.text)
-        except (JudgeError, ValidationError) as e:
-            raise JudgeError(str(e)) from e
+        limited: list[str] = []
+        failed: list[str] = []
+        for jm in models:  # next judge on 429, error, empty or bad JSON
+            try:
+                call = await ask(
+                    self._config,
+                    self._registry,
+                    jm,
+                    [Message(role="system", content=SYSTEM), Message(role="user", content=user)],
+                    max_tokens=JUDGE_MAX_TOKENS,
+                    temperature=0.0,
+                )
+                score, reason = parse_verdict(call.text)
+            except RateLimited as e:
+                limited.append(f"{jm}: {e}")
+                continue
+            except ProviderError as e:
+                failed.append(f"judge call failed: {e}")
+                continue
+            except (JudgeError, ValidationError) as e:
+                failed.append(f"{jm}: {e}")
+                continue
+            break
+        else:
+            if failed:
+                raise JudgeError("; ".join(failed + limited))
+            raise Retryable("all judges rate limited: " + "; ".join(limited))
+        key = self.key(item, answer, jm)
         v = Verdict(score=score, reason=reason, judge_model=jm, cost_usd_est=call.cost_usd_est)
         self._cache.put(key, v)
         return v

@@ -37,6 +37,7 @@ from pydantic import BaseModel
 from neuroroute.config import AppConfig, Tier
 from neuroroute.db.pool import Database
 from neuroroute.evalset import REPO_ROOT, EvalItem, load_eval_set
+from neuroroute.pipeline.confidence import CHECK_VERSION
 from neuroroute.pipeline.normalizer import InputError
 from neuroroute.pipeline.pipeline import Pipeline, PipelineError
 from neuroroute.pipeline.types import (
@@ -246,8 +247,9 @@ class NeuroRouteSystem:
 
     def models(self) -> list[str]:
         """Cache identity: every model id plus the routing settings that change an
-        answer (tiers, pass marks, cut-offs, budgets, ladder). Before T-06.07 v2
-        only model ids counted, so a budget or tier change re-used stale answers."""
+        answer (tiers, pass marks, cut-offs, budgets, ladder; helper + check rules
+        since D84). Before T-06.07 v2 only model ids counted, so a budget or tier
+        change re-used stale answers."""
         c = self._config
         routing = json.dumps(
             {
@@ -256,6 +258,9 @@ class NeuroRouteSystem:
                 "cutoffs": c.complexity_cutoffs.model_dump(),
                 "auto_budget": c.auto_budget.model_dump(),
                 "ladder": c.ladder,
+                # D84: the check's helper and 2nd-opinion rules change cost and scores
+                "helper": [c.helper, *c.fallbacks.get("helper", [])],
+                "check": CHECK_VERSION,
             },
             sort_keys=True,
             default=str,

@@ -62,7 +62,18 @@ SHORT_ANSWER_WORDS = 12  # both this short and same key words -> agree, no LLM
 ATOMIC_ANSWER_WORDS = 3  # both this short and different words -> disagree, no LLM
 NO_SIGNAL_SCORE = 0.5
 
-SECOND_OPINION_PROMPT = "You are a helpful assistant. Answer clearly and concisely."
+# D84: only the final answer is compared, so ask for that alone (no working):
+# shorter replies cost less and usually settle by word compare, not an LLM.
+SECOND_OPINION_PROMPT = (
+    "Answer the question. Reply with only the final answer in one or two short "
+    "sentences, no working or explanation."
+)
+SECOND_OPINION_MAX_TOKENS = 200
+# D84: a grounding score at or above this means the docs back the answer; a 2nd
+# model without the docs can't judge it better, so it is not asked.
+GROUNDED_SKIP_SECOND = 0.8
+# Bump when the check's rules change, so eval caches don't reuse old answers.
+CHECK_VERSION = "d84"
 SAME_MEANING_PROMPT = (
     "You compare two answers to the same question. Reply with only YES if they give "
     "the same answer (same facts and conclusion, wording may differ), otherwise only NO."
@@ -280,6 +291,7 @@ class ConfidenceChecker:
             signals["logprobs"] = round(prob_from_logprob(gen.logprob_avg), 3)
 
         # -- second opinion from the other family
+        exact = self._exact_evidence(signals)
         if self.skips_second_opinion(profile, verified="verifier" in signals):
             why = "skipped: easy, low-risk, estimator sure"
             if profile.needs_verification:
@@ -288,6 +300,8 @@ class ConfidenceChecker:
             else:
                 signals["prior"] = profile.estimator_confidence
             details["second_opinion"] = why
+        elif exact is not None:  # D84: exact evidence beats a second opinion
+            details["second_opinion"] = exact
         elif gen is None or gen.model_id is None:
             details["second_opinion"] = "skipped: no answering model recorded"
         else:
@@ -307,6 +321,17 @@ class ConfidenceChecker:
             conf = conf.model_copy(update={"score": score, "passed": score >= conf.threshold})
         return conf.model_copy(update={"details": details}), calls
 
+    @staticmethod
+    def _exact_evidence(signals: dict[str, float]) -> str | None:
+        """Why a 2nd opinion adds nothing (D84): the calculator's value is in the
+        answer, or the docs support (almost) every claim. Only passing evidence
+        skips it; a failed tool or grounding check still asks the 2nd model."""
+        if signals.get("tool_agreement") == 1.0:
+            return "skipped: calculator agrees (D84)"
+        if signals.get("grounding", 0.0) >= GROUNDED_SKIP_SECOND:
+            return "skipped: docs support every claim (D84)"
+        return None
+
     async def _agreement(
         self, question: str, answer: str, gen_model: str, calls: list[ModelCall], details: dict
     ) -> float | None:
@@ -316,7 +341,7 @@ class ConfidenceChecker:
             self._registry,
             second.id,
             [Message("system", SECOND_OPINION_PROMPT), Message("user", question)],
-            max_tokens=512,
+            max_tokens=SECOND_OPINION_MAX_TOKENS,
         )
         calls.append(call)
         details["second_opinion_model"] = call.model_id

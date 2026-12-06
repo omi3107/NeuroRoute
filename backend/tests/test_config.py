@@ -36,11 +36,12 @@ def test_small_tier_is_cheaper_than_large():
 
 
 def test_helpers_and_checkers_avoid_the_thinking_small_model():
-    """D60: Gemma always thinks first, so short helper/grader calls use flash-lite."""
+    """D60: helpers must not think first (tight token caps). D84: the small tier
+    (Nemotron Lightning, thinking off) is the helper: cheapest, no thinking phase."""
     from neuroroute.pipeline.models import other_family
 
     cfg = load_config()
-    assert cfg.helper == "gemini-3.5-flash-lite" != cfg.tiers["small"]
+    assert cfg.helper == cfg.tiers["small"] and cfg.model(cfg.helper).thinking is False
     for m in cfg.models:
         if m.skill == "general" and not m.fallback_only:
             for prefer in ("cheapest", "strongest"):
