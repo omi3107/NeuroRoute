@@ -6,7 +6,7 @@ import { IconButton } from "@/components/base/buttons/icon-button";
 import { Table, TableBody, TableCell, TableColumn, TableHeader, TableRow } from "@/components/base/table/table";
 import { cx } from "@/utils/cx";
 import raw from "./report.json";
-import { calibrationPoints, costAccuracyPoints, label, parseReport, savingsLines, tableRows, type Report } from "./data";
+import { calibrationPoints, costAccuracyPoints, fairCostLines, fairSaving, label, parseReport, savingsLines, tableRows, type Report } from "./data";
 
 // Chart colours are BoardUI chart tokens (CSS vars work in SVG attributes), so both themes match.
 const COLORS: Record<string, string> = { neuroroute: "var(--color-chart-9)", fixed_a: "var(--color-chart-8)", fixed_b: "var(--color-chart-1)" };
@@ -87,6 +87,7 @@ function Body({ r }: { r: Report }) {
         {Object.values(r.savings ?? {}).map((s) => {
           const cheaper = s.saving_pct >= 0;
           const pp = Math.round(s.accuracy_delta * 1000) / 10;
+          const fair = fairSaving(r, s.vs);
           return (
             <div key={s.vs} className="rounded-3xl border border-border-button-default bg-background-primary-default p-4 shadow-xs">
               <div className="truncate text-caption-1-regular text-text-secondary">Cost vs {label(s.vs)}</div>
@@ -98,6 +99,11 @@ function Body({ r }: { r: Report }) {
                 </Chip>
               </div>
               <div className="mt-1 text-caption-1-regular text-text-secondary">{pp === 0 ? "same accuracy" : `${pp > 0 ? "+" : ""}${pp} pts accuracy`}</div>
+              {fair && (
+                <div className="mt-1 text-caption-1-regular text-text-secondary">
+                  At its own model's price: <b className="text-text-primary">{Math.abs(fair.pct)}% {fair.pct >= 0 ? "lower" : "higher"}</b>
+                </div>
+              )}
             </div>
           );
         })}
@@ -108,6 +114,9 @@ function Body({ r }: { r: Report }) {
         <div>
           <ul className="space-y-0.5 text-text-primary">
             {savingsLines(r).map((l) => (
+              <li key={l}>NeuroRoute {l}</li>
+            ))}
+            {fairCostLines(r).map((l) => (
               <li key={l}>NeuroRoute {l}</li>
             ))}
           </ul>
@@ -193,10 +202,10 @@ function Body({ r }: { r: Report }) {
         </Card>
       </div>
 
-      <Card title="Metrics" sub="Latency includes provider wait; p50 = median, p95 = slowest 5%.">
+      <Card title="Metrics" sub="Fair cost = a fixed system's tokens priced at its own tier model (some answers came from fallback models). Latency includes provider wait; p50 = median, p95 = slowest 5%.">
         <Table aria-label="Benchmark metrics" size="sm" className="tabular-nums">
           <TableHeader>
-            {["System", "Accuracy", "Correct", "Cost/item (est.)", "p50", "p95", "Escalation", "Errors"].map((h, i) => (
+            {["System", "Accuracy", "Correct", "Cost/item (est.)", "Fair cost/item", "p50", "p95", "Escalation", "Errors"].map((h, i) => (
               <TableColumn key={h} isRowHeader={i === 0}>
                 {h}
               </TableColumn>
@@ -209,6 +218,7 @@ function Body({ r }: { r: Report }) {
                 <TableCell>{x.accuracy}</TableCell>
                 <TableCell>{x.correct}</TableCell>
                 <TableCell>{x.costPerItem}</TableCell>
+                <TableCell>{x.fairCostPerItem}</TableCell>
                 <TableCell>{x.p50}</TableCell>
                 <TableCell>{x.p95}</TableCell>
                 <TableCell>{x.escalation}</TableCell>

@@ -16,11 +16,15 @@ export type SystemStats = {
 
 export type Bucket = { lo: number; hi: number; n: number; mean_confidence: number | null; accuracy: number | null };
 
+export type FairCost = { tier_model: string; fallback_items: number; fair_cost_per_item: number };
+
 export type Report = {
   name: string;
   split: string;
   table: SystemStats[];
   savings?: Record<string, { vs: string; saving_pct: number; accuracy_delta: number }>;
+  /** Fixed systems re-priced at their tier's own model (fallbacks were pricier), D84. */
+  fair_cost?: Record<string, FairCost>;
   calibration?: { system: string; n: number; ece: number | null; status: string; note: string; buckets: Bucket[] };
 };
 
@@ -74,6 +78,30 @@ export function savingsLines(r: Report): string[] {
   });
 }
 
+/** NeuroRoute's saving vs a fixed system at that system's fair price; null when
+ * the report has no fair cost for it or no fallbacks changed its price. */
+export function fairSaving(r: Report, vs: string): { pct: number; fairPerItem: number; fallbackItems: number; tierModel: string } | null {
+  const f = r.fair_cost?.[vs];
+  const nr = r.table.find((s) => s.system === "neuroroute");
+  if (!f || !nr || !isNum(f.fair_cost_per_item) || f.fair_cost_per_item <= 0 || !(f.fallback_items > 0)) return null;
+  return {
+    pct: round((1 - nr.cost_per_item / f.fair_cost_per_item) * 100, 1),
+    fairPerItem: f.fair_cost_per_item,
+    fallbackItems: f.fallback_items,
+    tierModel: f.tier_model,
+  };
+}
+
+/** One sentence per fixed system whose raw cost was changed by fallbacks. */
+export function fairCostLines(r: Report): string[] {
+  return Object.keys(r.fair_cost ?? {}).flatMap((vs) => {
+    const f = fairSaving(r, vs);
+    if (!f) return [];
+    const cost = f.pct >= 0 ? `${f.pct}% cheaper` : `${-f.pct}% more expensive`;
+    return [`vs ${label(vs)} at its own model's price ($${f.fairPerItem.toFixed(6)}/item): ${cost} (${f.fallbackItems} of its answers came from a fallback model)`];
+  });
+}
+
 /** Display rows for the metrics table. */
 export function tableRows(r: Report) {
   return r.table.map((s) => ({
@@ -81,6 +109,7 @@ export function tableRows(r: Report) {
     accuracy: `${round(s.accuracy * 100, 1)}%`,
     correct: `${s.correct}/${s.scored}${s.scored < s.items ? ` (${s.items - s.scored} unscored)` : ""}`,
     costPerItem: `$${s.cost_per_item.toFixed(5)}`,
+    fairCostPerItem: (r.fair_cost?.[s.system]?.fallback_items ?? 0) > 0 ? `$${r.fair_cost![s.system].fair_cost_per_item.toFixed(5)}` : "—",
     p50: fmtS(s.p50_ms),
     p95: fmtS(s.p95_ms),
     escalation: `${round(s.escalation_rate * 100, 1)}%`,

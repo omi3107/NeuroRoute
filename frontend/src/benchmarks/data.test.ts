@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import bundled from "./report.json";
-import { calibrationPoints, costAccuracyPoints, label, parseReport, savingsLines, tableRows, type Report } from "./data";
+import { calibrationPoints, costAccuracyPoints, fairCostLines, fairSaving, label, parseReport, savingsLines, tableRows, type Report } from "./data";
 
 const row = (system: string, accuracy: number, cost: number) => ({
   system, items: 10, scored: 9, correct: 5, accuracy, cost_usd_est: cost * 10, cost_per_item: cost, p50_ms: 1500, p95_ms: 4000, escalation_rate: 0.25, errors: 1,
@@ -53,8 +53,23 @@ describe("benchmarks data mapping", () => {
 
   it("table rows show unscored items and seconds", () => {
     expect(tableRows(rep)[0]).toEqual({
-      system: "NeuroRoute", accuracy: "50%", correct: "5/9 (1 unscored)", costPerItem: "$0.00020", p50: "1.5 s", p95: "4.0 s", escalation: "25%", errors: "1",
+      system: "NeuroRoute", accuracy: "50%", correct: "5/9 (1 unscored)", costPerItem: "$0.00020", fairCostPerItem: "—", p50: "1.5 s", p95: "4.0 s", escalation: "25%", errors: "1",
     });
+  });
+
+  it("fair cost: saving vs the re-priced fixed system", () => {
+    const fr: Report = { ...rep, fair_cost: { fixed_a: { tier_model: "big", fallback_items: 3, fair_cost_per_item: 0.00025 }, fixed_b: { tier_model: "s", fallback_items: 0, fair_cost_per_item: 0.0001 } } };
+    expect(fairSaving(fr, "fixed_a")).toEqual({ pct: 20, fairPerItem: 0.00025, fallbackItems: 3, tierModel: "big" });
+    expect(fairSaving(fr, "fixed_b")).toBeNull(); // no fallbacks: raw cost is already fair
+    expect(fairSaving(rep, "fixed_a")).toBeNull(); // old reports have no fair cost
+    expect(fairCostLines(fr)).toHaveLength(1);
+    expect(fairCostLines(fr)[0]).toContain("20% cheaper");
+    expect(tableRows(fr)[1].fairCostPerItem).toBe("$0.00025");
+  });
+
+  it("bundled report: fair cost vs Fixed A is present", () => {
+    const r = parseReport(bundled);
+    expect(r.ok && fairSaving(r.report, "fixed_a")?.pct).toBeGreaterThan(0);
   });
 
   it("unknown system names pass through", () => expect(label("fixed_z")).toBe("fixed_z"));
