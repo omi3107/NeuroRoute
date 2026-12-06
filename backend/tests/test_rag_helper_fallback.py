@@ -89,6 +89,7 @@ def test_verdicts_in_other_styles(reply):
         ('```json\n{"queries": ["a"]}\n```', ["a"]),
         ('Sure! {"queries": ["a"]} Let me know {if} you need more.', ["a"]),
         ('["a", "b"]', ["a", "b"]),  # a bare list
+        ('Based on [1]: {"queries": ["a"]}', ["a"]),  # citation list before the JSON
         ('{"queries": "a"}', []),  # wrong type
         ('{"queries": [1, "", " a "]}', ["a"]),
         ("{broken json", []),

@@ -131,26 +131,34 @@ def _source_block(s: dict) -> str:
     return f"[{s['n']}] {s.get('section', '')}\n{s.get('text', '')}"
 
 
-def _first_json(reply: str):
-    """The first JSON object or list in the reply, ignoring code fences and any
-    text before or after it (fallback models wrap JSON in prose, D67). None if none."""
+def _json_values(reply: str):
+    """Each JSON object or list in the reply, ignoring code fences and any text
+    around it (fallback models wrap JSON in prose, D67)."""
     decoder = json.JSONDecoder()
-    for i, ch in enumerate(reply):
-        if ch in "{[":
+    i = 0
+    while i < len(reply):
+        if reply[i] in "{[":
             try:
-                return decoder.raw_decode(reply, i)[0]
+                value, end = decoder.raw_decode(reply, i)
             except ValueError:
+                i += 1
                 continue
-    return None
+            yield value
+            i = end
+        else:
+            i += 1
 
 
 def _parse_queries(reply: str) -> list[str]:
-    data = _first_json(reply)
-    queries = data.get("queries") if isinstance(data, dict) else data
-    if not isinstance(queries, list):
-        return []
-    clean = [q.strip() for q in queries if isinstance(q, str) and q.strip()]
-    return list(dict.fromkeys(clean))[:MAX_QUERIES]
+    """The first JSON value that holds usable queries; a stray "[1]" is skipped."""
+    for data in _json_values(reply):
+        queries = data.get("queries") if isinstance(data, dict) else data
+        if not isinstance(queries, list):
+            continue
+        clean = [q.strip() for q in queries if isinstance(q, str) and q.strip()]
+        if clean:
+            return list(dict.fromkeys(clean))[:MAX_QUERIES]
+    return []
 
 
 async def rewrite_queries(
