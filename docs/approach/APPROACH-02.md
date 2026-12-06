@@ -387,7 +387,7 @@ JD fit: Python, FastAPI, LangGraph, RAG (chunking, embeddings, vector DB, re-ran
 
 ## 11. Open
 - **Model prices + ids:** resolved 4 Dec (D33), final providers 6 Dec (D67).
-- **Pending full real runs (D67):** after the provider switch only a small smoke batch was run. Still to do: full test-split benchmark (neuroroute + Fixed A/B), full train-split run. (Full T-07.01 labelling run done 6 Dec, see D66.) Mind Groq's 200K tokens/day per model (about one full run per model per day).
+- **Pending full real runs (D67):** after the provider switch only small smoke batches ran (8 GSM8K items each: `eval/results/smoke_d67*`, `smoke_d69`, `smoke_d70`; D68–D70). Scores saved before D71 used the old grader, so re-score on the next run. Still to do: full test-split benchmark (neuroroute + Fixed A/B), full train-split run. (Full T-07.01 labelling run done 6 Dec, see D66.) Mind Groq's 200K tokens/day per model (about one full run per model per day).
 
 None for the design. APPROACH-01 has been compared and merged (D29, `REVIEW-01-vs-02.md`). The review's deadline cuts (§5 there) are **suggestions, not decided**: D17 (full scope) still stands. Specs (`docs/specs/`, SPEC-00…09) and 57 tickets (`docs/tickets/INDEX.md`) written 4 Dec. Next: start T-00.01.
 
