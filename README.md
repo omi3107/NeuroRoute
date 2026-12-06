@@ -1,21 +1,159 @@
 # NeuroRoute
 
-Self-optimizing AI inference gateway — solo entry for SpectoV SNH'26, AI track (SNH-AI-02).
-One shared gateway that picks the cheapest model/tool path that is good enough, checks confidence, and escalates when needed.
+**One shared AI gateway that picks the cheapest model-and-tool path that is good enough, checks its own confidence, and escalates only when it has to.**
+Solo entry for SpectoV SNH'26, AI track, problem **SNH-AI-02** (self-optimizing AI inference system).
 
-> Status: early build. Design: `docs/approach/APPROACH-02.md`. Tickets: `docs/tickets/INDEX.md`.
+- **Live demo:** https://frontend-swart-xi-44.vercel.app (backend: https://neuroroute-zaw4.onrender.com/health). Free hosting sleeps when idle; a keep-alive pings it during judging, but the very first request may still take ~1 min.
+- **Demo video:** added with T-09.05 (`docs/demo/`).
+- **Design and every decision:** [docs/approach/APPROACH-02.md](docs/approach/APPROACH-02.md) (§10 decision log D1–D82). Tickets: [docs/tickets/INDEX.md](docs/tickets/INDEX.md).
 
-## Layout
-| Folder | What |
-|---|---|
-| `backend/` | FastAPI gateway (Python 3.12, uv) |
-| `frontend/` | Web UI (later) |
-| `eval/` | Eval set + harness (later) |
-| `training/` | Estimator fine-tune (SPEC-07): labels, ModernBERT multi-head training ([training/README.md](training/README.md)) |
-| `docs/` | Research, design, specs, tickets |
+> Wording note: SpectoV's "gaps" below are our assumptions about AI teams like yours, not facts about SpectoV.
 
-## Setup
-Needs [uv](https://docs.astral.sh/uv/). uv installs Python 3.12 itself.
+## Why
+
+AI teams like yours often run several products (an AR assistant, a kids' tutor, a support bot) that each call one big model for every request. That usually means:
+- **Cost and latency waste:** "What time is it?" and "explain this X-ray report" pay the same big-model price.
+- **No reliability signal:** a wrong answer looks exactly like a right one.
+- **Scattered orchestration:** each app re-builds retries, RAG, tools and safety on its own.
+
+NeuroRoute puts one gateway in front of all apps. Each request gets a plan sized to it, every answer gets a reliability score, and weak answers are re-planned with a targeted fix.
+
+## How it works
+
+### Main flow (the PS pipeline)
+
+```mermaid
+flowchart LR
+    A["App request<br/>text / image / audio / document"] --> N["Normalizer<br/>clean, limits, PII mask, STT"]
+    N --> C{"Semantic cache<br/>hit?"}
+    C -- yes --> OUT["Answer + trace"]
+    C -- no --> E["Complexity Estimator<br/>rules + fine-tuned ONNX classifier<br/>+ LLM judge when unsure"]
+    E --> P["Planner<br/>builds a model/tool graph"]
+    P --> X["Executor (LangGraph)<br/>retrieve / tools / generate / verify"]
+    X --> K["Confidence Checker<br/>reliability score 0-1"]
+    K --> D{"Controller"}
+    D -- "passed pass mark" --> OUT
+    D -- "budget used" --> OUT
+    D -- "failed signal" --> P
+```
+
+| Stage | What it does | Code |
+|---|---|---|
+| Normalizer | cleans each input type, enforces size limits (413), masks PII, speech-to-text for audio, PDF/DOCX text + OCR for scans | `backend/src/neuroroute/pipeline/normalizer.py`, `*_input.py` |
+| Complexity Estimator | keyword rules → fine-tuned ModernBERT classifier (ONNX, CPU) → small LLM judge only if still unsure. Outputs task, difficulty, risk, needs_tool, needs_retrieval | `pipeline/estimator.py`, `classifier.py`, `judge.py` |
+| Planner | turns the profile into a graph: which tier (small/medium/large), which nodes (retrieve, calculator, clock, web search, vision, verify), and a budget | `pipeline/planner.py` |
+| Executor | runs the graph with LangGraph; every model call has a fallback chain across providers | `pipeline/executor.py`, `providers/` |
+| Confidence Checker | combines signals: second-model agreement, verifier grade, tool agreement, citation check, grounding in the docs, non-answer check, logprobs | `pipeline/confidence.py`, `grounding.py` |
+| Controller | stop, re-plan with a targeted fix, or stop on budget (returns best answer flagged "low confidence") | `pipeline/controller.py` |
+
+Every stage streams to the UI live (Server-Sent Events), so the user sees *how NeuroRoute thought*: estimate, plan graph, each node's model, cost and time, the score, and why it stopped.
+
+### Re-plan loop (escalation)
+
+```mermaid
+flowchart TD
+    S["Answer scored"] --> Q{"score >= pass mark?<br/>low risk 0.70 / high risk 0.80"}
+    Q -- yes --> STOP["Stop: return answer"]
+    Q -- no --> B{"Budget left?<br/>money = hard limit, time = soft (2x cap)"}
+    B -- no --> BS["Budget stop: best answer so far,<br/>flagged low confidence"]
+    B -- yes --> F{"Which signal failed?"}
+    F -- "grounding failed" --> R1["Redo retrieval"]
+    F -- "tool disagreement" --> R2["Re-run the tool"]
+    F -- "models disagree / non-answer" --> R3["Bigger tier"]
+    F -- "verifier unhappy" --> R4["Add web search"]
+    F -- "other" --> L["Default ladder:<br/>small, medium, medium+retrieve, large, large+verify"]
+    R1 --> RUN["Run new plan"]
+    R2 --> RUN
+    R3 --> RUN
+    R4 --> RUN
+    L --> RUN
+    RUN --> S
+```
+
+### Three example paths (from the live demo, 7 Dec)
+
+```mermaid
+flowchart LR
+    subgraph EASY["Easy: How do I reset my password?"]
+        direction LR
+        e1["Estimate: easy, low risk"] --> e2["small model"] --> e3["check 0.84 >= 0.70"] --> e4["stop, ~$0.00005"]
+    end
+    subgraph MOD["Moderate: charged twice, how long is a refund?"]
+        direction LR
+        m1["Estimate: unsure, LLM judge,<br/>needs retrieval"] --> m2["retrieve KB FAQ"] --> m3["small model, cites [1]"] --> m4["grounding + score 0.76"] --> m5["stop, ~$0.0005"]
+    end
+    subgraph RISK["High risk: share my password with support?"]
+        direction LR
+        h1["Estimate: risk high<br/>(account-security rule)"] --> h2["generate + verify<br/>by a second model"] --> h3["pass mark 0.80"] --> h4["escalate if below"]
+    end
+```
+
+Easy and moderate paths are copied from live traces (T-09.02 smoke table). The high-risk path is the **designed** path: the account-security rule was added after the live smoke rated this prompt low risk, and is tested in `backend/tests/test_estimator.py`.
+
+### Models and tools
+
+| Role | Main | Fallbacks |
+|---|---|---|
+| Small tier | NVIDIA NIM `nvidia/nemotron-3.5-lightning-30b-a3b` | Gemini `gemini-3.5-flash-lite` → Cloudflare Llama 4 Scout → OpenRouter Nemotron Lightning (free) |
+| Medium tier | Groq `openai/gpt-oss-20b` | Cloudflare Mistral Small 3.1 → OpenRouter Gemma 4 31B (free) |
+| Large tier | Groq `openai/gpt-oss-120b` | NVIDIA NIM Nemotron 3 Ultra → Cloudflare Llama 3.3 70B → OpenRouter Nemotron 3 Ultra (free) |
+| Vision + scanned-PDF OCR | Gemini `gemini-3.6-flash` | NVIDIA NIM Nemotron 3.5 Super VL → Cloudflare Mistral Small 3.1 → OpenRouter Super VL (free) |
+| Judge / helper / grader | Gemini `gemini-3.5-flash-lite` | Cloudflare Mistral Small 3.1 |
+| Speech-to-text | Groq `whisper-large-v3-turbo` | — |
+| Embeddings | Gemini `gemini-embedding-2` | — |
+| Re-ranker | Cohere `rerank-v5.0-fast` | local ONNX MiniLM-L6 (CPU), then plain RRF order |
+| Estimator classifier | own fine-tuned ModernBERT-base, ONNX int8, CPU | rules + LLM judge |
+| Tools | calculator (SymPy), clock (tzdata), web search (Tavily) | — |
+| Storage | Neon Postgres + pgvector: RAG chunks, semantic cache, rate limits, traces, eval results | — |
+
+Exact ids, prices and limits: [backend/config/neuroroute.yaml](backend/config/neuroroute.yaml) ("config, not code": add a model by adding an entry).
+
+## Results
+
+Every number here is copied from a file the eval harness wrote. **Measured** = from a real run on the 300-item eval set ([eval/README.md](eval/README.md): GSM8K + MMLU rows + our own items for the three apps). **Designed** = built and unit-tested, not yet measured end to end. Costs are estimates at the providers' published paid prices (we ran on free tiers).
+
+### End to end: NeuroRoute vs fixed pipelines
+
+| Run | Split | System | Accuracy | Cost / item (est.) | p50 latency | Escalation |
+|---|---|---|---|---|---|---|
+| `train2` (6 Dec, current pipeline) | train, 175 items | **NeuroRoute** | **88.2%** (150/170) | $0.000358 | 3.6 s | 18.3% |
+| | | Fixed A (always large) | 78.9% (138/175) | $0.000241 | 0.8 s | 0% |
+| `run1` (5 Dec, before the 6 Dec fixes) | test, 42 items | NeuroRoute | 45.2% (19/42) | $0.000446 | 18.2 s | 0% |
+| | | Fixed A (always large) | 59.5% (25/42) | $0.000283 | 0.9 s | 0% |
+| | | Fixed B (always small) | 51.3% (20/39) | $0.000287 | 9.7 s | 0% |
+
+Sources: [eval/results/train2.json](eval/results/train2.json), [eval/results/run1.json](eval/results/run1.json); diagnosis of run1 and the fixes: APPROACH-02 D64–D79.
+
+What this honestly shows:
+- **After the fixes, NeuroRoute was +9.3 points more accurate than always-large** on the train split, mostly from retrieval on app-content questions and escalation of weak answers.
+- **But it cost ~49% more per item and is slower**, because checks, judges and retrieval add calls, and the "large" model here (gpt-oss-120b on Groq) is itself very cheap. Our routing does not yet *save* money against a cheap large model; it buys accuracy and a reliability signal.
+- The train split is **not held out**: thresholds were tuned on it (D79). The held-out test-split re-run is T-09.04; until then `train2` is the best measured evidence, `run1` is the only test-split run, and it predates the fixes.
+
+### Estimator: rules vs + fine-tuned classifier (held-out test split, 113 text items)
+
+| Head | Rules only | + classifier |
+|---|---|---|
+| task accuracy | 0.673 | **0.965** |
+| needs_tool | 0.708 | **0.912** |
+| needs_retrieval | 0.761 | **0.858** |
+| risk | 0.894 | **0.947** |
+| difficulty accuracy | 0.835 | **0.872** |
+| latency p50 / p95 | 0.5 / 2.8 ms | 21.9 / 79.1 ms (CPU) |
+
+Source: [eval/results/estimator_compare.json](eval/results/estimator_compare.json) (D76, D78). Never trained on these items.
+
+### Measured in production (T-09.01, T-09.02)
+- Docker image boots to `/health` in ~2–3 s with both models baked in; idle RAM 347 MB with the classifier (fits Render free, 512 MB). D80.
+- Live smoke: classifier runs on the server in 228–509 ms; the moderate example retrieved and cited the KB, score 0.76, 13.5 s end to end (US backend, DB in Singapore). D81, D82, smoke table in [T-09.02](docs/tickets/SPEC-09/T-09.02-final-deploy-warmup.md).
+
+### Designed, not yet measured end to end
+- Confidence is a **reliability score, not a probability**: calibration (ECE 0.30 on run1) is not good enough to call it calibrated.
+- Semantic cache savings, per-app rate limits, fallback chains under 429s: unit- and integration-tested with fake clients, not benchmarked.
+
+## Run it yourself
+
+### Setup
+Needs [uv](https://docs.astral.sh/uv/) (installs Python 3.12 itself) and Docker Desktop (local DB).
 
 ```bash
 cp .env.example .env   # then fill in your keys; .env is gitignored
@@ -23,44 +161,54 @@ cd backend
 uv sync                # install deps into backend/.venv
 uv run python scripts/download_models.py   # local fallback re-ranker (~23 MB, not in Git)
 ```
+The estimator classifier (`backend/models/estimator/`) comes with the repo via Git LFS (`git lfs pull`). Without it the gateway logs a warning and uses rules + judge.
 
-## Database
-Postgres + pgvector. Local copy via Docker (needs Docker Desktop running):
-
+### Database
 ```bash
-docker compose up -d db                     # local DB on localhost:5433
+docker compose up -d db                     # local Postgres + pgvector on localhost:5433
 cd backend
 uv run python -m neuroroute.db.migrate      # create/update tables in DATABASE_URL (safe to re-run)
+uv run python -m neuroroute.rag.ingest --app support_bot kb/support_bot   # load an app's knowledge base
 ```
-
 `DATABASE_URL` in `.env` picks the DB (Neon or the local one). Tests always use the local Docker DB, in a throwaway database they create and drop; DB tests are skipped if it isn't running.
 
-## Run
+### Run
 ```bash
 cd backend
 uv run uvicorn neuroroute.main:app --reload
-# open http://127.0.0.1:8000/health  -> {"status":"ok","version":"0.1.0","config_loaded":true,"db":"ok"}
+# http://127.0.0.1:8000/health  -> {"status":"ok","version":"0.1.0","config_loaded":true,"db":"ok"}
+uv run python -m neuroroute.admin create support_bot --label local   # prints an API key once
 ```
-
-Ask a question (uses real model APIs, so it needs the keys in `.env`):
+Ask a question (real model APIs, needs the keys in `.env`):
 ```bash
 # answer + full trace as JSON
-curl -s -X POST http://127.0.0.1:8000/v1/infer -H "content-type: application/json"   -d '{"app_id":"support_bot","text":"What is the capital of France?"}'
-# same pipeline, each stage streamed live as Server-Sent Events
-# (normalized, profile, plan, node_start, node_end, confidence, escalate, final | error)
-curl -sN -X POST http://127.0.0.1:8000/v1/infer/stream -H "content-type: application/json"   -d '{"app_id":"support_bot","text":"What is the capital of France?"}'
+curl -s -X POST http://127.0.0.1:8000/v1/infer -H "content-type: application/json" -H "Authorization: Bearer <key>" \
+  -d '{"app_id":"support_bot","text":"What is the capital of France?"}'
+# same pipeline, each stage streamed live (normalized, profile, plan, node_start, node_end, confidence, escalate, final | error)
+curl -sN -X POST http://127.0.0.1:8000/v1/infer/stream -H "content-type: application/json" -H "Authorization: Bearer <key>" \
+  -d '{"app_id":"support_bot","text":"What is the capital of France?"}'
 ```
+Frontend: `cd frontend; npm install; npm run dev` (real backend, set `VITE_API_URL` and `VITE_DEMO_KEY_*` in `frontend/.env.local`) or `npm run dev:mock` (fake events, no backend, no quota).
 
-## Test and lint
+### Eval harness
 ```bash
 cd backend
-uv run pytest          # tests use fake clients only; no API quota used
-uv run ruff check .
-uv run ruff format --check .
+uv run python -m neuroroute.evalrun --dry-run          # fake clients, no quota: checks the whole harness
+uv run python -m neuroroute.evalrun --split test --name myrun   # real, paced calls; writes eval/results/myrun.json/.csv
+uv run python -m neuroroute.evalreport eval/results/myrun.json   # charts + report
+uv run python -m neuroroute.estimator_compare          # rules vs classifier on the test split
 ```
 
-## Docker image
-Production image (T-09.01, D80), built from `backend/`. Model files in `backend/models/` (estimator from `training/`, re-ranker from `scripts/download_models.py`) are baked in at build time, so boot downloads nothing. Missing estimator → startup warning, rules + judge only.
+### Tests and lint
+```bash
+cd backend
+uv run pytest          # 1,300+ tests, fake clients only; no API quota used
+uv run ruff check . && uv run ruff format --check .
+cd ../frontend && npm test
+```
+
+### Docker image
+Production image (T-09.01, D80), built from `backend/`. Model files in `backend/models/` are baked in at build time, so boot downloads nothing.
 ```bash
 cd backend
 docker build -t neuroroute-backend .                 # app image (non-root, no secrets)
@@ -73,12 +221,69 @@ docker run --rm -e TEST_DATABASE_URL=postgresql://neuroroute:neuroroute@host.doc
 ```
 
 ## Deploy
-- **Backend:** Render free Docker web service from `render.yaml` (Singapore). Note: Render builds from Git, where `models/` is not stored, so that build has the re-ranker (fetched at build) but not the estimator classifier; see D80 for the options. Secrets live in the Render dashboard; set every key in `render.yaml`. At startup the log warns `missing API keys: ...` for any provider key not set (the app still starts; those calls fall back). Auto-deploy is off: use Manual Deploy after a push.
-- **DB:** Neon Postgres (Singapore). Run migrations with `DATABASE_URL` set to Neon.
-- **Frontend:** Vercel, from `frontend/` with `VITE_API_URL` = backend URL. Local: `cd frontend; npm run dev` (real backend) or `npm run dev:mock` (fake SSE events, no backend, no API quota); tests: `npm test`. Add the Vercel URL to the backend's `CORS_ORIGINS`.
-- **API keys (T-05.02):** `/v1/infer*` needs a per-app key (`Authorization: Bearer <key>` or `X-API-Key`). Create one per app with `uv run python -m neuroroute.admin create <app_id> --label demo` (printed once; only its SHA-256 hash is stored), then set Vercel env vars `VITE_DEMO_KEY_SUPPORT_BOT`, `VITE_DEMO_KEY_AR_ASSISTANT`, `VITE_DEMO_KEY_VENTUREXR_TUTOR` and redeploy. Revoke: `... admin revoke <key_id>`; list: `... admin list`. Each app is limited to `rate_limit_per_min` (config) → 429 + `Retry-After`.
-- **Semantic cache (T-05.05):** a repeat question in the same app (similarity ≥ `cache.threshold`, younger than `cache.ttl_hours`) returns the saved answer at ~0 cost; `trace.cache` shows hit/similarity. Files, personal data, high-risk and time-sensitive requests bypass it; only confident answers are stored. Re-ingesting an app's docs clears its cache. Needs migration 007.
-- Live: https://frontend-swart-xi-44.vercel.app
+- **Backend:** Render free Docker web service from `render.yaml`, **Oregon** (D82: Gemini refuses calls from Render Singapore). Git build; the estimator arrives via Git LFS (D81). Secrets live in the Render dashboard (names in `render.yaml`); at startup the log warns `missing API keys: ...` for any missing provider key (the app still starts; those calls fall back). Auto-deploy is off: Manual Deploy after a push.
+- **DB:** Neon Postgres (Singapore). Run migrations and ingestion with `DATABASE_URL` set to Neon.
+- **Frontend:** Vercel, from `frontend/`, env `VITE_API_URL` + `VITE_DEMO_KEY_SUPPORT_BOT` / `_AR_ASSISTANT` / `_VENTUREXR_TUTOR` (per-app demo keys; public in the bundle by design, rate-limited per app). Add the Vercel URL to the backend's `CORS_ORIGINS`.
+- **API keys:** `/v1/infer*` needs a per-app key (`Authorization: Bearer <key>` or `X-API-Key`). `uv run python -m neuroroute.admin create|list|revoke` (only the SHA-256 hash is stored). Each app is limited to `rate_limit_per_min` → 429 + `Retry-After`.
+- **Warm-up before a demo:** `python backend/scripts/warmup.py` (no keys, no model calls). Keep-alive: `.github/workflows/keepalive.yml` pings `/health` every 10 min until 14 Dec.
+
+## Known limits
+- **Free tiers:** Render free sleeps after 15 min idle (first request ~1 min) and has 512 MB RAM; Groq gpt-oss has 200K tokens/day per model, OpenRouter `:free` 50 requests/day. Under heavy use the fallback chains kick in, so answers may come from a backup model.
+- **Latency:** the backend is in the US and the DB in Singapore (D82), and checks/judges add calls: p50 3.6 s, p95 64 s on `train2` (long tail = escalations and provider waits).
+- **Cost:** costs are *shadow* estimates at paid prices; on `train2` NeuroRoute cost more per item than always-large (see Results).
+- **Confidence** is a reliability score, not a calibrated probability.
+- **Held-out evidence:** the only end-to-end test-split run predates the 6 Dec fixes; refreshed in T-09.04.
+- **Knowledge base** is small own-written sample docs (fictional company) plus 2 public-domain pages; not real SpectoV content.
+- **Safety:** high-risk answers get a stricter pass mark and a second check, but NeuroRoute is not a medical or security authority.
 
 ## Third-party disclosures
-Full list of APIs, models and datasets will be added here (hackathon rule). So far: FastAPI, Uvicorn, pytest, Ruff, httpx2, Pydantic, pydantic-settings, PyYAML, pytest-asyncio, asyncpg, LangGraph, py3langid (language detect), NumPy (open-source libraries). APIs: Google Gemini API, Groq API, OpenRouter API (free fallback models when a main model fails: Google Gemma 4 `gemma-4-26b-a4b-it`, `gemma-4-31b-it`; NVIDIA Nemotron `nemotron-3-ultra-550b-a55b`, `nemotron-3.5-super-vl`; all `:free` variants), Tavily Search API (web search tool). NVIDIA NIM API catalog (D67: small tier `nvidia/nemotron-3.5-lightning-30b-a3b`; fallbacks `nvidia/nemotron-3-ultra-550b-a55b`, `nvidia/nemotron-3.5-super-vl-120b-a12b`). Cloudflare Workers AI API (D67 fallbacks: Meta Llama 4 Scout `@cf/meta/llama-4-scout-17b-16e-instruct`, Mistral `@cf/mistralai/mistral-small-3.1-24b-instruct`, Meta Llama `@cf/meta/llama-3.3-70b-instruct-fp8-fast`). OpenRouter `nvidia/nemotron-3.5-lightning:free` (small-tier last fallback). Libraries: SymPy (calculator tool), tzdata (timezone data for the clock tool), python-docx (DOCX text extraction for uploads; MIT), Pillow (image cleaning: type check, resize, EXIF strip; MIT-CMU licence), PyMuPDF + PyMuPDF4LLM (PDF parsing for RAG ingestion; AGPL-3.0, pulls in ONNX Runtime), tiktoken (token counting for chunk sizes), ONNX Runtime + Hugging Face tokenizers (local re-ranker). APIs: Cohere Rerank API (`rerank-v5.0-fast`, main RAG re-ranker; trial key). Models: `cross-encoder/ms-marco-MiniLM-L6-v2` as ONNX int8 from `Xenova/ms-marco-MiniLM-L-6-v2` (local fallback re-ranker, Apache-2.0). Model: Gemini `gemini-embedding-2` (RAG embeddings). Model: Groq `qwen/qwen3.8-27b` (training labels only: stand-in for the medium tier when gpt-oss-20b was out of daily quota, D77). Model: Groq `whisper-large-v3-turbo` (speech-to-text for audio input). Tool: FFmpeg (audio conversion to 16 kHz mono WAV; LGPL/GPL binary in the Docker image, called as a separate program). Docker images: pgvector/pgvector (Postgres + pgvector), python:3.12-slim (backend base image, Debian), uv (Astral, installs deps in the build stage only). Frontend: React, Vite, TypeScript, Vitest (tests), Tailwind CSS, tailwind-merge (class helper, MIT), React Flow `@xyflow/react` (plan graph, MIT), Recharts (benchmark charts, MIT), Motion `motion` (animations, MIT). UI redesign (T-08.09): BoardUI (boardui.com, free plan only: components, typography and colour tokens copied into `frontend/src/components`, `frontend/src/styles`, `frontend/src/utils` by its CLI; no Pro items), React Aria Components `react-aria-components` (Adobe, Apache-2.0; BoardUI's base), Remix Icon `@remixicon/react` (icons, Remix Icon License 1.0), Hairline `@lucasmarkes/hairline` (isometric empty-state figures, MIT), Inter font via `@fontsource-variable/inter` (SIL OFL 1.1). Browser Web Speech API (live voice typing in Chrome/Edge; the browser vendor's own speech service, not ours). Hosting: Render, Vercel, Neon. Training only (separate `training/` project, not in the backend image): PyTorch, Hugging Face Transformers, safetensors, ONNX (export; the backend runs the classifier with ONNX Runtime); model `answerdotai/ModernBERT-base` (Apache-2.0, fine-tuned locally for the estimator, T-07.02; served as ONNX int8, T-07.03). Training items: more rows from MMLU (cais/mmlu, MIT) and GSM8K (openai/gsm8k, MIT), see `training/scripts/build_extra_items.py`. Knowledge base: own sample docs for all three apps in `backend/kb/` (CC BY 4.0, labelled sample; fictional products and company; own health pages reference WHO / Red Cross guidance without copying text), plus 2 real pages adapted from public-domain US government sources: CDC NIOSH "Heat-related Illnesses" and FDA "Where and How to Dispose of Unused Medicines". Per-file sources and licences: `backend/kb/SOURCES.md`.
+Every outside API, model, dataset and main library (hackathon rule). Used through the provider's API unless noted; the provider's terms apply.
+
+| Kind | Name | Used for | Licence / terms |
+|---|---|---|---|
+| API | Google Gemini API: `gemini-3.5-flash-lite`, `gemini-3.6-flash`, `gemini-embedding-2` | small-tier fallback, judge/helper/grader, vision + OCR, embeddings | Google API terms |
+| API | Groq: `openai/gpt-oss-20b`, `openai/gpt-oss-120b`, `whisper-large-v3-turbo`; `qwen/qwen3.8-27b` (training labels only, D77) | medium + large tiers, speech-to-text | Groq terms; gpt-oss Apache-2.0, Whisper MIT (model weights) |
+| API | NVIDIA NIM: `nemotron-3.5-lightning-30b-a3b`, `nemotron-3-ultra-550b-a55b`, `nemotron-3.5-super-vl-120b-a12b` | small tier, fallbacks, vision fallback | NVIDIA API terms |
+| API | Cloudflare Workers AI: `@cf/meta/llama-4-scout-17b-16e-instruct`, `@cf/mistralai/mistral-small-3.1-24b-instruct`, `@cf/meta/llama-3.3-70b-instruct-fp8-fast` | fallbacks | Cloudflare terms; Llama community licences, Mistral Small Apache-2.0 |
+| API | OpenRouter (`:free`): `nvidia/nemotron-3.5-lightning`, `nemotron-3-ultra-550b-a55b`, `nemotron-3.5-super-vl`, `google/gemma-4-26b-a4b-it`, `google/gemma-4-31b-it` | last-resort fallbacks | OpenRouter terms; Gemma terms of use |
+| API | Cohere Rerank `rerank-v5.0-fast` (trial key) | main RAG re-ranker | Cohere terms |
+| API | Tavily Search | web search tool | Tavily terms |
+| Model | `cross-encoder/ms-marco-MiniLM-L6-v2`, ONNX int8 from `Xenova/ms-marco-MiniLM-L-6-v2` | local fallback re-ranker | Apache-2.0 |
+| Model | `answerdotai/ModernBERT-base`, fine-tuned by us (T-07.02), served as ONNX int8 | estimator classifier | Apache-2.0 |
+| Dataset | GSM8K (`openai/gsm8k`), MMLU (`cais/mmlu`), via the HF datasets-server | eval items + extra training items | MIT |
+| Data | own eval items and KB docs for the 3 apps (`backend/kb/`, fictional company) | eval set, RAG | own work, CC BY 4.0 |
+| Data | CDC NIOSH "Heat-related Illnesses", FDA "Where and How to Dispose of Unused Medicines" (adapted) | KB pages | US government, public domain; per-file sources in `backend/kb/SOURCES.md` |
+| Hosting | Render (backend), Vercel (frontend), Neon (Postgres), GitHub (code + LFS + Actions keep-alive) | deploy | provider terms |
+| Browser API | Web Speech API (Chrome/Edge) | live voice typing; audio goes to the browser vendor's service, not ours | browser terms |
+| Backend libs | FastAPI, Uvicorn, Pydantic, pydantic-settings, LangGraph, httpx, asyncpg, PyYAML, NumPy, ONNX Runtime, HF tokenizers, tiktoken, SymPy, tzdata, py3langid, Pillow (MIT-CMU), python-docx (MIT), PyMuPDF + PyMuPDF4LLM (AGPL-3.0) | gateway | open source |
+| Tools | FFmpeg (LGPL/GPL binary, separate program), Docker images `python:3.12-slim`, `pgvector/pgvector`, uv (build only) | audio conversion, images | open source |
+| Frontend libs | React, Vite, TypeScript, Tailwind CSS, tailwind-merge, React Flow `@xyflow/react`, Recharts, Motion, React Aria Components (Apache-2.0), BoardUI free components (copied by its CLI), Remix Icon (Remix Icon License 1.0), Hairline (MIT), Inter font (SIL OFL 1.1), Vitest | UI | open source / free plan |
+| Training only | PyTorch, Hugging Face Transformers, safetensors, ONNX (separate `training/` project, not in the backend image) | fine-tune + export | open source |
+| Dev | pytest, pytest-asyncio, Ruff, httpx2, Matplotlib | tests, lint, eval charts | open source |
+
+## Layout
+| Folder | What |
+|---|---|
+| `backend/` | FastAPI gateway (Python 3.12, uv): pipeline, providers, RAG, tools, eval harness |
+| `frontend/` | React UI: streaming chat, live plan graph, metrics, benchmarks page |
+| `eval/` | 300-item eval set, results, reports ([eval/README.md](eval/README.md)) |
+| `training/` | estimator fine-tune: labels, ModernBERT multi-head, ONNX export ([training/README.md](training/README.md)) |
+| `docs/` | research, approach + decision log, specs, tickets, demo plan |
+
+## Glossary
+- **Gateway:** one service all apps call instead of calling models directly.
+- **Tier:** small / medium / large model; bigger = smarter, slower, pricier.
+- **Estimator:** guesses how hard and how risky a request is before answering.
+- **Plan / model-tool graph:** the steps chosen for one request (e.g. retrieve → small model → check).
+- **Reliability score:** 0–1 mix of checks on an answer; not a true probability.
+- **Pass mark:** the score an answer needs to be returned (0.70 low risk, 0.80 high risk).
+- **Escalation / re-plan:** trying a stronger or better-targeted plan after a weak answer.
+- **RAG:** retrieval-augmented generation; look up the app's documents, then answer from them with citations.
+- **Re-ranker:** a model that re-orders search results by how well they answer the question.
+- **Grounding check:** does each claim in the answer appear in the retrieved documents?
+- **Fixed pipeline:** baseline that always uses one model (Fixed A = always large, Fixed B = always small).
+- **Shadow cost:** what a call would cost at the provider's paid price, even if it ran on a free tier.
+- **p50 / p95:** median latency / the slowest 5%.
+- **ONNX:** a portable model format that runs fast on CPU without PyTorch.
+- **Fallback chain:** backup models tried in order when one provider fails or rate-limits.
+- **Git LFS:** Git add-on that stores big files (our model) outside normal history.

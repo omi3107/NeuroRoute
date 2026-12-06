@@ -45,7 +45,7 @@ Core alone is ~63 h of work against ~2 days left (REVIEW-01-vs-02 §5). Keep the
 | 23 | [T-08.06](SPEC-08/T-08.06-benchmarks-page.md) Benchmarks page ⭐ | core | 08.01, 06.04 | 2 h | done |
 | 24 | [T-09.01](SPEC-09/T-09.01-production-docker-image.md) Production Docker image | core | 00.05 (soft: 03.03, 07.03) | 2 h | done |
 | 25 | [T-09.02](SPEC-09/T-09.02-final-deploy-warmup.md) Final deploy + warm-up + smoke check ⭐ | core | 09.01, 08.06 | 2.5 h | done |
-| 26 | [T-09.03](SPEC-09/T-09.03-readme-mermaid-disclosures.md) README + Mermaid diagrams + disclosures ⭐ | core | 06.05, 09.02 | 3 h | todo |
+| 26 | [T-09.03](SPEC-09/T-09.03-readme-mermaid-disclosures.md) README + Mermaid diagrams + disclosures ⭐ | core | 06.05, 09.02 | 3 h | done |
 | 27 | [T-05.04](SPEC-05/T-05.04-provider-fallback-chain.md) Provider fallback chain | power-up | 01.06 | 2 h | done |
 | 28 | [T-01.07](SPEC-01/T-01.07-llm-judge-when-unsure.md) LLM judge when the estimator is unsure | power-up | 01.03 | 1.5 h | done |
 | 29 | [T-02.01](SPEC-02/T-02.01-calculator-tool-agreement.md) Calculator tool + tool agreement | power-up | 01.06 | 2.5 h | done |
