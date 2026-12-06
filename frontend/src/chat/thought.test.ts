@@ -20,7 +20,7 @@ describe("thought strip data", () => {
     expect(items[0].detail).toBe("short factual question");
     expect(items[1].label).toBe("Plan: generate (small) → check");
     expect(items[1].detail).toBe("start with the small tier");
-    expect(items[2]).toMatchObject({ label: "Ran generate", costUsd: 0.0003, ms: 900, state: "done" });
+    expect(items[2]).toMatchObject({ label: "Ran generate", costUsd: 0.00002, ms: 900, state: "done" });
     expect(items[2].detail).toBe("fake-model via fake · 120→80 tokens");
     expect(items[4]).toMatchObject({ state: "ok", label: "Reliability 0.86 (pass mark 0.70) — passed" });
     expect(items[5].label).toBe("Stopped: confidence passed");
@@ -40,10 +40,10 @@ describe("thought strip data", () => {
 
   it("costs and time in the summary match the trace totals", () => {
     const t = turnAfter("dose");
-    expect(thoughtSummary(t)).toEqual({ steps: 5, costUsd: 0.0042, ms: 5200, escalations: 1 });
+    expect(thoughtSummary(t)).toEqual({ steps: 5, costUsd: 0.00022, ms: 5200, escalations: 1 });
     // step costs add up to the trace total
     const sum = thoughtItems(t).reduce((a, i) => a + (i.kind === "step" ? i.costUsd ?? 0 : 0), 0);
-    expect(sum).toBeCloseTo(0.0042, 6);
+    expect(sum).toBeCloseTo(0.00022, 9);
   });
 
   it("live: running node shows as a running item; summary sums steps so far", () => {

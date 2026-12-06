@@ -49,11 +49,11 @@ export function scenario(question: string, appId = "support_bot"): Frame[] | "ht
     confidence: conf,
     low_confidence: low,
     sources: [],
-    trace: { stop: escalate ? { kind: "stop", reason: "best answer kept after 2 plans (still below pass mark)" } : { kind: "stop", reason: "confidence passed" }, totals: { cost_usd_est: escalate ? 0.0042 : 0.0003, ms: escalate ? 5200 : 1400, tokens: { in: 240, out: 160 } } },
+    trace: { stop: escalate ? { kind: "stop", reason: "best answer kept after 2 plans (still below pass mark)" } : { kind: "stop", reason: "confidence passed" }, totals: { cost_usd_est: escalate ? 0.00022 : 0.00002, ms: escalate ? 5200 : 1400, tokens: { in: 240, out: 160 } } },
   });
   const first: Frame[] = [
     ...head,
-    ["node_end", step(0, "generate", "generate", 0.0003, 900)],
+    ["node_end", step(0, "generate", "generate", 0.00002, 900)],
     ["node_start", { plan_index: 0, id: "check", type: "check", deps: ["generate"] }],
     ["node_end", step(0, "check", "check", 0, 5)],
   ];
@@ -70,9 +70,9 @@ export function scenario(question: string, appId = "support_bot"): Frame[] | "ht
     ["escalate", { from_plan: 0, to_plan: 1, failed_signal: "disagreement", reason: "two answers disagreed: retry on the large tier with a verifier" }],
     ["plan", plan("large", true)],
     ["node_start", { plan_index: 1, id: "generate", type: "generate", tier: "large", deps: [] }],
-    ["node_end", step(1, "generate", "generate", 0.0025, 2100, "fake-large")],
+    ["node_end", step(1, "generate", "generate", 0.0001, 2100, "fake-large")],
     ["node_start", { plan_index: 1, id: "verify", type: "verify", tier: "large", deps: ["generate"] }],
-    ["node_end", step(1, "verify", "verify", 0.0014, 1600, "fake-verifier")],
+    ["node_end", step(1, "verify", "verify", 0.0001, 1600, "fake-verifier")],
     ["node_start", { plan_index: 1, id: "check", type: "check", deps: ["verify"] }],
     ["node_end", step(1, "check", "check", 0, 5)],
     ["confidence", { score: 0.62, signals: { verifier: 0.62 }, failed_signal: "verifier_low", threshold: 0.8, passed: false }],

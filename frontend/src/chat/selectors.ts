@@ -29,21 +29,6 @@ export function stageLabel(t: Turn): string {
   return "Reading your message…";
 }
 
-/** Live totals from the steps seen so far (final totals win once they arrive). */
-export function liveTotals(t: Turn): { cost: number; ms: number; tokensIn: number; tokensOut: number } {
-  const tot = t.final?.trace?.totals;
-  if (tot) return { cost: tot.cost_usd_est, ms: tot.ms, tokensIn: tot.tokens?.in ?? 0, tokensOut: tot.tokens?.out ?? 0 };
-  let cost = 0,
-    tokensIn = 0,
-    tokensOut = 0;
-  for (const s of t.steps) {
-    cost += s.cost_usd_est || 0;
-    tokensIn += s.tokens_in || 0;
-    tokensOut += s.tokens_out || 0;
-  }
-  return { cost, ms: 0, tokensIn, tokensOut };
-}
-
 export type Band = "high" | "medium" | "low";
 
 /** Confidence colour band: low if the backend flagged it, else by score. */

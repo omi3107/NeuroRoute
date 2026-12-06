@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { scenario } from "./mock";
 import { detailText, initialState, isBusy, reducer, type Action, type ChatState } from "./reducer";
-import { confidenceBand, liveTotals, stageLabel, WAKING_TEXT } from "./selectors";
+import { confidenceBand, stageLabel, WAKING_TEXT } from "./selectors";
 
 const ID = "t1";
 const submit = (q = "hello", id = ID): Action => ({ type: "submit", id, appId: "support_bot", question: q });
@@ -34,15 +34,6 @@ describe("reducer: normal sequence", () => {
     expect(s.turns[ID].running).toEqual(["0:generate"]);
     expect(stageLabel(s.turns[ID])).toBe("Running generate…");
     expect(isBusy(s)).toBe(true);
-  });
-
-  it("live totals add up steps before final; final totals win after", () => {
-    const evs = events("hi");
-    const mid = run([submit(), ...evs.slice(0, 6)]);
-    expect(liveTotals(mid.turns[ID]).cost).toBeCloseTo(0.0003);
-    expect(liveTotals(mid.turns[ID]).tokensIn).toBe(120);
-    const end = run([submit(), ...evs]);
-    expect(liveTotals(end.turns[ID]).ms).toBe(1400);
   });
 });
 
