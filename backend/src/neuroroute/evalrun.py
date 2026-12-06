@@ -653,8 +653,12 @@ async def amain(argv: list[str] | None = None) -> int:
     ap.add_argument("--dry-run", action="store_true", help="fake models, no DB, no quota")
     ap.add_argument("--no-db", action="store_true", help="dry runs only (real runs need RAG)")
     ap.add_argument("--no-judge", action="store_true", help="leave open items unscored")
-    ap.add_argument("--set", type=Path, default=None,
-                    help="items file (default: eval set), e.g. training/data/extra_items_v1.jsonl")
+    ap.add_argument(
+        "--set",
+        type=Path,
+        default=None,
+        help="items file (default: eval set), e.g. training/data/extra_items_v1.jsonl",
+    )
     ap.add_argument("--risk", choices=["low", "high"], default=None, help="only items of this risk")
     ap.add_argument("--tier-model", action="append", default=[],
                     help="stand-in for a tier whose model is out of quota, e.g. "
