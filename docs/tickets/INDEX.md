@@ -63,7 +63,7 @@ Core alone is ~63 h of work against ~2 days left (REVIEW-01-vs-02 §5). Keep the
 | 41 | [T-04.02](SPEC-04/T-04.02-document-upload-doc-read.md) Document upload → doc_read | power-up | 04.01, 03.02 | 2.5 h | done |
 | 42 | [T-04.03](SPEC-04/T-04.03-scanned-pdf-vision.md) Scanned PDF via vision | power-up | 04.02 | 1.5 h | done |
 | 43 | [T-04.04](SPEC-04/T-04.04-audio-whisper.md) Audio input via Groq Whisper | power-up | 04.01 | 2 h | done |
-| 44 | [T-04.05](SPEC-04/T-04.05-code-input.md) Code input (read only) | power-up | 04.01 | 1.5 h | todo |
+| 44 | T-04.05 Code input (read only): dropped (user, 5 Dec; D54), ticket file removed | power-up | 04.01 | - | dropped |
 | 45 | [T-08.07](SPEC-08/T-08.07-uploads-citations-ui.md) Uploads + clickable citations | power-up | 08.02, 04.01 | 2.5 h | todo |
 | 46 | [T-05.02](SPEC-05/T-05.02-api-keys-rate-limits.md) Per-app API keys + rate limits | power-up | 05.01, 08.05 | 2.5 h | done |
 | 47 | [T-05.05](SPEC-05/T-05.05-semantic-cache.md) Semantic cache | power-up | 03.01, 05.01 | 2.5 h | done |
