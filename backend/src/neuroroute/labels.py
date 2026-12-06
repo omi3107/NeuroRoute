@@ -78,14 +78,15 @@ def difficulty_for(results: dict[str, ItemResult]) -> Difficulty:
 # --- which items get labelled --------------------------------------------------
 
 
-def excluded_reason(item: EvalItem) -> str | None:
+def excluded_reason(item: EvalItem, split: str = "train") -> str | None:
     """Why an item can't be in the dataset, or None if it can.
 
     The split is re-derived from the id (not trusted from the field), so a
     hand-edited split can never leak a test item. File inputs are left out:
     the classifier reads text only; rules handle modality (SPEC-07 out of scope)."""
-    if item.split != "train" or split_for(item.id) != "train":
-        return "test split"
+    if item.split != split or split_for(item.id) != split:
+        real = split_for(item.id)
+        return f"{real if real != split else item.split} split"
     for kind in ("image", "document", "audio"):
         if getattr(item.input, kind):
             return f"{kind} input"
@@ -111,14 +112,14 @@ MakeRunner = Callable[[list[System]], Runner]
 
 
 async def label_run(
-    items: list[EvalItem], pick: PickSystem, make_runner: MakeRunner
+    items: list[EvalItem], pick: PickSystem, make_runner: MakeRunner, split: str = "train"
 ) -> dict[str, dict[str, ItemResult]]:
     """item id -> tier -> result, for usable train items only.
 
     Tier by tier: only items every lower tier got wrong go up (saves quota).
     Knowledge-base items (needs_retrieval) go to a system that retrieves first,
     so their label measures the model, not the missing documents."""
-    usable = [i for i in items if excluded_reason(i) is None]
+    usable = [i for i in items if excluded_reason(i, split) is None]
     out: dict[str, dict[str, ItemResult]] = {i.id: {} for i in usable}
     pending = [i for i in usable if not live_answer(i)]
     for tier in TIERS:
@@ -158,6 +159,7 @@ def build_dataset(
     results: dict[str, dict[str, ItemResult]],
     config: AppConfig,
     overrides: dict[str, dict[str, str]] | None = None,
+    split: str = "train",
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """One row per usable train item (sorted by id) + a label report.
 
@@ -171,7 +173,7 @@ def build_dataset(
     agree = {h: {"checked": 0, "agree": 0} for h in RULE_HEADS}
     spot: list[dict[str, Any]] = []
     for item in sorted(items, key=lambda i: i.id):
-        if why := excluded_reason(item):
+        if why := excluded_reason(item, split):
             excluded[why] += 1
             continue
         got = results.get(item.id, {})
@@ -254,12 +256,19 @@ def build_dataset(
 
 
 def write_dataset(
-    rows: list[dict[str, Any]], report: dict[str, Any], out_dir: Path, name: str = "labels_v1"
+    rows: list[dict[str, Any]],
+    report: dict[str, Any],
+    out_dir: Path,
+    name: str = "labels_v1",
+    split: str = "train",
 ) -> tuple[Path, Path]:
     """<name>.jsonl (one row per line, sorted by id) + <name>.report.json.
-    Same input -> same bytes (no timestamps, sorted keys)."""
-    if leaked := [r["id"] for r in rows if split_for(r["id"]) != "train"]:
-        raise LeakError(f"test items in the training set: {', '.join(leaked[:5])}")
+    Same input -> same bytes (no timestamps, sorted keys).
+    split="test" (difficulty for scoring only) may never land in training/data."""
+    if leaked := [r["id"] for r in rows if split_for(r["id"]) != split]:
+        raise LeakError(f"items from another split in the {split} file: {', '.join(leaked[:5])}")
+    if split != "train" and Path(out_dir).resolve() == OUT_DIR.resolve():
+        raise LeakError(f"{split} labels may not be written to {OUT_DIR}")
     out_dir.mkdir(parents=True, exist_ok=True)
     data, rep = out_dir / f"{name}.jsonl", out_dir / f"{name}.report.json"
     ordered = sorted(rows, key=lambda r: r["id"])
@@ -325,6 +334,7 @@ def with_tier_model(config: AppConfig, tier: str, model_id: str) -> AppConfig:
 # --- CLI -----------------------------------------------------------------------
 
 OUT_DIR = REPO_ROOT / "training" / "data"
+EVAL_DATA_DIR = REPO_ROOT / "eval" / "data"  # test-split difficulty (scoring only)
 
 
 async def amain(argv: list[str] | None = None) -> int:
@@ -342,6 +352,8 @@ async def amain(argv: list[str] | None = None) -> int:
     ap.add_argument("--batch", type=int, default=5)
     ap.add_argument("--concurrency", type=int, default=2)
     ap.add_argument("--no-judge", action="store_true", help="open items stay unknown")
+    ap.add_argument("--split", choices=("train", "test"), default="train",
+                    help="test: difficulty for scoring only, written to eval/data")  # fmt: skip
     ap.add_argument("--tier-model", default=None, help="labels only, e.g. medium=<model id> (D77)")
     a = ap.parse_args(argv)
 
@@ -350,7 +362,7 @@ async def amain(argv: list[str] | None = None) -> int:
         config = with_tier_model(config, *parse_tier_model(a.tier_model))
     config = config.model_copy(update={"cache": config.cache.model_copy(update={"enabled": False})})
     items = load_eval_set(a.set) if a.set else load_eval_set()
-    usable = [i for i in items if excluded_reason(i) is None][: a.limit]
+    usable = [i for i in items if excluded_reason(i, a.split) is None][: a.limit]
     db = None
     if a.dry_run:
         registry = fake_registry(config)
@@ -371,7 +383,7 @@ async def amain(argv: list[str] | None = None) -> int:
                   "`uv run python -m neuroroute.rag.ingest --all`", file=sys.stderr)  # fmt: skip
             await db.close()
             return 2
-        cache_dir, out_dir = CACHE_DIR, OUT_DIR
+        cache_dir, out_dir = CACHE_DIR, (OUT_DIR if a.split == "train" else EVAL_DATA_DIR)
     cache_dir, out_dir = a.cache or cache_dir, a.out or out_dir
     judge = None
 
@@ -390,18 +402,20 @@ async def amain(argv: list[str] | None = None) -> int:
             from neuroroute.evaljudge import RubricJudge
 
             judge = RubricJudge(config, registry, DiskCache(cache_dir))
-        results = await label_run(usable, make_pick(pipeline, config), make_runner)
+        results = await label_run(usable, make_pick(pipeline, config), make_runner, a.split)
     finally:
         if db is not None:
             await db.close()
     # the report counts every item seen (excluded ones by reason), rows = usable[:limit]
-    seen = items if a.limit is None else [*usable, *(i for i in items if excluded_reason(i))]
+    seen = (
+        items if a.limit is None else [*usable, *(i for i in items if excluded_reason(i, a.split))]
+    )
     # hand-check fixes (grading errors found by reading the answers), if any
     fixes_file = out_dir / "label_overrides.json"
     fixes = json.loads(fixes_file.read_text(encoding="utf-8")) if fixes_file.is_file() else None
-    rows, report = build_dataset(seen, results, config, fixes)
+    rows, report = build_dataset(seen, results, config, fixes, a.split)
     report = {**report, "tiers": dict(config.tiers), "dry_run": a.dry_run}
-    data, rep = write_dataset(rows, report, out_dir, a.name)
+    data, rep = write_dataset(rows, report, out_dir, a.name, a.split)
     for head, dist in report["distribution"].items():
         print(f"{head:<16} {dist}")
     print(f"unsolved {report['unsolved']}, difficulty unknown {report['difficulty_unknown']}")

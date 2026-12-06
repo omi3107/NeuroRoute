@@ -1,0 +1,72 @@
+{
+ "difficulty_unknown": {},
+ "distribution": {
+  "difficulty": {
+   "easy": 5
+  },
+  "needs_retrieval": {
+   "False": 5
+  },
+  "needs_tool": {
+   "calculator": 5
+  },
+  "risk": {
+   "low": 5
+  },
+  "task": {
+   "calc": 5
+  }
+ },
+ "dry_run": false,
+ "excluded": {
+  "document input": 7,
+  "image input": 5,
+  "train split": 175
+ },
+ "fallback_answers": {},
+ "hand_checked": 0,
+ "items_seen": 192,
+ "label_source": {
+  "difficulty": {
+   "small-model trick": 5
+  },
+  "needs_retrieval": {
+   "default": 5
+  },
+  "needs_tool": {
+   "metadata": 5
+  },
+  "risk": {
+   "metadata": 5
+  },
+  "task": {
+   "metadata": 5
+  }
+ },
+ "model_unknown": {},
+ "rows": 5,
+ "rules_agree": {
+  "needs_retrieval": {
+   "agree": 5,
+   "checked": 5
+  },
+  "needs_tool": {
+   "agree": 0,
+   "checked": 5
+  }
+ },
+ "spot_check": [],
+ "tier_outcomes": {
+  "large": {},
+  "medium": {},
+  "small": {
+   "right": 5
+  }
+ },
+ "tiers": {
+  "large": "openai/gpt-oss-120b",
+  "medium": "openai/gpt-oss-20b",
+  "small": "nvidia/nemotron-3.5-lightning-30b-a3b"
+ },
+ "unsolved": 0
+}

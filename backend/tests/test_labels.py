@@ -523,3 +523,29 @@ def test_cli_tier_model_flag_parses(tmp_path):
     assert parse_tier_model("medium=qwen/qwen3.8-27b") == ("medium", "qwen/qwen3.8-27b")
     with pytest.raises(ValueError):
         parse_tier_model("tiny=x")
+
+
+# --- test-split difficulty, for scoring only (never training) ----------------------
+
+
+async def test_test_split_run_labels_only_test_items(tmp_path):
+    (tr,) = ids("train", 1)
+    (te,) = ids("test", 1)
+    items = [mk(tr, split="train"), mk(te, split="test")]
+    _, _, pick = tiers()
+    out = await label_run(items, pick, make_runner(tmp_path), split="test")
+    assert set(out) == {te}
+
+
+def test_test_split_rows_never_go_to_training_data(config, tmp_path):
+    from neuroroute.labels import OUT_DIR, LeakError, write_dataset
+
+    (te,) = ids("test", 1)
+    rows, report = build_dataset([mk(te, split="test")], {te: {}}, config, split="test")
+    assert [r["id"] for r in rows] == [te]
+    with pytest.raises(LeakError):
+        write_dataset(rows, report, tmp_path)  # default: training rows only
+    with pytest.raises(LeakError):
+        write_dataset(rows, report, OUT_DIR, split="test")  # never under training/data
+    data, _ = write_dataset(rows, report, tmp_path / "eval", "t", split="test")
+    assert data.is_file()

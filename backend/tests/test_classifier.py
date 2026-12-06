@@ -248,3 +248,22 @@ async def test_wrong_shaped_output_counts_as_a_classifier_error(config):
     p, _ = await refine(config, FakeClassifier(bad))
     assert any("classifier failed" in r for r in p.reasons)
     assert p.estimator_confidence == 0.0
+
+
+async def test_compare_scores_difficulty_on_labelled_test_items(config):
+    from neuroroute.estimator_compare import compare
+
+    items = _items()
+    gold = {items[0].id: "easy", items[1].id: "hard"}  # only 2 have a label
+    sure_easy = FakeClassifier(probs())  # always easy
+    rep = await compare(items, config, clf.ClassifierLayer(config, sure_easy), difficulty=gold)
+    both = rep["with_classifier"]
+    assert both["difficulty"] == {"n": 2, "accuracy": 0.5, "macro_f1": 0.333}
+    assert set(rep["rules_only"]["difficulty"]) == {"n", "accuracy", "macro_f1"}
+
+
+async def test_compare_without_difficulty_labels_says_so(config):
+    from neuroroute.estimator_compare import compare
+
+    rep = await compare(_items(), config, clf.ClassifierLayer(config, FakeClassifier()))
+    assert rep["with_classifier"]["difficulty"] == {"n": 0}
