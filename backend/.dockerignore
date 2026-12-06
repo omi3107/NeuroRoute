@@ -1,8 +1,14 @@
+# Never in the build context: secrets and local caches.
+.env
+.env.*
+**/.env
+**/.env.*
 .venv
 **/__pycache__
 .pytest_cache
 .ruff_cache
-tests
-scripts
-.env
-.env.*
+.cache
+**/*.part
+# tests/ and scripts/ stay in the context: the `test` stage needs tests/,
+# the builder needs scripts/download_models.py. The runtime stage copies
+# only .venv, config, src and models.

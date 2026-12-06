@@ -69,6 +69,9 @@ class OnnxClassifier:
         self._tok.enable_truncation(meta.get("max_len", 256))
         opts = ort.SessionOptions()
         opts.intra_op_num_threads = 2
+        # No pre-packed weight copies: ~60 MB less RAM, same outputs and speed
+        # (measured in the T-09.01 image; Render free has 512 MB, D79).
+        opts.add_session_config_entry("session.disable_prepacking", "1")
         self._session = ort.InferenceSession(
             str(model_dir / "model.onnx"), opts, providers=["CPUExecutionProvider"]
         )
