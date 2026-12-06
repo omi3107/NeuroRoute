@@ -3,6 +3,8 @@ import { APPS, apiUrl, mockEnabled } from "../lib/config";
 import { cn } from "../lib/cn";
 import { Button } from "../ui/button";
 import type { Budget } from "../chat/settings";
+import type { History } from "../chat/history";
+import { AnimatePresence, motion } from "motion/react";
 import { BudgetSettings } from "./BudgetSettings";
 
 type Props = {
@@ -16,6 +18,12 @@ type Props = {
   page: "chat" | "benchmarks";
   onPage: (p: "chat" | "benchmarks") => void;
   onBudget: (b: Budget) => void;
+  history: History;
+  chatId: string;
+  onOpenChat: (id: string) => void;
+  onDeleteChat: (id: string) => void;
+  collapsed: boolean;
+  onCollapse: () => void;
 };
 
 type Health = "checking" | "ok" | "degraded" | "down" | "mock";
@@ -42,14 +50,15 @@ const HEALTH: Record<Health, [string, string]> = {
   mock: ["bg-accent", "Mock mode (fake events)"],
 };
 
-export function LeftNav({ appId, onApp, onNewChat, busy, open, onClose, budget, onBudget, page, onPage }: Props) {
+export function LeftNav({ appId, onApp, onNewChat, busy, open, onClose, budget, onBudget, page, onPage, history, chatId, onOpenChat, onDeleteChat, collapsed, onCollapse }: Props) {
   const health = useHealth();
   return (
     <aside
       className={cn(
-        "flex w-64 shrink-0 flex-col border-r border-line bg-panel",
-        "fixed inset-y-0 left-0 z-30 transition-transform md:static md:translate-x-0",
+        "flex w-64 shrink-0 flex-col overflow-hidden border-r border-line bg-panel",
+        "fixed inset-y-0 left-0 z-30 transition-[transform,width,border-color] duration-300 ease-out md:static md:translate-x-0",
         open ? "translate-x-0" : "-translate-x-full",
+        collapsed && "md:w-0 md:border-transparent",
       )}
       aria-label="Navigation"
     >
@@ -61,6 +70,9 @@ export function LeftNav({ appId, onApp, onNewChat, busy, open, onClose, budget, 
             <div className="text-xs text-muted">Self-optimizing AI gateway</div>
           </div>
         </div>
+        <Button variant="ghost" size="icon" className="hidden md:inline-flex" onClick={onCollapse} aria-label="Hide sidebar" title="Hide sidebar">
+          «
+        </Button>
         <Button variant="ghost" size="icon" className="md:hidden" onClick={onClose} aria-label="Close menu">
           ✕
         </Button>
@@ -75,6 +87,7 @@ export function LeftNav({ appId, onApp, onNewChat, busy, open, onClose, budget, 
         </Button>
       </div>
 
+      <div className="min-h-0 flex-1 overflow-y-auto">
       <nav className="mt-6 px-3">
         <div className="px-2 pb-2 text-xs font-medium uppercase tracking-wide text-muted">Apps</div>
         <ul className="space-y-1">
@@ -101,7 +114,50 @@ export function LeftNav({ appId, onApp, onNewChat, busy, open, onClose, budget, 
         </ul>
       </nav>
 
-      <div className="mt-6 px-3">
+      {history.length > 0 && (
+        <div className="mt-6 px-3">
+          <div className="px-2 pb-2 text-xs font-medium uppercase tracking-wide text-muted">History</div>
+          <ul className="space-y-0.5">
+            <AnimatePresence initial={false}>
+              {history.map((c) => (
+                <motion.li
+                  key={c.id}
+                  layout
+                  initial={{ opacity: 0, x: -8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="group flex items-center"
+                >
+                  <button
+                    type="button"
+                    onClick={() => onOpenChat(c.id)}
+                    disabled={busy}
+                    aria-current={c.id === chatId ? "true" : undefined}
+                    title={c.title}
+                    className={cn(
+                      "min-w-0 flex-1 truncate rounded-lg px-3 py-1.5 text-left text-sm disabled:opacity-60",
+                      c.id === chatId && page === "chat" ? "bg-white/10 text-fg" : "text-muted hover:bg-white/5 hover:text-fg",
+                    )}
+                  >
+                    {c.title}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onDeleteChat(c.id)}
+                    disabled={busy}
+                    aria-label={`Delete chat: ${c.title}`}
+                    className="px-2 text-xs text-muted opacity-0 hover:text-bad focus:opacity-100 group-hover:opacity-100 disabled:hidden"
+                  >
+                    ✕
+                  </button>
+                </motion.li>
+              ))}
+            </AnimatePresence>
+          </ul>
+        </div>
+      )}
+
+      <div className="mt-6 px-3 pb-4">
         <div className="px-2 pb-2 text-xs font-medium uppercase tracking-wide text-muted">More</div>
         <button
           type="button"
@@ -112,6 +168,7 @@ export function LeftNav({ appId, onApp, onNewChat, busy, open, onClose, budget, 
           {page === "benchmarks" ? "← Back to chat" : "Benchmarks"}
         </button>
         <BudgetSettings budget={budget} onChange={onBudget} />
+      </div>
       </div>
 
       <div className="mt-auto flex items-center gap-2 border-t border-line px-4 py-3 text-xs text-muted">

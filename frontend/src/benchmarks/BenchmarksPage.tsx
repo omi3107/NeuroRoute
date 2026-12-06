@@ -17,12 +17,12 @@ function Card({ title, sub, children }: { title: string; sub?: string; children:
 }
 
 /** Benchmarks page (T-08.06): the bundled eval report, shown as-is. */
-export function BenchmarksPage({ onMenu }: { onMenu: () => void }) {
+export function BenchmarksPage({ onMenu, navCollapsed }: { onMenu: () => void; navCollapsed?: boolean }) {
   const parsed = parseReport(raw);
   return (
     <section className="flex min-w-0 flex-1 flex-col">
       <header className="flex items-center gap-2 border-b border-line px-4 py-3">
-        <button type="button" onClick={onMenu} className="text-muted md:hidden" aria-label="Open menu">☰</button>
+        <button type="button" onClick={onMenu} className={navCollapsed ? "text-muted" : "text-muted md:hidden"} aria-label="Open menu">☰</button>
         <h1 className="font-medium">Benchmarks</h1>
       </header>
       <div className="flex-1 overflow-y-auto">

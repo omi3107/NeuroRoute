@@ -93,9 +93,16 @@ export function useChat() {
 
   const stop = useCallback(() => aborts.current.forEach((c) => c.abort()), []);
   const clear = useCallback(() => {
-    if (!isBusy(stateRef.current)) opts.current.clear();
     dispatch({ type: "clear" });
   }, []);
 
-  return { state, busy: isBusy(state), send, retry, stop, clear };
+  /** Swap in a saved chat (history). False if a run is going. */
+  const load = useCallback((saved: ChatState) => {
+    if (isBusy(stateRef.current) || isBusy(saved)) return false;
+    dispatch({ type: "load", state: saved });
+    stateRef.current = saved;
+    return true;
+  }, []);
+
+  return { state, busy: isBusy(state), send, retry, stop, clear, load };
 }

@@ -8,6 +8,7 @@ import { Button } from "../ui/button";
 import { VoiceInput } from "../voice/VoiceInput";
 import { ACCEPT, classify, readDataUrl, type Attachment } from "../chat/attach";
 import { Answer } from "./Answer";
+import { motion } from "motion/react";
 import { ConfidenceBadge, ThoughtStrip } from "./ThoughtStrip";
 
 type Props = {
@@ -19,6 +20,7 @@ type Props = {
   onRetry: (id: string) => void;
   onStop: () => void;
   onMenu: () => void;
+  navCollapsed?: boolean;
 };
 
 const LEVEL_DOT = { easy: "bg-ok", medium: "bg-warn", "high-risk": "bg-bad" };
@@ -71,7 +73,7 @@ function AssistantTurn({ t, onRetry, busy }: { t: Turn; onRetry: (id: string) =>
   );
 }
 
-export function ChatPanel({ state, appId, budget, busy, onSend, onRetry, onStop, onMenu }: Props) {
+export function ChatPanel({ state, appId, budget, busy, onSend, onRetry, onStop, onMenu, navCollapsed }: Props) {
   const [text, setText] = useState("");
   const [file, setFile] = useState<Attachment | undefined>();
   const [fileError, setFileError] = useState<string | null>(null);
@@ -112,7 +114,7 @@ export function ChatPanel({ state, appId, budget, busy, onSend, onRetry, onStop,
   return (
     <section className="flex min-w-0 flex-1 flex-col" aria-label="Chat">
       <header className="flex items-center gap-2 border-b border-line px-4 py-3">
-        <Button variant="ghost" size="icon" className="md:hidden" onClick={onMenu} aria-label="Open menu">
+        <Button variant="ghost" size="icon" className={cn(!navCollapsed && "md:hidden")} onClick={onMenu} aria-label="Open menu">
           ☰
         </Button>
         <div className="text-sm">
@@ -149,14 +151,20 @@ export function ChatPanel({ state, appId, budget, busy, onSend, onRetry, onStop,
           {state.order.map((id) => {
             const t = state.turns[id];
             return (
-              <div key={id} className="space-y-3">
+              <motion.div
+                key={id}
+                className="space-y-3"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.25, ease: "easeOut" }}
+              >
                 <div className="flex justify-end">
                   <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-sm bg-accent/20 px-4 py-2">
                     {t.question}
                   </div>
                 </div>
                 <AssistantTurn t={t} onRetry={onRetry} busy={busy} />
-              </div>
+              </motion.div>
             );
           })}
           <div ref={bottom} />

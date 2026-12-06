@@ -58,7 +58,8 @@ export type Action =
   | { type: "event"; id: string; event: string; data: unknown }
   | { type: "fail"; id: string; message: string; retryable?: boolean }
   | { type: "stream_end"; id: string }
-  | { type: "clear" };
+  | { type: "clear" }
+  | { type: "load"; state: ChatState };
 
 export const initialState: ChatState = { turns: {}, order: [] };
 
@@ -164,6 +165,11 @@ function applyEvent(t: Turn, event: string, data: unknown): Turn {
 
 export function reducer(state: ChatState, action: Action): ChatState {
   if (action.type === "clear") return isBusy(state) ? state : initialState;
+  if (action.type === "load") {
+    // Restore a saved chat. Refused while a run is going (it would orphan the stream);
+    // a saved chat that somehow holds an active turn is refused too.
+    return isBusy(state) || isBusy(action.state) ? state : action.state;
+  }
   if (action.type === "submit") {
     const question = action.question.trim();
     if (!question || isBusy(state) || state.turns[action.id]) return state; // double submit / empty

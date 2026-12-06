@@ -74,6 +74,6 @@ Core alone is ~63 h of work against ~2 days left (REVIEW-01-vs-02 §5). Keep the
 | 52 | [T-07.01](SPEC-07/T-07.01-labelling-run.md) Labelling run (small-model trick) | power-up | 06.02, 06.06 | 2.5 h | done |
 | 53 | [T-07.02](SPEC-07/T-07.02-finetune-modernbert.md) Fine-tune ModernBERT multi-head | power-up | 07.01 | 3 h | done |
 | 54 | [T-07.03](SPEC-07/T-07.03-onnx-estimator-layer.md) ONNX export + classifier estimator layer | power-up | 07.02, 01.07 | 2.5 h | todo |
-| 55 | [T-08.08](SPEC-08/T-08.08-history-nav-motion.md) Chat history, collapsible nav, motion polish | power-up | 08.05 | 2 h | todo |
+| 55 | [T-08.08](SPEC-08/T-08.08-history-nav-motion.md) Chat history, collapsible nav, motion polish | power-up | 08.05 | 2 h | done |
 | 56 | [T-09.04](SPEC-09/T-09.04-final-benchmark-refresh.md) Final benchmark run + refresh numbers ⭐ | core | 09.03 | 2 h | todo |
 | 57 | [T-09.05](SPEC-09/T-09.05-demo-script-video.md) Demo script + video | core | 09.02, 09.03 | 2 h | todo |
