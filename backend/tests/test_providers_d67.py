@@ -28,7 +28,7 @@ HI = [Message("user", "hi")]
 NIM_SMALL = "nvidia/nemotron-3.5-lightning-30b-a3b"
 NIM_ULTRA = "nvidia/nemotron-3-ultra-550b-a55b"
 NIM_VL = "nvidia/nemotron-3.5-super-vl-120b-a12b"
-CF_DEEPSEEK = "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+CF_SCOUT = "@cf/meta/llama-4-scout-17b-16e-instruct"
 CF_MISTRAL = "@cf/mistralai/mistral-small-3.1-24b-instruct"
 CF_LLAMA = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 OK = {"choices": [{"message": {"content": "Paris"}}],
@@ -109,7 +109,7 @@ async def test_429_is_rate_limited_at_once(config, model):
     assert len(calls) == 1
 
 
-@pytest.mark.parametrize("model", [NIM_ULTRA, CF_DEEPSEEK])
+@pytest.mark.parametrize("model", [NIM_ULTRA, CF_SCOUT])
 async def test_timeout_retries_once_then_raises_timeout(config, model):
     calls = []
 
@@ -130,7 +130,7 @@ async def test_bad_response_shape_is_a_provider_error(config, body):
 
 
 async def test_cloudflare_payment_required_is_a_clear_error(config):
-    """DeepSeek V4.1 Flash needs the Workers Paid plan: a 4xx is not retried."""
+    """A paid-plan-only model on a free account: a 4xx is not retried."""
     calls = []
 
     def handler(req):
@@ -138,7 +138,7 @@ async def test_cloudflare_payment_required_is_a_clear_error(config):
         return httpx.Response(403, json={"errors": [{"message": "paid plan required"}]})
 
     with pytest.raises(ProviderError, match="HTTP 403"):
-        await _reg(config, handler).model(CF_DEEPSEEK).generate(HI)
+        await _reg(config, handler).model(CF_SCOUT).generate(HI)
     assert len(calls) == 1
 
 
@@ -182,7 +182,7 @@ def test_fallback_order_per_role_matches_d67():
     assert _chain_ids(reg, cfg.tiers["small"], "small") == [
         NIM_SMALL,
         "gemini-3.5-flash-lite",
-        CF_DEEPSEEK,
+        CF_SCOUT,
         "nvidia/nemotron-3.5-lightning:free",
     ]
     assert _chain_ids(reg, cfg.tiers["medium"], "medium") == [
