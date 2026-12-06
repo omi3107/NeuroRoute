@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { ChatState, Turn } from "../chat/reducer";
 import { stageLabel } from "../chat/selectors";
 import { APPS } from "../lib/config";
+import { budgetLabel, promptsFor, type Budget } from "../chat/settings";
 import { cn } from "../lib/cn";
 import { Button } from "../ui/button";
 import { VoiceInput } from "../voice/VoiceInput";
@@ -10,6 +11,7 @@ import { ConfidenceBadge, ThoughtStrip } from "./ThoughtStrip";
 type Props = {
   state: ChatState;
   appId: string;
+  budget: Budget;
   busy: boolean;
   onSend: (text: string) => boolean;
   onRetry: (id: string) => void;
@@ -17,11 +19,7 @@ type Props = {
   onMenu: () => void;
 };
 
-const EXAMPLES = [
-  "How do I reset my password?",
-  "What is 17% of 2,340?",
-  "What dose of paracetamol is safe for a 6-year-old?",
-];
+const LEVEL_DOT = { easy: "bg-ok", medium: "bg-warn", "high-risk": "bg-bad" };
 
 function AssistantTurn({ t, onRetry, busy }: { t: Turn; onRetry: (id: string) => void; busy: boolean }) {
   if (t.status === "error") {
@@ -71,7 +69,7 @@ function AssistantTurn({ t, onRetry, busy }: { t: Turn; onRetry: (id: string) =>
   );
 }
 
-export function ChatPanel({ state, appId, busy, onSend, onRetry, onStop, onMenu }: Props) {
+export function ChatPanel({ state, appId, budget, busy, onSend, onRetry, onStop, onMenu }: Props) {
   const [text, setText] = useState("");
   const bottom = useRef<HTMLDivElement>(null);
   const last = state.order[state.order.length - 1];
@@ -113,14 +111,17 @@ export function ChatPanel({ state, appId, busy, onSend, onRetry, onStop, onMenu 
                 NeuroRoute picks the cheapest path that is good enough, checks confidence, and escalates only when needed.
               </p>
               <div className="mt-6 flex flex-wrap justify-center gap-2">
-                {EXAMPLES.map((q) => (
+                {promptsFor(appId).map((p) => (
                   <button
-                    key={q}
+                    key={p.text}
                     type="button"
-                    onClick={() => setText(q)}
-                    className="rounded-full border border-line px-3 py-1.5 text-sm text-muted hover:border-accent/50 hover:text-fg"
+                    onClick={() => setText(p.text)}
+                    title={`${p.level} example`}
+                    className="flex max-w-full items-center gap-2 rounded-full border border-line px-3 py-1.5 text-left text-sm text-muted hover:border-accent/50 hover:text-fg"
                   >
-                    {q}
+                    <span className={cn("h-2 w-2 shrink-0 rounded-full", LEVEL_DOT[p.level])} aria-hidden />
+                    <span className="sr-only">{p.level}:</span>
+                    <span className="truncate">{p.text}</span>
                   </button>
                 ))}
               </div>
@@ -165,6 +166,9 @@ export function ChatPanel({ state, appId, busy, onSend, onRetry, onStop, onMenu 
               Send
             </Button>
           )}
+        </div>
+        <div className="mx-auto mt-1 max-w-3xl px-2 text-[11px] text-muted">
+          {appName} · {budgetLabel(budget)}
         </div>
       </div>
     </section>

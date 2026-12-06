@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useChat } from "./chat/useChat";
 import { APPS } from "./lib/config";
+import { loadBudget, saveBudget, type Budget } from "./chat/settings";
 import { ChatPanel } from "./shell/ChatPanel";
 import { LeftNav } from "./shell/LeftNav";
 import { RightPanel } from "./shell/RightPanel";
@@ -10,6 +11,7 @@ export function App() {
   const chat = useChat();
   const [appId, setAppId] = useState<string>(APPS[0].id);
   const [navOpen, setNavOpen] = useState(false);
+  const [budget, setBudget] = useState<Budget>(() => loadBudget(globalThis.localStorage));
   const last = chat.state.order[chat.state.order.length - 1];
 
   return (
@@ -30,12 +32,18 @@ export function App() {
         busy={chat.busy}
         open={navOpen}
         onClose={() => setNavOpen(false)}
+        budget={budget}
+        onBudget={(b) => {
+          setBudget(b);
+          saveBudget(globalThis.localStorage, b);
+        }}
       />
       <ChatPanel
         state={chat.state}
         appId={appId}
+        budget={budget}
         busy={chat.busy}
-        onSend={(text) => chat.send(appId, text)}
+        onSend={(text) => chat.send(appId, text, budget)}
         onRetry={chat.retry}
         onStop={chat.stop}
         onMenu={() => setNavOpen(true)}

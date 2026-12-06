@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { APPS, apiUrl, mockEnabled } from "../lib/config";
 import { cn } from "../lib/cn";
 import { Button } from "../ui/button";
+import type { Budget } from "../chat/settings";
+import { BudgetSettings } from "./BudgetSettings";
 
 type Props = {
   appId: string;
@@ -10,6 +12,8 @@ type Props = {
   busy: boolean;
   open: boolean;
   onClose: () => void;
+  budget: Budget;
+  onBudget: (b: Budget) => void;
 };
 
 type Health = "checking" | "ok" | "degraded" | "down" | "mock";
@@ -36,7 +40,7 @@ const HEALTH: Record<Health, [string, string]> = {
   mock: ["bg-accent", "Mock mode (fake events)"],
 };
 
-export function LeftNav({ appId, onApp, onNewChat, busy, open, onClose }: Props) {
+export function LeftNav({ appId, onApp, onNewChat, busy, open, onClose, budget, onBudget }: Props) {
   const health = useHealth();
   return (
     <aside
@@ -92,7 +96,7 @@ export function LeftNav({ appId, onApp, onNewChat, busy, open, onClose }: Props)
       <div className="mt-6 px-3">
         <div className="px-2 pb-2 text-xs font-medium uppercase tracking-wide text-muted">More</div>
         <div className="rounded-lg px-3 py-2 text-sm text-muted">Benchmarks · soon</div>
-        <div className="rounded-lg px-3 py-2 text-sm text-muted">Settings · soon</div>
+        <BudgetSettings budget={budget} onChange={onBudget} />
       </div>
 
       <div className="mt-auto flex items-center gap-2 border-t border-line px-4 py-3 text-xs text-muted">

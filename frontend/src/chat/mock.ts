@@ -28,7 +28,10 @@ const step = (plan_index: number, node_id: string, type: string, cost: number, m
   error: null,
 });
 
-export function scenario(question: string, appId = "support_bot"): Frame[] | "http500" {
+/** Mock escalation costs this much more; a custom budget below it budget-stops instead. */
+export const MOCK_ESCALATION_COST = 0.0002;
+
+export function scenario(question: string, appId = "support_bot", budget?: { max_cost_usd?: number }): Frame[] | "http500" {
   const q = question.toLowerCase();
   if (q.includes("http500")) return "http500";
   const head: Frame[] = [
@@ -42,7 +45,8 @@ export function scenario(question: string, appId = "support_bot"): Frame[] | "ht
     return [...head, ["error", { request_id: "req_mock_err", detail: ["small: provider timeout", "fallback: rate limited"] }]];
   }
   if (q.includes("drop")) return head; // no final, no error: the connection "dropped"
-  const escalate = /escalate|dose|medicine/.test(q);
+  const escalate = /escalate|dose|medicine|share my account|breaker/.test(q);
+  const budgetStop = escalate && budget?.max_cost_usd !== undefined && budget.max_cost_usd < MOCK_ESCALATION_COST;
   const final = (answer: string, conf: number, low: boolean) => ({
     request_id: "req_mock_1",
     answer,
@@ -63,6 +67,12 @@ export function scenario(question: string, appId = "support_bot"): Frame[] | "ht
       ["confidence", { score: 0.86, signals: { self_consistency: 0.86 }, failed_signal: null, threshold: 0.7, passed: true }],
       ["final", final("You can reset your password from Settings → Account → Reset password. A link is emailed to you.", 0.86, false)],
     ];
+  }
+  const lowConf: Frame = ["confidence", { score: 0.41, signals: { disagreement: 0.41 }, failed_signal: "disagreement", threshold: 0.8, passed: false }];
+  if (budgetStop) {
+    const f = final("Please follow the label or ask a pharmacist. (Best answer within your budget.)", 0.41, true);
+    f.trace = { stop: { kind: "budget_stop", reason: `spent $0.000020 of $${budget!.max_cost_usd} budget; escalating would cost more → stop` }, totals: { cost_usd_est: 0.00002, ms: 1400, tokens: { in: 240, out: 160 } } };
+    return [...first, lowConf, ["final", f]];
   }
   return [
     ...first,
@@ -87,8 +97,8 @@ export function frame(event: string, data: unknown, id: number): string {
 /** A fetch() look-alike that streams a scenario, one frame every `stepMs`. */
 export function mockFetch(stepMs = 350, firstByteMs = 600): typeof fetch {
   return (async (_url: RequestInfo | URL, init?: RequestInit) => {
-    const body = JSON.parse(String(init?.body ?? "{}")) as { text?: string; app_id?: string };
-    const frames = scenario(body.text ?? "", body.app_id);
+    const body = JSON.parse(String(init?.body ?? "{}")) as { text?: string; app_id?: string; budget?: { max_cost_usd?: number } };
+    const frames = scenario(body.text ?? "", body.app_id, body.budget);
     if (frames === "http500") {
       return new Response(JSON.stringify({ detail: "mock server error" }), { status: 500 });
     }
