@@ -102,8 +102,16 @@ def _last_number(text: str) -> float | None:
         return None
 
 
+# A last line that is only the letter ("C", "**C**", "Answer: (C)"): models that
+# reason first name other letters on the way, so the end decides (D71).
+_LAST_LETTER = re.compile(r"\W*(?:(?i:(?:final\s+)?answer)\W*(?:(?i:is)\W*)?)?\(?([A-D])\)?\W*")
+
+
 def _choice(text: str) -> str | None:
     t = text.strip()
+    last = t.splitlines()[-1] if t else ""
+    if m := _LAST_LETTER.fullmatch(last):
+        return m.group(1)
     m = re.match(r"^\(?([A-D])\)?(?:[.):\s]|$)", t)
     if m:
         return m.group(1)
@@ -114,13 +122,17 @@ def _choice(text: str) -> str | None:
     return letters.pop() if len(letters) == 1 else None
 
 
+SHORT_MAX_WORDS = 4  # "chip, lunch and chin" is exact; "Tuesday and Thursday, 7 pm..." is not
+
+
 def exact_match(answer: str | None, gold: str, answer_type: str) -> bool | None:
     """True/False for number, choice and short items; None for open (judge, 06.03).
 
     number: the number on the last 'Final answer' line (else the last number)
     equals gold (commas, $ ignored).
     choice: the picked letter (A-D) equals gold.
-    short: gold, normalised (case, punctuation, spaces), appears in the answer.
+    short: gold, normalised (case, punctuation, spaces), appears in the answer;
+    a gold longer than SHORT_MAX_WORDS is a sentence, so None (the judge scores it).
     """
     if answer_type == "open":
         return None
@@ -132,6 +144,8 @@ def exact_match(answer: str | None, gold: str, answer_type: str) -> bool | None:
     if answer_type == "choice":
         return _choice(answer) == gold.strip().upper()
     g = _norm(gold)
+    if len(g.split()) > SHORT_MAX_WORDS:
+        return None  # a full-sentence gold can't appear word for word: judge it (D71)
     return bool(g) and g in _norm(answer)
 
 
@@ -442,7 +456,8 @@ class Runner:
             cached=cached,
             **ans.model_dump(),
         )
-        if item.answer_type == "open" and ans.error is None and self.judge is not None:
+        # open items, and short items with a sentence gold (D71)
+        if res.correct is None and ans.error is None and self.judge is not None:
             await self._grade(item, res)
         if self._progress:
             self._progress(res)
@@ -451,7 +466,8 @@ class Runner:
     async def _grade(self, item: EvalItem, res: ItemResult) -> None:
         """Rubric judge for open items (T-06.03). Judge cost is kept apart from
         the system's cost (it is eval overhead, not serving cost)."""
-        for attempt in range(self.max_retries + 1):
+        failed_once = False
+        for attempt in range(self.max_retries + 2):  # +1: the one judge-error retry
             try:
                 async with self._sem:
                     v = await self.judge.grade(item, res.answer or "", res.details.get("model"))
@@ -462,6 +478,9 @@ class Runner:
                     return
                 await self._sleep(min(self.base_delay_s * 2**attempt, self.max_delay_s))
             except JudgeError as e:
+                if not failed_once:  # one retry: a flaky call left items unscored (D71)
+                    failed_once = True
+                    continue
                 res.details = {**res.details, "judge_error": str(e)[:300]}
                 return
         res.correct = v.score == 1

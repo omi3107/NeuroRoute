@@ -103,6 +103,10 @@ def test_exact_match_number(answer, gold, ok):
         ("B", False),
         ("I think A or C", False),  # two letters: ambiguous -> wrong
         ("eight", False),
+        # D71: reasons first (naming other letters), ends on the letter alone
+        ("A is wrong because x. B is too small. So the best fit is:\n\nC", True),
+        ("A is wrong, B too.\nAnswer: C", True),
+        ("A fails and C fails.\n\n**B**\n", False),  # last line wins: B
     ],
 )
 def test_exact_match_choice(answer, ok):
@@ -132,6 +136,25 @@ def test_number_items_ask_for_a_final_answer_line_for_every_system():
     req = build_request(mk(gold="18", answer_type="number"))
     assert req.text.startswith("question own-001") and req.text.endswith("Final answer: <number>")
     assert "Final answer" not in build_request(mk(gold="x", answer_type="short")).text
+
+
+@pytest.mark.parametrize(
+    "gold",
+    [
+        "Tuesday and Thursday, 7 pm to 8:30 pm IST.",
+        "Hold the power button on the right arm for three seconds and choose Power off.",
+        "Two letters that make one sound, like sh in ship.",
+    ],
+)
+def test_exact_match_sentence_gold_goes_to_judge(gold):
+    """D71: a full-sentence gold can't appear word for word; unscored -> judge."""
+    assert exact_match("Classes run Tue and Thu evenings, 7-8:30 pm.", gold, "short") is None
+
+
+@pytest.mark.parametrize("gold", ["Rs 4,999", "chip, lunch and chin", "wrong email or password"])
+def test_exact_match_short_phrase_gold_still_exact(gold):
+    assert exact_match(f"It is {gold}.", gold, "short") is True
+    assert exact_match("Something else.", gold, "short") is False
 
 
 def test_exact_match_open_is_unscored():

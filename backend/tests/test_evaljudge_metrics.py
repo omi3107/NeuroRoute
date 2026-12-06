@@ -167,11 +167,36 @@ async def test_runner_retries_judge_429(tmp_path):
     assert judge.calls == 2 and res[0].correct is False
 
 
-async def test_runner_judge_error_leaves_item_unscored(tmp_path):
-    judge = FakeJudge([JudgeError("bad json")])
+async def test_runner_judge_error_twice_leaves_item_unscored(tmp_path):
+    judge = FakeJudge([JudgeError("bad json"), JudgeError("bad json")])
     r = Runner([Sys()], DiskCache(tmp_path), root=tmp_path, judge=judge, sleep=_nosleep)
     res = await r.run([mk()])
+    assert judge.calls == 2  # one retry (D71), then give up
     assert res[0].correct is None and "bad json" in res[0].details["judge_error"]
+
+
+async def test_runner_retries_judge_error_once(tmp_path):
+    """D71: own-ar-008 / own-ar-026 stayed unscored after one failed judge call."""
+    judge = FakeJudge([JudgeError("judge call failed: timeout"), Verdict(score=1)])
+    r = Runner([Sys()], DiskCache(tmp_path), root=tmp_path, judge=judge, sleep=_nosleep)
+    res = await r.run([mk()])
+    assert judge.calls == 2 and res[0].correct is True and "judge_error" not in res[0].details
+
+
+async def test_runner_judges_sentence_gold_short_items(tmp_path):
+    """D71: a `short` item whose gold is a full sentence goes to the judge."""
+    judge = FakeJudge([Verdict(score=1)])
+    r = Runner([Sys()], DiskCache(tmp_path), root=tmp_path, judge=judge, sleep=_nosleep)
+    gold = "Tuesday and Thursday, 7 pm to 8:30 pm IST."
+    res = await r.run([mk("own-sup-004", gold=gold, answer_type="short")])
+    assert judge.calls == 1 and res[0].correct is True
+
+
+async def test_runner_scores_one_word_short_items_without_judge(tmp_path):
+    judge = FakeJudge([])
+    r = Runner([Sys()], DiskCache(tmp_path), root=tmp_path, judge=judge, sleep=_nosleep)
+    res = await r.run([mk("own-003", gold="cool it", answer_type="short")])
+    assert judge.calls == 0 and res[0].correct is True
 
 
 async def test_runner_without_judge_leaves_open_unscored(tmp_path):
