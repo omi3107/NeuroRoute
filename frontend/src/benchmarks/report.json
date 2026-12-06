@@ -1,11 +1,11 @@
 {
- "name": "test3",
+ "name": "test4",
  "split": "test",
  "cost_vs_accuracy": [
   {
    "system": "neuroroute",
-   "accuracy": 0.888,
-   "cost_per_item": 0.00016534
+   "accuracy": 0.872,
+   "cost_per_item": 0.00018117
   },
   {
    "system": "fixed_a",
@@ -24,13 +24,13 @@
    "items": 125,
    "scored": 125,
    "unscored": 0,
-   "correct": 111,
-   "accuracy": 0.888,
-   "cost_usd_est": 0.02066757,
-   "cost_per_item": 0.00016534,
-   "p50_ms": 3609.39,
-   "p95_ms": 15337.55,
-   "escalation_rate": 0.192,
+   "correct": 109,
+   "accuracy": 0.872,
+   "cost_usd_est": 0.02264578,
+   "cost_per_item": 0.00018117,
+   "p50_ms": 3801.42,
+   "p95_ms": 14192.65,
+   "escalation_rate": 0.2,
    "errors": 0
   },
   {
@@ -65,13 +65,13 @@
  "savings": {
   "fixed_a": {
    "vs": "fixed_a",
-   "saving_pct": 66.11,
-   "accuracy_delta": 0.08
+   "saving_pct": 62.87,
+   "accuracy_delta": 0.064
   },
   "fixed_b": {
    "vs": "fixed_b",
-   "saving_pct": -218.61,
-   "accuracy_delta": 0.128
+   "saving_pct": -249.11,
+   "accuracy_delta": 0.112
   }
  },
  "by_task": {
@@ -82,11 +82,11 @@
     "unscored": 0,
     "correct": 35,
     "accuracy": 0.9211,
-    "cost_usd_est": 0.00440888,
-    "cost_per_item": 0.00011602,
-    "p50_ms": 1511.3,
-    "p95_ms": 12893.01,
-    "escalation_rate": 0.1842,
+    "cost_usd_est": 0.00538685,
+    "cost_per_item": 0.00014176,
+    "p50_ms": 2203.22,
+    "p95_ms": 12006.5,
+    "escalation_rate": 0.2105,
     "errors": 0
    },
    "fixed_a": {
@@ -123,11 +123,11 @@
     "unscored": 0,
     "correct": 3,
     "accuracy": 1.0,
-    "cost_usd_est": 0.00054896,
-    "cost_per_item": 0.00018299,
-    "p50_ms": 6961.46,
-    "p95_ms": 8099.54,
-    "escalation_rate": 0.3333,
+    "cost_usd_est": 0.00078422,
+    "cost_per_item": 0.00026141,
+    "p50_ms": 9535.92,
+    "p95_ms": 13615.27,
+    "escalation_rate": 0.6667,
     "errors": 0
    },
    "fixed_a": {
@@ -164,11 +164,11 @@
     "unscored": 0,
     "correct": 4,
     "accuracy": 0.8,
-    "cost_usd_est": 0.00084903,
-    "cost_per_item": 0.00016981,
-    "p50_ms": 5088.24,
-    "p95_ms": 12085.79,
-    "escalation_rate": 0.2,
+    "cost_usd_est": 0.0006028,
+    "cost_per_item": 0.00012056,
+    "p50_ms": 3180.87,
+    "p95_ms": 8662.53,
+    "escalation_rate": 0.0,
     "errors": 0
    },
    "fixed_a": {
@@ -203,12 +203,12 @@
     "items": 72,
     "scored": 72,
     "unscored": 0,
-    "correct": 63,
-    "accuracy": 0.875,
-    "cost_usd_est": 0.01333385,
-    "cost_per_item": 0.00018519,
-    "p50_ms": 4276.57,
-    "p95_ms": 15666.56,
+    "correct": 60,
+    "accuracy": 0.8333,
+    "cost_usd_est": 0.01395011,
+    "cost_per_item": 0.00019375,
+    "p50_ms": 4349.3,
+    "p95_ms": 15658.06,
     "escalation_rate": 0.1806,
     "errors": 0
    },
@@ -244,12 +244,12 @@
     "items": 2,
     "scored": 2,
     "unscored": 0,
-    "correct": 1,
-    "accuracy": 0.5,
-    "cost_usd_est": 0.00013256,
-    "cost_per_item": 6.628e-05,
-    "p50_ms": 1465.08,
-    "p95_ms": 1483.01,
+    "correct": 2,
+    "accuracy": 1.0,
+    "cost_usd_est": 0.00013282,
+    "cost_per_item": 6.641e-05,
+    "p50_ms": 1237.31,
+    "p95_ms": 1439.54,
     "escalation_rate": 0.0,
     "errors": 0
    },
@@ -287,10 +287,10 @@
     "unscored": 0,
     "correct": 5,
     "accuracy": 1.0,
-    "cost_usd_est": 0.00139429,
-    "cost_per_item": 0.00027886,
-    "p50_ms": 8646.88,
-    "p95_ms": 40165.99,
+    "cost_usd_est": 0.00178898,
+    "cost_per_item": 0.0003578,
+    "p50_ms": 5552.01,
+    "p95_ms": 8555.84,
     "escalation_rate": 0.4,
     "errors": 0
    },
@@ -325,16 +325,16 @@
  "calibration": {
   "system": "neuroroute",
   "n": 125,
-  "ece": 0.116,
+  "ece": 0.1097,
   "status": "not calibrated",
   "note": "Confidence is a reliability score, not a probability: not calibrated until validated on the test split (>= 30 items, ECE <= 0.1).",
   "buckets": [
    {
     "lo": 0.0,
     "hi": 0.1,
-    "n": 2,
+    "n": 6,
     "mean_confidence": 0.0,
-    "accuracy": 1.0
+    "accuracy": 0.5
    },
    {
     "lo": 0.1,
@@ -367,37 +367,37 @@
    {
     "lo": 0.5,
     "hi": 0.6,
-    "n": 12,
+    "n": 10,
     "mean_confidence": 0.5,
-    "accuracy": 0.75
+    "accuracy": 0.8
    },
    {
     "lo": 0.6,
     "hi": 0.7,
-    "n": 6,
-    "mean_confidence": 0.6618,
-    "accuracy": 0.8333
+    "n": 5,
+    "mean_confidence": 0.6608,
+    "accuracy": 0.6
    },
    {
     "lo": 0.7,
     "hi": 0.8,
-    "n": 3,
-    "mean_confidence": 0.7533,
+    "n": 4,
+    "mean_confidence": 0.7525,
     "accuracy": 1.0
    },
    {
     "lo": 0.8,
     "hi": 0.9,
-    "n": 12,
-    "mean_confidence": 0.8633,
-    "accuracy": 0.9167
+    "n": 20,
+    "mean_confidence": 0.8448,
+    "accuracy": 0.9
    },
    {
     "lo": 0.9,
     "hi": 1.0,
-    "n": 90,
-    "mean_confidence": 0.9788,
-    "accuracy": 0.9
+    "n": 80,
+    "mean_confidence": 0.9789,
+    "accuracy": 0.9125
    }
   ]
  },

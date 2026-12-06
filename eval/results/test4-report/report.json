@@ -1,0 +1,416 @@
+{
+ "name": "test4",
+ "split": "test",
+ "cost_vs_accuracy": [
+  {
+   "system": "neuroroute",
+   "accuracy": 0.872,
+   "cost_per_item": 0.00018117
+  },
+  {
+   "system": "fixed_a",
+   "accuracy": 0.808,
+   "cost_per_item": 0.00048793
+  },
+  {
+   "system": "fixed_b",
+   "accuracy": 0.76,
+   "cost_per_item": 5.189e-05
+  }
+ ],
+ "table": [
+  {
+   "system": "neuroroute",
+   "items": 125,
+   "scored": 125,
+   "unscored": 0,
+   "correct": 109,
+   "accuracy": 0.872,
+   "cost_usd_est": 0.02264578,
+   "cost_per_item": 0.00018117,
+   "p50_ms": 3801.42,
+   "p95_ms": 14192.65,
+   "escalation_rate": 0.2,
+   "errors": 0
+  },
+  {
+   "system": "fixed_a",
+   "items": 125,
+   "scored": 125,
+   "unscored": 0,
+   "correct": 101,
+   "accuracy": 0.808,
+   "cost_usd_est": 0.06099173,
+   "cost_per_item": 0.00048793,
+   "p50_ms": 2763.05,
+   "p95_ms": 22333.62,
+   "escalation_rate": 0.0,
+   "errors": 0
+  },
+  {
+   "system": "fixed_b",
+   "items": 125,
+   "scored": 125,
+   "unscored": 0,
+   "correct": 95,
+   "accuracy": 0.76,
+   "cost_usd_est": 0.0064868,
+   "cost_per_item": 5.189e-05,
+   "p50_ms": 979.72,
+   "p95_ms": 7601.55,
+   "escalation_rate": 0.0,
+   "errors": 0
+  }
+ ],
+ "savings": {
+  "fixed_a": {
+   "vs": "fixed_a",
+   "saving_pct": 62.87,
+   "accuracy_delta": 0.064
+  },
+  "fixed_b": {
+   "vs": "fixed_b",
+   "saving_pct": -249.11,
+   "accuracy_delta": 0.112
+  }
+ },
+ "by_task": {
+  "calc": {
+   "neuroroute": {
+    "items": 38,
+    "scored": 38,
+    "unscored": 0,
+    "correct": 35,
+    "accuracy": 0.9211,
+    "cost_usd_est": 0.00538685,
+    "cost_per_item": 0.00014176,
+    "p50_ms": 2203.22,
+    "p95_ms": 12006.5,
+    "escalation_rate": 0.2105,
+    "errors": 0
+   },
+   "fixed_a": {
+    "items": 38,
+    "scored": 38,
+    "unscored": 0,
+    "correct": 36,
+    "accuracy": 0.9474,
+    "cost_usd_est": 0.01372105,
+    "cost_per_item": 0.00036108,
+    "p50_ms": 1558.21,
+    "p95_ms": 12476.81,
+    "escalation_rate": 0.0,
+    "errors": 0
+   },
+   "fixed_b": {
+    "items": 38,
+    "scored": 38,
+    "unscored": 0,
+    "correct": 38,
+    "accuracy": 1.0,
+    "cost_usd_est": 0.00286066,
+    "cost_per_item": 7.528e-05,
+    "p50_ms": 955.06,
+    "p95_ms": 3889.92,
+    "escalation_rate": 0.0,
+    "errors": 0
+   }
+  },
+  "chat": {
+   "neuroroute": {
+    "items": 3,
+    "scored": 3,
+    "unscored": 0,
+    "correct": 3,
+    "accuracy": 1.0,
+    "cost_usd_est": 0.00078422,
+    "cost_per_item": 0.00026141,
+    "p50_ms": 9535.92,
+    "p95_ms": 13615.27,
+    "escalation_rate": 0.6667,
+    "errors": 0
+   },
+   "fixed_a": {
+    "items": 3,
+    "scored": 3,
+    "unscored": 0,
+    "correct": 3,
+    "accuracy": 1.0,
+    "cost_usd_est": 0.00057489,
+    "cost_per_item": 0.00019163,
+    "p50_ms": 654.17,
+    "p95_ms": 3364.37,
+    "escalation_rate": 0.0,
+    "errors": 0
+   },
+   "fixed_b": {
+    "items": 3,
+    "scored": 3,
+    "unscored": 0,
+    "correct": 3,
+    "accuracy": 1.0,
+    "cost_usd_est": 0.00010266,
+    "cost_per_item": 3.422e-05,
+    "p50_ms": 806.57,
+    "p95_ms": 2985.4,
+    "escalation_rate": 0.0,
+    "errors": 0
+   }
+  },
+  "doc_qa": {
+   "neuroroute": {
+    "items": 5,
+    "scored": 5,
+    "unscored": 0,
+    "correct": 4,
+    "accuracy": 0.8,
+    "cost_usd_est": 0.0006028,
+    "cost_per_item": 0.00012056,
+    "p50_ms": 3180.87,
+    "p95_ms": 8662.53,
+    "escalation_rate": 0.0,
+    "errors": 0
+   },
+   "fixed_a": {
+    "items": 5,
+    "scored": 5,
+    "unscored": 0,
+    "correct": 5,
+    "accuracy": 1.0,
+    "cost_usd_est": 0.00153246,
+    "cost_per_item": 0.00030649,
+    "p50_ms": 2294.01,
+    "p95_ms": 3135.56,
+    "escalation_rate": 0.0,
+    "errors": 0
+   },
+   "fixed_b": {
+    "items": 5,
+    "scored": 5,
+    "unscored": 0,
+    "correct": 5,
+    "accuracy": 1.0,
+    "cost_usd_est": 0.00017258,
+    "cost_per_item": 3.452e-05,
+    "p50_ms": 820.24,
+    "p95_ms": 11769.26,
+    "escalation_rate": 0.0,
+    "errors": 0
+   }
+  },
+  "qa": {
+   "neuroroute": {
+    "items": 72,
+    "scored": 72,
+    "unscored": 0,
+    "correct": 60,
+    "accuracy": 0.8333,
+    "cost_usd_est": 0.01395011,
+    "cost_per_item": 0.00019375,
+    "p50_ms": 4349.3,
+    "p95_ms": 15658.06,
+    "escalation_rate": 0.1806,
+    "errors": 0
+   },
+   "fixed_a": {
+    "items": 72,
+    "scored": 72,
+    "unscored": 0,
+    "correct": 50,
+    "accuracy": 0.6944,
+    "cost_usd_est": 0.04122138,
+    "cost_per_item": 0.00057252,
+    "p50_ms": 3712.81,
+    "p95_ms": 24078.19,
+    "escalation_rate": 0.0,
+    "errors": 0
+   },
+   "fixed_b": {
+    "items": 72,
+    "scored": 72,
+    "unscored": 0,
+    "correct": 43,
+    "accuracy": 0.5972,
+    "cost_usd_est": 0.0023109,
+    "cost_per_item": 3.21e-05,
+    "p50_ms": 1081.67,
+    "p95_ms": 5596.94,
+    "escalation_rate": 0.0,
+    "errors": 0
+   }
+  },
+  "summarize": {
+   "neuroroute": {
+    "items": 2,
+    "scored": 2,
+    "unscored": 0,
+    "correct": 2,
+    "accuracy": 1.0,
+    "cost_usd_est": 0.00013282,
+    "cost_per_item": 6.641e-05,
+    "p50_ms": 1237.31,
+    "p95_ms": 1439.54,
+    "escalation_rate": 0.0,
+    "errors": 0
+   },
+   "fixed_a": {
+    "items": 2,
+    "scored": 2,
+    "unscored": 0,
+    "correct": 2,
+    "accuracy": 1.0,
+    "cost_usd_est": 0.00060473,
+    "cost_per_item": 0.00030236,
+    "p50_ms": 1887.3,
+    "p95_ms": 2882.78,
+    "escalation_rate": 0.0,
+    "errors": 0
+   },
+   "fixed_b": {
+    "items": 2,
+    "scored": 2,
+    "unscored": 0,
+    "correct": 2,
+    "accuracy": 1.0,
+    "cost_usd_est": 7.172e-05,
+    "cost_per_item": 3.586e-05,
+    "p50_ms": 836.14,
+    "p95_ms": 872.78,
+    "escalation_rate": 0.0,
+    "errors": 0
+   }
+  },
+  "vision_qa": {
+   "neuroroute": {
+    "items": 5,
+    "scored": 5,
+    "unscored": 0,
+    "correct": 5,
+    "accuracy": 1.0,
+    "cost_usd_est": 0.00178898,
+    "cost_per_item": 0.0003578,
+    "p50_ms": 5552.01,
+    "p95_ms": 8555.84,
+    "escalation_rate": 0.4,
+    "errors": 0
+   },
+   "fixed_a": {
+    "items": 5,
+    "scored": 5,
+    "unscored": 0,
+    "correct": 5,
+    "accuracy": 1.0,
+    "cost_usd_est": 0.00333722,
+    "cost_per_item": 0.00066744,
+    "p50_ms": 7327.37,
+    "p95_ms": 25845.27,
+    "escalation_rate": 0.0,
+    "errors": 0
+   },
+   "fixed_b": {
+    "items": 5,
+    "scored": 5,
+    "unscored": 0,
+    "correct": 4,
+    "accuracy": 0.8,
+    "cost_usd_est": 0.00096828,
+    "cost_per_item": 0.00019366,
+    "p50_ms": 4764.6,
+    "p95_ms": 22081.03,
+    "escalation_rate": 0.0,
+    "errors": 0
+   }
+  }
+ },
+ "calibration": {
+  "system": "neuroroute",
+  "n": 125,
+  "ece": 0.1097,
+  "status": "not calibrated",
+  "note": "Confidence is a reliability score, not a probability: not calibrated until validated on the test split (>= 30 items, ECE <= 0.1).",
+  "buckets": [
+   {
+    "lo": 0.0,
+    "hi": 0.1,
+    "n": 6,
+    "mean_confidence": 0.0,
+    "accuracy": 0.5
+   },
+   {
+    "lo": 0.1,
+    "hi": 0.2,
+    "n": 0,
+    "mean_confidence": null,
+    "accuracy": null
+   },
+   {
+    "lo": 0.2,
+    "hi": 0.3,
+    "n": 0,
+    "mean_confidence": null,
+    "accuracy": null
+   },
+   {
+    "lo": 0.3,
+    "hi": 0.4,
+    "n": 0,
+    "mean_confidence": null,
+    "accuracy": null
+   },
+   {
+    "lo": 0.4,
+    "hi": 0.5,
+    "n": 0,
+    "mean_confidence": null,
+    "accuracy": null
+   },
+   {
+    "lo": 0.5,
+    "hi": 0.6,
+    "n": 10,
+    "mean_confidence": 0.5,
+    "accuracy": 0.8
+   },
+   {
+    "lo": 0.6,
+    "hi": 0.7,
+    "n": 5,
+    "mean_confidence": 0.6608,
+    "accuracy": 0.6
+   },
+   {
+    "lo": 0.7,
+    "hi": 0.8,
+    "n": 4,
+    "mean_confidence": 0.7525,
+    "accuracy": 1.0
+   },
+   {
+    "lo": 0.8,
+    "hi": 0.9,
+    "n": 20,
+    "mean_confidence": 0.8448,
+    "accuracy": 0.9
+   },
+   {
+    "lo": 0.9,
+    "hi": 1.0,
+    "n": 80,
+    "mean_confidence": 0.9789,
+    "accuracy": 0.9125
+   }
+  ]
+ },
+ "fair_cost": {
+  "fixed_a": {
+   "tier_model": "openai/gpt-oss-120b",
+   "fallback_items": 69,
+   "fair_cost_per_item": 0.000279
+  },
+  "fixed_b": {
+   "tier_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "fallback_items": 17,
+   "fair_cost_per_item": 2.7e-05
+  }
+ }
+}
