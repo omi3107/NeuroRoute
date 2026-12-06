@@ -24,7 +24,9 @@ def config() -> AppConfig:
     Helper calls go to the small tier here (helper_model=None), as the fakes
     were scripted before D60; tests/test_helper_model.py checks the real split.
     Apps have no knowledge base here (no KB lookup node in plans, D64);
-    tests/test_kb_lookup.py turns it on."""
+    tests/test_kb_lookup.py turns it on.
+    The fine-tuned classifier is off: a model exported into backend/models/ on
+    this machine must not change other tests (tests/test_classifier.py uses fakes)."""
     cfg = load_config()
     no_kb = {k: a.model_copy(update={"knowledge_base": False}) for k, a in cfg.apps.items()}
     return cfg.model_copy(
@@ -32,6 +34,7 @@ def config() -> AppConfig:
             "cache": cfg.cache.model_copy(update={"enabled": False}),
             "helper_model": None,
             "apps": no_kb,
+            "estimator": cfg.estimator.model_copy(update={"classifier": None}),
         }
     )
 

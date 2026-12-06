@@ -12,6 +12,8 @@ dependencies = [
     "transformers>=4.48",    # ModernBERT support
     "safetensors>=0.4",
     "numpy>=1.26",
+    "onnx>=1.17",
+    "onnxruntime>=1.20",   # export check + int8 quantisation (T-07.03)
 ]
 
 [dependency-groups]

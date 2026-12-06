@@ -14,6 +14,7 @@ from neuroroute.config import AppConfig, AppProfile
 from neuroroute.db.pool import Database
 from neuroroute.db.traces import save_request
 from neuroroute.pipeline.audio_input import HeardAudio, clean_audio
+from neuroroute.pipeline.classifier import build_layer
 from neuroroute.pipeline.confidence import ConfidenceChecker, cited_numbers
 from neuroroute.pipeline.controller import Controller
 from neuroroute.pipeline.estimator import Estimator, rules_profile
@@ -64,7 +65,10 @@ class Pipeline:
         self._db = db
         self._registry = registry
         self.normalizer = Normalizer(config)
-        self.estimator = Estimator(config, layers=[JudgeLayer(config, registry)])
+        # rules -> fine-tuned classifier (if its model is there) -> LLM judge when unsure
+        classifier = build_layer(config)
+        layers = [classifier] if classifier else []
+        self.estimator = Estimator(config, layers=[*layers, JudgeLayer(config, registry)])
         self.checker = ConfidenceChecker(config, registry)
         retriever = (
             Retriever(

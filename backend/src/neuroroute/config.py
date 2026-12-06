@@ -126,10 +126,18 @@ class ComplexityCutoffs(_Strict):
         return self
 
 
+class ClassifierConfig(_Strict):
+    """Fine-tuned estimator classifier (SPEC-07, T-07.03). Relative dirs are from backend/."""
+
+    model_dir: str = "models/estimator"
+
+
 class EstimatorConfig(_Strict):
     # Below this estimator_confidence the request takes the safer (stronger) path,
     # and the LLM judge runs (T-01.07).
     unsure_below: float = Field(ge=0, le=1)
+    # null / absent = classifier off (rules + judge only).
+    classifier: ClassifierConfig | None = None
 
 
 class Budget(_Strict):

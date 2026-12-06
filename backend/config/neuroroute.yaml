@@ -187,6 +187,10 @@ complexity_cutoffs:
 # the LLM judge (T-01.07) also runs below it (hand-set; tuned later, D14).
 estimator:
   unsure_below: 0.60
+  # Fine-tuned ModernBERT classifier (SPEC-07, T-07.03) between rules and judge.
+  # Missing model files -> startup warning, rules + judge only. Remove to turn off.
+  classifier:
+    model_dir: models/estimator
 
 # Auto mode: budget when the caller gives none, by difficulty; risk adds a multiplier.
 auto_budget:
