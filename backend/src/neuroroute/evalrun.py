@@ -245,7 +245,22 @@ class NeuroRouteSystem:
         self._pipeline, self._config = pipeline, config
 
     def models(self) -> list[str]:
-        return sorted(m.id for m in self._config.models)
+        """Cache identity: every model id plus the routing settings that change an
+        answer (tiers, pass marks, cut-offs, budgets, ladder). Before T-06.07 v2
+        only model ids counted, so a budget or tier change re-used stale answers."""
+        c = self._config
+        routing = json.dumps(
+            {
+                "tiers": c.tiers,
+                "thresholds": c.thresholds.model_dump(),
+                "cutoffs": c.complexity_cutoffs.model_dump(),
+                "auto_budget": c.auto_budget.model_dump(),
+                "ladder": c.ladder,
+            },
+            sort_keys=True,
+            default=str,
+        )
+        return sorted(m.id for m in c.models) + [f"routing:{routing}"]
 
     async def answer(self, req: InferRequest) -> Answer:
         t0 = time.perf_counter()
@@ -630,9 +645,20 @@ async def amain(argv: list[str] | None = None) -> int:
     ap.add_argument("--dry-run", action="store_true", help="fake models, no DB, no quota")
     ap.add_argument("--no-db", action="store_true", help="dry runs only (real runs need RAG)")
     ap.add_argument("--no-judge", action="store_true", help="leave open items unscored")
+    ap.add_argument("--set", type=Path, default=None,
+                    help="items file (default: eval set), e.g. training/data/extra_items_v1.jsonl")
+    ap.add_argument("--risk", choices=["low", "high"], default=None, help="only items of this risk")
+    ap.add_argument("--tier-model", action="append", default=[],
+                    help="stand-in for a tier whose model is out of quota, e.g. "
+                    "medium=qwen/qwen3.8-27b (D77/D79); repeatable")  # fmt: skip
     a = ap.parse_args(argv)
 
     config = load_config()
+    if a.tier_model:
+        from neuroroute.labels import parse_tier_model, with_tier_model
+
+        for spec in a.tier_model:
+            config = with_tier_model(config, *parse_tier_model(spec))
     # the semantic cache would let one system answer from another's run
     config = config.model_copy(update={"cache": config.cache.model_copy(update={"enabled": False})})
     # D65: queue for a per-minute slot instead of falling back, and leave queue
@@ -663,7 +689,10 @@ async def amain(argv: list[str] | None = None) -> int:
         cache_dir = CACHE_DIR
     pipeline = Pipeline(config, registry, db)
     systems = make_systems(a.systems.split(","), pipeline, config)
-    items = select(load_eval_set(), a.split, a.limit)
+    pool = load_eval_set(a.set) if a.set else load_eval_set()
+    if a.risk:
+        pool = [i for i in pool if i.risk == a.risk]
+    items = select(pool, a.split, a.limit)
     judge = None
     if not a.no_judge:
         from neuroroute.evaljudge import RubricJudge

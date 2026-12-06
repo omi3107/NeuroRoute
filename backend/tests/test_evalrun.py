@@ -396,3 +396,20 @@ async def test_neuroroute_details_break_cost_down_by_step(config, registry):
     costs = ans.details["step_costs"]
     assert "generate" in costs and "check" in costs
     assert sum(v["cost_usd_est"] for v in costs.values()) == pytest.approx(ans.cost_usd_est)
+
+
+def test_neuroroute_cache_key_changes_with_routing_settings(config):
+    """D79: a budget, pass mark or tier change must not reuse stale answers."""
+    from neuroroute.labels import with_tier_model
+
+    def key(c):
+        return DiskCache("x").key(NeuroRouteSystem(None, c), mk())  # type: ignore[arg-type]
+
+    base = key(config)
+    assert key(config) == base
+    slower = config.auto_budget.model_copy(update={"overrun_cap": 3.0})
+    assert key(config.model_copy(update={"auto_budget": slower})) != base
+    marks = config.thresholds.model_copy(update={"low": 0.5})
+    assert key(config.model_copy(update={"thresholds": marks})) != base
+    swapped = with_tier_model(config, "medium", config.tiers["large"])
+    assert key(swapped) != base

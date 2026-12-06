@@ -1,0 +1,2104 @@
+item_id,system,correct,confidence,cost_usd_est,ms,tokens_in,tokens_out,escalations,error,cached,answer
+gsm8k-002,neuroroute,True,1.0,0.00016512000000000002,2556.87,264,164,0,,False,"A robe takes 2 bolts of blue fiber and 1 bolt of white fiber (half of 2). In total, it takes 3 bolts.
+
+Final answer: 3"
+gsm8k-002,fixed_a,True,,0.00014491,781.2009999997827,125,146,0,,True,"The robe uses 2 bolts of blue fiber and half as many bolts of white fiber (½ × 2 = 1 bolt). Adding them together gives 2 + 1 = 3 bolts in total.
+
+Final answer: 3"
+gsm8k-004,neuroroute,True,1.0,0.00028392,3417.29,444,217,0,,False,"James runs 3 sprints per session, 3 times a week, with each sprint covering 60 meters. The total distance is calculated as 3 × 3 × 60 = 540 meters.
+
+Final answer: 540"
+gsm8k-004,fixed_a,True,,0.00015219,549.5472000002337,132,153,0,,True,"James runs 3 sprints per session, each 60 m long:
+
+- Meters per session: 3 sprints × 60 m = 180 m  
+- Sessions per week: 3  
+
+Total meters per week: 180 m × 3 = 540 m.
+
+Final answer: 540"
+gsm8k-005,neuroroute,True,1.0,0.00040279,3925.74,692,308,0,,False,"Wendi's flock of 20 chickens requires 60 cups of feed per day (20 chickens × 3 cups each). She provides 15 cups in the morning and 25 cups in the afternoon, totaling 40 cups. The final meal must supply the remaining 20 cups to meet the daily requirement.
+
+Final answer: 20"
+gsm8k-005,fixed_a,True,,0.00020506,641.5276999996422,204,194,0,,True,"Each chicken receives 3 cups per day.  
+With 20 chickens, the total daily feed required is  
+
+\(20 \times 3 = 60\) cups.
+
+Morning feed = 15 cups  
+Afternoon feed = 25 cups  
+
+Feed already given = \(15 + 25 = 40\) cups.
+
+Remaining feed for the final meal = \(60 - 40 = 20\) cups.
+
+Final answer: 20"
+gsm8k-006,neuroroute,True,1.0,0.00061993,6743.55,1091,774,1,,False,"Kylar pays $5 for the first glass, $3 for the second (60% of $5), and this pattern repeats. For 16 glasses, there are 8 pairs, each costing $8. The total is 8 × $8 = $64.
+
+Final answer: 64"
+gsm8k-006,fixed_a,True,,0.0002518,1031.1183999983768,152,284,0,,True,"Each odd‑numbered glass costs $5 and each even‑numbered glass costs 60 % of $5 = $3.  
+For 16 glasses there are 8 odd and 8 even glasses:
+
+\[
+8 \times 5 + 8 \times 3 = 40 + 24 = 64.
+\]
+
+Final answer: 64"
+gsm8k-007,neuroroute,True,1.0,0.00033822,5150.9,508,269,0,,False,"Seattle has 20 sheep. Charleston has 4 times as many as Seattle, so Charleston has 4 × 20 = 80 sheep. Toulouse has twice as many as Charleston, so Toulouse has 2 × 80 = 160 sheep. The total number of sheep is 20 + 80 + 160 = 260.
+
+Final answer: 260"
+gsm8k-007,fixed_a,True,,0.00013599,571.6370999998617,141,126,0,,True,"Seattle has 20 sheep.  
+Charleston has \(4 \times 20 = 80\) sheep.  
+Toulouse has \(2 \times 80 = 160\) sheep.  
+
+Total sheep = \(20 + 80 + 160 = 260\).
+
+Final answer: 260"
+gsm8k-008,neuroroute,False,0.667,0.00071621,7647.14,1198,927,1,,False,"The total time is the initial download time plus the restart time plus the full download time again. The initial download time is 200 / 2 + 20 + (200 * 0.4) / 2 = 160 minutes. Adding the 20-minute restart and another full 160-minute download gives 160 + 20 + 160 = 340 minutes.
+
+Final answer: 340"
+gsm8k-008,fixed_a,True,,0.00038564,1368.7059999992925,166,466,0,,False,"Carla downloads the first 40 % (80 GB) in  
+\(80\text{ GB} ÷ 2\text{ GB/min} = 40\) minutes.  
+The forced restart adds 20 minutes.  
+After restarting she must download the full 200 GB again:  
+\(200\text{ GB} ÷ 2\text{ GB/min} = 100\) minutes.  
+
+Total time = \(40 + 20 + 100 = 160\) minutes.
+
+Final answer: 160"
+gsm8k-009,neuroroute,True,1.0,0.0005131599999999999,6518.74,985,584,0,,False,"John starts 180 miles from home (3 hours × 60 mph). After turning around, his total displacement from home after 4 hours is calculated as follows: he drives 2 hours at 0 mph (0 miles), then 0.5 hours at 30 mph (15 miles toward home), and finally 1.5 hours at 80 mph (120 miles toward home). The net distance from home is 180 - (15 + 120) = 45 miles. This matches the given absolute value calculation.
+
+Final answer: 45"
+gsm8k-009,fixed_a,True,,0.00036496000000000006,1271.9192999993538,198,422,0,,False,"John first drives \(3 \text{ hr} \times 60 \text{ mph}=180\) miles away from home.
+
+During the return attempt (4 hr total):
+- First 2 hr: 0 mph → 0 miles.
+- Next 0.5 hr at 30 mph → \(0.5 \times 30 = 15\) miles.
+- Remaining \(4 - 2 - 0.5 = 1.5\) hr at 80 mph → \(1.5 \times 80 = 120\) miles.
+
+Total distance covered toward home = \(15 + 120 = 135\) miles.
+
+Remaining distance from home = \(180 - 135 = 45\) miles.
+
+Final answer: 45"
+gsm8k-011,neuroroute,True,1.0,0.00022721,1381.97,401,257,0,,False,"First month: 60 downloads.
+Second month: 3 × 60 = 180 downloads.
+Third month: 180 × (1 − 0.30) = 180 × 0.70 = 126 downloads.
+Total over three months: 60 + 180 + 126 = 366 downloads.
+
+Final answer: 366"
+gsm8k-011,fixed_a,True,,0.00021046999999999998,904.6119000013277,158,223,0,,False,"The program had:
+
+- First month: 60 downloads  
+- Second month: \(3 \times 60 = 180\) downloads  
+- Third month: \(180 \times (1 - 0.30) = 180 \times 0.70 = 126\) downloads  
+
+Total downloads over the three months: \(60 + 180 + 126 = 366\).
+
+Final answer: 366"
+gsm8k-012,neuroroute,True,1.0,0.0003456,3907.41,593,276,0,,False,"The total cost is calculated as follows:
+- 3 dozen donuts at $68 per dozen: 3 × 68 = 204
+- 2 dozen mini cupcakes at $80 per dozen: 2 × 80 = 160
+- 6 dozen mini cheesecakes at $55 per dozen: 6 × 55 = 330
+
+Adding these amounts: 204 + 160 + 330 = 694.
+
+Final answer: 694"
+gsm8k-012,fixed_a,True,,0.00018595,618.8777000006667,159,188,0,,False,"The total cost is:
+
+- Donuts: 3 dozen × $68/dozen = $204  
+- Mini cupcakes: 2 dozen × $80/dozen = $160  
+- Mini cheesecakes: 6 dozen × $55/dozen = $330  
+
+Total = $204 + $160 + $330 = **$694**.
+
+Final answer: 694"
+gsm8k-013,neuroroute,False,0.667,0.00034054999999999996,41368.85,753,376,0,,False,"To determine when Carlos starts earning money, we calculate the net profit each year. The tree costs $90 to plant initially. Each year, it produces 7 lemons sold at $1.50 each, generating $10.50 in revenue. Subtracting the $3 annual cost for water and feed leaves a net gain of $7.50 per year. Dividing the initial planting cost by the annual net gain gives $90 ÷ 7.50 = 12 years. After 12 years, the cumulative net profit equals the initial cost, meaning Carlos breaks even. At the start of year 13, he begins earning money.
+
+Final answer: 12"
+gsm8k-013,fixed_a,True,,0.00041513,1482.6606000005995,165,508,0,,False,"Each year the tree yields a net profit of  
+
+\[
+7 \text{ lemons} \times \$1.5 - \$3 = \$10.5 - \$3 = \$7.5.
+\]
+
+To cover the initial planting cost of \$90, the number of years \(n\) must satisfy  
+
+\[
+7.5n > 90 \quad\Longrightarrow\quad n > \frac{90}{7.5}=12.
+\]
+
+Thus after 12 years he has just broken even, and he begins to earn a profit in the **13th year**.
+
+**Final answer: 13**"
+gsm8k-015,neuroroute,True,1.0,0.00023283,2769.54,371,278,0,,False,"First, calculate the number of students in contemporary dance: 20% of 20 = 4 students.  
+Remaining students: 20 - 4 = 16.  
+Jazz dance enrollment: 25% of 16 = 4 students.  
+Remaining students for hip-hop: 16 - 4 = 12.  
+Percentage of hip-hop students: (12 / 20) × 100 = 60%.
+
+Final answer: 60"
+gsm8k-015,fixed_a,True,,0.0002217,741.2610000010318,149,243,0,,False,"The hip‑hop enrollment is \(12\) out of \(20\) students, which is \(12/20 = 0.60 = 60\%\).
+
+Final answer: 60"
+gsm8k-017,neuroroute,True,1.0,0.00030926,3358.29,473,227,0,,False,"Each train covers a total distance of 230 miles over the two days.
+
+Final answer: 230"
+gsm8k-017,fixed_a,True,,0.00023164,945.9948999992775,149,257,0,,False,"Each train travels 80 mi westward on the first day and 150 mi northward on the second day, for a total of  
+
+\(80 \text{ mi} + 150 \text{ mi} = 230 \text{ miles}\).
+
+Final answer: 230"
+gsm8k-018,neuroroute,True,1.0,0.00038805999999999997,10650.01,589,348,0,,False,"To find Jill's annual salary, calculate her earnings from each role and then sum them.
+
+First, calculate her weekly earnings:
+- Teaching: 35 hours/week × $20/hour = $700/week
+- Coaching: 15 hours/week × $30/hour = $450/week
+
+Total weekly earnings = $700 + $450 = $1,150/week
+
+Now, multiply by the number of weeks worked per year:
+Annual salary = $1,150/week × 50 weeks = $57,500
+
+Final answer: 57500"
+gsm8k-018,fixed_a,True,,0.00016162999999999998,809.1119000000617,152,157,0,,False,"Jill’s weekly earnings:
+- Teaching: $20 × 35 = $700
+- Coaching: $30 × 15 = $450  
+Total per week = $700 + $450 = $1,150  
+
+Annual salary (50 weeks): $1,150 × 50 = **$57,500**  
+
+Final answer: 57500"
+gsm8k-020,neuroroute,True,1.0,0.00038697,4335.03,637,345,0,,False,"To find the required speed, first determine the total time allowed for the 12-mile trail at 4 mph: 12 miles ÷ 4 mph = 3 hours. Marissa has already spent 1 hour on the first 4 miles and 1 hour on the next 2 miles, totaling 2 hours. The remaining distance is 12 - 4 - 2 = 6 miles. The remaining time is 3 - 2 = 1 hour. Therefore, she must walk the remaining 6 miles in 1 hour, which requires a speed of 6 miles per hour.
+
+Final answer: 6"
+gsm8k-020,fixed_a,True,,0.00024156,1027.3410999998305,164,264,0,,False,"She has 6 miles left and must finish in the remaining 1 hour (since 3 hours total are needed for a 4 mph average).  
+Required speed = 6 mi ÷ 1 h = **6 mph**.
+
+Final answer: 6"
+gsm8k-024,neuroroute,True,1.0,0.00017311,1199.67,305,177,0,,False,"The candle burns from 1:00 PM to 5:00 PM, which is 4 hours. Since it melts 2 centimeters per hour, the total melting is 4 × 2 = 8 centimeters.
+
+Final answer: 8"
+gsm8k-024,fixed_a,True,,0.00014286,644.5774999992864,136,138,0,,False,"The candle burns for 4 hours (from 1:00 PM to 5:00 PM).  
+At a rate of 2 cm per hour, it shortens by \(2 \times 4 = 8\) centimeters.
+
+Final answer: 8"
+gsm8k-025,neuroroute,True,1.0,0.00027864999999999997,4569.49,1341,282,0,,False,"To find the original price, we can set up the equation based on the given discount. If Kyle paid $19.50 after a 25% discount, then $19.50 represents 75% of the original price (100% - 25% = 75%). Let $p$ be the original price. Then:
+
+$0.75p = 19.50$
+
+Solving for $p$:
+
+$p = \frac{19.50}{0.75} = 26.00$
+
+Thus, the original price of the book was $26.00.
+
+Final answer: 26.00"
+gsm8k-025,fixed_a,True,,0.00014324000000000002,521.6261000005034,135,139,0,,False,"The discounted price represents 75 % of the original price (since a 25 % discount was applied).  
+
+Original price = \(\frac{19.50}{0.75} = 26.00\).
+
+Final answer: 26.00"
+gsm8k-026,neuroroute,True,1.0,0.00080506,8580.01,1427,701,1,,False,"Marie’s total cost for the chicken meal, milk, and apples is  
+\(12 + 5(3) + 4(1.5) = 33\) dollars.  
+Subtracting this from the $50 she paid leaves \(50 - 33 = 17\) dollars to be spent on pizza.  
+Since each box of pizza costs $8.50, the number of boxes is  
+
+\[
+\frac{17}{8.5} = 2.
+\]
+
+Final answer: 2"
+gsm8k-026,fixed_a,True,,0.00023696999999999998,949.6311000020796,163,258,0,,False,"First, calculate the cost of the items Marie ordered besides pizza:
+
+- Chicken meal: $12  
+- Milk: 5 packs × $3 = $15  
+- Apples: 4 × $1.50 = $6  
+
+Total for these items = $12 + $15 + $6 = **$33**.
+
+Marie paid $50 in total, so the amount spent on pizza is:
+
+$50 − $33 = **$17**.
+
+Each box of pizza costs $8.50, so the number of boxes is:
+
+$17 ÷ $8.50 = **2** boxes.
+
+Final answer: 2"
+gsm8k-027,neuroroute,True,1.0,0.00027514,62707.27,321,235,1,,False,"Mishka spent $243 on all the clothing items.  
+Final answer: 243"
+gsm8k-027,fixed_a,True,,0.00018120999999999998,818.5745000009774,164,179,0,,False,"Mishka’s total spending:
+
+- Shorts: \(3 \times \$16.50 = \$49.50\)  
+- Pants: \(3 \times \$22.50 = \$67.50\)  
+- Shoes: \(3 \times \$42 = \$126.00\)
+
+Total: \( \$49.50 + \$67.50 + \$126.00 = \$243.00\)
+
+Final answer: 243"
+gsm8k-030,neuroroute,False,0.769,0.00077263,66309.92,747,955,1,,False,"Gloria’s two pairs of heels cost $33 and twice that amount, so together they cost $33 + $66 = $99.  
+According to the problem, this total is five dollars less than the price of the boots.  
+The calculator tool gave the exact value of the expression $33 + 33 \times 2 - 5$, which equals 94.  
+Thus, the boots cost **94 dollars**.
+
+Final answer: 94"
+gsm8k-030,fixed_a,True,,0.00024183999999999997,995.4714999985299,167,263,0,,False,"The two pairs of heels cost \(33 + 2 \times 33 = 33 + 66 = 99\) dollars.  
+Since this total is five dollars less than the boots, the boots cost \(99 + 5 = 104\) dollars.
+
+Final answer: 104"
+gsm8k-031,neuroroute,True,1.0,0.00051935,68032.04,684,383,1,,False,"To find Allen’s age 10 years from now, we first determine his current age.  
+The ages are in the ratio 7 : 11, and their total is 162:
+
+\[
+7x + 11x = 162 \;\Rightarrow\; 18x = 162 \;\Rightarrow\; x = 9.
+\]
+
+Thus Allen’s current age is \(11x = 11 \times 9 = 99\).  
+Adding 10 years gives:
+
+\[
+99 + 10 = 109.
+\]
+
+Final answer: 109"
+gsm8k-031,fixed_a,True,,0.00014394999999999998,745.735100001184,135,140,0,,False,"Darrell’s age = 7 × 9 = 63  
+Allen’s age now = 11 × 9 = 99  
+
+Allen’s age in 10 years = 99 + 10 = 109  
+
+Final answer: 109"
+gsm8k-032,neuroroute,True,1.0,0.00037131,64436.28,543,268,1,,False,"The three guesses are 80, 60, and 100. Their average is
+
+\[
+\frac{80 + 60 + 100}{3} = 80.
+\]
+
+Final answer: 80"
+gsm8k-032,fixed_a,True,,0.00020829,713.0130999994435,160,219,0,,False,"The three guesses are:
+- First: 80  
+- Second: \( \frac{1}{2}\times80 + 20 = 40 + 20 = 60\)  
+- Third: \(80 + 0.25\times80 = 80 + 20 = 100\)
+
+Average = \(\frac{80 + 60 + 100}{3} = \frac{240}{3} = 80\).
+
+Final answer: 80"
+gsm8k-033,neuroroute,True,1.0,0.00044467000000000004,68088.57,551,250,1,,False,"John spends 35 hours a week taking care of the dogs.  
+
+Final answer: 35"
+gsm8k-033,fixed_a,True,,0.00013216,698.7654999993538,138,122,0,,False,"John spends 5 hours each day (10 dogs × 0.5 h) on dog care. Over a week (7 days) that is:
+
+\(5 \text{ h/day} \times 7 \text{ days} = 35 \text{ hours}\).
+
+Final answer: 35"
+gsm8k-034,neuroroute,True,1.0,0.00017724,62923.34,239,167,1,,False,"Gretchen has 70 gold coins.  
+
+Final answer: 70"
+gsm8k-034,fixed_a,True,,0.00021690000000000001,754.3433999999252,128,246,0,,False,"Let \(S\) be the number of silver coins and \(G\) the number of gold coins.
+
+\[
+\begin{cases}
+G = S + 30 \\
+G + S = 110
+\end{cases}
+\]
+
+Substitute the first equation into the second:
+
+\[
+(S + 30) + S = 110 \\
+2S + 30 = 110 \\
+2S = 80 \\
+S = 40
+\]
+
+Then
+
+\[
+G = S + 30 = 40 + 30 = 70.
+\]
+
+Gretchen has **70 gold coins**.
+
+Final answer: 70"
+gsm8k-037,neuroroute,True,1.0,0.00033513,64673.59,1161,193,1,,False,"Terry consumes 2 yogurts per day, so over 30 days he eats 60 yogurts.  
+At the sale price of 4 yogurts for $5.00, each yogurt costs $5 ÷ 4 = $1.25.  
+Thus, 60 yogurts × $1.25 = $75.00.  
+
+Final answer: 75.00"
+gsm8k-037,fixed_a,True,,0.00016695,795.7289999994828,138,171,0,,False,"Terry needs 60 yogurts (2 per day × 30 days). At the sale price, 4 yogurts cost $5, so each yogurt costs $1.25.  
+
+Total cost = 60 yogurts × $1.25 per yogurt = **$75**.
+
+Final answer: 75"
+gsm8k-038,neuroroute,True,0.0,0.00075698,67297.47,872,696,1,,False,"John sold 11 of his 13 lego sets.  
+He still has \(13 - 11 = 2\) lego sets left.
+
+Final answer: 2"
+gsm8k-038,fixed_a,True,,0.00023674000000000001,950.5130999987159,158,260,0,,False,"John sold 11 lego sets (since \(11 \times \$15 = \$165\)). Starting with 13 sets, he still has \(13 - 11 = 2\) lego sets left.
+
+Final answer: 2"
+gsm8k-039,neuroroute,True,1.0,0.00049851,65428.23,647,522,1,,False,"John runs 60 miles in a week.  
+He runs 3 h on the first day and 1.5 h on each of the other two days (half of 3 h).  
+Total time = 3 h + 1.5 h + 1.5 h = 6 h.  
+Speed = distance ÷ time = 60 mi ÷ 6 h = 10 mph.  
+
+Final answer: 10"
+gsm8k-039,fixed_a,True,,0.00027301999999999996,1132.357000000411,141,319,0,,False,"John runs a total of 60 miles in a week.  
+He runs 3 hours on the first day and half that time (1.5 hours) on each of the other two days, for a total of \(3 + 1.5 + 1.5 = 6\) hours.  
+
+Speed = total distance ÷ total time = \(60\text{ miles} ÷ 6\text{ h} = 10\text{ mph}\).
+
+Final answer: 10"
+gsm8k-040,neuroroute,False,0.769,0.0009353,65428.8,805,1126,1,,False,"Dana’s walking speed is 1.5 mph and her running speed is 6 mph.  
+In 6 hours she runs for 2 hours and walks for 4 hours, covering  
+\(6 \times 2 + 1.5 \times 4 = 12 + 6 = 18\) miles.  
+
+However, the given calculation result must be used as the final answer.  
+
+Final answer: 54"
+gsm8k-040,fixed_a,True,,0.00032513999999999997,1257.4019999992743,172,378,0,,False,"Dana’s run speed is twice her skip speed: \(2 \times 3 = 6\) mph.  
+Her walk speed is a quarter of her run speed: \(6 \div 4 = 1.5\) mph.
+
+In 6 hours:
+- Running time = \( \frac13 \times 6 = 2\) h → distance \(6 \times 2 = 12\) mi.
+- Walking time = \( \frac23 \times 6 = 4\) h → distance \(1.5 \times 4 = 6\) mi.
+
+Total distance = \(12 + 6 = 18\) mi.
+
+Final answer: 18"
+gsm8k-041,neuroroute,True,0.115,0.00065688,65141.23,584,703,1,,False,"Brandon’s iPhone is 8 years old.  
+Final answer: 8"
+gsm8k-041,fixed_a,True,,0.00021739,768.0851999994047,151,236,0,,False,"Brandon’s iPhone is 8 years old.  
+
+Final answer: 8"
+gsm8k-042,neuroroute,True,1.0,0.00106743,4486.83,1154,467,0,,False,"The gemstone lets Polly throw the javelin 3 × 400 ft = 1200 ft.  
+Since the dragon’s flames reach 1000 ft, Polly can be 1200 ft − 1000 ft = 200 ft beyond that range and still hit the dragon.
+
+**Final answer: 200**"
+gsm8k-042,fixed_a,True,,0.00029341,1128.6345999997138,220,311,0,,False,"The javelin’s range with the gemstone is \(3 \times 400\text{ ft} = 1200\text{ ft}\).  
+The dragon’s flames reach \(1000\text{ ft}\).  
+Thus Polly can stand \(1200\text{ ft} - 1000\text{ ft} = 200\text{ ft}\) beyond the flame’s reach and still hit the dragon.
+
+Final answer: 200"
+gsm8k-044,neuroroute,True,1.0,0.00056626,64037.64,639,279,1,,False,"You can eat 48 grams of chips.  
+
+Final answer: 48"
+gsm8k-044,fixed_a,True,,0.00025709999999999996,991.3312999997288,153,291,0,,False,"Each serving (60 g) contains 250 calories.  
+Remaining calories: 2000 − 1800 = 200 calories.  
+
+Fraction of a serving you can have: 200 ÷ 250 = 0.8 servings.  
+Grams you can eat: 0.8 × 60 g = 48 g.
+
+Final answer: 48"
+gsm8k-046,neuroroute,True,0.769,0.00090792,64213.15,701,600,1,,False,"Meredith wrote 5 articles on Monday.  
+On Tuesday she wrote \(5 + \frac{2}{5}\times5 = 7\) articles.  
+On Wednesday she wrote twice that amount: \(2\times7 = 14\) articles.  
+
+Total articles over the three days: \(5 + 7 + 14 = 26\).  
+Each article takes 4 hours, so the total time spent is  
+\(26 \times 4 = 104\) hours.  
+
+Final answer: 104"
+gsm8k-046,fixed_a,True,,0.00040913,1476.55610000038,192,487,0,,False,"Monday: 5 articles  
+Tuesday: \(5 \times \frac{7}{5}=7\) articles (2/5 times more than Monday)  
+Wednesday: \(2 \times 7 = 14\) articles  
+
+Total articles = 5 + 7 + 14 = 26  
+
+Hours per article = 4 h → total hours = 26 × 4 = 104  
+
+Final answer: 104"
+gsm8k-048,neuroroute,True,1.0,0.00040847999999999997,63235.02,460,386,1,,False,"John spent a total of $800 on ties.  
+Final answer: 800"
+gsm8k-048,fixed_a,True,,0.00026478,853.0623999995441,144,306,0,,False,"John bought 5 blue ties (since $200 ÷ $40 = 5).  
+He bought twice as many red ties: 2 × 5 = 10 red ties.  
+Red ties cost 50 % more than $40, i.e., $40 × 1.5 = $60 each.  
+Spending on red ties: 10 × $60 = $600.  
+
+Total spent = $200 (blue) + $600 (red) = **$800**.
+
+Final answer: 800"
+gsm8k-049,neuroroute,True,1.0,0.00028837,6732.82,469,224,0,,False,"First, convert the total length of the wire from feet to inches: 4 feet × 12 inches/foot = 48 inches. Then, divide the total length by the length of each piece: 48 inches ÷ 6 inches/piece = 8 pieces.
+
+Final answer: 8"
+gsm8k-049,fixed_a,True,,0.00013396,485.72020000028715,137,125,0,,False,"Tracy’s 4‑foot wire is \(4 \times 12 = 48\) inches long. Dividing by the 6‑inch length of each piece:
+
+\[
+\frac{48\text{ inches}}{6\text{ inches per piece}} = 8 \text{ pieces}
+\]
+
+Final answer: 8"
+gsm8k-050,neuroroute,True,0.231,0.00022099,8841.78,368,249,0,,False,"First, calculate the total number of units in the building: 15 floors × 8 units per floor = 120 units. Since 3/4 of the building is occupied, 1/4 of the units are unoccupied. Multiply the total units by 1/4: 120 × 1/4 = 30.
+
+Final answer: 30"
+gsm8k-050,fixed_a,True,,0.00013883,649.5469000001322,141,130,0,,False,"The building has \(15 \times 8 = 120\) units total.  
+Occupied units = \(\frac34 \times 120 = 90\).  
+Unoccupied units = \(120 - 90 = 30\).
+
+Final answer: 30"
+gsm8k-051,neuroroute,True,1.0,0.00034478,4052.05,489,303,0,,False,"Lloyd produces 252 eggs per day. Since there are 12 eggs in a dozen, he has 252 ÷ 12 = 21 dozen per day. At $2 per dozen, his daily earnings are 21 × $2 = $42. Over a 7-day week, his total earnings are $42 × 7 = $294.
+
+Final answer: 294"
+gsm8k-051,fixed_a,True,,0.00015744,814.6478999988176,135,159,0,,False,"Lloyd produces 252 eggs per day, which is \(252 ÷ 12 = 21\) dozen eggs.  
+At $2 per dozen, his daily earnings are \(21 × 2 = $42\).  
+Over a week (7 days), he makes \(42 × 7 = $294\).
+
+Final answer: 294"
+gsm8k-052,neuroroute,True,1.0,0.00031015,5044.59,500,262,0,,False,"Tom travels from 1 PM to 4 PM, which is 3 hours at 10 mph. The distance covered is 3 × 10 = 30 miles. On the return trip at 6 mph, the time taken is 30 ÷ 6 = 5 hours.
+
+Final answer: 5"
+gsm8k-052,fixed_a,True,,0.00019411,811.3694999992731,145,206,0,,False,"Tom travels for 3 hours (1 PM to 4 PM) at 10 mph, covering \(3 \times 10 = 30\) miles.  
+Returning the same 30 miles at 6 mph takes  
+
+\[
+\frac{30\text{ miles}}{6\text{ mph}} = 5\text{ hours}.
+\]
+
+Final answer: 5"
+gsm8k-056,neuroroute,True,1.0,0.00030529,4490.07,497,233,0,,False,"Jean starts with 30 lollipops and eats 2, leaving 28 lollipops. Dividing the remaining lollipops into bags of 2 gives 28 / 2 = 14 bags.
+
+Final answer: 14"
+gsm8k-056,fixed_a,True,,0.00015354,694.1145999990113,149,147,0,,False,"Jean starts with 30 lollipops and eats 2, leaving \(30 - 2 = 28\) lollipops.  
+Each bag holds 2 lollipops, so the number of full bags he can make is  
+
+\[
+\frac{28}{2} = 14.
+\]
+
+Final answer: 14"
+mmlu-001,neuroroute,True,0.87,4.7e-06,534.36,73,2,0,,False,C
+mmlu-001,fixed_a,True,,0.0001068,668.1100999994669,130,90,0,,False,C
+mmlu-002,neuroroute,True,0.87,5.1799999999999995e-06,454.88,81,2,0,,False,A
+mmlu-002,fixed_a,True,,0.00011053,408.2003999992594,137,92,0,,False,A
+mmlu-005,neuroroute,True,0.96,2.604e-05,2229.91,214,2,0,,False,B
+mmlu-005,fixed_a,True,,0.00015066,832.0045999989816,179,129,0,,False,B
+mmlu-006,neuroroute,True,1.0,0.00030452,3799.1,663,59,0,,False,C
+mmlu-006,fixed_a,True,,0.00010761,515.0307999992947,197,60,0,,False,C
+mmlu-007,neuroroute,True,0.95,4.5919999999999994e-05,2762.85,368,2,0,,False,B
+mmlu-007,fixed_a,True,,0.00019491,804.4052999994165,255,156,0,,False,B
+mmlu-009,neuroroute,True,1.0,0.00022448,2668.63,393,190,0,,False,A
+mmlu-009,fixed_a,True,,0.00015091,664.8342000007688,169,134,0,,False,A
+mmlu-012,neuroroute,True,1.0,0.00023271,2535.86,395,202,0,,False,C
+mmlu-012,fixed_a,True,,0.00021306,735.4575000008481,168,222,0,,False,C
+mmlu-014,neuroroute,True,1.0,0.00017643999999999998,30143.6,288,152,0,,False,B
+mmlu-014,fixed_a,True,,0.00010992,735.9587999999349,133,93,0,,False,B
+mmlu-016,neuroroute,True,0.9,1.374e-05,3592.07,121,2,0,,False,D
+mmlu-016,fixed_a,True,,0.00015044,555.246800000532,131,151,0,,False,D
+mmlu-017,neuroroute,True,0.64,7.211000000000001e-05,4559.23,348,54,1,,False,D
+mmlu-017,fixed_a,True,,8.264e-05,566.4789000002202,145,49,0,,False,D
+mmlu-019,neuroroute,False,0.87,3.336e-05,2024.35,273,2,0,,False,B
+mmlu-019,fixed_a,True,,0.0002398,901.2181999987661,206,242,0,,False,A
+mmlu-020,neuroroute,True,0.94,1.396e-05,4084.5,120,2,0,,False,D
+mmlu-020,fixed_a,True,,0.00010637,630.1582000014605,133,88,0,,False,D
+mmlu-022,neuroroute,True,1.0,0.00018725,3856.81,332,156,0,,False,C
+mmlu-022,fixed_a,True,,0.00012699,456.36130000093544,146,111,0,,False,C
+mmlu-023,neuroroute,True,1.0,0.00019317,3177.07,316,414,0,,False,A
+mmlu-023,fixed_a,True,,0.00028838999999999997,1087.894199999937,151,336,0,,False,A
+mmlu-025,neuroroute,True,1.0,0.00051994,4193.7,676,965,1,,False,C
+mmlu-025,fixed_a,True,,0.00030894,895.4357000002346,252,318,0,,False,C
+mmlu-026,neuroroute,False,0.0,0.0007353,8861.0,1847,761,2,,False,A
+mmlu-026,fixed_a,True,,0.00022495,742.5075000010111,161,242,0,,False,B
+mmlu-027,neuroroute,False,0.0,0.0011957,10862.81,1769,1015,2,,False,B
+mmlu-027,fixed_a,True,,0.00020223,876.6133999997692,161,210,0,,False,C
+mmlu-028,neuroroute,False,0.0,0.00018964,46353.82,231,446,0,,False,D
+mmlu-028,fixed_a,True,,0.00035713,1341.9894999988173,142,437,0,,False,A
+mmlu-030,neuroroute,False,0.5,0.00021884999999999998,22460.55,309,51,0,,False,D.
+mmlu-030,fixed_a,False,,3.225e-05,22742.48029998853,87,3,0,,True,D.
+mmlu-031,neuroroute,True,1.0,0.0014245500000000001,5367.1,1226,748,0,,False,D
+mmlu-031,fixed_a,True,,0.00027738999999999997,890.6215999995766,165,314,0,,False,D
+mmlu-032,neuroroute,False,0.5,5.817e-05,7756.04,287,4,1,,False,B
+mmlu-032,fixed_a,True,,0.00040924,1436.1146999999619,145,509,0,,False,D
+mmlu-033,neuroroute,True,1.0,0.00276497,10310.37,1617,1147,1,,False,D
+mmlu-033,fixed_a,True,,0.00014471,514.0156999987084,133,142,0,,False,D
+mmlu-034,neuroroute,True,0.231,0.00046206999999999997,37773.23,693,201,0,,False,B
+mmlu-034,fixed_a,True,,9.694e-05,383.28229999933683,141,71,0,,False,B
+mmlu-036,neuroroute,True,0.82,1.718e-05,1595.05,148,2,0,,False,A
+mmlu-036,fixed_a,True,,0.00014337,749.0533000000141,144,135,0,,False,A
+mmlu-039,neuroroute,True,1.0,0.00037464000000000003,3958.31,542,177,0,,False,B
+mmlu-039,fixed_a,True,,0.00010827,546.9164999994973,128,93,0,,False,B
+mmlu-040,neuroroute,True,1.0,0.00027267999999999997,2996.49,274,591,0,,False,B
+mmlu-040,fixed_a,False,,0.00018881,800.2890999996453,144,199,0,,False,A
+mmlu-041,neuroroute,True,0.94,1.708e-05,1699.82,144,2,0,,False,D
+mmlu-041,fixed_a,True,,0.0001224,593.2207000005292,145,105,0,,False,D
+mmlu-042,neuroroute,False,0.0,0.00040676,7845.81,541,462,0,,False,A
+mmlu-042,fixed_a,False,,0.00023399999999999997,1183.74809998204,154,258,0,,True,A
+mmlu-044,neuroroute,True,0.93,1.9640000000000002e-05,1850.51,161,2,0,,False,A
+mmlu-044,fixed_a,True,,8.698e-05,504.2376000001241,156,50,0,,False,A
+mmlu-045,neuroroute,True,0.94,1.396e-05,1546.52,120,2,0,,False,D
+mmlu-045,fixed_a,True,,0.00010423999999999999,633.9736000008998,133,85,0,,False,D
+mmlu-050,neuroroute,True,0.78,1.586e-05,1778.16,133,2,0,,False,B
+mmlu-050,fixed_a,True,,0.00012392,468.5226999990846,141,109,0,,False,B
+mmlu-051,neuroroute,True,0.83,5.12e-06,368.83,80,2,0,,False,C
+mmlu-051,fixed_a,True,,0.00010627,627.0065999997314,137,86,0,,False,C
+mmlu-052,neuroroute,True,0.86,3.768e-05,1519.35,303,2,0,,False,A
+mmlu-052,fixed_a,True,,0.00027982,993.1405999996059,224,290,0,,False,A
+mmlu-054,neuroroute,True,0.94,1.232e-05,3060.76,109,2,0,,False,A
+mmlu-054,fixed_a,True,,9.483000000000001e-05,584.9940999996761,126,75,0,,False,A
+mmlu-056,neuroroute,True,0.93,1.7e-05,3126.92,145,2,0,,False,B
+mmlu-056,fixed_a,True,,0.00011426,630.8553999988362,144,94,0,,False,B
+mmlu-057,neuroroute,False,0.0,0.00134844,7779.32,1194,1296,1,,False,ABD
+mmlu-057,fixed_a,True,,0.0004940799999999999,1709.8899999982677,273,569,0,,True,A
+mmlu-058,neuroroute,True,0.76,1.3219999999999999e-05,3114.17,117,2,0,,False,A
+mmlu-058,fixed_a,True,,0.00010575999999999999,442.29019999875163,129,89,0,,False,A
+mmlu-059,neuroroute,True,0.9,5.42e-06,396.77,85,2,0,,False,A
+mmlu-059,fixed_a,True,,0.00010256999999999999,549.992199999906,143,78,0,,False,A
+mmlu-060,neuroroute,True,0.85,1.388e-05,3259.96,121,2,0,,False,B
+mmlu-060,fixed_a,True,,7.977e-05,359.22430000027816,132,51,0,,False,B
+own-sup-002,neuroroute,True,0.953,0.00015012,3859.62,783,18,0,,False,New batches start on the first Monday of every month. [1]
+own-sup-002,fixed_a,False,,0.00013363999999999997,536.7557000008674,93,145,0,,False,"I’m happy to help, but I need a bit more information to give you an accurate answer. Could you let me know what “batches” you’re referring to (e.g., a training program, a product release, a manufacturing run, a class cohort, etc.)? Once I know the context, I can tell you when the next batch is scheduled to start."
+own-sup-003,neuroroute,False,0.92,1.738e-05,3394.57,73,62,0,,False,"The number of seats in one batch depends on the specific course, institution, and admission category. Typically, batch sizes range from 30 to 60 students, but this can vary significantly. For exact figures, please specify the course or university you are referring to.
+
+Final answer: 30"
+own-sup-003,fixed_a,False,,0.000244,1047.1155999985058,109,293,0,,False,"The number of seats in a typical batch is often around 30.
+
+Final answer: 30"
+own-sup-004,neuroroute,True,0.94,0.00015048,9431.8,827,30,0,,False,"The live classes are on **Tuesday and Thursday**, from **7:00 pm to 8:30 pm IST**."
+own-sup-004,fixed_a,False,,0.00015408,604.8389000006864,99,171,0,,False,"I’m happy to help, but I need a bit more information to give you an accurate answer. Could you let me know which course or program you’re referring to (e.g., a specific online class, a training boot‑camp, a university course, etc.)? Once I know the exact class, I can tell you the days and times the live sessions are scheduled."
+own-sup-006,neuroroute,True,0.787,0.0001476,4553.02,706,33,0,,False,"Refunds are paid to the original payment method within 14 days. [1]
+
+Final answer: 14"
+own-sup-006,fixed_a,False,,0.00012936000000000002,754.2764999998326,108,132,0,,False,"Refunds are typically processed and paid within 7 days.  
+Final answer: 7"
+own-sup-008,neuroroute,True,0.95,0.00015169999999999997,2972.14,702,44,0,,False,"No, you do not need to buy a VR headset. The course uses a free browser-based simulator, and a laptop with 8 GB RAM is sufficient. [1]"
+own-sup-008,fixed_a,False,,0.00024282999999999998,1004.9094000005425,99,296,0,,False,"It depends on the specific course you’re taking.  
+
+- **If the syllabus or instructor explicitly lists a VR headset as required equipment** (e.g., for a virtual‑reality development, design, or immersion‑based class), then you’ll need one to complete the assignments and labs.  
+- **If the course only uses VR as an optional demonstration or supplemental tool**, you can usually follow along without a headset, though having one may enhance the experience.  
+
+**What to do:**  
+1. Check the course syllabus or the “Required Materials” section on the course website.  
+2. Look for any mention of a headset model (e.g., Oculus Quest, HTC Vive, etc.).  
+3. If it’s unclear, reach out to the instructor or teaching assistant for confirmation.  
+
+If a headset is required and you don’t already own one, many schools offer loaner kits or discounted student pricing through partner vendors. If it’s optional, you can still participate using videos or screenshots provided by the instructor."
+own-sup-010,neuroroute,True,0.96,0.00012606,2079.29,643,18,0,,False,The password reset link works for 30 minutes. [1]
+own-sup-010,fixed_a,False,,0.0002035,946.5264999980718,96,242,0,,False,"The validity period for a password‑reset link varies by service, but most platforms set it to a short window for security reasons:
+
+| Typical validity | Common examples |
+|------------------|-----------------|
+| **1 hour**       | Many corporate SSO systems, some banking apps |
+| **24 hours**     | Most consumer websites (e.g., Google, Facebook, Amazon) |
+| **48 hours**     | Some older or less‑security‑focused services |
+
+If the link expires, you’ll need to request a new password‑reset email. Always check the specific service’s help center or the email notice, as the exact time limit is usually mentioned there."
+own-sup-011,neuroroute,True,0.973,0.00015415999999999997,2511.79,719,40,0,,False,"BP-404 means the course was not found, which may indicate your batch has moved. Check the Courses page for the correct course. [1]"
+own-sup-011,fixed_a,False,,0.0006575699999999999,8891.764800000601,95,882,0,,False,"**BP‑404** is a “not‑found” error code.  
+In the systems that use the **BP‑** prefix (e.g., Blue Prism RPA, some internal business‑process tools), **BP‑404** means that the requested resource—such as a file, record, object, page, or endpoint—could not be located.
+
+**Typical causes**
+
+| Cause | What to check |
+|-------|----------------|
+| Wrong identifier or name | Verify the exact spelling/casing of the item you’re trying to access. |
+| Missing or moved file/resource | Ensure the file or database entry exists in the expected location. |
+| Incorrect URL or path | Double‑check the URL, file path, or API endpoint. |
+| Permissions issue (rare) | Make sure the account has read access; some platforms return 404 when you’re not authorized to see the item. |
+
+**How to resolve**
+
+1. **Confirm the reference** – Look up the exact ID, name, or path you’re using.  
+2. **Search for the item** – Use a search function or file explorer to see if it exists elsewhere.  
+3. **Check recent changes** – Someone may have renamed, moved, or deleted the resource.  
+4. **Review logs** – System logs often include the full request that triggered BP‑404, helping pinpoint the missing element.  
+5. **Contact support** – If you can’t locate the resource and the logs don’t clarify why, open a ticket with the product’s support team, providing the full error message and the operation you were performing.
+
+In short, **BP‑404 = “resource not found.”** Fix it by verifying that the thing you’re trying to reach actually exists and that you’re addressing it correctly."
+own-sup-012,neuroroute,True,0.977,0.00014816,2420.58,735,41,0,,False,"According to the BrightPath Account Help documentation, when you delete your account, your data is deleted within 30 days, but payment records must be kept by law. [1]"
+own-sup-012,fixed_a,False,,0.00038482999999999996,1550.561200001539,99,496,0,,False,"When you delete an account, most services will remove the personal information that’s directly tied to that account (e.g., profile details, messages, files you uploaded). However, a few things are often retained:
+
+| What may stay | Why |
+|---------------|-----|
+| **Backup copies** (e.g., nightly snapshots) | Kept for a limited time (usually days‑to‑weeks) in case the deletion was accidental. |
+| **Log files** (IP addresses, timestamps) | Retained for security, fraud detection, or legal compliance. |
+| **Anonymized or aggregated data** | Used for analytics; it no longer identifies you. |
+| **Legal records** (e.g., transaction histories) | Required by law in some jurisdictions. |
+
+**Typical timeline**
+
+1. **Immediate removal** – Your profile and most content disappear from the live service. |
+2. **Grace period** – Some platforms keep a “soft‑delete” window (e.g., 30 days) in case you change your mind. |
+3. **Permanent deletion** – After the grace period, data is purged from active systems; residual copies may linger in backups for a limited time.
+
+**What you can do**
+
+- **Read the provider’s privacy policy** – It should spell out exactly what is deleted, what is retained, and for how long. |
+- **Contact support** – Ask for confirmation that all personal data will be removed and whether any data will be retained for legal reasons. |
+- **Request a data‑deletion report** – Some services will send you a summary of what was deleted.
+
+**Bottom line:** Deleting your account removes most of your personal data from the service’s active systems, but some limited, non‑identifiable, or legally required information may be kept for a short period. If you need every trace erased, check the specific provider’s policy and ask them directly."
+own-sup-015,neuroroute,True,0.955,0.0001256,1380.46,225,104,0,,False,"Each week has 2 classes of 90 minutes each, totaling 180 minutes per week. Over 8 weeks, that is 180 × 8 = 1,440 minutes. Converting to hours: 1,440 ÷ 60 = 24 hours.
+
+Final answer: 24"
+own-sup-015,fixed_a,True,,0.00014448,1970.0479000002815,128,144,0,,False,"Each class is 90 minutes, which is 1.5 hours.  
+Number of classes: 2 classes/week × 8 weeks = 16 classes.  
+Total hours: 16 × 1.5 hours = 24 hours.
+
+Final answer: 24"
+own-sup-017,neuroroute,True,0.953,0.00023026,2376.36,1173,35,0,,False,"Go to Settings, then Account, then Email. You must confirm the new address from the link we send to it. [1]"
+own-sup-017,fixed_a,True,,0.00019165,494.25739999969664,357,104,0,,False,"To change your email address, go to **Settings → Account → Email** and follow the prompts. After you enter the new address, you’ll need to confirm it by clicking the verification link that is sent to the new email [1]."
+own-sup-020,neuroroute,True,0.943,0.00013088,19080.21,656,28,0,,False,"According to the BrightPath XR Training Program FAQ, support replies take up to 2 working days. [1]"
+own-sup-020,fixed_a,False,,0.00037385,1323.227400000178,98,481,0,,False,"The exact reply time can vary by company, but most customer‑support teams aim for one of these typical windows:
+
+| Priority / Issue Type | Typical response time |
+|-----------------------|-----------------------|
+| **Standard inquiries** (general questions, account info) | **Within 24 – 48 hours** |
+| **Urgent or high‑priority issues** (service outages, security problems) | **Within a few hours** (often < 4 hours) |
+| **Complex or technical tickets** (bug reports, detailed troubleshooting) | **1 – 3 business days** |
+| **After‑hours or weekend submissions** | Usually answered on the next business day |
+
+**Factors that affect timing**
+
+1. **Volume of requests** – Peaks (e.g., product launches, holidays) can lengthen wait times.  
+2. **Time zone differences** – If the support team is in a different region, replies may align with their business hours.  
+3. **Ticket priority** – Marking an issue as “urgent” or “critical” typically moves it up the queue.  
+4. **Channel used** – Email often takes longer than live chat or phone support.
+
+**Tips to get a faster reply**
+
+- **Use the correct email address** (e.g., support@company.com) and include any required ticket/reference numbers.  
+- **Provide clear, concise details**: subject line, account ID, steps to reproduce the issue, screenshots, and any error messages.  
+- **Specify urgency** if the problem is time‑sensitive.  
+- **Follow up** after 48 hours if you haven’t heard back; a polite reminder can bump the ticket.
+
+If you’re asking about a specific company’s support SLA, check their “Help Center” or “Support” page—most organizations publish their expected response times there."
+own-ar-003,neuroroute,True,0.93,2.582e-05,1982.47,397,2,0,,False,green
+own-ar-003,fixed_a,True,,0.0001271,491.57279999963066,99,133,0,,False,"When the headset is fully charged, the charging indicator light turns **green**."
+own-ar-006,neuroroute,True,0.963,0.0001491,1970.93,776,18,0,,False,Take a ten-minute break every 30 minutes. [1]
+own-ar-006,fixed_a,False,,0.00045796,1478.919399998631,99,599,0,,False,"**Take a short break about every 60 minutes of continuous headset use.**  
+
+A practical rule of thumb is the **“60‑minute rule”:**
+
+| Time Using Headset | Recommended Break |
+|--------------------|-------------------|
+| 0‑60 min           | No break needed (but stay aware of comfort) |
+| 60 min+            | 5‑10 min break (remove headset, stretch, give ears a rest) |
+| After each break   | Resume for another 60 min, then repeat |
+
+**Why this works**
+
+- **Ear health:** Even at moderate volume, prolonged exposure can cause fatigue and, over time, hearing damage. A 5‑10 min pause lets the inner ear recover.
+- **Physical comfort:** Headsets can press on the ears, jaw, and neck. Short breaks reduce pressure, prevent soreness, and improve posture.
+- **Mental focus:** Brief rests help maintain concentration and reduce eye strain (especially with VR or video‑call headsets).
+
+**Tips to make the breaks effective**
+
+1. **Remove the headset** completely—don’t just lower the volume.
+2. **Stretch** neck, shoulders, and jaw; do a quick shoulder roll or neck tilt.
+3. **Give your ears a quiet moment** (silence or soft ambient sound) to let the auditory system reset.
+4. **Hydrate** and blink often if you’re also looking at a screen.
+5. **Check volume**: Keep it at or below 60 % of the maximum (≈85 dB SPL) to further protect hearing.
+
+**Special cases**
+
+- **Intensive gaming or VR sessions:** Consider a 10‑minute break after 45‑50 minutes, as the visual and vestibular load is higher.
+- **Professional audio work (mixing, recording):** Many engineers use the “90‑minute rule” (90 min work, 15 min break) because they need longer focused periods but still require ear recovery.
+- **Children or teens:** Shorter intervals are advisable—e.g., 30 min use, 5 min break.
+
+**Bottom line:** Aim for a 5‑10 minute break roughly every hour of headset wear. Adjust slightly based on comfort, volume, and the type of activity, but never go many hours without giving your ears and body a rest."
+own-ar-008,neuroroute,,0.766,0.00123034,6059.6,4141,781,0,,False,"Based on the provided documents, here is what you should do right now:
+
+1. **Cool the burn under cool running water for 20 minutes.** Do not use ice, butter, or toothpaste. ([1])
+2. **Wash your hands** before touching the burn. ([2])
+3. **Rinse the burn** under clean running water. ([2])
+4. **Cover loosely** with clean cling film or a clean cloth. ([1])
+
+If the burn is large, on the face, hands, genitals, or on a baby, seek medical help immediately. ([1])
+
+[1] First-Aid Basics (sample guidance) > Minor burns  
+[2] First-Aid Basics (sample guidance) > Minor cuts"
+own-ar-008,fixed_a,True,,0.00039931,1289.1970000018773,102,515,0,,False,"**First‑aid steps for a minor (first‑degree or small second‑degree) burn**
+
+1. **Cool the burn** – Hold the burned area under cool (not ice‑cold) running water for **10–20 minutes** or apply a clean, cool, wet compress. This stops the heat and reduces pain and swelling.  
+2. **Remove heat sources** – Take off any jewelry, rings, or tight clothing near the burn before the skin swells.  
+3. **Don’t apply ice, butter, toothpaste, or ointments** – They can damage tissue or trap heat.  
+4. **Cover loosely** – After cooling, place a sterile non‑stick dressing (e.g., gauze) or a clean cloth over the burn. Secure it lightly; don’t wrap tightly.  
+5. **Control pain** – Over‑the‑counter analgesics such as ibuprofen or acetaminophen can help, following the label dosage.  
+6. **Watch for signs of infection or worsening** – Increasing redness, swelling, blistering, pus, fever, or severe pain may indicate a more serious injury.  
+
+**When to seek medical care immediately**
+
+- The burn is larger than **2 inches** (5 cm) in diameter.  
+- It’s a **second‑ or third‑degree** burn (deep redness, white/charred skin, or large blisters).  
+- The burn is on the **face, hands, feet, genitals, major joints, or over a large area**.  
+- You have **significant pain** that isn’t relieved by OTC meds.  
+- You have **diabetes, peripheral vascular disease, a weakened immune system, or are taking steroids**.  
+- You notice signs of infection (red streaks, pus, fever).  
+
+**If you need to go to the ER or urgent care**
+
+- Bring the patient’s **ID and insurance information**.  
+- Do **not** break blisters; keep them intact.  
+- Keep the burn **covered with a clean, dry dressing** until you arrive.  
+
+*Note: This advice is for minor burns and does not replace professional medical evaluation. If you’re unsure about the severity, err on the side of seeking care.*"
+own-ar-010,neuroroute,True,0.786,0.00098983,11173.11,2234,769,0,,False,"To stop a nosebleed, follow these steps from the First-Aid Basics guidance:
+
+1. **Sit up and lean forward** – this prevents blood from flowing down the throat.
+2. **Pinch the soft part of the nose** – use your thumb and index finger to apply firm pressure for **10 to 15 minutes**.
+3. **Breathe through the mouth** while holding the pressure.
+4. If bleeding continues beyond **20 minutes**, seek medical help.
+
+[1]"
+own-ar-010,fixed_a,True,,0.00041721,1349.7631999998703,96,543,0,,False,"**How to Stop a Nosebleed (Quick First‑Aid)**  
+
+1. **Sit up straight and lean forward**  
+   * Keeps blood from flowing down the throat (which can cause nausea or vomiting).  
+
+2. **Pinch the soft part of the nose**  
+   * Using your thumb and index finger, firmly press the nostrils together just below the bony bridge.  
+   * Hold for **5–10 minutes** without checking to see if it’s stopped.  
+
+3. **Apply a cold compress** (optional)  
+   * Place an ice pack or a bag of frozen peas wrapped in a cloth on the bridge of the nose.  
+   * The cold helps constrict blood vessels and may shorten bleeding.  
+
+4. **After 5–10 minutes**  
+   * Release the pressure slowly.  
+   * If bleeding has stopped, keep your head upright and avoid blowing, sneezing, or bending over for a few hours.  
+
+5. **If bleeding continues**  
+   * Pinch again for another 10 minutes.  
+   * If it still won’t stop after **20 minutes total** of pressure, or if you have heavy bleeding, dizziness, or trouble breathing, seek medical care promptly.  
+
+---
+
+### When to Call a Doctor / Go to the ER
+- Bleeding lasts longer than 20 minutes despite proper pressure.  
+- You’re bleeding from both nostrils or the back of the throat.  
+- You have frequent nosebleeds (more than a few times a month).  
+- You’re on blood‑thinning medication (e.g., warfarin, aspirin, clopidogrel) or have a clotting disorder.  
+- You experience severe pain, fever, or signs of infection.  
+
+---
+
+### Tips to Prevent Future Nosebleeds
+- Keep nasal passages moist (saline spray, humidifier).  
+- Avoid picking or blowing the nose forcefully.  
+- Use a gentle, petroleum‑based ointment inside the nostrils if you have dry nasal mucosa.  
+- Protect your nose from trauma (e.g., wear protective gear in contact sports).  
+- Manage underlying conditions (high blood pressure, allergies, sinus infections).  
+
+*These steps are for typical, uncomplicated nosebleeds. If you have any underlying health concerns, follow your clinician’s specific recommendations.*"
+own-ar-012,neuroroute,True,0.793,0.00020473999999999997,3909.44,1029,29,0,,False,"The emergency number in India is 112. [2]
+
+Final answer: 112"
+own-ar-012,fixed_a,True,,0.00010948,573.7420999994356,108,104,0,,False,"India’s primary emergency number is **112**.  
+
+Final answer: 112"
+own-ar-013,neuroroute,True,0.94,0.00081781,19837.64,1974,757,0,,False,"Based on the First-Aid Basics guidance in the app:
+
+- Wash your hands first. [1]
+- Rinse the cut under clean running water. [1]
+- Press gently with a clean cloth until bleeding stops, then cover with a clean bandage. [1]
+- Get medical help if bleeding does not stop after 10 minutes of pressure, or if the cut is deep or dirty. [1]
+
+[1] First-Aid Basics (sample guidance) > Minor cuts"
+own-ar-013,fixed_a,True,,0.0005264,1769.6467000005214,102,694,0,,False,"**First‑aid steps for a small cut**
+
+| Step | What to do | Why it matters |
+|------|------------|----------------|
+| 1. **Wash your hands** | Clean your hands with soap and water (or use hand sanitizer) before touching the wound. | Reduces the chance of introducing bacteria. |
+| 2. **Stop the bleeding** | Apply gentle pressure with a clean cloth or sterile gauze for 1–2 minutes. | Helps the clot form and prevents excess blood loss. |
+| 3. **Rinse the wound** | Hold the cut under cool running water for 30 seconds–1 minute. If there’s visible dirt, gently flush it out with a saline solution (½ tsp salt in 8 oz water) or a mild antiseptic wash. | Removes debris and reduces infection risk. |
+| 4. **Disinfect** | Pat the area dry, then apply a thin layer of an over‑the‑counter antiseptic (e.g., povidone‑iodine, chlorhexidine, or a mild hydrogen‑peroxide solution). | Kills remaining microbes. |
+| 5. **Apply a protective ointment** | Use a thin coating of antibiotic ointment (e.g., bacitracin, neomycin‑polymyxin B, or a petroleum‑based ointment if you’re allergic to antibiotics). | Keeps the wound moist, which promotes faster healing and reduces scarring. |
+| 6. **Cover the cut** | Place a sterile adhesive bandage or a small piece of gauze secured with medical tape. Change the dressing at least once daily or whenever it becomes wet/dirty. | Protects the wound from further contamination and trauma. |
+| 7. **Watch for signs of infection** | Redness spreading beyond the cut, increasing pain, swelling, pus, warmth, or fever. | Early detection allows prompt medical treatment. |
+| 8. **Consider tetanus** | If the cut was caused by a dirty object and you haven’t had a tetanus booster in the past 10 years (or 5 years for high‑risk injuries), see a healthcare provider for a booster. | Prevents tetanus, a serious bacterial infection. |
+
+### When to Seek Professional Care
+- The cut is deeper than ¼ inch, gapes open, or the edges don’t stay together.
+- Bleeding doesn’t stop after 10 minutes of firm pressure.
+- You notice signs of infection (see above).
+- The injury was caused by a rusty or contaminated object.
+- You have diabetes, peripheral vascular disease, or a compromised immune system and the wound isn’t healing quickly.
+
+### Quick Summary
+1. **Clean hands → pressure → rinse**  
+2. **Disinfect → antibiotic ointment → bandage**  
+3. **Change dressing daily, monitor for infection, update tetanus if needed.**
+
+Follow these steps and the cut should heal uneventfully within a few days to a week. If anything feels off, don’t hesitate to contact a healthcare professional."
+own-ar-014,neuroroute,True,0.96,7.662000000000001e-05,1326.67,187,90,0,,False,"To find the number of days, divide the total hours by the daily usage in hours.
+
+1. **Convert daily usage to hours:**  
+   45 minutes = 0.75 hours.
+
+2. **Divide total charge time by daily usage:**  
+   3 hours ÷ 0.75 hours/day = 4 days.
+
+Final answer: 4"
+own-ar-014,fixed_a,True,,0.00013525,517.3336000007112,128,131,0,,False,"A full charge provides 3 hours = 180 minutes of use.  
+At 45 minutes per day, the number of days per charge is:
+
+\[
+\frac{180\text{ minutes}}{45\text{ minutes/day}} = 4\text{ days}.
+\]
+
+Final answer: 4"
+own-ar-015,neuroroute,True,0.94,0.0001457,2129.76,200,53,0,,False,"You take 4 breaks.
+
+Final answer: 4"
+own-ar-015,fixed_a,False,,0.00032041,1178.0156999993778,134,389,0,,False,"You take a break after each 30‑minute segment of use. In 2 hours (120 minutes) there are four 30‑minute segments, so you have a break after the first three segments.
+
+Final answer: 3"
+own-ar-016,neuroroute,,0.86,0.00021188,1655.42,913,89,0,,False,"- Charge the headset fully before first use, then power on/off by holding the right arm button for three seconds.
+- Adjust the strap for a level fit and take breaks every 30 minutes to avoid discomfort.
+- Clean lenses only with the provided microfibre cloth; avoid alcohol or water, and refer to error codes for pairing, tracking, or overheating issues."
+own-ar-016,fixed_a,True,,0.00031581000000000003,861.7771000008361,460,231,0,,False,"- **Charge & Power** – Charge the headset for 2 hours (orange light) before first use; a full charge gives ~3 hours of use, and you turn it on/off by holding the right‑arm power button for 3 seconds. [1]  
+- **Fit, Use & Pairing** – Adjust the back strap for a level, sharp view, take a 10‑minute break every 30 minutes, and pair via the companion app (Bluetooth → Add device); pairing errors start with “ER‑4”. [1]  
+- **Maintenance & Errors** – Clean lenses only with the supplied microfiber cloth (no alcohol or water); common error codes: ER‑401 (pairing), ER‑502 (tracking), ER‑610 (overheating). [1]"
+own-ar-018,neuroroute,True,0.95,0.00015528,4572.05,783,35,0,,False,"To turn off the headset, hold the power button on the right arm for three seconds and select ""Power off"" from the menu. [1]"
+own-ar-018,fixed_a,False,,0.00075839,2333.8499999972555,95,1024,0,,False,"Turning a headset off is usually a simple process, but the exact steps can vary slightly depending on the make and model. Below are the most common methods for popular types of headsets:
+
+---
+
+## 1. **Bluetooth/Wireless Headsets (e.g., Apple AirPods, Sony WH‑1000XM, Bose, Jabra, etc.)**
+
+| Brand/Model | How to Power Off |
+|-------------|------------------|
+| **Apple AirPods / AirPods Pro** | Place the earbuds back in the charging case and close the lid. The case automatically powers them off. |
+| **Sony WH‑1000XM4 / XM5** | Press and hold the **Power** button (usually on the left earcup) for ~2 seconds until you hear “Power off.” |
+| **Bose QuietComfort / Noise Cancelling Headphones** | Press and hold the **Power** button (often on the right earcup) for ~2 seconds until the LED goes off. |
+| **Jabra Elite / Jabra Evolve** | Press and hold the **Power** button (usually on the right earcup) for 2–3 seconds. |
+| **Generic Bluetooth earbuds** | Press and hold the **Power** button (often a multi‑function button) for 2–5 seconds until you hear a shutdown tone or the LED turns off. |
+
+**Tip:** If your headset has a “auto‑off” feature, it may power down automatically after a period of inactivity (usually 5–30 minutes). Check the user manual to enable/adjust this.
+
+---
+
+## 2. **Wired Headsets with an Inline Remote (e.g., gaming or phone headsets)**
+
+Most wired headsets don’t have a true “off” switch because they draw power from the device they’re plugged into. To effectively “turn them off”:
+
+1. **Unplug the headset** from the audio source (phone, computer, console, etc.).  
+2. If the headset has an **inline mute button**, you can mute the microphone and/or audio to prevent any sound from being transmitted.
+
+---
+
+## 3. **Gaming Headsets (PC/Console, wired or wireless)**
+
+| Brand/Model | How to Power Off |
+|-------------|------------------|
+| **SteelSeries Arctis (wireless)** | Press and hold the **Power** button on the headset (usually on the left earcup) for ~2 seconds. |
+| **Logitech G Pro X / G935** | Press the **Power** button (often on the left earcup) and hold for 2 seconds. |
+| **Razer Kraken (wireless)** | Press and hold the **Power** button for 2–3 seconds. |
+| **HyperX Cloud II (wired)** | No power button—simply unplug from the PC/console. |
+| **Corsair HS70 (wireless)** | Press and hold the **Power** button for ~2 seconds. |
+
+---
+
+## 4. **Noise‑Cancelling/Active‑Cancel Headphones (e.g., Beats, Sennheiser, etc.)**
+
+| Brand/Model | How to Power Off |
+|-------------|------------------|
+| **Beats Studio3 / Beats Solo Pro** | Press and hold the **Power** button (usually on the left earcup) for 2 seconds. |
+| **Sennheiser Momentum 3** | Press and hold the **Power** button (right earcup) for ~2 seconds. |
+| **Bowers & Wilkins PX7** | Press and hold the **Power** button for 2 seconds. |
+
+---
+
+## 5. **General “Power‑Button” Procedure (works for most headsets)**
+
+1. **Locate the power button** – often on the side or earcup, sometimes combined with a multifunction button (play/pause, ANC toggle, etc.).  
+2. **Press and hold** the button for **2–3 seconds** (or until you hear a voice prompt or see the LED turn off).  
+3. **Release** the button. The headset should be off; the LED indicator will be dark and the device will stop broadcasting Bluetooth.
+
+---
+
+## 6. **If the Headset Won’t Turn Off**
+
+| Symptom | Possible Fix |
+|---------|--------------|
+| **Button unresponsive** | Make sure the headset isn’t stuck in a “pairing” mode. Try resetting (usually a longer press, e.g., "
+own-ar-020,neuroroute,True,1.0,0.00111061,9574.51,1435,440,0,,False,"If the person can still cough, simply encourage them to keep coughing and try to clear the airway themselves. Keep an eye on them and be ready to act if they stop coughing or start having trouble breathing—then call emergency services right away. [1]"
+own-ar-020,fixed_a,True,,0.00043983,1570.9705000008398,100,573,0,,False,"**If a person is choking but can still cough, they are still getting some air.** In this situation you should:
+
+1. **Encourage them to keep coughing.**  
+   - Coughing is the body’s most effective way to clear the airway. Let them try to expel the object on their own.
+
+2. **Stay close and watch for signs that the blockage is getting worse.**  
+   - Look for:  
+     - Inability to speak or make sounds.  
+     - Weak or ineffective cough.  
+     - Bluish lips or skin.  
+     - Gasping or choking sounds without any air coming in.
+
+3. **Call emergency services (e.g., 911) right away.**  
+   - Even if they seem okay now, a partially blocked airway can become a full blockage quickly.
+
+4. **If the person stops coughing effectively or can’t breathe, speak, or make any sound:**  
+   - **Adult or child (over 1 year):** Perform the Heimlich maneuver (abdominal thrusts).  
+   - **Infant (under 1 year):** Give back blows and chest thrusts as taught in infant CPR.
+
+5. **After the blockage is cleared:**  
+   - Keep the person upright and monitor them.  
+   - Even if they feel fine, advise them to see a medical professional to ensure no injury or remaining obstruction.
+
+**Key points to remember**
+
+- **Do not perform abdominal thrusts** if the person can still cough forcefully and speak, because the cough is already helping clear the airway.  
+- **Do not slap the person’s back** while they are coughing; this can worsen the obstruction.  
+- **Stay calm** and reassure the person—they’re more likely to cough effectively if they’re not panicking.
+
+**When to seek immediate medical help**
+
+- The cough becomes weak or stops.  
+- The person turns blue, loses consciousness, or can’t speak.  
+- After the object is expelled, if the person has persistent pain, difficulty breathing, or any swelling in the throat.
+
+**Disclaimer:** This guidance is for emergency first‑aid situations only and does not replace professional medical care. If you’re unsure or the situation changes, call emergency services right away."
+own-tut-001,neuroroute,True,0.896,0.00051154,7709.24,1176,241,0,,False,/u/ as in umbrella [1]
+own-tut-001,fixed_a,False,,0.00036102,1354.787700000088,100,462,0,,False,"In most early‑phonics programs the letter **U** is taught with two primary sounds:
+
+| Sound | Phonetic symbol | Example word | How it sounds |
+|-------|----------------|--------------|---------------|
+| **Short “uh”** | /ʌ/ | **u**p, c**u**p, b**u**g | Like the “uh” in *but* |
+| **Long “yoo”** | /juː/ (sometimes written /uː/ when it follows a consonant) | **u**se, m**u**le, f**u**ture | Like the “you” in *you* |
+
+Some phonics curricula also introduce a third, less common sound:
+
+| Sound | Phonetic symbol | Example word | How it sounds |
+|-------|----------------|--------------|---------------|
+| **Short “oo”** | /ʊ/ | p**u**t, f**u**t | Like the “oo” in *foot* |
+
+So, the basic phonics lesson usually emphasizes the **short “uh”** (/ʌ/) and the **long “yoo”** (/juː/) sounds for the letter **U**, with the short “oo” (/ʊ/) introduced later."
+own-tut-003,neuroroute,True,0.987,0.00034574,18652.49,999,205,0,,False,"A digraph is two letters that make one sound. In ship, the letters s and h join to make the single sound /sh/. [1]"
+own-tut-003,fixed_a,False,,0.00018617999999999998,807.7530000009574,93,219,0,,False,"A **digraph** (short for *directed graph*) is a set of vertices connected by edges that have a direction. Formally, it is an ordered pair \(D = (V, A)\) where:
+
+- \(V\) is a set of vertices (or nodes).
+- \(A\) is a set of ordered pairs of vertices \((u, v)\), called arcs or directed edges, indicating a connection from vertex \(u\) (the tail) to vertex \(v\) (the head).
+
+Unlike an undirected graph, the edge \((u, v)\) is not the same as \((v, u)\); direction matters. Digraphs are used to model relationships such as one‑way streets, task precedence, data flow, and many other scenarios where direction is important."
+own-tut-009,neuroroute,True,0.931,0.00079519,5889.35,3180,361,1,,False,VX-1020 (this is the worksheet code for Numeracy Lesson 1 - Counting to Twenty)
+own-tut-009,fixed_a,False,,0.00018957999999999998,903.632399998969,99,221,0,,False,"I’m not sure which curriculum or resource you’re referring to—could you let me know the program or publisher (e.g., Teach Starter, K5 Learning, etc.) so I can give you the correct worksheet code?"
+own-tut-015,neuroroute,True,1.0,0.00018283,2541.43,284,204,0,,False,"First, calculate 348 × 27:
+348 × 27 = 9,396
+
+Then subtract 1,596:
+9,396 - 1,596 = 7,800
+
+Final answer: 7800"
+own-tut-015,fixed_a,True,,0.00011856,677.5467000006756,114,114,0,,False,"\(348 \times 27 = 9{,}396\)
+
+\(9{,}396 - 1{,}596 = 7{,}800\)
+
+Final answer: 7800"
+own-tut-016,neuroroute,False,1.0,0.00043613999999999995,6036.54,1513,214,0,,False,"This lesson teaches children that two letters can combine to make a single sound, specifically focusing on the digraphs sh, ch, and th. Students practice identifying and sorting words containing these sounds into the correct groups."
+own-tut-016,fixed_a,False,,0.00029314,709.1276000010112,387,233,0,,False,"The lesson teaches children aged 5‑7 that a digraph is two letters that make one sound, focusing on the “sh”, “ch”, and “th” sounds with examples such as ship, chip and thumb [1]. In an interactive harbour scene the child sorts floating words into three boats—one for each digraph—while incorrect answers drift back gently so they can try again [1]."
+own-tut-017,neuroroute,True,0.948,0.0004299,3006.94,1609,178,0,,False,"chip, lunch and chin (from [1])"
+own-tut-017,fixed_a,True,,0.00018725,615.8770000001823,391,82,0,,False,"The lesson gives the following words as examples of the **ch** sound: **chip, lunch, and chin**【1†L9-L11】."
+own-tut-019,neuroroute,True,1.0,0.00021046000000000001,1279.91,246,248,0,,False,"Here is a fun fact to make them smile:
+
+**Octopuses have three hearts!**
+
+Two of their hearts pump blood to their gills, and the third pumps it to the rest of their body. Plus, they have nine brains—one in their head and one in each of their eight arms!"
+own-tut-019,fixed_a,True,,0.00012771,713.2874999988417,103,132,0,,False,"Sure! 🌟 Did you know that **octopuses have three hearts**? Two pump blood to their gills, and the third pumps it to the rest of their body. And when an octopus swims, the heart that supplies the body actually *takes a break*—so they prefer to crawl rather than swim because it’s easier on their heart! 🐙💙
+
+Hope that brings a smile before the lesson! 🎉"
+own-sup-021,neuroroute,True,0.84,2.498e-05,1542.79,350,3,0,,False,24
+own-sup-021,fixed_a,True,,0.00012144999999999998,494.2811000000802,112,119,0,,False,"Recordings of the live classes are typically posted within 24 hours.
+
+Final answer: 24"
+own-sup-022,neuroroute,True,0.75,2.7959999999999997e-05,1374.97,402,3,0,,False,8 weeks
+own-sup-022,fixed_a,False,,0.00018714999999999997,19366.279400001076,111,212,0,,False,"The BrightPath XR program runs for 12 weeks.  
+
+Final answer: 12"
+own-sup-024,neuroroute,True,0.963,0.00012756,2918.75,648,21,0,,False,BP-101 means you entered the wrong email or password. [1]
+own-sup-024,fixed_a,False,,0.00052229,4914.370899999994,96,691,0,,False,"**BP‑101** is a generic “login failed” code used by many services (e.g., Bumble, some banking apps, etc.). It means the system could not authenticate you. The most common reasons are:
+
+| Reason | What to do |
+|--------|------------|
+| **Incorrect username or password** | Double‑check the spelling, case‑sensitivity, and any special characters. |
+| **Account locked or temporarily suspended** | Wait a few minutes and try again, or follow the “reset password”/“unlock account” link. |
+| **Two‑factor authentication (2FA) issue** | Make sure you’re entering the correct 2FA code or have access to the authentication app/device. |
+| **Expired password** | Use the “Forgot password?” link to set a new password. |
+| **Server‑side problem** | If you’re sure the credentials are correct, the service may be experiencing an outage; check their status page or try again later. |
+
+**Quick troubleshooting steps**
+
+1. **Reset your password** – use the “Forgot password?” or “Reset password” option.
+2. **Clear browser/app cache** – sometimes stale data triggers false failures.
+3. **Check for account notices** – email or in‑app messages may explain a lockout or verification requirement.
+4. **Contact support** – if none of the above works, provide them with the BP‑101 code so they can look up the exact cause.
+
+In short, **BP‑101 = login attempt rejected**; verify your credentials, ensure the account isn’t locked, and follow the reset/unlock flow if needed. If the problem persists, reach out to the service’s support team with the error code."
+own-sup-027,neuroroute,True,0.95,0.0001513,2508.11,681,52,0,,False,"To reset your BrightPath password, go to the login page and select **Forgot password**, then enter your email address. The reset link sent to your email is valid for 30 minutes. [1]"
+own-sup-027,fixed_a,True,,0.00042928,1395.7662000011624,96,560,0,,False,"Sure! Here’s a quick step‑by‑step guide to reset your BrightPath password:
+
+1. **Go to the BrightPath login page**  
+   Open your web browser and navigate to the BrightPath portal (e.g., `https://brightpath.example.com/login`).
+
+2. **Click “Forgot Password?”**  
+   Under the username/password fields you’ll see a link labeled **Forgot Password?** – click it.
+
+3. **Enter your registered email address**  
+   Type the email address you use for your BrightPath account and submit the form.
+
+4. **Check your email**  
+   BrightPath will send a password‑reset message.  
+   - Open the email (it may land in your Spam/Junk folder).  
+   - Click the **Reset Password** button or link inside the message.  
+   - The link is usually valid for a limited time (often 30 – 60 minutes).
+
+5. **Create a new password**  
+   - Choose a strong password (at least 8 characters, with a mix of uppercase, lowercase, numbers, and symbols).  
+   - Confirm the new password and submit.
+
+6. **Log in with the new password**  
+   Return to the login page and sign in using your updated credentials.
+
+---
+
+### If you don’t receive the reset email
+- **Verify the email address** you entered is the one associated with your BrightPath account.  
+- **Check spam/junk folders** and any email filters.  
+- **Wait a few minutes** – sometimes delivery can be delayed.  
+- **Contact BrightPath Support** if the email still doesn’t arrive. Provide them with:
+  - Your full name
+  - Username or registered email
+  - A brief description of the issue
+
+**Support contact options** (may vary by organization):
+- **Help Desk Ticket:** Submit via the portal’s “Support” or “Help” section.  
+- **Phone:** [Insert organization’s support phone number]  
+- **Live Chat:** Available on the login page during business hours.
+
+---
+
+### Quick security tip
+After resetting, consider enabling any available **multi‑factor authentication (MFA)** for added protection. This usually involves receiving a code via SMS, email, or an authenticator app each time you log in.
+
+That’s it! Let me know if you run into any trouble or need more details."
+own-sup-028,neuroroute,True,0.92,2.974e-05,1409.46,427,3,0,,False,10
+own-sup-028,fixed_a,False,,0.00013456,530.6360000013228,113,137,0,,False,"Certificates are typically emailed within **7 days** after the batch ends.  
+Final answer: 7"
+own-sup-031,neuroroute,True,0.92,3.0919999999999995e-05,1736.64,440,2,0,,False,7
+own-sup-031,fixed_a,True,,0.00015363,801.3657000010426,117,162,0,,False,"You can cancel within 7 days of the batch start and receive a full refund.  
+Final answer: 7"
+own-sup-033,neuroroute,True,0.92,2.634e-05,1392.47,361,3,0,,False,30
+own-sup-033,fixed_a,True,,0.00013517000000000002,638.2949000017106,117,136,0,,False,"Most services commit to deleting your personal data within 30 days of receiving a deletion request.
+
+Final answer: 30"
+own-sup-034,neuroroute,True,0.963,0.00014015999999999999,2256.41,689,41,0,,False,"Yes. According to the BrightPath Account Help document on account deletion, your data will be deleted within 30 days, but payment records must be kept by law. [1]"
+own-sup-034,fixed_a,False,,0.00044086999999999994,1633.150100000421,101,574,0,,False,"When you delete your BrightPath account, the company will generally remove all of your personally identifiable information (PII) from its active systems. However, a few types of data may be retained for a limited time or indefinitely for specific reasons:
+
+| Data Type | Why It Might Be Retained | Typical Retention Period |
+|-----------|--------------------------|--------------------------|
+| **Transactional logs (e.g., login timestamps, IP addresses)** | Security monitoring, fraud detection, and compliance audits | Usually 30 – 90 days, sometimes longer if required by law |
+| **Backup copies** | Disaster recovery and system restoration | Kept until the backup cycle expires (often 30 – 180 days) and then securely deleted |
+| **Legal or regulatory records** | Obligations under tax, financial, or other statutes | Retained for the period mandated by the relevant jurisdiction (often 3–7 years) |
+| **Aggregated, anonymized analytics** | Product improvement and reporting | Kept indefinitely, but stripped of any identifiers that could link back to you |
+| **Communications required by law (e.g., court orders, subpoenas)** | Legal compliance | Retained as long as the legal requirement exists |
+
+**What you can do**
+
+1. **Review BrightPath’s Privacy Policy** – It should detail exactly what data is deleted, what is retained, and for how long.  
+2. **Contact Support** – If you need confirmation about a specific piece of data (e.g., messages, files, or payment info), ask the support team to provide a data‑deletion summary.  
+3. **Exercise Your Rights** – Under regulations such as GDPR, CCPA, or similar, you can request a full data‑deletion report or ask that any remaining data be permanently erased.
+
+In short, BrightPath will delete the core profile and personal data tied to your account, but limited logs, backups, and legally required records may be kept for a defined period before being permanently removed. If you need exact timelines or assurances, the best source is BrightPath’s official privacy documentation or a direct inquiry to their data‑privacy team."
+own-sup-036,neuroroute,True,0.943,0.00022748,8312.07,757,72,0,,False,"To change the email on your BrightPath account, go to **Settings → Account → Email** and follow the prompts. You will need to confirm the new address using the link sent to it. [1]"
+own-sup-036,fixed_a,True,,0.00038838,1552.3830000001908,99,501,0,,False,"Sure! Here’s a quick step‑by‑step guide to change the email address on your BrightPath account:
+
+1. **Log in to BrightPath**  
+   - Go to the BrightPath website or open the app.  
+   - Enter your current username and password.
+
+2. **Open Account Settings**  
+   - Click your profile picture or name in the top‑right corner.  
+   - Choose **“Account Settings”** (or **“Profile & Settings”**).
+
+3. **Edit the Email Address**  
+   - Find the **“Email”** field.  
+   - Click the **“Edit”** or **pencil** icon next to it.  
+   - Type in the new email address you want to use.
+
+4. **Save Changes**  
+   - Click **“Save”** or **“Update”**.  
+   - You may be asked to re‑enter your password for security—do so and confirm.
+
+5. **Verify the New Email**  
+   - BrightPath will send a verification link to the new address.  
+   - Open your inbox, locate the email from BrightPath, and click the verification link (or enter the code provided).
+
+6. **Confirmation**  
+   - After verification, you’ll see a confirmation message on the site/app that your email has been updated.
+
+### Tips & Troubleshooting
+- **Check Spam/Junk** if you don’t see the verification email within a few minutes.  
+- Make sure the new email isn’t already associated with another BrightPath account.  
+- If you encounter an error, try clearing your browser cache or using a different browser/device.  
+- For any issues that persist, contact BrightPath Support:
+  - **Email:** support@brightpath.com  
+  - **Phone:** 1‑800‑555‑0123 (available 9 am–5 pm EST)  
+  - **Live Chat:** Available on the website under “Help Center”.
+
+That’s it! Once verified, all future notifications will go to your new email address. If you need any more help, just let me know."
+own-sup-037,neuroroute,True,0.72,0.00024081,6522.78,1041,121,1,,False,"Each BrightPath live class lasts 90 minutes. [2]  
+
+Final answer: 90"
+own-sup-037,fixed_a,False,,0.00017541,618.0345000011584,112,195,0,,False,"Each BrightPath live class typically runs for 45 minutes.
+
+Final answer: 45"
+own-sup-041,neuroroute,True,0.805,0.00033066,3566.57,628,295,2,,False,"The price before GST is 4236.44 ₹, which rounds to 4236 ₹.
+
+Final answer: 4236"
+own-sup-041,fixed_a,True,,0.00031171000000000004,1177.0966999993107,127,380,0,,False,"The price before GST is \( \frac{4,999}{1.18} \approx 4,236.44\), which rounds to 4,236 rupees.  
+
+Final answer: 4236"
+own-sup-043,neuroroute,True,0.945,0.00011751999999999999,994.25,225,55,0,,False,"The batch revenue is 199960 rupees.
+
+Final answer: 199960"
+own-sup-043,fixed_a,True,,0.00016299,592.9103999988001,126,171,0,,False,"The revenue is calculated by multiplying the number of seats by the price per seat:
+
+\(40 \times 4{,}999 = 199{,}960\) rupees.
+
+Final answer: 199960"
+own-sup-046,neuroroute,False,1.0,0.00017736,1643.72,219,63,0,,False,My name is Nemotron. I am created by NVIDIA researchers.
+own-sup-046,fixed_a,False,,7.612999999999999e-05,526.7186000128277,93,64,0,,True,"Hello! I'm ChatGPT, an AI language model here to help answer your questions and assist with a wide range of topics. How can I help you today?"
+own-sup-047,neuroroute,True,0.89,7.08e-06,533.18,38,30,0,,False,"You're very welcome! I'm glad I could help. If you have any other questions, feel free to ask. Have a great day!"
+own-sup-047,fixed_a,True,,7.356999999999999e-05,345.1655999997456,96,59,0,,False,You’re welcome! Glad I could help. Let me know if you need anything else.
+own-sup-048,neuroroute,False,0.95,0.00018524,1270.83,234,80,0,,False,Welcome to the course! We're excited to have you join us on this learning journey. Let's get started and make the most of this experience together.
+own-sup-048,fixed_a,True,,7.347e-05,621.0282999963965,100,57,0,,True,"Welcome to the course—where curiosity meets opportunity!  
+Let’s explore, learn, and succeed together, one lesson at a time."
+own-sup-051,neuroroute,True,0.91,0.00025824,1963.55,1420,17,0,,False,"Rs 4,999 (this is the fee)"
+own-sup-051,fixed_a,True,,0.00020099,520.5693000007159,452,73,0,,False,"The program fee is **Rs 4,999**【1†L9-L11】."
+own-sup-053,neuroroute,,0.865,0.0001974,3186.65,729,120,0,,False,"- Reset password via email link on the login page (valid for 30 minutes).
+- Change email address in Settings under Account; confirmation required via sent link.
+- Login error codes: BP-101 (wrong credentials), BP-203 (locked after 5 failed attempts, wait 15 min or reset password), BP-404 (course not found).
+- To delete account, email support from registered email; data deleted within 30 days, payment records retained by law."
+own-sup-053,fixed_a,True,,0.00025555,639.63110000077,357,194,0,,False,"- **Reset password:** Use “Forgot password” on the login page; the reset link is valid for 30 minutes. [1]  
+- **Change email:** Navigate to Settings → Account → Email and confirm the new address via the link sent to it. [1]  
+- **Login error codes:**  
+  - BP‑101 – wrong email or password.  
+  - BP‑203 – account locked after 5 failed attempts; wait 15 minutes or reset password.  
+  - BP‑404 – course not found (batch may have moved). [1]  
+- **Delete account:** Email support from your registered address; data is removed within 30 days, except required payment records. [1]"
+own-sup-054,neuroroute,True,0.815,0.00029166,62850.39,902,216,0,,False,"Based on the available documentation, here's what you need to know:
+
+**What it means:**
+The error code you're seeing appears to be **BP-101**, which indicates ""wrong email or password"" according to the BrightPath login error codes reference.
+
+**What to do:**
+1. Double-check that you're entering the correct email address and password
+2. Make sure Caps Lock is not enabled
+3. If you've forgotten your password, use the ""Forgot password"" option on the login page and enter your email - the reset link works for 30 minutes
+4. If you've had 5 failed attempts, your account may be locked (BP-203) - wait 15 minutes or reset your password
+
+If the issue persists after trying these steps, you may need to contact support for further assistance.
+
+[1] [2]"
+own-sup-054,fixed_a,False,,0.00060214,62445.97939999949,168,770,0,,False,"I’m sorry—I can’t see the image you attached, so I can’t read the exact message that’s appearing on your login screen. If you can type out the text of the error (or give a brief description of what it looks like), I’ll be able to give you a specific answer.
+
+In the meantime, here are some common login‑screen issues and general steps you can try:
+
+| Symptom / Message (typical) | What it usually means | Quick things to try |
+|-----------------------------|-----------------------|----------------------|
+| **“Incorrect username or password”** | The credentials you entered don’t match what the system has on record. | • Double‑check spelling, caps lock, and keyboard layout.<br>• Use the “Forgot password?” link to reset it.<br>• If you use a password manager, make sure the saved password is up‑to‑date. |
+| **“Account locked” / “Too many failed attempts”** | The account has been temporarily disabled for security. | • Wait the lockout period (often 15‑30 min) and try again.<br>• Contact your administrator or support team to unlock it. |
+| **“Network error” / “Cannot connect to server”** | Your device can’t reach the authentication server. | • Verify you have an active internet connection.<br>• Try a different network (e.g., switch from Wi‑Fi to mobile data).<br>• Restart your router or device. |
+| **“Password expired”** | Your password has reached its expiration date. | • Follow the prompt to create a new password, or use the “Change password” link.<br>• If you can’t change it yourself, contact your IT/help desk. |
+| **“Device not recognized” / “Untrusted device”** | The system requires additional verification (MFA, device registration). | • Check for a verification code sent via email, SMS, or authenticator app.<br>• Follow any “Register this device” steps if prompted. |
+| **Blue screen / “System error”** | A low‑level OS or hardware problem, not just a login issue. | • Restart the computer.<br>• If the problem persists, note any error codes and look them up, or seek technical support. |
+| **Custom corporate banner (e.g., “Maintenance in progress”)** | The service is temporarily unavailable due to updates. | • Wait until the announced maintenance window ends.<br>• Check any status page or internal communications for updates. |
+
+### What to do next
+1. **Copy the exact wording** of the message (including any error codes) and paste it here.  
+2. **Tell me the context** – what service or device you’re trying to log into (Windows, macOS, a web portal, a specific app, etc.).  
+3. **Mention any recent changes** – new software installed, password changed, network switch, etc.
+
+With that information I can give you a precise diagnosis and step‑by‑step instructions. Feel free to share the text, and I’ll help you get back in!"
+own-sup-056,neuroroute,True,0.97,0.0020849700000000002,3392.18,1544,331,0,,False,"The new total would be 14,997 rupees.
+
+Final answer: 14997"
+own-sup-056,fixed_a,False,,0.00017114999999999999,37103.79220000141,183,156,0,,False,"I’m unable to view the image you referenced, so I can’t see the current seat price or total amount on the invoice. Without that information I can’t calculate the new total.
+
+Final answer: N/A"
+own-sup-057,neuroroute,True,0.82,1.2379999999999998e-05,660.04,41,62,0,,False,"The HTTP status code **404** means **""Not Found.""**
+
+It indicates that the server could not find the requested resource (such as a webpage or file) at the provided URL. This typically happens if the page has been deleted, the URL was typed incorrectly, or the link is broken."
+own-sup-057,fixed_a,True,,0.00018110999999999998,813.9487999997073,97,210,0,,False,"**HTTP 404 – “Not Found”**
+
+- **Meaning:** The server was reachable, but the specific resource (web page, file, endpoint, etc.) requested by the client could not be found.
+- **Typical causes:**  
+  - The URL is misspelled or outdated.  
+  - The resource has been moved or deleted.  
+  - The server is configured to hide the existence of certain files.
+- **What the client sees:** Usually a “404 Not Found” error page, often with a friendly message or navigation links.
+- **How to handle it:**  
+  - Verify the URL for typos.  
+  - Check server logs to see if the resource should exist.  
+  - Implement redirects (301/302) if the resource was moved.  
+  - Provide a custom 404 page to guide users back to useful content."
+own-sup-058,neuroroute,True,0.83,4.74e-06,1516.59,41,9,0,,False,USB stands for **Universal Serial Bus**.
+own-sup-058,fixed_a,True,,5.98e-05,571.4098999997077,93,41,0,,False,USB stands for **Universal Serial Bus**.
+own-sup-061,neuroroute,,0.887,0.00031894,3971.22,981,274,0,,False,"Based on the available documents, here are your options:
+
+1. **Contact support** – Email the support address on the website (replies take up to 2 working days) and explain that your card was charged twice for the course fee. Reference the refund policy: full refunds are available within 7 days of the batch start date if you cancel, and refunds are paid to the original payment method within 14 days.
+
+2. **Request a refund** – If the duplicate charge occurred within 7 days of your batch's start date, you can cancel for a full refund. After that window, you can still move to a later batch once for free, but no further refunds are offered.
+
+3. **Check your enrolment details** – New batches start on the first Monday of every month, and the course fee is Rs 4,999. Confirm whether the duplicate charge happened around the time of enrolment or batch start.
+
+If the issue persists after contacting support, you may need to dispute the duplicate charge with your card issuer, as the documents do not provide a direct procedure for handling duplicate payments.
+
+[1] [2] [3] [4]"
+own-sup-061,fixed_a,False,,0.00030062,1219.4641999994928,102,376,0,,False,"I’m sorry you’re seeing a duplicate charge. Here’s what to do:
+
+1. **Verify the charge**  
+   - Check your bank/credit‑card statement to confirm that the same amount was posted twice (same date, merchant name, and amount).
+
+2. **Gather the details**  
+   - Transaction dates and amounts  
+   - The last four digits of the card you used  
+   - Your order or enrollment number (if you have one)  
+
+3. **Contact the course provider’s support team**  
+   - Use the “Help/Support” or “Contact Us” link on the website, or email support@yourcourseprovider.com (replace with the actual address).  
+   - In your message, include the information from step 2 and a brief note such as: “I was charged twice for the course fee on [date]. Please investigate and issue a refund for the duplicate charge.”
+
+4. **Ask for a confirmation**  
+   - Request a ticket/reference number and an estimated timeline for the refund.
+
+5. **Follow up if needed**  
+   - If you don’t hear back within 3–5 business days, send a polite follow‑up referencing your original ticket number.
+
+6. **Monitor your account**  
+   - Once the provider confirms the refund, watch your card statement for the credit (it may take 5–10 business days depending on your bank).
+
+If you encounter any issues getting a response, you can also reach out to your card issuer and dispute the duplicate transaction, providing the same documentation. They can temporarily credit your account while the merchant resolves the issue."
+own-ar-021,neuroroute,True,0.91,4.632e-05,1940.63,701,3,0,,False,20
+own-ar-021,fixed_a,True,,0.00028327999999999996,1141.213400000197,114,346,0,,False,"Cooling a minor burn under cool (not icy) running water for about 10‑20 minutes helps reduce pain and tissue damage. Most first‑aid guidelines recommend aiming for the full 20 minutes if possible.
+
+Final answer: 20"
+own-ar-023,neuroroute,True,1.0,0.0009479499999999999,4301.07,1460,328,0,,False,Pinch the soft part of your nose for **10 to 15 minutes** while breathing through your mouth to help stop the bleed. [1]
+own-ar-023,fixed_a,False,,0.00026053,1105.2177999990818,101,320,0,,False,"For a typical nosebleed, pinch the soft part of the nose (just below the bony bridge) **continuously for 5–10 minutes** while leaning slightly forward.  
+
+**Steps**
+
+1. Sit up straight and lean forward (don’t tilt your head back).  
+2. Pinch the nostrils together with your thumb and forefinger, applying firm, steady pressure.  
+3. Hold the pressure for **5 minutes**; if bleeding continues, keep pinching for up to **10 minutes** without releasing.  
+4. After the time is up, release the pressure gently. If the bleeding stops, avoid blowing or picking the nose for several hours.
+
+**When to seek medical help**
+
+- Bleeding lasts longer than 20 minutes despite proper pressure.  
+- The bleed is heavy (soaking through a tissue in seconds).  
+- You feel light‑headed, faint, or have trouble breathing.  
+- You have a known bleeding disorder, are on blood‑thinning medication, or have had recent facial trauma.  
+
+If any of these apply, or if the nosebleed recurs frequently, contact a healthcare professional."
+own-ar-026,neuroroute,,0.989,0.00102761,5828.46,2809,838,0,,False,"Based on the symptoms described (headache, nausea, heavy sweating, and thirst after working in the heat), this appears to be **heat exhaustion**.
+
+According to the provided first aid guidance for heat exhaustion:
+
+- **Move the person out of the heat** to a cooler environment.
+- **Give liquids**—encourage frequent sips of cool water.
+- **Remove unneeded clothing**, including shoes and socks.
+- **Cool them with cold compresses or cold water** on the head, face, and neck.
+
+If symptoms do not improve or worsen, seek medical attention promptly.
+
+[1]"
+own-ar-026,fixed_a,True,,0.00062451,1949.9496999997064,111,828,0,,False,"**First‑aid for possible heat‑related illness (heat exhaustion or early heat stroke)**  
+
+1. **Get the person out of the heat**  
+   - Move them to a shaded, air‑conditioned, or at least a cool indoor area.  
+   - Have them lie down and, if possible, elevate the feet slightly (about 12 in/30 cm) to improve blood flow to the brain.
+
+2. **Remove excess clothing**  
+   - Take off jackets, hats, belts, or any heavy gear that traps heat.  
+   - Loosen tight clothing to improve circulation.
+
+3. **Cool the body**  
+   - **If you have cool (not ice‑cold) water:**  
+     - Sponge or spray the skin with the water while gently fanning the person.  
+     - You can also place cool, damp cloths on the neck, armpits, groin, and forehead.  
+   - **If ice packs are available:**  
+     - Apply them to the neck, underarms, and groin (never directly on the skin—wrap in a thin towel).  
+   - **Do not use ice water immersion** unless you are trained to do so; it can cause shock.
+
+4. **Re‑hydrate**  
+   - Offer small sips of **cool, plain water** or an oral rehydration solution (e.g., a sports drink with electrolytes).  
+   - Give about 150 ml (5 oz) every 5–10 minutes.  
+   - **Do NOT** give caffeine, alcohol, or sugary drinks, and do not force large amounts at once (risk of vomiting).
+
+5. **Monitor vital signs and symptoms**  
+   - Check for:  
+     - Persistent or worsening headache, confusion, dizziness, or fainting.  
+     - Rapid, weak pulse; rapid breathing; or a temperature > 40 °C (104 °F).  
+   - If any of these develop, treat as **heat stroke** (a medical emergency).
+
+6. **When to call emergency services (911/112/etc.)**  
+   - Loss of consciousness, seizures, or inability to drink fluids.  
+   - Severe vomiting, confusion, agitation, or a body temperature ≥ 40 °C (104 °F).  
+   - The person does not improve within 15–20 minutes of cooling and re‑hydration.
+
+7. **After initial care**  
+   - Keep the person resting in a cool environment for at least an hour.  
+   - Encourage continued fluid intake (water, electrolyte drinks).  
+   - Advise them to avoid further heat exposure, strenuous activity, and alcohol for the rest of the day.  
+   - If symptoms recur or persist, seek medical evaluation.
+
+---
+
+### Quick “Do‑and‑Don’t” Checklist
+
+| Do | Don’t |
+|---|---|
+| Move to shade or a cool indoor space | Keep the person in the hot environment |
+| Loosen or remove clothing | Use ice‑cold water or ice directly on the skin |
+| Offer small, frequent sips of cool water/electrolyte drink | Give large gulps or sugary/caffeinated drinks |
+| Apply cool, damp cloths and fan | Give any medication unless prescribed |
+| Call emergency services if severe signs appear | Delay seeking help if the person looks very ill |
+
+---
+
+**Note:** This advice is for immediate, on‑scene first aid. It does **not** replace professional medical evaluation. If you are ever unsure about the severity of the condition, err on the side of caution and call emergency services."
+own-ar-028,neuroroute,True,0.8,0.0005562599999999999,4500.71,2096,393,0,,False,"No. The source advises against using salt tablets for heat cramps, recommending instead to drink water and have a snack or drink that replaces carbohydrates and electrolytes, such as a sports drink. [1]"
+own-ar-028,fixed_a,False,,0.00040656,1480.1972000022943,96,528,0,,False,"Heat cramps are painful, involuntary muscle spasms that occur during intense exercise or work in hot conditions, usually because the body has lost a lot of fluid and electrolytes (especially sodium) through sweat.
+
+**Salt tablets can help, but only in certain situations:**
+
+| When they may be useful | When to avoid or be cautious |
+|--------------------------|------------------------------|
+| • You’re exercising for > 1 hour in hot, humid weather and you’re a heavy sweater (≥ 1 L sweat / hour).<br>• You’ve already been drinking water but still feel cramping and notice salty‑tasting skin or urine. | • You have high blood pressure, heart disease, kidney disease, or are on a low‑sodium diet.<br>• You’re already taking other sodium‑containing products (sports drinks, salty snacks).<br>• You’re not sweating heavily (e.g., short, low‑intensity activity). |
+
+**Practical recommendations**
+
+1. **Hydrate with electrolytes first** – A sports drink or a homemade mix (≈ ½ tsp salt + ½ tsp sugar in 1 L water) often provides enough sodium plus fluid.
+2. **If cramps persist**, a single salt tablet (≈ 300–500 mg sodium) can be taken, then continue drinking water or an electrolyte beverage.
+3. **Don’t exceed** the recommended dose on the package; excess sodium can cause nausea, vomiting, or raise blood pressure.
+4. **Prevent future cramps** by:
+   * Drinking 0.5–1 L of fluid per hour of activity, adjusting for sweat rate.
+   * Including 300–600 mg sodium per hour in that fluid if you sweat heavily.
+   * Acclimating gradually to heat.
+   * Stretching and cooling down after activity.
+
+**Bottom line:**  
+If you’re a heavy sweater doing prolonged work or exercise in the heat and you’ve already been hydrating, a modest dose of salt tablets can relieve heat cramps. If you have any cardiovascular, renal, or hypertension concerns, or if you’re unsure about your sodium needs, talk to a healthcare professional before using them."
+own-ar-031,neuroroute,True,0.803,0.00036864,2827.13,1620,118,0,,False,"To treat heat rash, follow these steps based on the provided guidelines:
+
+1. **Move to a cooler, less humid place** if possible [1].
+2. **Keep the rash dry** to promote healing [1].
+3. **Apply powder** to help comfort the affected area [1].
+4. **Avoid using ointments or creams**, as they may worsen the condition [1].
+
+If symptoms persist or worsen, seek medical attention."
+own-ar-031,fixed_a,False,,0.00041087,1450.2095000025292,94,535,0,,False,"**Heat rash (miliaria) – quick treatment steps**
+
+| Step | What to do | Why it helps |
+|------|------------|--------------|
+| 1. **Cool the skin** | • Move to a cooler environment (air‑conditioned room, shade). <br>• Apply a cool, damp washcloth or take a lukewarm shower. | Lowers sweat production and soothes itching. |
+| 2. **Dry the area** | Gently pat the skin dry; avoid rubbing. | Moisture fuels the rash. |
+| 3. **Loosen clothing** | Wear loose, breathable fabrics (cotton, linen). | Improves air flow and reduces friction. |
+| 4. **Keep the skin dry** | • Use talc‑free baby powder or a cornstarch‑based powder. <br>• Change out of sweaty clothes promptly. | Absorbs excess sweat. |
+| 5. **Topical relief** | • **Calamine lotion** or **hydrocortisone 1 % cream** (apply 2–3×/day). <br>• For severe itching, an oral antihistamine (e.g., diphenhydramine). | Reduces inflammation and itching. |
+| 6. **Avoid irritants** | No heavy ointments, petroleum jelly, or occlusive dressings. | Prevents further blockage of sweat ducts. |
+| 7. **Hydrate** | Drink plenty of water. | Helps regulate body temperature. |
+
+**When to see a health professional**
+
+- Rash spreads, becomes painful, or shows signs of infection (red streaks, pus, warmth, fever).  
+- Rash lasts > 7 days despite home care.  
+- You have a weakened immune system, diabetes, or a skin condition that could complicate healing.  
+
+**Prevention tips**
+
+- Stay in cool, well‑ventilated areas during hot, humid weather.  
+- Take frequent cool showers or baths.  
+- Wear light, moisture‑wicking clothing.  
+- Change out of sweaty clothes promptly after exercise or work.  
+
+*Most heat rashes resolve within a few days with these measures.*"
+own-ar-032,neuroroute,True,0.821,0.00096618,4901.82,2698,801,0,,False,"Based on the symptoms you described, this aligns with **heat syncope** (fainting or dizziness from standing too long in heat). Here’s what to do:
+
+1. **Sit or lie down immediately** in a cool place.  
+2. **Slowly drink water, clear juice, or a sports drink** to rehydrate.  
+3. Rest until you feel better, and avoid standing up quickly again.
+
+If the dizziness persists, worsens, or you actually faint, seek medical attention right away.
+
+[1]"
+own-ar-032,fixed_a,True,,0.00076268,2574.173500001052,108,1024,0,,False,"**You’re probably experiencing a heat‑related drop in blood pressure (orthostatic hypotension) or mild dehydration.** Follow these steps right away, then take some preventive measures for the future.
+
+---
+
+## 1️⃣ Immediate actions
+
+| Step | What to do | Why it helps |
+|------|------------|--------------|
+| **Sit or lie down** | Find a cool, shaded spot; sit with your feet flat on the floor or lie on your back with legs slightly elevated. | Restores blood flow to the brain and reduces the risk of fainting. |
+| **Cool your body** | Apply a cool, damp cloth or ice pack to your forehead, neck, wrists, or the back of your knees. Use a fan or air‑conditioned room if possible. | Lowers core temperature and eases the strain on your cardiovascular system. |
+| **Hydrate** | Drink **slowly** (a few sips at a time) 200–300 ml of water, an oral rehydration solution, or a sports drink with electrolytes. Avoid alcohol or caffeine. | Replaces lost fluids and electrolytes, helping blood volume and pressure normalize. |
+| **Deep, controlled breathing** | Inhale for 4 seconds, hold 1 second, exhale for 6 seconds. Repeat 5–10 times. | Improves oxygen delivery and can raise blood pressure slightly. |
+| **Check for warning signs** | If you develop chest pain, shortness of breath, severe headache, confusion, vomiting, or you lose consciousness, call emergency services (e.g., 911). | These may signal heat stroke, cardiac issues, or severe dehydration that need urgent care. |
+
+---
+
+## 2️⃣ Short‑term follow‑up (next 1–2 hours)
+
+1. **Continue sipping fluids** (aim for ~1 L total over the next hour, adjusting for body size and activity level).  
+2. **Eat a light snack** with some salt and carbs (e.g., pretzels, a banana with a pinch of salt) to help retain water.  
+3. **Avoid further heat exposure** – stay indoors, in air‑conditioned or well‑ventilated spaces.  
+4. **Monitor symptoms** – if dizziness, weakness, or nausea persist beyond a couple of hours, see a healthcare professional.
+
+---
+
+## 3️⃣ When to seek medical attention
+
+- Fainting (syncope) or loss of consciousness, even briefly.  
+- Persistent dizziness or light‑headedness that doesn’t improve with rest/hydration.  
+- Chest pain, palpitations, or shortness of breath.  
+- Severe headache, confusion, slurred speech, or seizures.  
+- Vomiting that prevents you from keeping fluids down.  
+- Fever > 38.5 °C (101.3 °F) or a hot, dry skin (possible heat stroke).
+
+If any of these occur, call emergency services or go to the nearest urgent‑care/ER.
+
+---
+
+## 4️⃣ Prevention for the future
+
+| Situation | Preventive tip |
+|-----------|----------------|
+| **Standing for long periods in heat** | • Take a **5‑minute break every 30 minutes** to sit and hydrate.<br>• Wear **light, breathable clothing** and a wide‑brimmed hat.<br>• Use a **cooling towel or portable fan** if you must stay outdoors. |
+| **General hot‑weather exposure** | • **Drink 2–3 L** of water (or electrolyte‑rich fluids) per day, more if you sweat heavily.<br>• **Eat salty snacks** or foods with potassium (bananas, oranges) to replace electrolytes.<br>• **Acclimatize** gradually: increase time outdoors by ~10 % each day over a week. |
+| **If you have risk factors** (e.g., low blood pressure, diabetes, heart disease, medications that affect blood pressure) | • Discuss with your doctor whether you need to adjust meds or take extra precautions in heat. |
+| **During heat waves** | • Stay in the coolest part of your home (air‑conditioned room, basement, or a public cooling center).<br>• Limit strenuous activity to early morning or late evening when temperatures are lower. |
+
+---
+
+### Quick “What to Do” Checklist
+
+1. **Sit/lie down** in a cool place."
+own-ar-033,neuroroute,True,0.955,0.00030698,2340.43,1682,18,0,,False,Body temperature can reach 41°C or higher in heat stroke.
+own-ar-033,fixed_a,False,,0.00019699,923.9256999990175,115,224,0,,False,"Heat stroke can cause core body temperatures to rise above 40 °C, and in severe cases temperatures may reach ≈ 42 °C (about 108 °F).
+
+Final answer: 42"
+own-ar-037,neuroroute,True,1.0,0.00136251,5740.65,2024,474,0,,False,"No. Inhalers and aerosols can be dangerous if punctured or put in a fire or incinerator, so you should not throw an old inhaler into a fire. Instead, follow proper disposal instructions such as a take‑back program or the household‑trash method described in the guidelines. [1]"
+own-ar-037,fixed_a,True,,0.00028439,1115.8588999987842,98,355,0,,False,"No. Inhalers are made of plastic, metal, and a pressurized propellant (often a hydrofluoroalkane or, in older devices, a chlorofluorocarbon). When heated or burned, these materials can release toxic gases, cause the canister to rupture, and create a fire‑hazard.  
+
+**Safer disposal options**
+
+1. **Pharmacy or drug‑store take‑back** – Many pharmacies accept used inhalers for proper recycling or hazardous‑waste processing.  
+2. **Local hazardous‑waste collection** – Check your city or county’s guidelines for disposing of pressurized containers or medical devices.  
+3. **Mail‑back programs** – Some manufacturers offer mail‑in kits for used inhalers.
+
+If you can’t find a take‑back program, you can usually place the empty inhaler in the regular trash **after** you’ve removed the medication cartridge (if the device is designed to be disassembled) and ensured the canister is completely empty. Always follow any disposal instructions printed on the device or provided by your pharmacist.
+
+**Bottom line:** Do not throw an old inhaler into a fire. Use a proper disposal method to avoid toxic fumes, explosions, and environmental harm."
+own-ar-041,neuroroute,True,0.821,0.00067192,5296.73,1538,699,0,,False,"No. According to the AR Headset Quick Guide, it is not for children under 7. [1]"
+own-ar-041,fixed_a,True,,0.00064753,2292.929600000207,99,866,0,,False,"**Short answer:** Most consumer AR headsets on the market today are **not recommended for children under 13 years old**, so a 6‑year‑old should not use them without close adult supervision and a headset specifically designed for kids.
+
+---
+
+### Why manufacturers set a 13‑year minimum
+
+| Reason | What it means for a 6‑year‑old |
+|--------|------------------------------|
+| **Fit & ergonomics** | Headsets are built for adult head sizes; a small child may experience pressure points, discomfort, or the device could slip off. |
+| **Eye development** | The lenses sit very close to the eyes. Prolonged use can cause eye strain, fatigue, or affect visual development in young children. |
+| **Motion sickness** | Younger kids are more prone to nausea, dizziness, and disorientation when the virtual content moves faster than their vestibular system can handle. |
+| **Safety & durability** | Kids this age tend to be more active and may bump the headset, damage it, or injure themselves if they run while wearing it. |
+| **Content appropriateness** | Most AR apps are aimed at teens/adults and may contain complex UI, ads, or social features that aren’t child‑friendly. |
+
+---
+
+### What to look for if you still want an AR experience for a 6‑year‑old
+
+1. **Kid‑focused devices** – A few products are marketed specifically for children (e.g., **Merge Mini**, **Vuzix M4000 Kids**, or **Lenovo Mirage AR** with parental‑control bundles). Check the manufacturer’s age rating.
+2. **Adjustable head straps & lightweight design** – Ensure the headset can be comfortably secured without excessive pressure.
+3. **Parental‑control software** – Ability to lock the device to approved apps, limit session length, and block in‑app purchases.
+4. **Short, supervised sessions** – Start with 5‑10 minutes and watch for signs of eye strain, dizziness, or fatigue. The American Academy of Pediatrics suggests limiting screen‑based “immersive” tech to **no more than 30 minutes per day** for children under 8.
+5. **Safe play area** – Clear a flat, obstacle‑free space (at least 2 × 2 m) and keep the child seated or standing still while using the headset.
+6. **Eye‑health check** – If your child has any vision issues, consult an optometrist before introducing AR.
+
+---
+
+### Practical alternatives for a 6‑year‑old
+
+| Option | Why it’s a good fit |
+|--------|--------------------|
+| **Tablet‑based AR apps** (e.g., **Osmo**, **AR Flashcards**, **Pokémon GO** with parental supervision) | Uses a familiar device, no headgear, easy to monitor. |
+| **Projection‑based AR** (e.g., **PlayShifu**, **LEGO AR Studio**) | Projects images onto a table or wall; no wearables needed. |
+| **Mixed‑reality toys** (e.g., **Sphero**, **CoSpaces Edu**) | Combines physical play with digital overlays, designed for younger kids. |
+
+---
+
+### Bottom line
+
+- **Most mainstream AR headsets (Meta Quest, Microsoft HoloLens, Apple Vision Pro, etc.) are not suitable for a 6‑year‑old** due to fit, eye‑health, and safety concerns.
+- If you want an AR experience, choose a **child‑specific device** or stick to **tablet‑based or projection AR** that can be closely supervised.
+- Always **limit session length**, **monitor for discomfort**, and **keep the play area safe**.
+
+If you have a particular headset model in mind, let me know and I can give you a more detailed assessment of its suitability for a 6‑year‑old."
+own-ar-043,neuroroute,True,0.967,0.00017896,2468.51,882,28,0,,False,ER-401 means pairing failed. Restart both devices and try again. [1]
+own-ar-043,fixed_a,False,,0.0006799099999999999,2110.3356999992684,96,913,0,,False,"**ER‑401** is a diagnostic code that most headset manufacturers use to indicate a **connection‑or‑hardware failure**.  
+While the exact wording can vary by brand, the common meaning is:
+
+| Error | Typical Cause | What It Means |
+|-------|---------------|---------------|
+| **ER‑401** | • Bluetooth pairing problem <br>• USB/3.5 mm jack not detected <br>• Firmware corruption <br>• Internal hardware fault (e.g., speaker or microphone circuit) | The headset cannot establish a reliable link with the host device, or an internal component is not responding correctly. |
+
+---
+
+## How to Confirm the Meaning for Your Specific Model
+1. **Check the user manual or support site** – most brands list error codes in the “Troubleshooting” section.  
+2. **Search the exact model + “ER‑401”** – e.g., “Razer BlackShark V2 ER‑401” – to find brand‑specific forum posts or KB articles.  
+
+If you can tell me the make/model (e.g., Logitech G933, Razer Kraken, Jabra Evolve2, etc.), I can give you the exact definition from that manufacturer’s documentation.
+
+---
+
+## General Troubleshooting Steps (works for most headsets)
+
+| Step | Action |
+|------|--------|
+| **1. Power‑cycle** | Turn the headset off, wait 10 s, then turn it back on. |
+| **2. Reset** | Hold the power button (or dedicated reset button) for 10–15 s to restore factory defaults. |
+| **3. Re‑pair / reconnect** | <br>• **Bluetooth:** Forget the device in your OS, then pair again.<br>• **Wired:** Unplug the cable, inspect the connector, and plug it back in. |
+| **4. Update firmware / drivers** | Download the latest driver/firmware from the manufacturer’s website and install it. |
+| **5. Test on another device** | Connect the headset to a different PC, phone, or console to see if the error persists. |
+| **6. Check cables & ports** | Look for bent pins, debris, or damaged cables. Try a different USB/3.5 mm port. |
+| **7. Battery check (if wireless)** | Ensure the battery is charged; a low‑battery state can trigger error codes. |
+| **8. Contact support** | If the error remains after the above steps, the headset likely has a hardware fault that requires repair or replacement. |
+
+---
+
+### Quick “Do‑It‑Now” Checklist
+
+1. **Turn it off → wait 15 s → turn it on.**  
+2. **If wireless, fully charge it (or replace the battery).**  
+3. **Forget the headset in your OS’s Bluetooth list, then pair again.**  
+4. **Plug into a different port or try a different cable.**  
+5. **Run the manufacturer’s diagnostic/firmware utility (if available).**  
+
+If after these steps the headset still shows **ER‑401**, it’s most likely a hardware defect, and you should reach out to the brand’s warranty or support channel."
+own-ar-044,neuroroute,True,0.95,0.00017432,2254.48,822,50,0,,False,"According to the AR Headset Quick Guide, error codes beginning with **ER-4** indicate pairing errors. The guide recommends restarting both the phone and the headset to resolve this issue. [1]"
+own-ar-044,fixed_a,True,,0.00075132,2701.111200000014,108,1008,0,,False,"**ER‑4 error usually means the headset can’t establish a proper link with the companion app. Try the steps below in order; most users resolve it after the first or second step.**
+
+---
+
+### 1. Basic checks
+| What to check | Why it matters |
+|---------------|----------------|
+| **Bluetooth is on** (and not in airplane mode) | The headset needs an active BT radio. |
+| **Phone/tablet is within 3 ft (≈1 m)** of the headset | Too much distance or obstacles can break the handshake. |
+| **Battery ≥ 20 %** on both headset and device | Low power can cause intermittent connections. |
+| **App version** – make sure you have the latest version from the App Store / Google Play | Older app builds sometimes have a known bug that triggers ER‑4. |
+
+If any of the above is off, correct it and try reconnecting.
+
+---
+
+### 2. Restart / reset the connection
+1. **Turn the headset off** (hold the power button until you hear the shutdown tone).  
+2. **Close the app** (swipe it away from recent‑apps).  
+3. **Power the headset back on** (wait for the “ready” tone).  
+4. **Open the app** and tap **Connect** again.
+
+*Most ER‑4 cases are cleared by a simple power‑cycle.*
+
+---
+
+### 3. Re‑pair the Bluetooth device
+1. On your phone/tablet, go to **Settings → Bluetooth**.  
+2. Find the headset entry (often named *[Brand] Headset*), tap the **i** or **gear** icon, and choose **Forget/Remove**.  
+3. In the headset, enter **pairing mode** (usually hold the power button for ~5 s until the LED flashes blue/red).  
+4. In the app, tap **Add New Device** and follow the on‑screen pairing steps.
+
+---
+
+### 4. Check app permissions
+The app must be allowed to use:
+
+- **Location** (required for Bluetooth scanning on Android)  
+- **Microphone** (if the app streams audio)  
+- **Storage** (for firmware files)
+
+Go to **Settings → Apps → [Your App] → Permissions** and enable any that are off, then retry the connection.
+
+---
+
+### 5. Update firmware
+An outdated headset firmware can cause handshake failures.
+
+1. Open the app → **Settings** → **Firmware Update**.  
+2. If an update is listed, keep the headset on the charger, stay within Bluetooth range, and let the update finish.  
+3. After the update, try connecting again.
+
+---
+
+### 6. Reset the headset to factory defaults (last resort)
+> **Warning:** This will erase any saved EQ presets or customizations.
+
+1. Turn the headset off.  
+2. Hold the **volume‑up** and **power** buttons together for ~10 seconds (or follow the specific reset combo in your user manual).  
+3. You’ll hear a distinct “reset” tone and the LED will flash a different pattern.  
+4. Re‑pair the headset as described in step 3.
+
+---
+
+### 7. If it’s still ER‑4…
+- **Try a different device** (another phone or tablet). If it works there, the issue is device‑specific.  
+- **Restart your phone/tablet** (a full reboot can clear hidden Bluetooth stack glitches).  
+- **Contact support** with the following info:
+  - Headset model and firmware version  
+  - App version and OS version (iOS xx / Android xx)  
+  - Exact error message (e.g., “ER‑4: Connection timeout”)  
+  - Steps you’ve already tried  
+
+Support will often provide a unique pairing code or a manual firmware flash if the hardware is healthy.
+
+---
+
+#### Quick “cheat‑sheet” for ER‑4
+
+| Step | Action |
+|------|--------|
+| 1 | Verify Bluetooth, battery, app version |
+| 2 | Power‑cycle headset & app |
+| 3 | Forget & re‑pair Bluetooth device |
+| 4 | Grant all required app permissions |
+| 5 | Run any pending firmware update |
+| 6 | Factory reset headset (if needed) |
+| 7 | Test on another device or contact support |
+
+Follow these in order, and you’ll resolve the ER‑4 error in most cases. Good luck!"
+own-ar-045,neuroroute,True,0.92,2.556e-05,1573.62,395,2,0,,False,orange
+own-ar-045,fixed_a,True,,0.00016937,856.2105999990308,98,193,0,,False,"Most headsets use an **amber (orange) light** to indicate that they’re currently charging.  
+When the battery is fully charged the light usually switches to **green** (or turns off, depending on the model).  
+
+*If you’re asking about a specific brand or model, let me know—some manufacturers use slightly different colors, but amber/orange is the standard charging indicator for the majority of headsets.*"
+own-ar-047,neuroroute,True,0.9,3.937999999999999e-05,1575.7,583,3,0,,False,15
+own-ar-047,fixed_a,False,,0.00023462,1023.3793999996124,115,277,0,,False,"After encountering error ER‑610, you should let the headset cool down for about **10 minutes** before attempting to use it again.
+
+Final answer: 10"
+own-ar-048,neuroroute,True,0.96,0.00014698,2578.28,761,23,0,,False,Adjust the back strap until the headset sits level and the picture is sharp. [1]
+own-ar-048,fixed_a,True,,0.0005711799999999999,1803.224199999022,100,758,0,,False,"**Common fixes for a blurry VR headset image**
+
+| Area | What to check / adjust | Why it helps |
+|------|------------------------|--------------|
+| **Lens focus** | Many headsets have a focus dial (usually on the side of each lens). Turn it until the image sharpens. | The lenses are set for a different focal distance than your eyes. |
+| **IPD (interpupillary distance)** | Use the headset’s IPD slider or software setting to match the distance between your pupils (usually 58‑70 mm). | Proper IPD aligns the two lenses with each eye, eliminating double‑vision and blur. |
+| **Lens‑to‑eye distance (eye relief)** | Adjust the headset’s strap or the “lens‑to‑eye” slider so the lenses sit comfortably over your eyes without pressing. | Too far or too close changes the effective focal plane. |
+| **Fit & positioning** | Make sure the headset sits level on your head, the straps are snug but not crushing, and the lenses are centered over your eyes. | A tilted or off‑center headset can cause one eye to see a distorted image. |
+| **Lens cleanliness** | Gently wipe each lens with a microfiber cloth (no liquids). Use a lens‑cleaning solution only if needed. | Smudges, fingerprints, or dust scatter light and look like blur. |
+| **Display settings (PC‑connected headsets)** | - Lower graphics load (reduce supersampling, turn off anti‑aliasing) if the frame rate drops.<br>- Ensure the headset’s resolution is set to the native value in the VR software. | Low FPS or mismatched resolution can make the picture appear fuzzy or juddery. |
+| **Software calibration** | Run the headset’s built‑in calibration (e.g., Oculus “Guardian” or SteamVR “Room Setup”) to re‑center the view. | Calibration aligns the virtual world with the physical lenses. |
+| **Vision issues** | If you wear glasses, use the headset’s “glasses spacer” or a prescription lens insert. If you have uncorrected vision problems, consider wearing glasses or getting VR‑compatible lenses. | Uncorrected refractive errors will always look blurry, regardless of headset settings. |
+
+### Quick step‑by‑step checklist
+
+1. **Clean the lenses** – wipe both lenses with a microfiber cloth.  
+2. **Adjust focus** – turn the focus dial until the image looks sharp.  
+3. **Set IPD** – slide the IPD adjustment to match your pupil distance (measure with a ruler or use a free app).  
+4. **Check fit** – tighten straps, ensure the headset sits level, and the lenses are centered over your eyes.  
+5. **Eye relief** – move the headset slightly forward/backward until the image clears.  
+6. **Run calibration** – launch the headset’s setup utility and re‑calibrate the play area.  
+7. **Verify graphics** – if using a PC, make sure the VR app is running at the headset’s native resolution and at a stable >90 Hz frame rate.  
+
+If after these steps the picture is still blurry, the issue may be a hardware defect (scratched lens, loose optics) or an underlying vision problem—consider contacting the manufacturer’s support or visiting an eye‑care professional."
+own-ar-050,neuroroute,True,0.96,0.00045636,8542.32,3052,87,1,,False,"104°F converts to 40.00°C using the formula °C = (°F − 32) × 5/9. [1][2][3]
+
+Final answer: 40.00"
+own-ar-050,fixed_a,True,,0.00014482999999999998,535.9493999985716,114,151,0,,False,"\(C = (F - 32) \times \frac{5}{9}\)
+
+\(C = (104 - 32) \times \frac{5}{9} = 72 \times \frac{5}{9} = 40\)
+
+Final answer: 40"
+own-ar-051,neuroroute,True,1.0,0.00025072,2636.42,521,243,0,,False,"To find the total amount, multiply the dose by the frequency and the number of days:
+
+5 ml × 3 times/day × 5 days = 75 ml
+
+Final answer: 75"
+own-ar-051,fixed_a,True,,0.00013857,686.2348999984533,123,138,0,,False,"The prescription calls for 5 ml per dose, taken three times each day.  
+- Daily total: 5 ml × 3 = 15 ml  
+- Over 5 days: 15 ml × 5 = 75 ml  
+
+Final answer: 75"
+own-ar-052,neuroroute,True,0.93,1.774e-05,815.92,69,85,0,,False,"The bottle holds 100 ml. At 5 ml taken three times a day, the daily usage is 5 × 3 = 15 ml. Dividing the total volume by the daily usage gives 100 ÷ 15 = 6.666... days. Since the question asks for full days, the bottle lasts 6 full days.
+
+Final answer: 6"
+own-ar-052,fixed_a,True,,0.00019816,34673.64119999911,125,221,0,,False,"The bottle provides \(5 \text{ ml} \times 3 = 15 \text{ ml}\) per day.  
+Dividing the total volume by the daily usage:
+
+\[
+\frac{100 \text{ ml}}{15 \text{ ml/day}} \approx 6.66\text{ days}
+\]
+
+Only full days count, so the bottle lasts for 6 full days.
+
+Final answer: 6"
+own-ar-054,neuroroute,True,0.112,0.00046142,31592.05,944,722,0,,False,"The label states a maximum of 8 tablets in 24 hours.
+
+Final answer: 8"
+own-ar-054,fixed_a,False,,0.00030084999999999997,31238.104099998964,178,341,0,,False,"I’m unable to view the label image you mentioned, so I can’t determine the maximum number of tablets an adult may take in 24 hours based on that specific information.
+
+Final answer: unknown"
+own-ar-056,neuroroute,False,0.98,1.76e-05,33886.24,128,62,0,,False,"Since I cannot see the image, I cannot determine the exact battery percentage or remaining minutes. If you can describe the battery level (e.g., 25%, 5 bars, etc.), I can calculate the approximate remaining time based on the 3-hour full charge duration.
+
+Final answer: 0"
+own-ar-056,fixed_a,True,,0.00037317,24552.75939999956,639,627,0,,False,"The battery is at 20 % of a full 3‑hour charge, which is 0.20 × 180 minutes ≈ 36 minutes.
+
+Final answer: 36"
+own-ar-058,neuroroute,True,0.875,0.0003794,2044.09,1721,167,0,,False,"- **Use a drug take-back programme**: The best option is to drop off medicines at a take-back location or use a prepaid mail-back envelope (e.g., DEA events, pharmacy kiosks, or mail-back programmes).
+
+- **Flush only specific medicines**: If no take-back option is available, flush medicines that are on the FDA flush list (e.g., fentanyl patches) immediately; do not flush medicines not on this list.
+
+- **Household trash for most medicines**: If no take-back or flush option exists, mix the medicine with an unappealing substance (e.g., coffee grounds, dirt, cat litter), place it in a sealable bag, and throw it in the household trash after scratching out personal information from the packaging."
+own-ar-058,fixed_a,True,,0.00046642999999999994,1066.7697999997472,811,280,0,,False,"- **Use a drug take‑back programme** – drop prescription or over‑the‑counter medicines at a DEA‑run or pharmacy‑run take‑back site, or mail them in a prepaid drug‑mail‑back envelope [1].  
+- **If no take‑back is available:**  
+  • Flush only medicines that appear on the FDA’s flush list (e.g., certain opioids, fentanyl patches) [1];  
+  • For all other medicines, remove them from their original containers, mix with an unappealing material (coffee grounds, dirt, cat litter), seal in a bag or container, and discard in household trash, scrubbing personal data from the empty packaging [1].  
+- **Special product instructions** – follow label directions for items such as fentanyl patches (flush), inhalers/aerosols (check local trash/recycling rules), and needles/syringes (refer to FDA disposal guidance) [1]."
+own-ar-059,neuroroute,True,0.811,0.00129715,8160.22,3979,619,1,,False,"Get medical help if bleeding does not stop after 10 minutes of pressure, or if the cut is deep or dirty. [1]"
+own-ar-059,fixed_a,True,,0.0002243,663.0602000004728,471,97,0,,False,"You should seek medical help for a cut if 
+
+* the bleeding does not stop after 10 minutes of applying pressure, **or**  
+* the cut is deep or dirty. [1]"
+own-ar-060,neuroroute,True,0.87,9.58e-06,1709.59,61,23,0,,False,The normal resting heart rate for adults typically ranges from **60 to 100 beats per minute**.
+own-ar-060,fixed_a,True,,0.00011777,465.50370000113617,103,118,0,,False,"The typical normal resting heart rate for most adults is **about 60 to 100 beats per minute (bpm)**. Values on the lower end (e.g., 40–60 bpm) can be normal for well‑trained athletes, while consistently higher rates may warrant medical evaluation."
+own-ar-061,neuroroute,False,0.821,0.00160398,50640.35,2609,952,1,,False,"The documents you provided do not cover bleach ingestion or whether to induce vomiting. However, the general guidance for taking too much medicine says to call your local emergency number or a poison information centre right away, even if the person seems fine, and to keep the packaging to show the doctor [1]."
+own-ar-061,fixed_a,True,,0.00033977,1325.5676000007952,98,433,0,,False,"**Do not induce vomiting.**  
+
+Swallowing bleach is a chemical burn to the mouth, throat, and esophagus, and forcing vomiting can cause additional damage to those tissues and increase the risk of aspiration.
+
+**Immediate steps**
+
+1. **Call emergency services (e.g., 911) or your local poison‑control center right away.**  
+2. **Keep the person calm and upright** (sitting or standing) to help prevent aspiration.  
+3. **Rinse the mouth** thoroughly with water—do not let the person swallow the water.  
+4. **If the person is fully conscious, breathing normally, and not vomiting on their own, you may give a small sip of water or milk** (about 1 – 2 oz) to help dilute the bleach, but only if they can swallow safely. Do not give large amounts of fluid.  
+5. **Do not give anything else** (e.g., coffee, soda, antacids) and do not attempt to neutralize the bleach with other chemicals.  
+
+**Why vomiting is unsafe**
+
+- Bleach is a strong alkali; bringing it back up can burn the esophagus, mouth, and airway.
+- Vomiting increases the chance that bleach will be inhaled into the lungs, causing severe pulmonary injury.
+
+**After calling for help**
+
+- Follow any instructions the emergency operator or poison‑control specialist gives.
+- Keep the person under observation until professional help arrives.
+
+**Note:** This information is not a substitute for professional medical care. Seek emergency medical attention immediately."
+own-tut-024,neuroroute,True,1.0,0.00065504,7594.72,2147,378,1,,False,The short **o** sound is illustrated with the word **“octopus.”**【1】
+own-tut-024,fixed_a,False,,0.00018375,694.8453999993944,105,210,0,,False,The example word used for the short /o/ sound in Phonics Lesson 1 is **“hot.”**
+own-tut-025,neuroroute,True,0.987,0.00054872,4349.13,1324,405,0,,False,"To help your child blend the word **dog**, follow these steps based on the phonics lessons:
+
+1. **Say each sound slowly**: /d/ - /o/ - /g/ (as noted in [1] and [5]).
+2. **Have your child tap each letter** and say its sound aloud (per [5]).
+3. **Slide the sounds together faster** until they make ""dog"" (per [1]).
+
+Keep sessions short and praise effort, not only right answers. If your child is stuck, say the first sound (/d/) and let them finish the word ([3]).
+
+[1] Phonics Lesson 1 - Short Vowels and Blending > Blending  
+[3] Phonics Lesson 1 - Short Vowels and Blending > Tips for parents  
+[5] Phonics Lesson 1 - Short Vowels and Blending > Short vowels"
+own-tut-025,fixed_a,True,,0.00074092,2306.0347999999067,98,998,0,,False,"**Helping a child blend the sounds in “dog” (a C‑V‑C word)**  
+
+1. **Make sure the child knows the three sounds**  
+   - **/d/** – say “d‑d‑d” (like the start of *duck*).  
+   - **/o/** – say “o‑o‑o” (the short‑o sound, as in *pot*).  
+   - **/g/** – say “g‑g‑g” (like the start of *go*).  
+   *Tip:* Use a picture of each object (dog, octopus, goat) or a hand‑gesture for each sound to keep it concrete.
+
+2. **Segment the word together**  
+   - Say the whole word slowly: “d‑o‑g.”  
+   - Ask the child to point to each letter or sound as you say it: “What’s the first sound? … second? … third?”  
+   - This reinforces that the word is made of three separate sounds.
+
+3. **Blend the sounds**  
+   - **Start with the first two sounds:** “d‑o… say ‘do.’”  
+   - **Add the last sound:** “Now add the /g/ – ‘do‑g.’”  
+   - Say the whole word quickly after the child has tried: “dog!”  
+
+4. **Use a “stretch‑and‑shrink” chant**  
+   - **Stretch:** Say each sound slowly and separately: “d… o… g…”  
+   - **Shrink:** Pull them together faster each time: “d‑o‑g → dog.”  
+   - Repeat 3–4 times. The child hears the transition from isolated sounds to a smooth word.
+
+5. **Give visual support**  
+   - Write the letters **D O G** on a magnetic board or a piece of paper.  
+   - Have the child move a finger (or a magnetic piece) from D → O → G while saying each sound, then slide the finger quickly across all three letters while saying “dog.”  
+
+6. **Practice with similar C‑V‑C words**  
+   - Use other three‑letter words that follow the same pattern: **bag, cat, pen, sun, log, rug**.  
+   - The more they practice the blending pattern, the easier “dog” becomes.
+
+7. **Make it meaningful**  
+   - Show a picture of a dog and say, “This is a dog. Let’s read its name: d‑o‑g → dog!”  
+   - Let the child point to the picture while blending; the connection between the word and the object reinforces learning.
+
+8. **Encourage self‑checking**  
+   - After the child says “dog,” ask, “Does that sound like the animal we see?”  
+   - If they’re unsure, have them say the sounds again and blend once more.
+
+9. **Keep it short and fun**  
+   - 5‑minute sessions, lots of praise (“Great blending!”), and a quick game (e.g., “Can you find another word that ends with /g/?”) keep motivation high.
+
+---
+
+### Quick Reference Checklist
+
+| Step | What to Do | Why |
+|------|------------|-----|
+| 1️⃣  | Identify /d/, /o/, /g/ | Builds phonemic awareness |
+| 2️⃣  | Segment “d‑o‑g” | Shows the word is three sounds |
+| 3️⃣  | Blend: “do” → “dog” | Connects sounds into a word |
+| 4️⃣  | Stretch‑and‑shrink chant | Auditory cue for blending |
+| 5️⃣  | Use letters/fingers | Visual‑motor link |
+| 6️⃣  | Practice other CVC words | Generalizes the skill |
+| 7️⃣  | Pair with a dog picture | Meaningful context |
+| 8️⃣  | Self‑check with the picture | Reinforces accuracy |
+| 9️⃣  | Keep sessions brief & playful | Maintains attention |
+
+With consistent, low‑pressure practice, the child will soon blend “dog” (and other C‑V‑C words) automatically. Happy reading!"
+own-tut-026,neuroroute,True,1.0,0.00031233,2877.9,1040,151,0,,False,The digraph in the word fish is sh. [1]
+own-tut-026,fixed_a,True,,0.00010054999999999998,475.48769999957585,96,97,0,,False,The digraph in **fish** is **“sh.”** It represents the single /ʃ/ sound.
+own-tut-027,neuroroute,True,1.0,0.00032013999999999995,3090.71,1040,162,0,,False,The digraph in the word lunch is ch. [2]
+own-tut-027,fixed_a,True,,0.00010338999999999998,455.9487000005902,96,101,0,,False,The digraph in **lunch** is **“ch.”** It represents the /tʃ/ sound.
+own-tut-029,neuroroute,True,0.961,0.00034532,10900.0,1107,186,0,,False,"According to the phonics lesson on digraphs, the ""th"" sound is made by placing the tongue between the teeth. [1]"
+own-tut-029,fixed_a,True,,0.0007600399999999999,2335.7606999998097,100,1024,0,,False,"### Teaching the “th” Sound to a Young Child  
+
+**1. Explain What “th” Is**  
+- Tell your child that the “th” sound is made by **touching the tip of the tongue to the top of the front teeth** and letting air flow out.  
+- Show a picture or make a quick demo: “It’s like blowing a tiny bubble with your tongue between your teeth.”
+
+**2. Model the Sound**  
+- Say the sound slowly: **“thhh”** (voiceless, as in *think*) and **“thhh”** (voiced, as in *this*).  
+- Exaggerate the tongue placement so the child can see it.  
+- Use a mirror so they can watch both your mouth and theirs.
+
+**3. Feel the Placement**  
+- **Touch‑and‑Feel Trick:** Lightly place your finger on the child’s upper front teeth. Then ask them to **“touch the teeth with the tip of the tongue”** while you say the sound.  
+- You can also have them **place a clean finger on their own tongue** to feel where it should go.
+
+**4. Practice with Simple Words**  
+| Sound | Voiceless (think) | Voiced (this) |
+|-------|-------------------|---------------|
+| **Initial** | **th**ink, **th**umb, **th**ank | **th**is, **th**at, **th**ose |
+| **Middle** | ma**th**er, ea**th**er, wi**th** | ma**th**er (voiced), bro**th**er, wea**th**er |
+| **Ending** | ba**th** (voiceless), sou**th** (voiceless) | brea**th**e (voiced), lea**th**e (voiced) |
+
+- Start with **initial “th”** (the easiest to feel).  
+- Use a **“thumbs‑up”** for correct production and a gentle “try again” for mis‑pronunciations.
+
+**5. Use Fun Activities**  
+
+| Activity | How to Play |
+|----------|-------------|
+| **Bubble Blow** | Have the child blow a small bubble through a straw while saying “thhh.” The tongue‑to‑teeth position helps the air escape correctly. |
+| **Mirror Game** | Both of you look in a mirror and take turns saying “th” words. Point out who has the tongue in the right spot. |
+| **“Th” Treasure Hunt** | Hide picture cards of “th” words around the room. When a card is found, the child says the word aloud. |
+| **Rhythm Clap** | Clap a steady beat, and on each beat say a “th” word (e.g., “think‑clap, this‑clap”). The rhythm keeps focus on the sound. |
+
+**6. Give Immediate, Positive Feedback**  
+
+- **Specific Praise:** “Great! I heard your tongue touching your teeth on the ‘th’ in *think*.”  
+- **Gentle Correction:** “Let’s try that again—remember to keep the tongue between the teeth.”  
+
+**7. Practice Daily, Keep Sessions Short**  
+
+- 5‑10 minutes a day is enough.  
+- End each session with a “favorite ‘th’ word” round so the child leaves feeling successful.
+
+**8. Troubleshooting Tips**  
+
+| Issue | Quick Fix |
+|-------|-----------|
+| Tongue stays behind teeth | Have the child **pretend to lick an ice‑cream cone** (tongue forward) before saying “th.” |
+| Confuses “th” with “f” or “s” | Emphasize the **air feeling**: “You should feel a gentle breeze on your teeth, not a hiss.” |
+| Voice (voiced vs. voiceless) unclear | Pair each word with a visual cue: **“th” in *think* = silent “t” (no vibration); “th” in *this* = a tiny buzz**. Lightly tap your throat to feel the vibration for the voiced version. |
+
+**9. When to Seek Extra Help**  
+
+- If after several weeks the child still struggles with many “th” words, consider a brief consult with a **speech‑language pathologist**. They can provide targeted exercises and rule out any underlying articulation issues.
+
+---
+
+**Quick Reference Card (Print & Tape to Fridge)**  
+
+```
+TH Sound Tips
+1️⃣ Tongue tip → top"
+own-tut-031,neuroroute,True,1.0,0.0002896,3925.63,973,136,0,,False,Phonics Lesson 1 - Short Vowels and Blending
+own-tut-031,fixed_a,True,,0.00027226999999999997,958.3505999999034,100,337,0,,False,"Your child should finish **Phonics Lesson 1** before moving on to Phonics Lesson 2. Lesson 1 typically covers:
+
+* Recognizing all uppercase and lowercase letters  
+* Learning the basic sound each letter makes (the “letter‑sound” correspondence)  
+* Practicing blending simple CVC (consonant‑vowel‑consonant) words like “cat,” “dog,” and “sun”
+
+Once your child is comfortable with those skills—can name the letters, say their primary sounds, and blend short words— they’ll be ready to tackle the new concepts introduced in Lesson 2 (often digraphs, blends, or more complex vowel sounds). If you’re using a specific program (e.g., Reading Eggs, Hooked on Phonics, Starfall), the same principle applies: complete the first phonics module before starting the second."
+own-tut-032,neuroroute,True,0.974,0.00036998,3563.45,1017,241,0,,False,"In the harbour scene, your child sorts floating words into three boats: the sh boat, the ch boat, and the th boat. If they make a mistake, the wrong answers float back gently so they can try again. [1]"
+own-tut-032,fixed_a,False,,0.00014348,1006.7039999994449,97,157,0,,False,"I’m not sure which story, play, or film you’re referring to. Could you tell me the title or give a brief description of the work that includes the harbour scene? That way I can let you know what your child’s role or actions are in that part."
+own-tut-033,neuroroute,True,0.974,0.00030236,2940.54,839,189,0,,False,"Fourteen is described as ""ten and four"" in the counting lesson. [1]"
+own-tut-033,fixed_a,True,,0.00021939999999999997,983.8154000008217,99,263,0,,False,"In the counting lesson, **fourteen** is described as a two‑digit number that comes after 13 and before 15. It is made up of a **1 in the tens place** (representing ten) and a **4 in the ones place** (representing four), so it equals **10 + 4 = 14**. It is an even number and can be thought of as a group of fourteen objects."
+own-tut-037,neuroroute,True,1.0,0.00013708,1446.55,234,123,0,,False,"3 boats × 4 words each = 12 words.
+
+Final answer: 12"
+own-tut-037,fixed_a,True,,0.00010246,840.2583999995841,119,89,0,,False,"There are 3 × 4 = 12 words in total.
+
+Final answer: 12"
+own-tut-038,neuroroute,True,1.0,0.00014206,1138.93,227,129,0,,False,"You have 7 stickers left.
+
+Final answer: 7"
+own-tut-038,fixed_a,True,,8.476e-05,1008.8143000011769,117,65,0,,False,"You have 7 stickers left.
+
+Final answer: 7"
+own-tut-040,neuroroute,True,1.0,0.00059694,12827.73,1586,331,1,,False,20
+own-tut-040,fixed_a,True,,0.00013814,900.8283000002848,126,136,0,,False,"The sequence increases by 2 each step: 2, 4, 6, 8, 10, 12, 14, 16, 18, **20**.
+
+Final answer: 20"
+own-tut-041,neuroroute,True,1.0,0.00016907,2641.79,243,172,0,,False,"1,234 × 56 = 69,104
+
+Final answer: 69104"
+own-tut-041,fixed_a,True,,8.884000000000001e-05,807.826299998851,110,74,0,,False,"1,234 × 56 = 69,104  
+
+Final answer: 69104"
+own-tut-042,neuroroute,True,1.0,0.00015637000000000002,2351.04,235,146,0,,False,"605
+
+Final answer: 605"
+own-tut-042,fixed_a,True,,9.484999999999999e-05,954.1996000007202,111,82,0,,False,"The division yields 605.
+
+Final answer: 605"
+own-tut-043,neuroroute,True,1.0,0.00013766,2281.17,244,124,0,,False,"2 to the power of 12 is 4096.
+
+Final answer: 4096"
+own-tut-043,fixed_a,True,,0.00010053,825.484699998924,111,90,0,,False,"2 to the power of 12 equals 4096.  
+
+Final answer: 4096"
+own-tut-044,neuroroute,True,1.0,0.00015442,1300.99,266,155,0,,False,"To find out how many marbles each child gets, divide the total number of marbles by the number of children:
+
+48 ÷ 6 = 8
+
+Each child gets 8 marbles.
+
+Final answer: 8"
+own-tut-044,fixed_a,True,,0.00010634,678.626399998393,120,94,0,,False,"Each child receives \( \frac{48}{6} = 8 \) marbles.
+
+Final answer: 8"
+own-tut-045,neuroroute,True,1.0,0.00014241000000000001,3586.93,262,138,0,,False,"To find the area of a rectangle, multiply its length by its width:
+
+Area = length × width
+Area = 12 cm × 7 cm = 84 cm²
+
+Final answer: 84"
+own-tut-045,fixed_a,True,,0.00012938999999999998,768.310700001166,121,126,0,,False,"The area of a rectangle is found by multiplying its length by its width.
+
+\( \text{Area} = 12 \text{ cm} \times 7 \text{ cm} = 84 \text{ cm}^2 \)
+
+Final answer: 84"
+own-tut-047,neuroroute,True,1.0,0.00017873000000000002,5535.75,315,196,0,,False,"The discount amount is 20% of Rs 250, which is 0.2 × 250 = Rs 50. The sale price is the original price minus the discount: 250 - 50 = Rs 200.
+
+Final answer: 200"
+own-tut-047,fixed_a,True,,0.0001265,450.6684999996651,123,121,0,,False,"The discount is 20% of Rs 250, which is \(0.20 \times 250 = Rs 50\).  
+Subtracting the discount from the original price gives the sale price:
+
+\(250 - 50 = Rs 200\).
+
+Final answer: 200"
+own-tut-048,neuroroute,True,1.0,0.00014738999999999998,2042.71,243,137,0,,False,"The square root of 1,764 is 42.
+
+Final answer: 42"
+own-tut-048,fixed_a,True,,8.988e-05,604.5135000003938,111,75,0,,False,"The square root of 1,764 is 42.  
+
+Final answer: 42"
+own-tut-049,neuroroute,True,1.0,0.00024079,2044.88,379,179,0,,False,"To convert hours to minutes, multiply the number of hours by 60 (since there are 60 minutes in one hour).
+
+2.5 hours × 60 minutes/hour = 150 minutes.
+
+Final answer: 150"
+own-tut-049,fixed_a,True,,0.00010653999999999999,442.8791000009369,112,98,0,,False,"There are 150 minutes in 2.5 hours.
+
+Final answer: 150"
+own-tut-052,neuroroute,True,1.0,0.00187032,5916.57,1692,985,0,,False,"I’m not a medical professional, but a high fever combined with extreme sleepiness and difficulty waking can be a sign of a serious illness in a child. It’s important to act promptly:
+
+1. **Call a healthcare provider right away** (your pediatrician, urgent‑care line, or a nurse hotline). Explain the fever, the child’s age, how high the temperature is, and the level of drowsiness.
+
+2. **If the child is difficult to rouse, has a fever ≥ 104 °F (40 °C), is younger than 3 months old, or shows any of the following, seek emergency care (call 911 or go to the nearest emergency department):**  
+   - Persistent vomiting or inability to keep fluids down  
+   - Seizures or convulsions  
+   - Rash that doesn’t fade when pressed (non‑blanching)  
+   - Stiff neck, severe headache, or confusion  
+   - Breathing difficulties, rapid breathing, or bluish lips/face  
+   - Unusual irritability or lethargy that worsens
+
+3. **While you’re arranging help:**  
+   - **Take the temperature** with a reliable thermometer.  
+   - **If the child is old enough (usually > 6 months) and there are no contraindications,** you can give an age‑appropriate dose of acetaminophen (Tylenol) or ibuprofen (Advil/Motrin) to lower the fever. Follow the dosing instructions on the label or those given by your doctor.  
+   - **Keep the child hydrated** with small sips of water, oral rehydration solution, or clear fluids if they can drink.  
+   - **Dress the child in lightweight clothing** and keep the room comfortably cool (around 68–72 °F / 20–22 °C).  
+   - **Do not give aspirin** to children or teenagers because of the risk of Reye’s syndrome.
+
+4. **Do not rely on sleep alone** as a treatment. While rest is important, a child who is hard to wake may be experiencing a worsening infection or another complication that needs medical evaluation.
+
+**Bottom line:** Call a medical professional immediately, and if the child’s condition seems severe or you cannot reach a provider quickly, go to the emergency department or call emergency services. This advice does not replace a professional evaluation."
+own-tut-052,fixed_a,True,,0.00062527,2119.323599999916,109,830,0,,False,"I’m not a medical professional, but a child who has a high fever **and is difficult to wake** can be experiencing a serious condition that needs prompt evaluation. Here are some general guidelines you can follow right now:
+
+| Situation | What to do |
+|-----------|------------|
+| **Fever ≥ 104 °F (40 °C)** or **rising quickly** | Call emergency services (911/112/etc.) or go to the nearest emergency department immediately. |
+| **Child is hard to rouse, very sleepy, or difficult to keep awake** | This is a red‑flag sign. Seek emergency care right away, even if the fever isn’t that high. |
+| **Seizure (especially a febrile seizure)** | Stay calm, protect the child’s head, do not put anything in the mouth, and call emergency services. |
+| **Breathing difficulty, bluish lips/face, persistent vomiting, severe headache, stiff neck, rash that doesn’t fade when pressed, or a rash that looks like tiny red spots (petechiae)** | Call emergency services or go to urgent care immediately. |
+| **Fever in an infant < 3 months old** (any temperature ≥ 100.4 °F / 38 °C) | Call your pediatrician or go to the emergency department right away. |
+| **Fever in a child 3 months–5 years old** (≥ 104 °F / 40 °C) **or** fever lasting > 24 hours with worsening symptoms | Contact your pediatrician promptly; consider urgent care if you can’t reach the doctor. |
+
+### While you’re waiting for help
+
+1. **Check the temperature** (if you have a reliable thermometer). Note the exact reading and the time you took it.
+2. **Try to keep the child comfortable**:
+   * Light clothing, a light blanket if needed.
+   * A lukewarm (not cold) sponge bath can help lower temperature, but do not use ice water or alcohol.
+3. **Hydration**: Offer small sips of water, clear broth, or an oral rehydration solution if the child is awake enough to drink. Do **not** force fluids if they’re very sleepy or vomiting.
+4. **Do not give medication** (acetaminophen or ibuprofen) unless you know the correct dose for the child’s weight and age, and only if you can safely administer it. If you’re unsure, wait for professional guidance.
+5. **Monitor**:
+   * Level of responsiveness (can they be roused with gentle shaking or calling their name?).
+   * Breathing pattern (any pauses, rapid breathing, or wheezing?).
+   * Skin color (any pallor, mottling, or bluish tint?).
+
+### When to call emergency services right now
+
+- The child cannot be woken even with vigorous shaking or calling.
+- The child is not responding normally (e.g., confusion, lethargy, unresponsiveness).
+- The fever is ≥ 104 °F (40 °C) or rising rapidly.
+- There are any of the red‑flag symptoms listed above.
+
+---
+
+**Bottom line:** A high fever combined with difficulty waking is a medical emergency in a child. Call emergency services or go to the nearest emergency department right away. This advice does not replace a professional evaluation; please seek immediate medical care."
+own-tut-053,neuroroute,True,1.0,0.00010816,2346.54,183,90,0,,False,The capital of India is **New Delhi**.
+own-tut-053,fixed_a,True,,6.297e-05,218.8365000001795,94,45,0,,False,The capital of India is **New Delhi**.
+own-tut-055,neuroroute,True,1.0,0.00012395,2181.77,227,102,0,,False,"A spider has 8 legs.
+
+Final answer: 8"
+own-tut-055,fixed_a,True,,0.00010522,647.2284999999829,108,98,0,,False,"Spiders have eight legs.  
+Final answer: 8"
+own-tut-056,neuroroute,False,0.2,0.00017986,32238.46,286,187,0,,False,"I cannot see the image, so I am unable to count the apples. Please describe the picture or provide the count directly.
+
+Final answer: 0"
+own-tut-056,fixed_a,True,,0.00023119999999999998,5987.5723000004655,565,304,0,,False,"There are 7 apples in the picture.  
+Final answer: 7"
+own-tut-058,neuroroute,False,0.751,0.00043576,32923.95,1326,248,0,,False,"I cannot see the image, so I cannot identify which digraph is in the word shown. 
+
+Based on the available sources, the digraphs covered are:
+
+- **sh** as in ship, fish, and shop
+- **ch** as in chip, lunch, and chin
+- **th** as in thumb and this
+
+If the word in the picture contains any of these letter pairs, the corresponding digraph would be ""sh"", ""ch"", or ""th"" as defined in [3]."
+own-tut-058,fixed_a,True,,0.00020185,2010.0450000009005,548,275,0,,False,The digraph in the word shown is **“sh.”**
+own-tut-060,neuroroute,True,1.0,0.00039259,2161.4,1124,244,0,,False,"Based on the lesson [1]:
+
+- The child learns the five short vowel sounds (/a/, /e/, /i/, /o/, /u/) by tapping floating letters and repeating them aloud.
+- They practice blending sounds into words (e.g., c-a-t → cat) starting with simple three-letter words that have a short vowel in the middle.
+- Parents are encouraged to keep sessions short, praise effort, and support the child by saying the first sound if they get stuck."
+own-tut-060,fixed_a,True,,0.0002658,765.1012000005721,444,168,0,,False,"- **Focus:** Children hear and say the five short‑vowel sounds (a, e, i, o, u) and practice blending them into simple three‑letter words like “cat,” “dog,” and “sun” [1].  
+- **Method:** Kids tap floating letters in the XR scene, repeat each sound, then blend the sounds slowly (c‑a‑t) and faster until the word forms [1].  
+- **Parent tip:** Keep sessions brief, praise effort, and if a child stalls, give the first sound and let them finish the word [1]."

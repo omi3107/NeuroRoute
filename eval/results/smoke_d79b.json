@@ -1,0 +1,458 @@
+{
+ "name": "smoke_d79b",
+ "split": "train",
+ "dry_run": false,
+ "systems": [
+  "neuroroute",
+  "fixed_a"
+ ],
+ "tiers": {
+  "small": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "medium": "openai/gpt-oss-20b",
+  "large": "openai/gpt-oss-120b"
+ },
+ "calibration": null,
+ "summary": {
+  "neuroroute": {
+   "items": 5,
+   "scored": 5,
+   "unscored": 0,
+   "correct": 5,
+   "accuracy": 1.0,
+   "cost_usd_est": 0.00176574,
+   "cost_per_item": 0.00035315,
+   "p50_ms": 3252.98,
+   "p95_ms": 7533.14,
+   "escalation_rate": 0.2,
+   "errors": 0
+  },
+  "fixed_a": {
+   "items": 5,
+   "scored": 5,
+   "unscored": 0,
+   "correct": 5,
+   "accuracy": 1.0,
+   "cost_usd_est": 0.00088995,
+   "cost_per_item": 0.00017799,
+   "p50_ms": 641.53,
+   "p95_ms": 981.13,
+   "escalation_rate": 0.0,
+   "errors": 0
+  }
+ },
+ "report": {
+  "systems": {
+   "neuroroute": {
+    "items": 5,
+    "scored": 5,
+    "unscored": 0,
+    "correct": 5,
+    "accuracy": 1.0,
+    "cost_usd_est": 0.00176574,
+    "cost_per_item": 0.00035315,
+    "p50_ms": 3252.98,
+    "p95_ms": 7533.14,
+    "escalation_rate": 0.2,
+    "errors": 0
+   },
+   "fixed_a": {
+    "items": 5,
+    "scored": 5,
+    "unscored": 0,
+    "correct": 5,
+    "accuracy": 1.0,
+    "cost_usd_est": 0.00088995,
+    "cost_per_item": 0.00017799,
+    "p50_ms": 641.53,
+    "p95_ms": 981.13,
+    "escalation_rate": 0.0,
+    "errors": 0
+   }
+  },
+  "savings": {
+   "fixed_a": {
+    "vs": "fixed_a",
+    "saving_pct": -98.41,
+    "accuracy_delta": 0.0
+   }
+  },
+  "by_task": {
+   "calc": {
+    "neuroroute": {
+     "items": 5,
+     "scored": 5,
+     "unscored": 0,
+     "correct": 5,
+     "accuracy": 1.0,
+     "cost_usd_est": 0.00176574,
+     "cost_per_item": 0.00035315,
+     "p50_ms": 3252.98,
+     "p95_ms": 7533.14,
+     "escalation_rate": 0.2,
+     "errors": 0
+    },
+    "fixed_a": {
+     "items": 5,
+     "scored": 5,
+     "unscored": 0,
+     "correct": 5,
+     "accuracy": 1.0,
+     "cost_usd_est": 0.00088995,
+     "cost_per_item": 0.00017799,
+     "p50_ms": 641.53,
+     "p95_ms": 981.13,
+     "escalation_rate": 0.0,
+     "errors": 0
+    }
+   }
+  },
+  "task_savings": {
+   "calc": {
+    "fixed_a": {
+     "vs": "fixed_a",
+     "saving_pct": -98.41,
+     "accuracy_delta": 0.0
+    }
+   }
+  }
+ },
+ "results": [
+  {
+   "item_id": "gsm8k-002",
+   "system": "neuroroute",
+   "answer": "A robe takes 2 bolts of blue fiber and half that much white fiber, which is 1 bolt of white fiber. In total, it takes 2 + 1 = 3 bolts.\n\nFinal answer: 3",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00017024,
+   "ms": 1824.9,
+   "tokens_in": 273,
+   "tokens_out": 174,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "a1537108-d7ea-4472-87eb-6b2ae04155e0",
+    "low_confidence": false,
+    "task": "calc",
+    "risk": "low",
+    "complexity": 0.03,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    },
+    "first_score": null,
+    "step_costs": {
+     "generate": {
+      "cost_usd_est": 1.138e-05,
+      "ms": 836.8
+     },
+     "verify": {
+      "cost_usd_est": 0.00015886,
+      "ms": 641.0
+     },
+     "check": {
+      "cost_usd_est": 0.0,
+      "ms": 0.2
+     }
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-002",
+   "system": "fixed_a",
+   "answer": "The robe uses 2 bolts of blue fiber and half as many bolts of white fiber (½ × 2 = 1 bolt). Adding them together gives 2 + 1 = 3 bolts in total.\n\nFinal answer: 3",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.00014491,
+   "ms": 781.2009999997827,
+   "tokens_in": 125,
+   "tokens_out": 146,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "gsm8k-004",
+   "system": "neuroroute",
+   "answer": "James runs 3 sprints per session, 3 times a week, with each sprint being 60 meters. The total distance is 3 × 3 × 60 = 540 meters.\n\nFinal answer: 540",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00028223,
+   "ms": 2695.62,
+   "tokens_in": 442,
+   "tokens_out": 214,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "19669db2-8ee7-4880-9380-0c17e5fd23bd",
+    "low_confidence": false,
+    "task": "calc",
+    "risk": "low",
+    "complexity": 0.05,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    },
+    "first_score": null,
+    "step_costs": {
+     "tool": {
+      "cost_usd_est": 0.0001004,
+      "ms": 1408.3
+     },
+     "generate": {
+      "cost_usd_est": 1.498e-05,
+      "ms": 687.0
+     },
+     "verify": {
+      "cost_usd_est": 0.00016685,
+      "ms": 563.9
+     },
+     "check": {
+      "cost_usd_est": 0.0,
+      "ms": 0.1
+     }
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-004",
+   "system": "fixed_a",
+   "answer": "James runs 3 sprints per session, each 60 m long:\n\n- Meters per session: 3 sprints × 60 m = 180 m  \n- Sessions per week: 3  \n\nTotal meters per week: 180 m × 3 = 540 m.\n\nFinal answer: 540",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.00015219,
+   "ms": 549.5472000002337,
+   "tokens_in": 132,
+   "tokens_out": 153,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "gsm8k-005",
+   "system": "neuroroute",
+   "answer": "Wendi's flock of 20 chickens requires 60 cups of feed daily (20 chickens × 3 cups each). She provides 15 cups in the morning and 25 cups in the afternoon, totaling 40 cups. The final meal must supply the remaining 20 cups to reach the daily total of 60 cups.\n\nFinal answer: 20",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00040442,
+   "ms": 4517.71,
+   "tokens_in": 695,
+   "tokens_out": 312,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "b5e0bea2-cc65-4b65-9349-3f9149826014",
+    "low_confidence": false,
+    "task": "calc",
+    "risk": "low",
+    "complexity": 0.08,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    },
+    "first_score": null,
+    "step_costs": {
+     "tool": {
+      "cost_usd_est": 0.0001357,
+      "ms": 2565.4
+     },
+     "generate": {
+      "cost_usd_est": 2.442e-05,
+      "ms": 1017.6
+     },
+     "verify": {
+      "cost_usd_est": 0.0002443,
+      "ms": 870.0
+     },
+     "check": {
+      "cost_usd_est": 0.0,
+      "ms": 0.2
+     }
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-005",
+   "system": "fixed_a",
+   "answer": "Each chicken receives 3 cups per day.  \nWith 20 chickens, the total daily feed required is  \n\n\\(20 \\times 3 = 60\\) cups.\n\nMorning feed = 15 cups  \nAfternoon feed = 25 cups  \n\nFeed already given = \\(15 + 25 = 40\\) cups.\n\nRemaining feed for the final meal = \\(60 - 40 = 20\\) cups.\n\nFinal answer: 20",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.00020506,
+   "ms": 641.5276999996422,
+   "tokens_in": 204,
+   "tokens_out": 194,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "gsm8k-006",
+   "system": "neuroroute",
+   "answer": "Kylar needs to pay 64 dollars.\n\nFinal answer: 64",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00057286,
+   "ms": 8287.0,
+   "tokens_in": 1198,
+   "tokens_out": 733,
+   "escalations": 1,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "1a62bdea-c065-4e0f-9d97-099f002933ec",
+    "low_confidence": false,
+    "task": "calc",
+    "risk": "low",
+    "complexity": 0.02,
+    "tiers": [
+     "small",
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    },
+    "first_score": 0.333,
+    "step_costs": {
+     "tool": {
+      "cost_usd_est": 0.0001245,
+      "ms": 1999.6
+     },
+     "generate": {
+      "cost_usd_est": 3.3e-05,
+      "ms": 1500.6
+     },
+     "verify": {
+      "cost_usd_est": 0.0,
+      "ms": 1608.2
+     },
+     "check": {
+      "cost_usd_est": 0.00041536,
+      "ms": 3124.2
+     }
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-006",
+   "system": "fixed_a",
+   "answer": "Each odd‑numbered glass costs $5 and each even‑numbered glass costs 60 % of $5 = $3.  \nFor 16 glasses there are 8 odd and 8 even glasses:\n\n\\[\n8 \\times 5 + 8 \\times 3 = 40 + 24 = 64.\n\\]\n\nFinal answer: 64",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.0002518,
+   "ms": 1031.1183999983768,
+   "tokens_in": 152,
+   "tokens_out": 284,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  },
+  {
+   "item_id": "gsm8k-007",
+   "system": "neuroroute",
+   "answer": "Seattle has 20 sheep. Charleston has 4 times as many, so 4 × 20 = 80 sheep. Toulouse has twice as many as Charleston, so 2 × 80 = 160 sheep. The total number of sheep is 20 + 80 + 160 = 260.\n\nFinal answer: 260",
+   "correct": true,
+   "confidence": 1.0,
+   "cost_usd_est": 0.00033599000000000004,
+   "ms": 3252.98,
+   "tokens_in": 502,
+   "tokens_out": 264,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "request_id": "2d548b50-05f6-4fd2-8232-149701ffd556",
+    "low_confidence": false,
+    "task": "calc",
+    "risk": "low",
+    "complexity": 0.09,
+    "tiers": [
+     "small"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "stop": {
+     "kind": "stop",
+     "reason": "confidence 1.00 ≥ 0.85 → stop"
+    },
+    "first_score": null,
+    "step_costs": {
+     "tool": {
+      "cost_usd_est": 0.0001334,
+      "ms": 1522.3
+     },
+     "generate": {
+      "cost_usd_est": 2.12e-05,
+      "ms": 999.5
+     },
+     "verify": {
+      "cost_usd_est": 0.00018139,
+      "ms": 686.6
+     },
+     "check": {
+      "cost_usd_est": 0.0,
+      "ms": 0.3
+     }
+    }
+   }
+  },
+  {
+   "item_id": "gsm8k-007",
+   "system": "fixed_a",
+   "answer": "Seattle has 20 sheep.  \nCharleston has \\(4 \\times 20 = 80\\) sheep.  \nToulouse has \\(2 \\times 80 = 160\\) sheep.  \n\nTotal sheep = \\(20 + 80 + 160 = 260\\).\n\nFinal answer: 260",
+   "correct": true,
+   "confidence": null,
+   "cost_usd_est": 0.00013599,
+   "ms": 571.6370999998617,
+   "tokens_in": 141,
+   "tokens_out": 126,
+   "escalations": 0,
+   "error": null,
+   "cached": false,
+   "details": {
+    "tiers": [
+     "large"
+    ],
+    "model": "openai/gpt-oss-120b"
+   }
+  }
+ ]
+}

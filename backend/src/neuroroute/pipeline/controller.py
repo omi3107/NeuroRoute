@@ -4,8 +4,10 @@ Pure function (no I/O). In order:
 1. confidence passed its pass mark → **Stop**.
 2. budget used up (cost, time or number of plans tried) → **BudgetStop**: the
    pipeline returns the best answer so far with `low_confidence = true`.
-   An answer below the quality floor may go past cost/time up to `overrun_cap` x
-   the budget (D64), never past the plan limit.
+   Time is a target, money is a limit (D79): an answer below its pass mark may
+   go past the *time* budget up to `overrun_cap` x; only an answer below the
+   quality floor may also go past the *cost* budget (D64). Never past the plan
+   limit.
 3. **Targeted re-plan:** the failed signal picks the fix (rule table, D29).
    A rule whose node isn't built yet falls through to step 4.
 4. **Default ladder** from config (small → medium → medium+retrieve → large →
@@ -110,23 +112,35 @@ class Controller:
             # cost / time budget doesn't stop it (max_steps still does). Smoke run
             # 6 Dec: a slow empty first try used the easy budget -> request failed.
             return self._escalate(confidence, profile, plan, tried, "no answer yet → past budget; ")
+        # Here the answer already failed its pass mark. D79 (train1: 52 of 54
+        # budget stops were time, 11 of them wrong answers): a wrong fast answer is
+        # worse than a right one a few seconds later, so time may overrun for any
+        # failing answer; cost only below the quality floor (money is a hard limit).
         floor = confidence.score < auto.quality_floor
-        cap = auto.overrun_cap if floor else 1.0
-        capped = f" ({cap:g}× for an answer below the quality floor)" if floor else ""
-        if usage.cost_usd_est >= budget.max_cost_usd * cap:
+        cost_cap = auto.overrun_cap if floor else 1.0
+        time_cap = auto.overrun_cap
+        if usage.cost_usd_est >= budget.max_cost_usd * cost_cap:
+            capped = f" ({cost_cap:g}× for an answer below the quality floor)" if floor else ""
             return BudgetStop(
                 reason=f"spent ${usage.cost_usd_est:.6f} of ${budget.max_cost_usd:g} budget"
                 f"{capped} → stop"
             )
-        if usage.ms >= budget.max_ms * cap:
+        if usage.ms >= budget.max_ms * time_cap:
             return BudgetStop(
-                reason=f"took {usage.ms:.0f} ms of {budget.max_ms} ms budget{capped} → stop"
+                reason=f"took {usage.ms:.0f} ms of {budget.max_ms} ms budget "
+                f"({time_cap:g}× for an answer below its pass mark) → stop"
             )
-        over = usage.cost_usd_est >= budget.max_cost_usd or usage.ms >= budget.max_ms
+        notes = []
+        if usage.ms >= budget.max_ms:
+            notes.append(f"over time budget allowed (up to {time_cap:g}×)")
+        if usage.cost_usd_est >= budget.max_cost_usd:
+            notes.append(
+                f"below quality floor {auto.quality_floor:g} → over cost budget allowed "
+                f"(up to {cost_cap:g}×)"
+            )
         overrun = (
-            f"confidence {confidence.score:.2f} below quality floor {auto.quality_floor:g} → "
-            f"over budget allowed (up to {cap:g}×); "
-            if over
+            f"confidence {confidence.score:.2f} below pass mark → {'; '.join(notes)}; "
+            if notes
             else ""
         )
 

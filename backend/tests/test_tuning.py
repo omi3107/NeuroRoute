@@ -145,3 +145,74 @@ def test_cli_refuses_test_run(tmp_path, capsys):
     assert tuning.main([str(f), "--out", str(tmp_path / "o.json")]) == 2
     assert "refused" in capsys.readouterr().err
     assert not (tmp_path / "o.json").exists()
+
+
+# --- v2 (D79): Fixed A quality bar, Fixed A outcomes, several runs -------------
+
+
+def fixed(i, correct, risk="low"):
+    return {**res(i, None, correct, risk=risk), "system": "fixed_a"}
+
+
+def test_pick_uses_quality_bar_and_falls_back_to_best():
+    rows = [
+        {"threshold": 0.5, "accuracy": 0.80, "cost_per_item": 1.0},
+        {"threshold": 0.7, "accuracy": 0.90, "cost_per_item": 2.0},
+    ]
+    assert pick(rows, 0.0, bar=0.80)["threshold"] == 0.5  # matches Fixed A, cheaper
+    assert pick(rows, 0.0, bar=0.95)["threshold"] == 0.7  # nothing reaches it: most accurate
+
+
+def test_fixed_a_fills_missing_escalation_outcome():
+    items = build_items(run([res(1, 0.6, False), fixed(1, True)]), {})
+    assert items[0].esc_right is True and len(items) == 1  # fixed_a rows are not items
+
+
+def test_tune_uses_fixed_a_bar_only_when_it_scored_every_item():
+    low = [res(i, 0.5 + 0.025 * i, i >= 4) for i in range(20)]
+    ladder = {f"q{i}": {"medium": "right"} for i in range(20)}
+    # Fixed A right on 18/20 -> bar 0.9: threshold 0.55 (2 wrong left) is enough
+    big = [fixed(i, i >= 2) for i in range(20)]
+    out = tune(
+        run(low + big), set(), {"low": 0.7}, ladder, price=lambda a, b: 0.1, bar_mode="fixed_a"
+    )
+    lo = out["risk"]["low"]
+    assert lo["quality_bar"] == "fixed_a" and lo["fixed_a_accuracy"] == 0.9
+    assert lo["after"]["accuracy"] >= 0.9 and lo["new"] < 0.6
+    out = tune(
+        run(low + big[:5]), set(), {"low": 0.7}, ladder, price=lambda a, b: 0.1, bar_mode="fixed_a"
+    )
+    assert out["risk"]["low"]["quality_bar"] == "best_grid"  # Fixed A missing items
+    out = tune(run(low + big), set(), {"low": 0.7}, ladder, price=lambda a, b: 0.1)
+    assert out["risk"]["low"]["quality_bar"] == "best_grid"  # default keeps best accuracy
+    assert out["risk"]["low"]["after"]["accuracy"] == 1.0
+    assert out["risk"]["low"]["fixed_a_accuracy"] == 0.9  # still reported
+
+
+def test_high_risk_tie_takes_the_safest_threshold():
+    rows = [
+        {"threshold": 0.5, "accuracy": 0.9, "cost_per_item": 1.0},
+        {"threshold": 0.8, "accuracy": 0.9, "cost_per_item": 2.0},
+        {"threshold": 0.9, "accuracy": 0.8, "cost_per_item": 3.0},
+    ]
+    assert pick(rows, 0.0, prefer="safety")["threshold"] == 0.8
+    assert pick(rows, 0.0)["threshold"] == 0.5
+
+
+def test_merge_runs_later_row_wins_and_keeps_split():
+    a = run([res(1, 0.6, False), res(2, 0.9, True)])
+    b = {**run([res(1, 0.8, True)]), "name": "extra"}
+    m = tuning.merge_runs([a, b])
+    assert m["split"] == "train" and m["name"] == "toy+extra"
+    by = {r["item_id"]: r for r in m["results"]}
+    assert by["q1"]["correct"] is True and len(by) == 2
+    assert tuning.merge_runs([a, run([], split="test")])["split"] == "mixed"
+
+
+def test_cli_reads_several_runs_and_refuses_any_bad_one(tmp_path):
+    good, bad = tmp_path / "a.json", tmp_path / "b.json"
+    good.write_text(json.dumps(run([res(1, 0.9, True)])), encoding="utf-8")
+    bad.write_text(json.dumps(run([], split="test")), encoding="utf-8")
+    assert tuning.main([str(good), str(bad), "--out", str(tmp_path / "o.json")]) == 2
+    assert tuning.main([str(good), str(good), "--out", str(tmp_path / "o.json")]) == 0
+    assert json.loads((tmp_path / "o.json").read_text(encoding="utf-8"))["run"] == "toy+toy"

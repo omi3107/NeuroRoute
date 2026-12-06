@@ -1,11 +1,14 @@
 """Threshold tuning on the TRAIN split (T-06.07, D14). No model calls, no quota.
 
-Picks the confidence pass mark per risk level from a saved train-split eval run:
+Picks the confidence pass mark per risk level from saved train-split eval runs:
 for each candidate threshold it replays every scored item offline ("would this
 answer have been escalated, and what would that cost and score?") and keeps the
-cheapest threshold whose accuracy stays within `tolerance` of the best accuracy
-on the grid. Default tolerance 0: on ~160 items one point is ~2 answers, so we
-don't trade any measured accuracy for cost (pass --tolerance to explore).
+threshold whose accuracy is >= the quality bar - `tolerance`: on low risk the
+cheapest, on high risk the safest (highest) of those (D79). Quality bar = the
+best grid accuracy; Fixed A's accuracy on the same items is reported next to it
+(`--bar fixed_a` uses it as the bar instead, the ticket's original rule: on
+train2 that trades ~1 point of accuracy for ~3% cost, so it is not the default).
+Default tolerance 0: on ~160 items one point is ~2 answers, so no measured accuracy is traded away.
 
 Replay rules (all from saved data, nothing re-run):
 - Item NOT escalated in the run: its first-plan score is the final score `s`.
@@ -15,9 +18,9 @@ Replay rules (all from saved data, nothing re-run):
   pass mark, so for t below that mark we keep it escalated (cost counted, a
   conservative choice) and say so in the report.
 - Escalated outcome: the run's own result if it escalated; else the labelling
-  ladder's next-tier verdict (training/data/labels_*.jsonl); else "right" when
-  the small answer was right (a stronger model rarely breaks a right answer),
-  else "wrong" (conservative).
+  ladder's next-tier verdict (training/data/labels_*.jsonl); else Fixed A's
+  result for the item (large model); else "right" when the small answer was
+  right (a stronger model rarely breaks a right answer), else "wrong".
 - Cost: the item's own cost; an escalation adds one medium-tier call priced at
   the item's own token counts (config prices, shadow cost D19). Observed costs
   can't be used for this: on train1 the slow small model spent more thinking
@@ -26,7 +29,7 @@ Replay rules (all from saved data, nothing re-run):
 Split guard: refuses any run whose split isn't "train" or that holds an item the
 eval set marks as test. Test items are never read.
 
-From backend/: uv run python -m neuroroute.tuning eval/results/train1.json [--write]
+From backend/: uv run python -m neuroroute.tuning ../eval/results/train2.json [more] [--write]
 """
 
 from __future__ import annotations
@@ -85,11 +88,21 @@ def load_ladder(files: list[Path] = LABEL_FILES) -> dict[str, dict[str, str]]:
     return out
 
 
+def fixed_a_results(run: dict[str, Any]) -> dict[str, bool]:
+    """item id -> Fixed A right/wrong (scored rows only)."""
+    return {
+        r["item_id"]: bool(r["correct"])
+        for r in run.get("results", [])
+        if r.get("system") == "fixed_a" and r.get("correct") is not None
+    }
+
+
 def build_items(
     run: dict[str, Any], ladder: dict[str, dict[str, str]], price: Any = None
 ) -> list[Item]:
     """`price(tokens_in, tokens_out) -> usd` of one escalation; None = free (tests)."""
     items = []
+    big = fixed_a_results(run)
     for r in run["results"]:
         if r.get("system") != "neuroroute" or r.get("correct") is None:
             continue  # unscored items can't count either way
@@ -104,7 +117,12 @@ def build_items(
             small = bool(r["correct"])
             score = r.get("confidence")
             nxt = tiers.get("medium") or tiers.get("large")
-            esc_right = nxt == "right" if nxt else bool(small)
+            if nxt:
+                esc_right = nxt == "right"
+            elif r["item_id"] in big:
+                esc_right = big[r["item_id"]]
+            else:
+                esc_right = bool(small)
         items.append(
             Item(
                 id=r["item_id"],
@@ -154,10 +172,22 @@ def replay(items: list[Item], t: float) -> dict[str, float]:
     }
 
 
-def pick(rows: list[dict[str, float]], tolerance: float) -> dict[str, float]:
-    """Cheapest row whose accuracy is within `tolerance` of the best row's."""
-    floor = max(r["accuracy"] for r in rows) - tolerance
+def pick(
+    rows: list[dict[str, float]],
+    tolerance: float,
+    bar: float | None = None,
+    prefer: str = "cost",
+) -> dict[str, float]:
+    """Rows with accuracy >= bar - tolerance (bar default: best row's); no row
+    reaches it -> the most accurate rows. Among them: prefer="cost" -> cheapest;
+    prefer="safety" -> highest threshold (high risk: on a tie, escalate more)."""
+    best = max(r["accuracy"] for r in rows)
+    floor = (best if bar is None else bar) - tolerance
     ok = [r for r in rows if r["accuracy"] >= floor - 1e-9]
+    if not ok:
+        ok = [r for r in rows if r["accuracy"] >= best - 1e-9]
+    if prefer == "safety":
+        return max(ok, key=lambda r: (r["threshold"], r["accuracy"]))
     return min(ok, key=lambda r: (r["cost_per_item"], -r["accuracy"]))
 
 
@@ -168,9 +198,13 @@ def tune(
     ladder: dict[str, dict[str, str]],
     tolerance: float = 0.0,
     price: Any = None,
+    bar_mode: str = "best",
 ) -> dict[str, Any]:
+    """bar_mode "best": keep the best measured accuracy (default, D79);
+    "fixed_a": only match Fixed A (the ticket's original bar; cheaper, less accurate)."""
     check_split(run, test_ids)
     items = build_items(run, ladder, price)
+    big = fixed_a_results(run)
     out: dict[str, Any] = {
         "run": run.get("name"),
         "split": "train",
@@ -185,10 +219,38 @@ def tune(
             entry.update(new=old, kept_because=f"only {len(mine)} scored items (< {MIN_ITEMS})")
         else:
             rows = [replay(mine, t) for t in GRID]
-            best = pick(rows, tolerance)
-            entry.update(grid=rows, before=replay(mine, old), after=best, new=best["threshold"])
+            fixed_a = None
+            if all(i.id in big for i in mine):  # Fixed A scored every item: comparable
+                fixed_a = round(sum(big[i.id] for i in mine) / len(mine), 4)
+                entry["fixed_a_accuracy"] = fixed_a
+            use_fixed_a = bar_mode == "fixed_a" and fixed_a is not None
+            prefer = "safety" if risk == "high" else "cost"
+            best = pick(rows, tolerance, fixed_a if use_fixed_a else None, prefer)
+            entry.update(
+                quality_bar="fixed_a" if use_fixed_a else "best_grid",
+                tie_break=prefer,
+                grid=rows,
+                before=replay(mine, old),
+                after=best,
+                new=best["threshold"],
+            )
         out["risk"][risk] = entry
     return out
+
+
+def merge_runs(runs: list[dict[str, Any]]) -> dict[str, Any]:
+    """One train run from several (e.g. eval set + extra high-risk items). A later
+    run's row for the same (system, item) replaces an earlier one."""
+    rows: dict[tuple[str, str], dict[str, Any]] = {}
+    for r in runs:
+        for row in r.get("results", []):
+            rows[(row.get("system"), row["item_id"])] = row
+    splits = {r.get("split") for r in runs}
+    return {
+        "name": "+".join(str(r.get("name")) for r in runs),
+        "split": splits.pop() if len(splits) == 1 else "mixed",
+        "results": list(rows.values()),
+    }
 
 
 _BLOCK = re.compile(r"(^thresholds:\s*\n(?:[ \t]+.*\n)+)", re.M)
@@ -222,13 +284,26 @@ def current_thresholds(text: str) -> dict[str, float]:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="neuroroute.tuning", description=__doc__.split("\n")[0])
-    p.add_argument("run", type=Path, help="train-split eval run JSON (eval/results/<name>.json)")
+    p.add_argument("runs", type=Path, nargs="+", help="train-split eval run JSON file(s)")
     p.add_argument("--tolerance", type=float, default=0.0)
+    p.add_argument(
+        "--bar",
+        choices=["best", "fixed_a"],
+        default="best",
+        help="quality bar: best measured accuracy (default) or Fixed A's",
+    )
     p.add_argument("--out", type=Path, default=DEFAULT_OUT)
     p.add_argument("--write", action="store_true", help="write the new thresholds into the config")
     a = p.parse_args(argv)
-    run = json.loads(a.run.read_text(encoding="utf-8"))
     test_ids = {i.id for i in load_eval_set() if i.split == "test"}
+    runs = [json.loads(f.read_text(encoding="utf-8")) for f in a.runs]
+    try:
+        for r in runs:
+            check_split(r, test_ids)
+    except SplitLeak as e:
+        print(f"refused: {e}", file=sys.stderr)
+        return 2
+    run = merge_runs(runs)
     text = CONFIG.read_text(encoding="utf-8")
     try:
         config = load_config()
@@ -240,6 +315,7 @@ def main(argv: list[str] | None = None) -> int:
             load_ladder(),
             a.tolerance,
             price=lambda tin, tout: shadow_cost(config, medium, tin, tout).usd,
+            bar_mode=a.bar,
         )
         report["escalation_priced_as"] = medium
     except SplitLeak as e:

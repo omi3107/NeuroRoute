@@ -186,10 +186,11 @@ fallbacks:
            "@cf/mistralai/mistral-small-3.1-24b-instruct", nvidia/nemotron-3.5-super-vl:free]
   helper: ["@cf/mistralai/mistral-small-3.1-24b-instruct"]  # helper_model's backups
 
-# Confidence pass mark per risk level (hand-set; tuned from data later, D14).
+# Confidence pass mark per risk level. Tuned on the train split (T-06.07, D79):
+# `uv run python -m neuroroute.tuning ../eval/results/train2.json ...`.
 thresholds:
-  low: 0.70
-  high: 0.85
+  low: 0.70  # tuned on train (train2+train2_high), T-06.07
+  high: 0.80  # tuned on train (train2+train2_high), T-06.07
 
 # Estimator complexity_score cut-offs -> tier (hand-set; tuned later, D14).
 complexity_cutoffs:

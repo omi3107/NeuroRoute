@@ -179,11 +179,35 @@ def test_below_quality_floor_escalates_past_the_budget(config):
     assert "below quality floor" in d.reason
 
 
-def test_above_floor_still_stops_at_the_budget(config):
+def test_above_floor_still_stops_at_the_cost_budget(config):
+    """D79: money is a hard limit for an answer above the quality floor."""
+    b = _budget_of(config)
+    over = Usage(plans=1, cost_usd_est=b.max_cost_usd * 1.5)
+    d = _decide(config, _conf(0.6, "unsure"), usage=over)
+    assert isinstance(d, BudgetStop) and "budget" in d.reason and "$" in d.reason
+
+
+def test_failing_answer_may_run_past_the_time_budget(config):
+    """D79: time is a target. A 0.6 answer (above the 0.5 floor, below the 0.7
+    pass mark) at 1.5x the time budget escalates instead of stopping."""
     b = _budget_of(config)
     over = Usage(plans=1, ms=round(b.max_ms * 1.5))
     d = _decide(config, _conf(0.6, "unsure"), usage=over)
-    assert isinstance(d, BudgetStop) and "ms budget" in d.reason
+    assert isinstance(d, Replan)
+    assert "over time budget allowed" in d.reason
+    assert "cost budget" not in d.reason
+
+
+def test_failing_answer_time_overrun_is_capped(config):
+    b = _budget_of(config)
+    cap = config.auto_budget.overrun_cap
+    d = _decide(config, _conf(0.6, "unsure"), usage=Usage(plans=1, ms=round(b.max_ms * cap)))
+    assert isinstance(d, BudgetStop) and "ms budget" in d.reason and f"{cap:g}×" in d.reason
+
+
+def test_within_budget_has_no_overrun_note(config):
+    d = _decide(config, _conf(0.6, "unsure"), usage=Usage(plans=1, ms=1))
+    assert isinstance(d, Replan) and "allowed" not in d.reason
 
 
 @pytest.mark.parametrize("field", ["cost", "ms"])

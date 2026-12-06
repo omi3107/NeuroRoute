@@ -61,7 +61,7 @@ def test_confidence_is_labelled_reliability_score():
     [
         ("low", "ar_assistant", 0.70),  # app bar 0.70 = low threshold
         ("low", "support_bot", 0.75),  # app bar stricter
-        ("high", "support_bot", 0.85),  # risk threshold stricter
+        ("high", "support_bot", 0.80),  # risk threshold stricter (tuned, D79)
         ("low", "venturexr_tutor", 0.85),  # kids' app: strict bar
     ],
 )
