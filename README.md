@@ -237,7 +237,7 @@ docker run --rm -e TEST_DATABASE_URL=postgresql://neuroroute:neuroroute@host.doc
 - **Confidence** is a reliability score, not a calibrated probability.
 - **Held-out evidence:** `test3` is 125 items; 1 item = 0.8 points.
 - **Knowledge base** is small own-written sample docs (fictional company) plus 2 public-domain pages; not real SpectoV content.
-- **Safety:** high-risk answers get a stricter pass mark and a second check, but NeuroRoute is not a medical or security authority.
+- **Safety:** high-risk answers get a stricter pass mark and extra checks, but NeuroRoute is not a medical or security authority.
 
 ## Third-party disclosures
 Every outside API, model, dataset and main library (hackathon rule). Used through the provider's API unless noted; the provider's terms apply.

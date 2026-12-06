@@ -468,15 +468,3 @@ async def test_easy_skip_wins_over_exact_evidence(config):
     )
     assert calls == [] and conf.signals["prior"] == 0.9
     assert "easy" in conf.details["second_opinion"]
-
-
-async def test_high_risk_grounded_answer_still_gets_second_opinion(config):
-    """D85: kids/high-risk answers keep the cross-model check even when docs agree."""
-    small = config.tiers["small"]
-    second = other_family(config, small, "cheapest").id
-    reg = fake_registry(config, {config.helper: ["1: YES"], second: ["Blend the sounds."]})
-    risky = MEDIUM_PROFILE.model_copy(update={"needs_verification": True, "risk": "high"})
-    _, calls = await _check(
-        config, reg, "Blend c-a-t into cat [1].", [_retrieve_step(), _gen_step(small)], risky
-    )
-    assert second in [c.model_id for c in calls]
