@@ -9,58 +9,58 @@
 
 ## Scenes
 
-### 1. Hook (0:00–0:20)
+### 1. Hook (0:00–0:25)
 - **Screen:** Title card "NeuroRoute: one AI gateway that pays only for what each request needs". Then the Chat page, empty.
 - **Voiceover:**
-  > Every AI app sends each request to a model. But "how do I reset my password?" and "explain this medical report" are not the same job. So why pay the same big-model price for both? This is NeuroRoute.
+  > Some requests are easy, like "how do I reset my password?" Others are hard, like explaining a medical report. Most AI apps send both to the same big model and pay the big-model price every time. NeuroRoute is a gateway that sends each request to the model it needs.
 - **Caption:** One gateway. The right model for each request.
 
-### 2. Problem (0:20–0:45)
+### 2. Problem (0:25–0:55)
 - **Screen:** README "Why" section, or a simple card with the three apps: AR assistant, kids' tutor, support bot, each with an arrow into one big model.
 - **Voiceover:**
-  > AI teams like yours often run several products, like an AR assistant, a kids' tutor and a support bot. Each one calls one big model for everything. That wastes money and time. A wrong answer looks just like a right one. And every app rebuilds retries, search and safety on its own.
+  > AI teams like yours often run several products, say an AR assistant, a kids' tutor and a support bot, and each one calls a big model for everything. Simple questions cost too much and wait too long. A wrong answer looks the same as a right one, so nobody knows when to trust it. And each app builds its own retries, document search and safety checks.
 - **Caption:** Same price for every request · no reliability signal · repeated work in every app
 
-### 3. The idea (0:45–1:05)
+### 3. The idea (0:55–1:15)
 - **Screen:** Main-flow Mermaid diagram from the README (input → estimator → planner → executor → confidence → controller).
 - **Voiceover:**
-  > NeuroRoute is one shared gateway in front of all those apps. For each request it guesses how hard it is, builds a small plan, runs it, checks how reliable the answer is, and only escalates to a bigger model when the check fails.
+  > NeuroRoute sits in front of all those apps. For each request it estimates how hard it is, builds a small plan, runs it, and scores how reliable the answer is. If the score is too low, it escalates to a stronger plan.
 - **Caption:** Estimate → plan → run → check → stop or escalate
 
-### 4. Demo: easy request (1:05–1:35)
+### 4. Demo: easy request (1:15–1:45)
 - **Screen:** Chat page, app "support bot". Type "How do I reset my password?". Show the live trace: estimate (easy, low risk), plan graph with one small-model node, score, cost, time, "stopped".
 - **Voiceover:**
-  > Let's try it live. An easy support question. The estimator says: easy, low risk. So the plan is just one small, cheap model. The confidence check gives it a good score, above the pass mark, so it stops right there. You can see the model, the cost and the time for every step.
+  > Here it is live, with an easy support question. The estimator rates it easy and low risk, so the plan is one small, cheap model. The answer scores above the pass mark, and NeuroRoute stops there. Each step shows which model ran, what it cost and how long it took.
 - **Caption:** Easy → small model → passed the check → stop
 
-### 5. Demo: moderate request with RAG (1:35–2:05)
+### 5. Demo: moderate request with RAG (1:45–2:10)
 - **Screen:** Type "I was charged twice, how long does a refund take?". Show retrieval node, cited answer with [1], grounding check, score.
 - **Voiceover:**
-  > Now a question that needs company facts. The plan adds a retrieval step. It searches our help docs, and the answer cites its source. Then a grounding check makes sure the answer really comes from those docs, and not from the model's imagination.
+  > This next question needs company facts, so the plan adds a retrieval step. It searches our help docs, and the answer cites the doc it used. A grounding check then confirms that the answer actually comes from that doc.
 - **Caption:** Needs facts → search the docs → answer with citations → grounding check
 
-### 6. Demo: high risk and escalation (2:05–2:40)
+### 6. Demo: high risk and escalation (2:10–2:45)
 - **Screen:** Type "Should I share my password with support?". Show risk: high, the stricter pass mark, second-model verify node. If the score is below the pass mark, show the re-plan step (bigger tier) in the graph. Then the History page with a stored trace.
 - **Voiceover:**
-  > Now a risky one. Sharing a password is a security risk, so the estimator marks it high risk. High risk means a stricter pass mark and a second model that checks the answer. If the score is too low, NeuroRoute does not just give up. It looks at which check failed and picks a fix: search again, rerun a tool, or move to a bigger model.
+  > This one is risky, because sharing a password is a security problem. The estimator marks it high risk, which raises the pass mark and adds a second model to check the answer. When a score falls short, NeuroRoute looks at which check failed and picks a fix for it: search again, rerun the tool, or move up to a bigger model.
 - **Caption:** High risk → stricter pass mark → second-model check → escalate if needed
 
-### 7. How it's built (2:40–3:30)
+### 7. How it's built (2:45–3:35)
 - **Screen:** Re-plan loop diagram, then the "Models and tools" table, then a short pan over the repo (`backend/`, `training/`, `eval/`, `Dockerfile`).
 - **Voiceover:**
-  > Under the hood, the gateway is a FastAPI service. The plan runs as a LangGraph graph, and every model call has a fallback chain across five providers: NVIDIA, Groq, Gemini, Cloudflare and OpenRouter. The estimator is a ModernBERT model that I fine-tuned and run as ONNX on a plain CPU. On held-out data it lifts task accuracy from sixty-seven percent with rules alone to ninety-six percent. RAG uses Postgres with pgvector, Gemini embeddings and a re-ranker. It all ships as one Docker image on Render, with the React front end on Vercel.
+  > The gateway is a FastAPI service. Each plan runs as a LangGraph graph, and every model call can fall back across five providers: NVIDIA, Groq, Gemini, Cloudflare and OpenRouter. I fine-tuned a ModernBERT model as the estimator and run it with ONNX on a plain CPU. On held-out data it raised task accuracy from sixty-seven percent, with rules alone, to ninety-six percent. For RAG, the docs sit in Postgres with pgvector, use Gemini embeddings, and go through a re-ranker. The backend ships as one Docker image on Render, and the React front end runs on Vercel.
 - **Caption:** FastAPI · LangGraph · fine-tuned ModernBERT (ONNX) · pgvector RAG + re-ranker · Docker · Render · Vercel
 
-### 8. Results (3:30–4:25)
+### 8. Results (3:35–4:30)
 - **Screen:** Benchmarks page: accuracy and cost charts for NeuroRoute, Always-large, Always-small; then the "Known limits" lines.
 - **Voiceover:**
-  > Does it work? I built an eval harness and tested on a held-out set of one hundred twenty-five questions the system never tuned on. NeuroRoute scored eighty-eight point eight percent. Always using the large model scored eighty point eight, and NeuroRoute was forty-one percent cheaper than it. Always using the small model was cheaper, but only seventy-six percent accurate. Now the honest part. On the earlier tuning run, NeuroRoute cost more than the large model. Fixing the confidence check's cost brought it down. And the confidence score is not calibrated yet.
-- **Caption:** Held-out test (125 items): 88.8% vs 80.8% always-large (41% cheaper) vs 76.0% always-small
+  > To measure it, I built an eval harness and ran it on a held-out set of one hundred twenty-five questions the system was never tuned on. NeuroRoute got eighty-eight point eight percent right, more than either fixed setup. Always using the large model got eighty point eight, and NeuroRoute cost forty-one percent less. Always using the small model was cheaper, but got only seventy-six percent. On the earlier tuning run, NeuroRoute cost more than the large model, though it was still about nine points more accurate. After I cut the cost of the confidence check, it came out cheaper on the test run. The confidence score also isn't calibrated yet, so it's a reliability score, not a probability.
+- **Caption:** Held-out test (125 items): NeuroRoute 88.8%, always-large 80.8% (NeuroRoute 41% cheaper), always-small 76.0%. Tuning run: NeuroRoute cost more than always-large, but scored 88.2% vs 78.9%.
 
-### 9. Scale and close (4:25–4:50)
+### 9. Scale and close (4:30–4:50)
 - **Screen:** Deploy section / per-app API keys and rate limits; end card with the live link and GitHub repo.
 - **Voiceover:**
-  > Adding a new app is just a new API key, and adding a model is one line of config. Each app gets its own rate limit. NeuroRoute: pay for what each request needs, and know when an answer can be trusted. Thanks for watching.
+  > A new app needs only its own API key, which comes with its own rate limit, and adding a model is one entry in a config file. The live demo, the code and every result are linked below. Thanks for watching.
 - **Caption:** Live: neuroroute-gateway.vercel.app · Code + results: GitHub
 
 ## Number sources (check before recording)
@@ -73,4 +73,6 @@
 | NeuroRoute 41% cheaper than always-large (at its own model price) | $0.000165 vs fair $0.000279 | same, "Fixed systems at their own model's price" |
 | Estimator task accuracy 67% → 96% | 0.673 → 0.965 | `estimator_compare.json`, README |
 | Tuning run: NeuroRoute cost more than large | $0.000358 vs $0.000241 | `train2.json`, README |
+| Tuning run: still ~9 pts more accurate than large | 88.2% vs 78.9% | `train2.json`, README |
+| Cost check fix made it cheaper (D84) | cost/item fell 52%, same accuracy | README Results |
 | Confidence not calibrated | ECE 0.116 (target ≤ 0.10) | `test3-report/report.md` |
