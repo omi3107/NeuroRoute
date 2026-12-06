@@ -125,10 +125,17 @@ Every number here is copied from a file the eval harness wrote. **Measured** = f
 
 Sources: [eval/results/test3.json](eval/results/test3.json) + [report](eval/results/test3-report/report.md), [eval/results/train2.json](eval/results/train2.json). Earlier runs: `test2` (same items, before the D84 cost fix: NeuroRoute $0.000347/item), `run1` (before the D64–D79 fixes).
 
-What this honestly shows:
-- **NeuroRoute beats always-large on both accuracy and cost** on the held-out test split: **+8.0 points**, and **41% cheaper** even at the large model's own price (\*Fixed A's gpt-oss-120b was rate-limited on 69/125 items and fell back to pricier Nemotron Ultra; $0.000279 re-prices all its tokens at gpt-oss-120b).
+**NeuroRoute is better than the big model and cheaper, and much more accurate than the small model for a small extra cost (about $0.11 per 1,000 requests).**
+
+| vs | Cost | Accuracy |
+|---|---|---|
+| Always-large (Fixed A) | **41% cheaper** (priced at its own model, gpt-oss-120b\*) | **+8 pts** |
+| Always-small (Fixed B) | **~3.2× cost** | **+12.8 pts** |
+
+What this shows:
+- **vs Always-large: 41% cheaper, +8 pts accuracy** on the held-out test split, priced at its own model (\*Fixed A's gpt-oss-120b was rate-limited on 69/125 items and fell back to pricier Nemotron Ultra; $0.000279 re-prices all its tokens at gpt-oss-120b).
 - **How the cost dropped (D84):** traces showed the confidence check was 56% of NeuroRoute's cost. Fix: helper calls on the cheapest model (Nemotron Lightning, no thinking), no second opinion when the calculator or the docs already back the answer, and short second-opinion replies. Cost/item fell 52% with the same accuracy.
-- **Always-small is cheaper still** ($0.000052) but **12.8 points less accurate**. NeuroRoute pays ~3x that to get large-model-plus accuracy.
+- **vs Always-small: ~3.2× cost, +12.8 pts accuracy.** The small model costs $0.000052 per request; NeuroRoute pays about $0.11 more per 1,000 requests to get large-model-plus accuracy.
 - All 375 answers graded (rubric judge falls back to another judge on rate limits or bad replies; judges listed under Models).
 - \*Fair cost and fallback counts come from the report script ([report.md](eval/results/test3-report/report.md), "Fixed systems at their own model's price"). Fixed B also fell back on 17 items; at its own price it is $0.000027.
 
@@ -233,7 +240,7 @@ docker run --rm -e TEST_DATABASE_URL=postgresql://neuroroute:neuroroute@host.doc
 ## Known limits
 - **Free tiers:** Render free sleeps after 15 min idle (first request ~1 min) and has 512 MB RAM; Groq gpt-oss has 200K tokens/day per model, OpenRouter `:free` 50 requests/day. Under heavy use the fallback chains kick in, so answers may come from a backup model.
 - **Latency:** the backend is in the US and the DB in Singapore (D82), and checks/judges add calls: p50 3.6 s, p95 15 s on `test3` (long tail = escalations and provider waits).
-- **Cost:** costs are *shadow* estimates at paid prices; NeuroRoute is 41% cheaper than always-large but ~3x always-small (see Results).
+- **Cost:** costs are *shadow* estimates at paid prices; NeuroRoute is 41% cheaper than always-large and ~3.2× the cost of always-small (see Results).
 - **Confidence** is a reliability score, not a calibrated probability.
 - **Held-out evidence:** `test3` is 125 items; 1 item = 0.8 points.
 - **Knowledge base** is small own-written sample docs (fictional company) plus 2 public-domain pages; not real SpectoV content.
