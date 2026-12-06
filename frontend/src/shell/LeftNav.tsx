@@ -3,6 +3,7 @@ import {
   RiBarChartBoxLine,
   RiChat3Line,
   RiCloseLine,
+  RiHistoryLine,
   RiMoonLine,
   RiSideBarLine,
   RiSunLine,
@@ -14,7 +15,7 @@ import { Button } from "@/components/base/buttons/button";
 import { IconButton } from "@/components/base/buttons/icon-button";
 import { Tooltip, TooltipTrigger } from "@/components/base/tooltip/tooltip";
 import { cx } from "@/utils/cx";
-import type { History } from "../chat/history";
+import { forApp, type History } from "../chat/history";
 import type { Budget } from "../chat/settings";
 import { APPS, apiUrl, mockEnabled } from "../lib/config";
 import type { Theme } from "../lib/theme";
@@ -29,8 +30,8 @@ type Props = {
   open: boolean;
   onClose: () => void;
   budget: Budget;
-  page: "chat" | "benchmarks";
-  onPage: (p: "chat" | "benchmarks") => void;
+  page: Page;
+  onPage: (p: Page) => void;
   onBudget: (b: Budget) => void;
   history: History;
   chatId: string;
@@ -41,6 +42,9 @@ type Props = {
   theme: Theme;
   onToggleTheme: () => void;
 };
+
+type Page = "chat" | "benchmarks" | "history";
+const RECENT = 5; // sidebar shows the app's newest few; the History page has them all
 
 type Health = "checking" | "ok" | "degraded" | "down" | "mock";
 
@@ -106,6 +110,7 @@ function NavRow({
 export function LeftNav(p: Props) {
   const health = useHealth();
   const [dot, title, detail] = HEALTH[health];
+  const recent = forApp(p.history, p.appId);
   return (
     <aside
       className={cx(
@@ -146,6 +151,7 @@ export function LeftNav(p: Props) {
       <div className="min-h-0 w-64 flex-1 overflow-y-auto px-3 pb-3">
         <nav className="mt-4 space-y-0.5" aria-label="Pages">
           <NavRow icon={RiChat3Line} label="Chat" active={p.page === "chat"} onClick={() => p.onPage("chat")} />
+          <NavRow icon={RiHistoryLine} label="History" active={p.page === "history"} onClick={() => p.onPage("history")} />
           <NavRow icon={RiBarChartBoxLine} label="Benchmarks" active={p.page === "benchmarks"} onClick={() => p.onPage("benchmarks")} />
           <BudgetSettings budget={p.budget} onChange={p.onBudget} />
         </nav>
@@ -183,12 +189,12 @@ export function LeftNav(p: Props) {
           </ul>
         </div>
 
-        {p.history.length > 0 && (
+        {recent.length > 0 && (
           <div className="mt-5">
-            <SectionLabel>History</SectionLabel>
+            <SectionLabel>Recent chats</SectionLabel>
             <ul className="space-y-0.5">
               <AnimatePresence initial={false}>
-                {p.history.map((c) => {
+                {recent.slice(0, RECENT).map((c) => {
                   const on = c.id === p.chatId && p.page === "chat";
                   return (
                     <motion.li
@@ -227,6 +233,15 @@ export function LeftNav(p: Props) {
                 })}
               </AnimatePresence>
             </ul>
+            {recent.length > RECENT && (
+              <button
+                type="button"
+                onClick={() => p.onPage("history")}
+                className="mt-0.5 w-full rounded-xl px-2.5 py-1.5 text-start text-caption-1-medium text-text-secondary outline-none hover:bg-background-secondary-hover hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+              >
+                View all {recent.length}
+              </button>
+            )}
           </div>
         )}
       </div>

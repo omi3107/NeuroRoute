@@ -2,6 +2,7 @@ import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { BenchmarksPage } from "./benchmarks/BenchmarksPage";
 import { lastTurnId, remove, upsert, type History } from "./chat/history";
+import { HistoryPage } from "./history/HistoryPage";
 import { loadBudget, saveBudget, type Budget } from "./chat/settings";
 import { useChat } from "./chat/useChat";
 import { APPS } from "./lib/config";
@@ -11,8 +12,9 @@ import { ChatPanel } from "./shell/ChatPanel";
 import { LeftNav } from "./shell/LeftNav";
 import { RightPanel, RouteSheet } from "./shell/RightPanel";
 
-type Page = "chat" | "benchmarks";
-const pageFromHash = (): Page => (globalThis.location?.hash === "#/benchmarks" ? "benchmarks" : "chat");
+export type Page = "chat" | "benchmarks" | "history";
+const PAGES: Page[] = ["benchmarks", "history"];
+const pageFromHash = (): Page => PAGES.find((p) => globalThis.location?.hash === `#/${p}`) ?? "chat";
 
 let chatSeq = 0;
 const newChatId = () => `c${Date.now().toString(36)}${(chatSeq++).toString(36)}`;
@@ -78,7 +80,7 @@ export function App() {
   }, [chat.state, chatId, chatApp]);
 
   const setPage = (p: Page) => {
-    window.location.hash = p === "benchmarks" ? "#/benchmarks" : "";
+    window.location.hash = p === "chat" ? "" : `#/${p}`;
     setNavOpen(false);
   };
   const openMenu = () => {
@@ -102,7 +104,13 @@ export function App() {
     setHistory((h) => remove(h, id));
     if (id === chatId) newChat();
   };
+  // History is separate per app: switching app leaves the current chat (it stays saved) for a fresh one.
   const pickApp = (id: string) => {
+    if (id !== chatApp && chat.state.order.length > 0) {
+      if (chat.busy) return;
+      chat.clear();
+      setChatId(newChatId());
+    }
     setAppId(id);
     setNavOpen(false);
   };
@@ -140,7 +148,7 @@ export function App() {
         />
         <AnimatePresence mode="wait" initial={false}>
           <motion.main
-            key={page === "chat" ? `chat-${chatId}` : "benchmarks"}
+            key={page === "chat" ? `chat-${chatId}` : page}
             className="flex min-w-0 flex-1 gap-2 p-2 md:ps-0"
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
@@ -149,6 +157,21 @@ export function App() {
           >
             {page === "benchmarks" ? (
               <BenchmarksPage onMenu={openMenu} navCollapsed={collapsed} />
+            ) : page === "history" ? (
+              <HistoryPage
+                history={history}
+                appId={appId}
+                chatId={chatId}
+                busy={chat.busy}
+                onOpen={openChat}
+                onDelete={deleteChat}
+                onNewChat={() => {
+                  newChat();
+                  setPage("chat");
+                }}
+                onMenu={openMenu}
+                navCollapsed={collapsed}
+              />
             ) : (
               <>
                 <ChatPanel

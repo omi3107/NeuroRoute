@@ -5,7 +5,7 @@ import { isBusy, type ChatState } from "./reducer";
 export type SavedChat = { id: string; title: string; appId: string; state: ChatState; updatedAt: number };
 export type History = SavedChat[]; // newest first
 
-export const MAX_CHATS = 20;
+export const MAX_CHATS = 20; // per app
 const TITLE_LEN = 48;
 
 /** Title = first question, one line, cut to fit. */
@@ -19,14 +19,37 @@ export function titleOf(state: ChatState): string {
 /**
  * Save (or update) the chat `id`. Empty chats are not saved. A chat that is still
  * streaming is not saved either (its turns would be restored half-done); the caller
- * saves again when the run ends. Oldest beyond MAX_CHATS drop off.
+ * saves again when the run ends. Each app keeps its newest MAX_CHATS; older ones drop off.
  */
 export function upsert(h: History, id: string, appId: string, state: ChatState, now = Date.now()): History {
   if (state.order.length === 0 || isBusy(state)) return h;
   const old = h.find((c) => c.id === id);
   if (old && old.state === state && old.appId === appId) return h; // nothing changed
   const entry: SavedChat = { id, title: titleOf(state), appId, state, updatedAt: old && old.state === state ? old.updatedAt : now };
-  return [entry, ...h.filter((c) => c.id !== id)].slice(0, MAX_CHATS);
+  const next = [entry, ...h.filter((c) => c.id !== id)];
+  let n = 0;
+  return next.filter((c) => c.appId !== appId || ++n <= MAX_CHATS);
+}
+
+/** One app's chats, newest first (history is kept separate per app). */
+export function forApp(h: History, appId: string): History {
+  return h.filter((c) => c.appId === appId);
+}
+
+/** Case-insensitive match on the title or any question in the chat. */
+export function search(h: History, query: string): History {
+  const q = query.trim().toLowerCase();
+  if (!q) return h;
+  return h.filter((c) => c.title.toLowerCase().includes(q) || c.state.order.some((id) => c.state.turns[id]?.question.toLowerCase().includes(q)));
+}
+
+/** "just now", "5 min ago", "3 h ago", "2 d ago". */
+export function ago(ts: number, now = Date.now()): string {
+  const s = Math.max(0, Math.round((now - ts) / 1000));
+  if (s < 60) return "just now";
+  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
+  return `${Math.floor(s / 86400)} d ago`;
 }
 
 export function remove(h: History, id: string): History {

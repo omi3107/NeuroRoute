@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lastTurnId, MAX_CHATS, remove, titleOf, upsert, type History } from "./history";
+import { ago, forApp, lastTurnId, MAX_CHATS, remove, search, titleOf, upsert, type History } from "./history";
 import { scenario } from "./mock";
 import { initialState, reducer, type Action, type ChatState } from "./reducer";
 
@@ -67,5 +67,34 @@ describe("reducer: load (switching history items)", () => {
   it("a restored chat keeps working: next send appends", () => {
     const s = reducer(initialState, { type: "load", state: chat("first") });
     expect(chat("second", "t2", s).order).toEqual(["t1", "t2"]);
+  });
+});
+
+describe("per-app history", () => {
+  it("keeps apps apart and caps each app on its own", () => {
+    let h: History = upsert([], "s1", "support_bot", chat("billing"), 1);
+    for (let i = 0; i < MAX_CHATS + 2; i++) h = upsert(h, `a${i}`, "ar_assistant", chat(`q${i}`), i + 2);
+    expect(forApp(h, "ar_assistant")).toHaveLength(MAX_CHATS);
+    expect(forApp(h, "support_bot").map((c) => c.id)).toEqual(["s1"]);
+    expect(forApp(h, "venturexr_tutor")).toEqual([]);
+  });
+
+  it("search matches title or any question, ignores case", () => {
+    const a = chat("Reset my password");
+    const b = chat("later question", "t2", chat("refund policy"));
+    const h = upsert(upsert([], "a", "x", a, 1), "b", "x", b, 2);
+    expect(search(h, "  ").map((c) => c.id)).toEqual(["b", "a"]);
+    expect(search(h, "PASSWORD").map((c) => c.id)).toEqual(["a"]);
+    expect(search(h, "later").map((c) => c.id)).toEqual(["b"]);
+    expect(search(h, "nope")).toEqual([]);
+  });
+
+  it("ago reads short relative times", () => {
+    const now = 1_000_000_000;
+    expect(ago(now - 5_000, now)).toBe("just now");
+    expect(ago(now + 5_000, now)).toBe("just now");
+    expect(ago(now - 5 * 60_000, now)).toBe("5 min ago");
+    expect(ago(now - 3 * 3_600_000, now)).toBe("3 h ago");
+    expect(ago(now - 2 * 86_400_000, now)).toBe("2 d ago");
   });
 });
