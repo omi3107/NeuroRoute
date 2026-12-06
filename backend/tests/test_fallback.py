@@ -101,6 +101,51 @@ async def test_arguments_passed_to_every_provider():
     assert all(k["max_tokens"] == 7 and k["temperature"] == 0.9 for k in seen) and len(seen) == 2
 
 
+async def test_attempt_cap_only_while_a_fallback_is_left():
+    """T-06.07 v3: a hung provider gets attempt_s, the last one gets all time left."""
+    seen = []
+
+    class Spy(FakeModelClient):
+        async def generate(self, messages, **kw):
+            seen.append(kw["timeout"])
+            return await super().generate(messages, **kw)
+
+    a = Spy("m", [Timeout("hung")], None, provider="groq")
+    b = Spy("m", ["ok"], None, provider="openrouter")
+    r = await FallbackClient([a, b], attempt_s=12, clock=Clock()).generate(HI, timeout=30)
+    assert r.text == "ok" and seen == [12, 30]  # fake clock: no time passes
+    seen.clear()
+    c = Spy("m", ["ok"], None, provider="third")
+    await FallbackClient([c], attempt_s=12).generate(HI, timeout=30)  # alone: no cap
+    assert seen == [30]
+
+
+async def test_attempt_cap_never_exceeds_time_left_and_cooling_last_gets_all():
+    seen = []
+
+    class Spy(FakeModelClient):
+        async def generate(self, messages, **kw):
+            seen.append(kw["timeout"])
+            return await super().generate(messages, **kw)
+
+    # short caller timeout: the cap never lengthens it
+    a = Spy("m", [Timeout("x")], None, provider="groq")
+    b = Spy("m", ["ok"], None, provider="openrouter")
+    await FallbackClient([a, b], attempt_s=12, clock=Clock()).generate(HI, timeout=5)
+    assert seen == [5, 5]
+    # a cooling client tried last gets all the time left, not the cap
+    seen.clear()
+    clock = Clock()
+    c = Spy("m", [RateLimited("429"), "ok"], None, provider="groq")
+    d = Spy("m", [Timeout("hung"), Timeout("hung")], None, provider="openrouter")
+    chain = FallbackClient([c, d], attempt_s=12, clock=clock)
+    with pytest.raises(ProviderError):
+        await chain.generate(HI, timeout=30)  # c 429 -> cooling; d times out
+    seen.clear()
+    r = await chain.generate(HI, timeout=30)  # order now d (ready), then c (cooling)
+    assert r.text == "ok" and seen == [12, 30]
+
+
 # --- cool-down ------------------------------------------------------------------------
 
 

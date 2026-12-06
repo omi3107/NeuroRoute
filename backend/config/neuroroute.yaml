@@ -175,6 +175,9 @@ tiers:
 
 # Seconds a model/provider that said 429 is skipped in a fallback chain (T-05.04).
 provider_cooldown_s: 30
+# T-06.07 v3 (D86): a call with a fallback left gets at most this long, so a hung
+# provider (train2: 36 items had one 15-60 s step) fails over inside the step budget.
+fallback_attempt_s: 12
 
 # Backup models per role, tried in order when the role's model fails (T-05.04):
 # generate uses the tier's list; vision tries vision models, then this list.

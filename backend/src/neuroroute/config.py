@@ -290,6 +290,8 @@ class AppConfig(_Strict):
     fallbacks: dict[str, list[str]]
     # A provider that answered 429 is skipped this long (in-process, best effort).
     provider_cooldown_s: float = Field(default=30.0, ge=0)
+    # T-06.07 v3: max seconds per attempt when a fallback is still left (None = no cap)
+    fallback_attempt_s: float | None = Field(default=None, gt=0)
     thresholds: Thresholds
     complexity_cutoffs: ComplexityCutoffs
     estimator: EstimatorConfig

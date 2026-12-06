@@ -1,0 +1,1322 @@
+{
+  "items": 518,
+  "no_ladder_verdict": 22,
+  "unsolved": 22,
+  "p_catch": 0.6296296296296297,
+  "tier_price_usd": {
+    "small": 7.2e-05,
+    "medium": 0.000176,
+    "large": 0.000345
+  },
+  "old": {
+    "medium": 0.35,
+    "large": 0.7
+  },
+  "new": {
+    "medium": 0.35,
+    "large": 0.55
+  },
+  "before": {
+    "medium": 0.35,
+    "large": 0.7,
+    "accuracy": 0.8901,
+    "cost_per_item": 0.00013576,
+    "tier_mix": {
+      "small": 419,
+      "medium": 77,
+      "large": 22
+    }
+  },
+  "after": {
+    "medium": 0.35,
+    "large": 0.55,
+    "accuracy": 0.8943,
+    "cost_per_item": 0.00013763,
+    "tier_mix": {
+      "small": 419,
+      "medium": 61,
+      "large": 38
+    }
+  },
+  "max_cost_rise": 0.02,
+  "frontier": [
+    {
+      "medium": 0.6,
+      "large": 0.9,
+      "accuracy": 0.8717,
+      "cost_per_item": 0.0001226
+    },
+    {
+      "medium": 0.6,
+      "large": 0.85,
+      "accuracy": 0.8738,
+      "cost_per_item": 0.00012265
+    },
+    {
+      "medium": 0.55,
+      "large": 0.85,
+      "accuracy": 0.8757,
+      "cost_per_item": 0.00012365
+    },
+    {
+      "medium": 0.6,
+      "large": 0.7,
+      "accuracy": 0.8781,
+      "cost_per_item": 0.00012502
+    },
+    {
+      "medium": 0.6,
+      "large": 0.65,
+      "accuracy": 0.8803,
+      "cost_per_item": 0.0001254
+    },
+    {
+      "medium": 0.55,
+      "large": 0.65,
+      "accuracy": 0.8822,
+      "cost_per_item": 0.0001264
+    },
+    {
+      "medium": 0.55,
+      "large": 0.6,
+      "accuracy": 0.8836,
+      "cost_per_item": 0.00012654
+    },
+    {
+      "medium": 0.5,
+      "large": 0.6,
+      "accuracy": 0.885,
+      "cost_per_item": 0.00012812
+    },
+    {
+      "medium": 0.5,
+      "large": 0.55,
+      "accuracy": 0.8857,
+      "cost_per_item": 0.00012947
+    },
+    {
+      "medium": 0.45,
+      "large": 0.6,
+      "accuracy": 0.8871,
+      "cost_per_item": 0.00012994
+    },
+    {
+      "medium": 0.45,
+      "large": 0.55,
+      "accuracy": 0.8878,
+      "cost_per_item": 0.00013129
+    },
+    {
+      "medium": 0.4,
+      "large": 0.6,
+      "accuracy": 0.889,
+      "cost_per_item": 0.000132
+    },
+    {
+      "medium": 0.4,
+      "large": 0.55,
+      "accuracy": 0.8897,
+      "cost_per_item": 0.00013336
+    },
+    {
+      "medium": 0.35,
+      "large": 0.7,
+      "accuracy": 0.8901,
+      "cost_per_item": 0.00013576
+    },
+    {
+      "medium": 0.35,
+      "large": 0.65,
+      "accuracy": 0.8922,
+      "cost_per_item": 0.00013614
+    },
+    {
+      "medium": 0.35,
+      "large": 0.6,
+      "accuracy": 0.8936,
+      "cost_per_item": 0.00013628
+    },
+    {
+      "medium": 0.35,
+      "large": 0.55,
+      "accuracy": 0.8943,
+      "cost_per_item": 0.00013763
+    },
+    {
+      "medium": 0.3,
+      "large": 0.7,
+      "accuracy": 0.8963,
+      "cost_per_item": 0.00014137
+    },
+    {
+      "medium": 0.3,
+      "large": 0.65,
+      "accuracy": 0.8985,
+      "cost_per_item": 0.00014174
+    },
+    {
+      "medium": 0.3,
+      "large": 0.6,
+      "accuracy": 0.8999,
+      "cost_per_item": 0.00014188
+    },
+    {
+      "medium": 0.3,
+      "large": 0.55,
+      "accuracy": 0.9006,
+      "cost_per_item": 0.00014323
+    },
+    {
+      "medium": 0.3,
+      "large": 0.45,
+      "accuracy": 0.9028,
+      "cost_per_item": 0.00014883
+    },
+    {
+      "medium": 0.25,
+      "large": 0.65,
+      "accuracy": 0.9039,
+      "cost_per_item": 0.0001493
+    },
+    {
+      "medium": 0.25,
+      "large": 0.6,
+      "accuracy": 0.9053,
+      "cost_per_item": 0.00014944
+    },
+    {
+      "medium": 0.25,
+      "large": 0.55,
+      "accuracy": 0.906,
+      "cost_per_item": 0.00015079
+    },
+    {
+      "medium": 0.25,
+      "large": 0.45,
+      "accuracy": 0.9081,
+      "cost_per_item": 0.00015638
+    },
+    {
+      "medium": 0.2,
+      "large": 0.6,
+      "accuracy": 0.909,
+      "cost_per_item": 0.00015787
+    },
+    {
+      "medium": 0.2,
+      "large": 0.55,
+      "accuracy": 0.9098,
+      "cost_per_item": 0.00015922
+    },
+    {
+      "medium": 0.2,
+      "large": 0.45,
+      "accuracy": 0.9119,
+      "cost_per_item": 0.00016481
+    },
+    {
+      "medium": 0.2,
+      "large": 0.4,
+      "accuracy": 0.9126,
+      "cost_per_item": 0.00016821
+    },
+    {
+      "medium": 0.15,
+      "large": 0.65,
+      "accuracy": 0.9144,
+      "cost_per_item": 0.00016939
+    },
+    {
+      "medium": 0.15,
+      "large": 0.6,
+      "accuracy": 0.9158,
+      "cost_per_item": 0.00016953
+    },
+    {
+      "medium": 0.15,
+      "large": 0.55,
+      "accuracy": 0.9166,
+      "cost_per_item": 0.00017088
+    },
+    {
+      "medium": 0.15,
+      "large": 0.45,
+      "accuracy": 0.9187,
+      "cost_per_item": 0.00017647
+    },
+    {
+      "medium": 0.15,
+      "large": 0.4,
+      "accuracy": 0.9194,
+      "cost_per_item": 0.00017987
+    }
+  ],
+  "grid": [
+    {
+      "medium": 0.15,
+      "large": 0.4,
+      "accuracy": 0.9194,
+      "cost_per_item": 0.00017987,
+      "tier_mix": {
+        "small": 224,
+        "medium": 222,
+        "large": 72
+      }
+    },
+    {
+      "medium": 0.15,
+      "large": 0.45,
+      "accuracy": 0.9187,
+      "cost_per_item": 0.00017647,
+      "tier_mix": {
+        "small": 224,
+        "medium": 235,
+        "large": 59
+      }
+    },
+    {
+      "medium": 0.15,
+      "large": 0.5,
+      "accuracy": 0.9166,
+      "cost_per_item": 0.00017414,
+      "tier_mix": {
+        "small": 224,
+        "medium": 246,
+        "large": 48
+      }
+    },
+    {
+      "medium": 0.15,
+      "large": 0.55,
+      "accuracy": 0.9166,
+      "cost_per_item": 0.00017088,
+      "tier_mix": {
+        "small": 224,
+        "medium": 256,
+        "large": 38
+      }
+    },
+    {
+      "medium": 0.15,
+      "large": 0.6,
+      "accuracy": 0.9158,
+      "cost_per_item": 0.00016953,
+      "tier_mix": {
+        "small": 224,
+        "medium": 264,
+        "large": 30
+      }
+    },
+    {
+      "medium": 0.15,
+      "large": 0.65,
+      "accuracy": 0.9144,
+      "cost_per_item": 0.00016939,
+      "tier_mix": {
+        "small": 224,
+        "medium": 267,
+        "large": 27
+      }
+    },
+    {
+      "medium": 0.15,
+      "large": 0.7,
+      "accuracy": 0.9123,
+      "cost_per_item": 0.00016901,
+      "tier_mix": {
+        "small": 224,
+        "medium": 272,
+        "large": 22
+      }
+    },
+    {
+      "medium": 0.15,
+      "large": 0.75,
+      "accuracy": 0.9094,
+      "cost_per_item": 0.00016873,
+      "tier_mix": {
+        "small": 224,
+        "medium": 278,
+        "large": 16
+      }
+    },
+    {
+      "medium": 0.15,
+      "large": 0.8,
+      "accuracy": 0.9094,
+      "cost_per_item": 0.00016808,
+      "tier_mix": {
+        "small": 224,
+        "medium": 280,
+        "large": 14
+      }
+    },
+    {
+      "medium": 0.15,
+      "large": 0.85,
+      "accuracy": 0.908,
+      "cost_per_item": 0.00016664,
+      "tier_mix": {
+        "small": 224,
+        "medium": 287,
+        "large": 7
+      }
+    },
+    {
+      "medium": 0.15,
+      "large": 0.9,
+      "accuracy": 0.9058,
+      "cost_per_item": 0.00016659,
+      "tier_mix": {
+        "small": 224,
+        "medium": 291,
+        "large": 3
+      }
+    },
+    {
+      "medium": 0.2,
+      "large": 0.4,
+      "accuracy": 0.9126,
+      "cost_per_item": 0.00016821,
+      "tier_mix": {
+        "small": 291,
+        "medium": 155,
+        "large": 72
+      }
+    },
+    {
+      "medium": 0.2,
+      "large": 0.45,
+      "accuracy": 0.9119,
+      "cost_per_item": 0.00016481,
+      "tier_mix": {
+        "small": 291,
+        "medium": 168,
+        "large": 59
+      }
+    },
+    {
+      "medium": 0.2,
+      "large": 0.5,
+      "accuracy": 0.9098,
+      "cost_per_item": 0.00016248,
+      "tier_mix": {
+        "small": 291,
+        "medium": 179,
+        "large": 48
+      }
+    },
+    {
+      "medium": 0.2,
+      "large": 0.55,
+      "accuracy": 0.9098,
+      "cost_per_item": 0.00015922,
+      "tier_mix": {
+        "small": 291,
+        "medium": 189,
+        "large": 38
+      }
+    },
+    {
+      "medium": 0.2,
+      "large": 0.6,
+      "accuracy": 0.909,
+      "cost_per_item": 0.00015787,
+      "tier_mix": {
+        "small": 291,
+        "medium": 197,
+        "large": 30
+      }
+    },
+    {
+      "medium": 0.2,
+      "large": 0.65,
+      "accuracy": 0.9076,
+      "cost_per_item": 0.00015773,
+      "tier_mix": {
+        "small": 291,
+        "medium": 200,
+        "large": 27
+      }
+    },
+    {
+      "medium": 0.2,
+      "large": 0.7,
+      "accuracy": 0.9055,
+      "cost_per_item": 0.00015735,
+      "tier_mix": {
+        "small": 291,
+        "medium": 205,
+        "large": 22
+      }
+    },
+    {
+      "medium": 0.2,
+      "large": 0.75,
+      "accuracy": 0.9026,
+      "cost_per_item": 0.00015707,
+      "tier_mix": {
+        "small": 291,
+        "medium": 211,
+        "large": 16
+      }
+    },
+    {
+      "medium": 0.2,
+      "large": 0.8,
+      "accuracy": 0.9026,
+      "cost_per_item": 0.00015642,
+      "tier_mix": {
+        "small": 291,
+        "medium": 213,
+        "large": 14
+      }
+    },
+    {
+      "medium": 0.2,
+      "large": 0.85,
+      "accuracy": 0.9012,
+      "cost_per_item": 0.00015497,
+      "tier_mix": {
+        "small": 291,
+        "medium": 220,
+        "large": 7
+      }
+    },
+    {
+      "medium": 0.2,
+      "large": 0.9,
+      "accuracy": 0.899,
+      "cost_per_item": 0.00015493,
+      "tier_mix": {
+        "small": 291,
+        "medium": 224,
+        "large": 3
+      }
+    },
+    {
+      "medium": 0.25,
+      "large": 0.4,
+      "accuracy": 0.9089,
+      "cost_per_item": 0.00015978,
+      "tier_mix": {
+        "small": 339,
+        "medium": 107,
+        "large": 72
+      }
+    },
+    {
+      "medium": 0.25,
+      "large": 0.45,
+      "accuracy": 0.9081,
+      "cost_per_item": 0.00015638,
+      "tier_mix": {
+        "small": 339,
+        "medium": 120,
+        "large": 59
+      }
+    },
+    {
+      "medium": 0.25,
+      "large": 0.5,
+      "accuracy": 0.906,
+      "cost_per_item": 0.00015405,
+      "tier_mix": {
+        "small": 339,
+        "medium": 131,
+        "large": 48
+      }
+    },
+    {
+      "medium": 0.25,
+      "large": 0.55,
+      "accuracy": 0.906,
+      "cost_per_item": 0.00015079,
+      "tier_mix": {
+        "small": 339,
+        "medium": 141,
+        "large": 38
+      }
+    },
+    {
+      "medium": 0.25,
+      "large": 0.6,
+      "accuracy": 0.9053,
+      "cost_per_item": 0.00014944,
+      "tier_mix": {
+        "small": 339,
+        "medium": 149,
+        "large": 30
+      }
+    },
+    {
+      "medium": 0.25,
+      "large": 0.65,
+      "accuracy": 0.9039,
+      "cost_per_item": 0.0001493,
+      "tier_mix": {
+        "small": 339,
+        "medium": 152,
+        "large": 27
+      }
+    },
+    {
+      "medium": 0.25,
+      "large": 0.7,
+      "accuracy": 0.9017,
+      "cost_per_item": 0.00014892,
+      "tier_mix": {
+        "small": 339,
+        "medium": 157,
+        "large": 22
+      }
+    },
+    {
+      "medium": 0.25,
+      "large": 0.75,
+      "accuracy": 0.8988,
+      "cost_per_item": 0.00014864,
+      "tier_mix": {
+        "small": 339,
+        "medium": 163,
+        "large": 16
+      }
+    },
+    {
+      "medium": 0.25,
+      "large": 0.8,
+      "accuracy": 0.8988,
+      "cost_per_item": 0.00014799,
+      "tier_mix": {
+        "small": 339,
+        "medium": 165,
+        "large": 14
+      }
+    },
+    {
+      "medium": 0.25,
+      "large": 0.85,
+      "accuracy": 0.8974,
+      "cost_per_item": 0.00014654,
+      "tier_mix": {
+        "small": 339,
+        "medium": 172,
+        "large": 7
+      }
+    },
+    {
+      "medium": 0.25,
+      "large": 0.9,
+      "accuracy": 0.8953,
+      "cost_per_item": 0.0001465,
+      "tier_mix": {
+        "small": 339,
+        "medium": 176,
+        "large": 3
+      }
+    },
+    {
+      "medium": 0.3,
+      "large": 0.4,
+      "accuracy": 0.9035,
+      "cost_per_item": 0.00015223,
+      "tier_mix": {
+        "small": 384,
+        "medium": 62,
+        "large": 72
+      }
+    },
+    {
+      "medium": 0.3,
+      "large": 0.45,
+      "accuracy": 0.9028,
+      "cost_per_item": 0.00014883,
+      "tier_mix": {
+        "small": 384,
+        "medium": 75,
+        "large": 59
+      }
+    },
+    {
+      "medium": 0.3,
+      "large": 0.5,
+      "accuracy": 0.9006,
+      "cost_per_item": 0.0001465,
+      "tier_mix": {
+        "small": 384,
+        "medium": 86,
+        "large": 48
+      }
+    },
+    {
+      "medium": 0.3,
+      "large": 0.55,
+      "accuracy": 0.9006,
+      "cost_per_item": 0.00014323,
+      "tier_mix": {
+        "small": 384,
+        "medium": 96,
+        "large": 38
+      }
+    },
+    {
+      "medium": 0.3,
+      "large": 0.6,
+      "accuracy": 0.8999,
+      "cost_per_item": 0.00014188,
+      "tier_mix": {
+        "small": 384,
+        "medium": 104,
+        "large": 30
+      }
+    },
+    {
+      "medium": 0.3,
+      "large": 0.65,
+      "accuracy": 0.8985,
+      "cost_per_item": 0.00014174,
+      "tier_mix": {
+        "small": 384,
+        "medium": 107,
+        "large": 27
+      }
+    },
+    {
+      "medium": 0.3,
+      "large": 0.7,
+      "accuracy": 0.8963,
+      "cost_per_item": 0.00014137,
+      "tier_mix": {
+        "small": 384,
+        "medium": 112,
+        "large": 22
+      }
+    },
+    {
+      "medium": 0.3,
+      "large": 0.75,
+      "accuracy": 0.8935,
+      "cost_per_item": 0.00014109,
+      "tier_mix": {
+        "small": 384,
+        "medium": 118,
+        "large": 16
+      }
+    },
+    {
+      "medium": 0.3,
+      "large": 0.8,
+      "accuracy": 0.8935,
+      "cost_per_item": 0.00014043,
+      "tier_mix": {
+        "small": 384,
+        "medium": 120,
+        "large": 14
+      }
+    },
+    {
+      "medium": 0.3,
+      "large": 0.85,
+      "accuracy": 0.892,
+      "cost_per_item": 0.00013899,
+      "tier_mix": {
+        "small": 384,
+        "medium": 127,
+        "large": 7
+      }
+    },
+    {
+      "medium": 0.3,
+      "large": 0.9,
+      "accuracy": 0.8899,
+      "cost_per_item": 0.00013894,
+      "tier_mix": {
+        "small": 384,
+        "medium": 131,
+        "large": 3
+      }
+    },
+    {
+      "medium": 0.35,
+      "large": 0.4,
+      "accuracy": 0.8972,
+      "cost_per_item": 0.00014662,
+      "tier_mix": {
+        "small": 419,
+        "medium": 27,
+        "large": 72
+      }
+    },
+    {
+      "medium": 0.35,
+      "large": 0.45,
+      "accuracy": 0.8965,
+      "cost_per_item": 0.00014322,
+      "tier_mix": {
+        "small": 419,
+        "medium": 40,
+        "large": 59
+      }
+    },
+    {
+      "medium": 0.35,
+      "large": 0.5,
+      "accuracy": 0.8943,
+      "cost_per_item": 0.00014089,
+      "tier_mix": {
+        "small": 419,
+        "medium": 51,
+        "large": 48
+      }
+    },
+    {
+      "medium": 0.35,
+      "large": 0.55,
+      "accuracy": 0.8943,
+      "cost_per_item": 0.00013763,
+      "tier_mix": {
+        "small": 419,
+        "medium": 61,
+        "large": 38
+      }
+    },
+    {
+      "medium": 0.35,
+      "large": 0.6,
+      "accuracy": 0.8936,
+      "cost_per_item": 0.00013628,
+      "tier_mix": {
+        "small": 419,
+        "medium": 69,
+        "large": 30
+      }
+    },
+    {
+      "medium": 0.35,
+      "large": 0.65,
+      "accuracy": 0.8922,
+      "cost_per_item": 0.00013614,
+      "tier_mix": {
+        "small": 419,
+        "medium": 72,
+        "large": 27
+      }
+    },
+    {
+      "medium": 0.35,
+      "large": 0.7,
+      "accuracy": 0.8901,
+      "cost_per_item": 0.00013576,
+      "tier_mix": {
+        "small": 419,
+        "medium": 77,
+        "large": 22
+      }
+    },
+    {
+      "medium": 0.35,
+      "large": 0.75,
+      "accuracy": 0.8872,
+      "cost_per_item": 0.00013548,
+      "tier_mix": {
+        "small": 419,
+        "medium": 83,
+        "large": 16
+      }
+    },
+    {
+      "medium": 0.35,
+      "large": 0.8,
+      "accuracy": 0.8872,
+      "cost_per_item": 0.00013483,
+      "tier_mix": {
+        "small": 419,
+        "medium": 85,
+        "large": 14
+      }
+    },
+    {
+      "medium": 0.35,
+      "large": 0.85,
+      "accuracy": 0.8858,
+      "cost_per_item": 0.00013338,
+      "tier_mix": {
+        "small": 419,
+        "medium": 92,
+        "large": 7
+      }
+    },
+    {
+      "medium": 0.35,
+      "large": 0.9,
+      "accuracy": 0.8836,
+      "cost_per_item": 0.00013334,
+      "tier_mix": {
+        "small": 419,
+        "medium": 96,
+        "large": 3
+      }
+    },
+    {
+      "medium": 0.4,
+      "large": 0.45,
+      "accuracy": 0.8918,
+      "cost_per_item": 0.00013895,
+      "tier_mix": {
+        "small": 446,
+        "medium": 13,
+        "large": 59
+      }
+    },
+    {
+      "medium": 0.4,
+      "large": 0.5,
+      "accuracy": 0.8897,
+      "cost_per_item": 0.00013662,
+      "tier_mix": {
+        "small": 446,
+        "medium": 24,
+        "large": 48
+      }
+    },
+    {
+      "medium": 0.4,
+      "large": 0.55,
+      "accuracy": 0.8897,
+      "cost_per_item": 0.00013336,
+      "tier_mix": {
+        "small": 446,
+        "medium": 34,
+        "large": 38
+      }
+    },
+    {
+      "medium": 0.4,
+      "large": 0.6,
+      "accuracy": 0.889,
+      "cost_per_item": 0.000132,
+      "tier_mix": {
+        "small": 446,
+        "medium": 42,
+        "large": 30
+      }
+    },
+    {
+      "medium": 0.4,
+      "large": 0.65,
+      "accuracy": 0.8875,
+      "cost_per_item": 0.00013186,
+      "tier_mix": {
+        "small": 446,
+        "medium": 45,
+        "large": 27
+      }
+    },
+    {
+      "medium": 0.4,
+      "large": 0.7,
+      "accuracy": 0.8854,
+      "cost_per_item": 0.00013149,
+      "tier_mix": {
+        "small": 446,
+        "medium": 50,
+        "large": 22
+      }
+    },
+    {
+      "medium": 0.4,
+      "large": 0.75,
+      "accuracy": 0.8825,
+      "cost_per_item": 0.00013121,
+      "tier_mix": {
+        "small": 446,
+        "medium": 56,
+        "large": 16
+      }
+    },
+    {
+      "medium": 0.4,
+      "large": 0.8,
+      "accuracy": 0.8825,
+      "cost_per_item": 0.00013056,
+      "tier_mix": {
+        "small": 446,
+        "medium": 58,
+        "large": 14
+      }
+    },
+    {
+      "medium": 0.4,
+      "large": 0.85,
+      "accuracy": 0.8811,
+      "cost_per_item": 0.00012911,
+      "tier_mix": {
+        "small": 446,
+        "medium": 65,
+        "large": 7
+      }
+    },
+    {
+      "medium": 0.4,
+      "large": 0.9,
+      "accuracy": 0.879,
+      "cost_per_item": 0.00012907,
+      "tier_mix": {
+        "small": 446,
+        "medium": 69,
+        "large": 3
+      }
+    },
+    {
+      "medium": 0.45,
+      "large": 0.5,
+      "accuracy": 0.8878,
+      "cost_per_item": 0.00013455,
+      "tier_mix": {
+        "small": 459,
+        "medium": 11,
+        "large": 48
+      }
+    },
+    {
+      "medium": 0.45,
+      "large": 0.55,
+      "accuracy": 0.8878,
+      "cost_per_item": 0.00013129,
+      "tier_mix": {
+        "small": 459,
+        "medium": 21,
+        "large": 38
+      }
+    },
+    {
+      "medium": 0.45,
+      "large": 0.6,
+      "accuracy": 0.8871,
+      "cost_per_item": 0.00012994,
+      "tier_mix": {
+        "small": 459,
+        "medium": 29,
+        "large": 30
+      }
+    },
+    {
+      "medium": 0.45,
+      "large": 0.65,
+      "accuracy": 0.8857,
+      "cost_per_item": 0.0001298,
+      "tier_mix": {
+        "small": 459,
+        "medium": 32,
+        "large": 27
+      }
+    },
+    {
+      "medium": 0.45,
+      "large": 0.7,
+      "accuracy": 0.8835,
+      "cost_per_item": 0.00012942,
+      "tier_mix": {
+        "small": 459,
+        "medium": 37,
+        "large": 22
+      }
+    },
+    {
+      "medium": 0.45,
+      "large": 0.75,
+      "accuracy": 0.8807,
+      "cost_per_item": 0.00012914,
+      "tier_mix": {
+        "small": 459,
+        "medium": 43,
+        "large": 16
+      }
+    },
+    {
+      "medium": 0.45,
+      "large": 0.8,
+      "accuracy": 0.8807,
+      "cost_per_item": 0.00012849,
+      "tier_mix": {
+        "small": 459,
+        "medium": 45,
+        "large": 14
+      }
+    },
+    {
+      "medium": 0.45,
+      "large": 0.85,
+      "accuracy": 0.8792,
+      "cost_per_item": 0.00012705,
+      "tier_mix": {
+        "small": 459,
+        "medium": 52,
+        "large": 7
+      }
+    },
+    {
+      "medium": 0.45,
+      "large": 0.9,
+      "accuracy": 0.8771,
+      "cost_per_item": 0.000127,
+      "tier_mix": {
+        "small": 459,
+        "medium": 56,
+        "large": 3
+      }
+    },
+    {
+      "medium": 0.5,
+      "large": 0.55,
+      "accuracy": 0.8857,
+      "cost_per_item": 0.00012947,
+      "tier_mix": {
+        "small": 470,
+        "medium": 10,
+        "large": 38
+      }
+    },
+    {
+      "medium": 0.5,
+      "large": 0.6,
+      "accuracy": 0.885,
+      "cost_per_item": 0.00012812,
+      "tier_mix": {
+        "small": 470,
+        "medium": 18,
+        "large": 30
+      }
+    },
+    {
+      "medium": 0.5,
+      "large": 0.65,
+      "accuracy": 0.8836,
+      "cost_per_item": 0.00012798,
+      "tier_mix": {
+        "small": 470,
+        "medium": 21,
+        "large": 27
+      }
+    },
+    {
+      "medium": 0.5,
+      "large": 0.7,
+      "accuracy": 0.8814,
+      "cost_per_item": 0.00012761,
+      "tier_mix": {
+        "small": 470,
+        "medium": 26,
+        "large": 22
+      }
+    },
+    {
+      "medium": 0.5,
+      "large": 0.75,
+      "accuracy": 0.8786,
+      "cost_per_item": 0.00012733,
+      "tier_mix": {
+        "small": 470,
+        "medium": 32,
+        "large": 16
+      }
+    },
+    {
+      "medium": 0.5,
+      "large": 0.8,
+      "accuracy": 0.8786,
+      "cost_per_item": 0.00012667,
+      "tier_mix": {
+        "small": 470,
+        "medium": 34,
+        "large": 14
+      }
+    },
+    {
+      "medium": 0.5,
+      "large": 0.85,
+      "accuracy": 0.8772,
+      "cost_per_item": 0.00012523,
+      "tier_mix": {
+        "small": 470,
+        "medium": 41,
+        "large": 7
+      }
+    },
+    {
+      "medium": 0.5,
+      "large": 0.9,
+      "accuracy": 0.875,
+      "cost_per_item": 0.00012518,
+      "tier_mix": {
+        "small": 470,
+        "medium": 45,
+        "large": 3
+      }
+    },
+    {
+      "medium": 0.55,
+      "large": 0.6,
+      "accuracy": 0.8836,
+      "cost_per_item": 0.00012654,
+      "tier_mix": {
+        "small": 480,
+        "medium": 8,
+        "large": 30
+      }
+    },
+    {
+      "medium": 0.55,
+      "large": 0.65,
+      "accuracy": 0.8822,
+      "cost_per_item": 0.0001264,
+      "tier_mix": {
+        "small": 480,
+        "medium": 11,
+        "large": 27
+      }
+    },
+    {
+      "medium": 0.55,
+      "large": 0.7,
+      "accuracy": 0.88,
+      "cost_per_item": 0.00012603,
+      "tier_mix": {
+        "small": 480,
+        "medium": 16,
+        "large": 22
+      }
+    },
+    {
+      "medium": 0.55,
+      "large": 0.75,
+      "accuracy": 0.8772,
+      "cost_per_item": 0.00012575,
+      "tier_mix": {
+        "small": 480,
+        "medium": 22,
+        "large": 16
+      }
+    },
+    {
+      "medium": 0.55,
+      "large": 0.8,
+      "accuracy": 0.8772,
+      "cost_per_item": 0.00012509,
+      "tier_mix": {
+        "small": 480,
+        "medium": 24,
+        "large": 14
+      }
+    },
+    {
+      "medium": 0.55,
+      "large": 0.85,
+      "accuracy": 0.8757,
+      "cost_per_item": 0.00012365,
+      "tier_mix": {
+        "small": 480,
+        "medium": 31,
+        "large": 7
+      }
+    },
+    {
+      "medium": 0.55,
+      "large": 0.9,
+      "accuracy": 0.8736,
+      "cost_per_item": 0.0001236,
+      "tier_mix": {
+        "small": 480,
+        "medium": 35,
+        "large": 3
+      }
+    },
+    {
+      "medium": 0.6,
+      "large": 0.65,
+      "accuracy": 0.8803,
+      "cost_per_item": 0.0001254,
+      "tier_mix": {
+        "small": 488,
+        "medium": 3,
+        "large": 27
+      }
+    },
+    {
+      "medium": 0.6,
+      "large": 0.7,
+      "accuracy": 0.8781,
+      "cost_per_item": 0.00012502,
+      "tier_mix": {
+        "small": 488,
+        "medium": 8,
+        "large": 22
+      }
+    },
+    {
+      "medium": 0.6,
+      "large": 0.75,
+      "accuracy": 0.8753,
+      "cost_per_item": 0.00012474,
+      "tier_mix": {
+        "small": 488,
+        "medium": 14,
+        "large": 16
+      }
+    },
+    {
+      "medium": 0.6,
+      "large": 0.8,
+      "accuracy": 0.8753,
+      "cost_per_item": 0.00012409,
+      "tier_mix": {
+        "small": 488,
+        "medium": 16,
+        "large": 14
+      }
+    },
+    {
+      "medium": 0.6,
+      "large": 0.85,
+      "accuracy": 0.8738,
+      "cost_per_item": 0.00012265,
+      "tier_mix": {
+        "small": 488,
+        "medium": 23,
+        "large": 7
+      }
+    },
+    {
+      "medium": 0.6,
+      "large": 0.9,
+      "accuracy": 0.8717,
+      "cost_per_item": 0.0001226,
+      "tier_mix": {
+        "small": 488,
+        "medium": 27,
+        "large": 3
+      }
+    }
+  ],
+  "note": "classifier score only; live score also mixes rules + unsure-step-up",
+  "p_catch_from": {
+    "n_wrong": 27,
+    "caught": 17,
+    "p": 0.6296296296296297,
+    "runs": [
+      "train2.json",
+      "train2_high.json",
+      "train3_high.json"
+    ]
+  },
+  "oof_from": {
+    "file": "oof_v4.json",
+    "config": {
+      "epochs": 10,
+      "lr": 2e-05,
+      "patience": 3,
+      "weighting": "none"
+    },
+    "k": 5
+  }
+}

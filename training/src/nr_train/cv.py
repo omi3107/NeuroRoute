@@ -69,6 +69,7 @@ def cross_validate(
     pos = {r["id"]: i for i, r in enumerate(rows)}
     fit_cfg = {key: v for key, v in cfg.items() if key in FIT_KEYS}
     oof, per_fold = [], {h: [] for h in data.HEADS}
+    probs = []  # per seed: calibrated difficulty probabilities, row order
     pooled = {h: [] for h in data.HEADS}
     ece_raw, ece_cal = {h: [] for h in data.HEADS}, {h: [] for h in data.HEADS}
     for seed in seeds:
@@ -117,6 +118,8 @@ def cross_validate(
             _free(device)
         preds = {h: [data.HEADS[h][i] for i in logits[h].argmax(-1)] for h in data.HEADS}
         oof.append(preds)
+        d = logits["difficulty"] / temps_at["difficulty"][:, None]
+        probs.append(calib.softmax(d))
         for h in data.HEADS:
             pooled[h].append(data.metrics(_truth(rows, h), preds[h]))
             y = np.array([data.encode_labels(r)[h] for r in rows])
@@ -148,7 +151,22 @@ def cross_validate(
             "confusion_note": f"rows = truth, columns = predicted; sum of {len(seeds)} seed(s)",
         },
         "oof": oof,
+        "oof_difficulty_probs": probs,
     }
+
+
+def oof_scores(rows, probs) -> dict:
+    """id -> out-of-fold calibrated p(easy/medium/hard) and complexity score.
+
+    Score = 0*p(easy) + 0.5*p(medium) + 1*p(hard), as the shipped classifier."""
+    classes = data.HEADS["difficulty"]
+    mean = np.mean(probs, axis=0)
+    out = {}
+    for r, p in zip(rows, mean, strict=True):
+        pd = {c: float(x) for c, x in zip(classes, p, strict=True)}
+        score = 0.5 * pd.get("medium", 0.0) + pd.get("hard", 0.0)
+        out[r["id"]] = {"probs": pd, "score": round(score, 4)}
+    return out
 
 
 def _free(device):
@@ -218,6 +236,12 @@ def main(argv=None) -> int:
     p.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     p.add_argument("--quick", action="store_true", help="1 seed, no sweep, no final model")
     p.add_argument("--device", default=None)
+    p.add_argument(
+        "--oof-out",
+        type=Path,
+        default=None,
+        help="only write out-of-fold difficulty scores (best config, given seeds) here",
+    )
     a = p.parse_args(argv)
 
     from transformers import AutoModel, AutoTokenizer
@@ -243,6 +267,20 @@ def main(argv=None) -> int:
             state["runs"][key] = res
             a.results.write_text(json.dumps(state, indent=1), encoding="utf-8")
         return state["runs"][key]
+
+    if a.oof_out:  # T-06.07 v3: honest scores for cut-off tuning
+        cfg = state.get("best_config") or OLD
+        print(f"OOF {cfg} seeds {seeds}", flush=True)
+        res = cross_validate(
+            rows, tokenizer, make_encoder, cfg, k=a.k, seeds=seeds, device=a.device
+        )
+        a.oof_out.parent.mkdir(parents=True, exist_ok=True)
+        out = {"config": cfg, "k": a.k, "seeds": list(seeds), "data": names}
+        out["summary"] = res["summary"]["difficulty"]
+        out["scores"] = oof_scores(rows, res["oof_difficulty_probs"])
+        a.oof_out.write_text(json.dumps(out, indent=1), encoding="utf-8")
+        print(f"wrote {a.oof_out}", flush=True)
+        return 0
 
     folds = data.stratified_kfold(rows, k=a.k)
     rules = rules_cv(rows, folds)

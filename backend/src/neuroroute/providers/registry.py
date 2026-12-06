@@ -87,9 +87,7 @@ class ProviderRegistry:
             return self.model(model_id)
         key = tuple(ids)
         if key not in self._chains:
-            self._chains[key] = FallbackClient(
-                [self._models[i] for i in ids], cooldown_s=self._config.provider_cooldown_s
-            )
+            self._chains[key] = fallback_client(self._config, [self._models[i] for i in ids])
         return self._chains[key]
 
     def for_tier(self, tier: Tier) -> ModelClient:
@@ -108,7 +106,19 @@ def with_backups(config: AppConfig, model_id: str, chain: list[ModelClient]) -> 
     """One client, or a FallbackClient over the model's provider chain (T-05.04)."""
     if len(chain) == 1:
         return chain[0]
-    return FallbackClient(chain, cooldown_s=config.provider_cooldown_s, report_as=model_id)
+    return fallback_client(config, chain, report_as=model_id)
+
+
+def fallback_client(
+    config: AppConfig, chain: list[ModelClient], report_as: str | None = None
+) -> FallbackClient:
+    """The one place config knobs reach a FallbackClient (cool-down, attempt cap)."""
+    return FallbackClient(
+        chain,
+        cooldown_s=config.provider_cooldown_s,
+        report_as=report_as,
+        attempt_s=config.fallback_attempt_s,
+    )
 
 
 def _key(secret) -> str | None:
