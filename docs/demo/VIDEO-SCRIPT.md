@@ -28,22 +28,22 @@
 - **Caption:** Estimate → plan → run → check → stop or escalate
 
 ### 4. Demo: easy request (1:15–1:45)
-- **Screen:** Chat page, app "support bot". Type "How do I reset my password?". Show the live trace: estimate (easy, low risk), plan graph with one small-model node, score, cost, time, "stopped".
+- **Screen:** Chat page, app "Support bot". Click the "easy" example chip (How do I reset my password?). Open "Route" to show the Model / tool plan panel: Estimate (easy · low risk) → retrieve (gemini-embedding-2) → generate (nemotron lightning) → check → Answer. Then Live metrics: cost, latency, reliability score, tokens, "vs always-large model … cheaper". Rehearsal 7 Dec: score 0.95, $0.00005, 81% cheaper than large only.
 - **Voiceover:**
-  > Here it is live, with an easy support question. The estimator rates it easy and low risk, so the plan is one small, cheap model. The answer scores above the pass mark, and NeuroRoute stops there. Each step shows which model ran, what it cost and how long it took.
-- **Caption:** Easy → small model → passed the check → stop
+  > Here it is live, with an easy support question. The estimator rates it easy and low risk, so the plan is one small, cheap model plus a quick search of the help docs. The answer scores above the pass mark, and NeuroRoute stops there. The panel shows which model ran each step, its cost and time, and how much cheaper it was than the large model.
+- **Caption:** Easy → small model + help docs → passed the check → stop
 
 ### 5. Demo: moderate request with RAG (1:45–2:10)
-- **Screen:** Type "I was charged twice, how long does a refund take?". Show retrieval node, cited answer with [1], grounding check, score.
+- **Screen:** New chat. Click the "medium" example chip (charged twice… how long does a refund take?). Show Estimate "hard · low risk · judged", retrieve node, generate on openai/gpt-oss-120b, answer with citations [1] [2], score. Rehearsal 7 Dec: score 1.00, $0.00033, 38% cheaper than large only. If the estimate differs on the recording day, keep the run and drop the "judge" sentence.
 - **Voiceover:**
-  > This next question needs company facts, so the plan adds a retrieval step. It searches our help docs, and the answer cites the doc it used. A grounding check then confirms that the answer actually comes from that doc.
-- **Caption:** Needs facts → search the docs → answer with citations → grounding check
+  > This next question is harder. The quick rules weren't sure about it, so a small model acted as a judge and rated it hard. It also needs company facts, so the plan searches the help docs and uses the large model. The answer cites the docs it used, and a check confirms it actually comes from them.
+- **Caption:** Harder → judge decides → help docs + large model → cited answer
 
 ### 6. Demo: high risk and escalation (2:10–2:45)
-- **Screen:** Type "Should I share my password with support?". Show risk: high, the stricter pass mark, second-model verify node. If the score is below the pass mark, show the re-plan step (bigger tier) in the graph. Then the History page with a stored trace.
+- **Screen:** New chat. Click the "high-risk" example chip (share my account password with support?). Show Estimate "easy · high risk" and the extra verify node on openai/gpt-oss-120b; answer says no. Rehearsal 7 Dec: score 1.00, no escalation. Then cut to an escalation run: VentureXR tutor, prompt [ESCALATION_PROMPT] (still to pick: must escalate AND be correct). Plan panel shows "escalated ×N" and the reason badge (e.g. "verifier low").
 - **Voiceover:**
-  > This one is risky, because sharing a password is a security problem. The estimator marks it high risk, which raises the pass mark and adds a second model to check the answer. When a score falls short, NeuroRoute looks at which check failed and picks a fix for it: search again, rerun the tool, or move up to a bigger model.
-- **Caption:** High risk → stricter pass mark → second-model check → escalate if needed
+  > This one is risky, because sharing a password is a security problem. The estimator marks it high risk, which raises the pass mark and adds a larger model to check the answer. This answer passed. When one fails, NeuroRoute looks at which check failed and picks a fix for it. Here the checker didn't trust the first answer, so NeuroRoute made a new plan with a stronger model.
+- **Caption:** High risk → stricter pass mark + second-model check · failed check → new plan
 
 ### 7. How it's built (2:45–3:35)
 - **Screen:** Re-plan loop diagram, then the "Models and tools" table, then a short pan over the repo (`backend/`, `training/`, `eval/`, `Dockerfile`).
@@ -61,7 +61,7 @@
 - **Screen:** Deploy section / per-app API keys and rate limits; end card with the live link and GitHub repo.
 - **Voiceover:**
   > A new app needs only its own API key, which comes with its own rate limit, and adding a model is one entry in a config file. The live demo, the code and every result are linked below. Thanks for watching.
-- **Caption:** Live: neuroroute-gateway.vercel.app · Code + results: GitHub
+- **Caption:** Live: neuroroute-gateway.vercel.app · Code + results: github.com/omi3107/NeuroRoute
 
 ## Number sources (check before recording)
 
