@@ -15,7 +15,7 @@ p{font-size:38px;color:#b4b8c0;line-height:1.4;margin:0}
 ul{font-size:36px;color:#c9ccd2;line-height:1.7;padding-left:1.1em;margin:30px 0 0}
 `;
 const cards = {
-  title: `<div class=w><div class=k>SNH'26 · AI track · SNH-AI-02</div><h1>NeuroRoute</h1><p style="font-size:46px;color:#d8dbe0">One AI gateway that pays only for what each request needs.</p></div>`,
+  title: `<div class=w><div class=k>SNH'26 · AI track · SNH-AI-02</div><h1>NeuroRoute</h1><p style="font-size:46px;color:#d8dbe0">Self-optimizing AI inference system</p><p style="margin-top:56px;font-size:34px">One AI gateway that pays only for what each request needs</p><p style="margin-top:70px;font-size:32px;color:#8a8f98">by Omkar Desai</p></div>`,
   problem: `<div class=w><div class=k>The problem</div><h2>Every app sends every request to one big model</h2>
    <div class=row><div class=col><div class=box>AR assistant</div><div class=box>Kids' tutor</div><div class=box>Support bot</div></div>
    <div class=arr>→</div><div class="box big" style="padding:60px 50px">One big model<small>same price for every request</small></div></div>
@@ -26,7 +26,7 @@ const cards = {
   stack: `<div class=w><div class=k>How it's built</div><h2>The stack</h2>
    <div class=row style="flex-wrap:wrap;justify-content:flex-start;gap:22px">${["FastAPI gateway","LangGraph plans","5 providers: NVIDIA · Groq · Gemini · Cloudflare · OpenRouter","Fine-tuned ModernBERT estimator (ONNX, CPU)","Postgres + pgvector RAG","Gemini embeddings + re-ranker","Docker on Render","React on Vercel"].map(t=>`<div class=box>${t}</div>`).join("")}</div>
    <p style="margin-top:44px">Estimator task accuracy on held-out data: <b style="color:#2fbf71">67% → 96%</b> (rules alone → fine-tuned model)</p></div>`,
-  end: `<div class=w style="text-align:center"><h1 style="font-size:84px">NeuroRoute</h1><p style="font-size:44px;color:#d8dbe0">Live: neuroroute-gateway.vercel.app</p><p style="font-size:44px;color:#d8dbe0;margin-top:14px">Code + results: github.com/omi3107/NeuroRoute</p><p style="margin-top:60px;font-size:28px;color:#8a8f98">Voiceover: ElevenLabs · All demo footage recorded from the live app</p></div>`,
+  end: `<div class=w style="text-align:center"><h1 style="font-size:84px">NeuroRoute</h1><p style="font-size:44px;color:#d8dbe0">Live: neuroroute-gateway.vercel.app</p><p style="font-size:44px;color:#d8dbe0;margin-top:14px">Code + results: github.com/omi3107/NeuroRoute</p><p style="margin-top:60px;font-size:28px;color:#8a8f98">All demo footage recorded from the live app</p></div>`,
 };
 const b = await chromium.launch();
 const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });

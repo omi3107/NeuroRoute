@@ -5,7 +5,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = Path(__file__).resolve().parent / "audio"; OUT.mkdir(exist_ok=True)
 key = next(l.split("=",1)[1].strip().strip('"') for l in (ROOT/".env").read_text().splitlines() if l.startswith("ELEVENLABS_API_KEY="))
 md = (ROOT/"docs/demo/VIDEO-SCRIPT.md").read_text(encoding="utf-8")
-scenes = re.findall(r"### (\d+)\. .*?\n.*?\*\*Voiceover:\*\*\n  > (.*?)\n", md, re.S)
+scenes = re.findall(r"### (\d+b?)\. .*?\n.*?\*\*Voiceover:\*\*\n  > (.*?)\n", md, re.S)
 only = set(sys.argv[1:])
 for n, text in scenes:
     if only and n not in only: continue

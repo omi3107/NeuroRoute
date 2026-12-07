@@ -7,7 +7,7 @@ ROOT = B.parent
 SEG = B / "seg"; SEG.mkdir(exist_ok=True)
 PAD = 0.7  # silence after each scene's voiceover
 md = (ROOT / "docs/demo/VIDEO-SCRIPT.md").read_text(encoding="utf-8")
-CAPS = dict(re.findall(r"### (\d+)\. .*?\*\*Caption:\*\* (.*?)\n", md, re.S))
+CAPS = dict(re.findall(r"### (\d+b?)\. .*?\*\*Caption:\*\* (.*?)\n", md, re.S))
 
 
 def run(*a):
@@ -72,14 +72,14 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 CROP = "crop=1600:900:0:0,scale=1920:1080:flags=lanczos,setsar=1,fps=30"
 
 
-def clip_part(out, name, start, length):
+def clip_part(out, name, start, length, crop=True):
     """Live clip from `start`; frozen last frame if the clip is shorter than `length`."""
     run("-ss", f"{start:.2f}", "-i", str(B / f"clips/{name}.webm"), "-t", f"{length:.2f}",
-        "-vf", f"{CROP},tpad=stop_mode=clone:stop_duration={length:.2f}", "-t", f"{length:.2f}",
+        "-vf", f"{CROP if crop else 'scale=1920:1080,setsar=1,fps=30'},tpad=stop_mode=clone:stop_duration={length:.2f}", "-t", f"{length:.2f}",
         "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", str(out))
 
 
-def still_part(out, png, length, zoom=True):
+def still_part(out, png, length, zoom=False):  # no zoompan: it jitters
     vf = "scale=1920:1080,setsar=1,fps=30"
     if zoom:
         frames = int(length * 30)
@@ -100,28 +100,36 @@ def concat(parts, out):
     run("-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(out))
 
 
+def word_time(n, word):
+    """Start time of the char run `word` in scene n's voiceover."""
+    a = json.loads((B / f"audio/s{n}.json").read_text())["alignment"]
+    text = "".join(a["characters"])
+    return a["character_start_times_seconds"][text.index(word)] - 0.3
+
+
 C = B / "cards"
 plan = {
-    "1": lambda L: [("still", C / "title.png", 6.0), ("clip", "s1", ev("s1")["ready"], L - 6.0)],
+    "1": lambda L: [("clip", "s1", ev("s1")["ready"], L)],
+    "1b": lambda L: [("still", C / "title.png", L)],
     "2": lambda L: [("still", C / "problem.png", L)],
     "3": lambda L: [("still", C / "flow.png", L)],
     "4": lambda L: [("clip", "s4", ev("s4")["send"] - 1.0, L)],
     "5": lambda L: [("clip", "s5", ev("s5")["send"] - 1.0, L)],
     "6": lambda L: [("clip", "s6a_take1", ev("s6a_take1")["send"] - 1.0, L)],
-    "7": lambda L: [("still", C / "stack.png", 22.0), ("clip", "s7", ev("s7")["ready"] + 1.0, L - 22.0)],
+    "7": lambda L: [("still", C / "stack.png", word_time("7", "RAG,")), ("clip", "s7gh", ev("s7gh")["ready"], L - word_time("7", "RAG,"), False)],
     "8": lambda L: [("still", frame_png("s8", ev("s8")["ready"] + 1.0, SEG / "bench.png"), L)],
     "9": lambda L: [("still", C / "end.png", L)],
 }
 
 scenes = []
-for n in map(str, range(1, 10)):
+for n in ["1", "1b", *map(str, range(2, 10))]:
     audio = B / f"audio/s{n}.mp3"
     L = dur(audio) + PAD
     parts = []
     for i, (kind, src, *rest) in enumerate(plan[n](L)):
         p = SEG / f"s{n}_{i}.mp4"
         if kind == "still": still_part(p, src, rest[0])
-        else: clip_part(p, src, rest[0], rest[1])
+        else: clip_part(p, src, *rest)
         parts.append(p)
     raw = SEG / f"s{n}_raw.mp4"
     concat(parts, raw)

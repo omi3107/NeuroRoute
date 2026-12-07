@@ -10,10 +10,16 @@
 ## Scenes
 
 ### 1. Hook (0:00–0:25)
-- **Screen:** Title card "NeuroRoute: one AI gateway that pays only for what each request needs". Then the Chat page, empty.
+- **Screen:** The live Chat page, empty (no title card: the hook comes first).
 - **Voiceover:**
   > Some requests are easy, like "how do I reset my password?" Others are hard, like explaining a medical report. Most AI apps send both to the same big model and pay the big-model price every time. NeuroRoute is a gateway that sends each request to the model it needs.
 - **Caption:** One gateway. The right model for each request.
+
+### 1b. Who and which problem (0:21–0:33)
+- **Screen:** Title card: NeuroRoute, SNH'26 · AI track · SNH-AI-02, "Self-optimizing AI inference system", by Omkar Desai.
+- **Voiceover:**
+  > Hi, I'm Omkar Desai. For SpectoV's National Hackathon, in the AI track, I picked problem SNH-AI-02: build a self-optimizing AI inference system. Here's what I built.
+- **Caption:** SNH'26 · AI track · SNH-AI-02: self-optimizing AI inference
 
 ### 2. Problem (0:25–0:55)
 - **Screen:** README "Why" section, or a simple card with the three apps: AR assistant, kids' tutor, support bot, each with an arrow into one big model.
@@ -46,7 +52,7 @@
 - **Caption:** High risk → stricter pass mark + second-model check · unsupported claim → escalate → still unsure → flagged, not hidden
 
 ### 7. How it's built (2:45–3:35)
-- **Screen:** Re-plan loop diagram, then the "Models and tools" table, then a short pan over the repo (`backend/`, `training/`, `eval/`, `Dockerfile`).
+- **Screen:** Stack card (FastAPI · LangGraph · 5 providers · ModernBERT ONNX · pgvector RAG · Docker/Render · React/Vercel, estimator 67% → 96%) until "For RAG", then the GitHub repo: file list (`backend/`, `training/`, `eval/`, `Dockerfile`), then a smooth scroll down the README to the re-plan loop (escalation) diagram.
 - **Voiceover:**
   > The gateway is a FastAPI service. Each plan runs as a LangGraph graph, and every model call can fall back across five providers: NVIDIA, Groq, Gemini, Cloudflare and OpenRouter. I fine-tuned a ModernBERT model as the estimator and run it with ONNX on a plain CPU. On held-out data it raised task accuracy from sixty-seven percent, with rules alone, to ninety-six percent. For RAG, the docs sit in Postgres with pgvector, use Gemini embeddings, and go through a re-ranker. The backend ships as one Docker image on Render, and the React front end runs on Vercel.
 - **Caption:** FastAPI · LangGraph · fine-tuned ModernBERT (ONNX) · pgvector RAG + re-ranker · Docker · Render · Vercel
@@ -58,7 +64,7 @@
 - **Caption:** Held-out test (125 items): NeuroRoute 88.8%, always-large 80.8% (NeuroRoute 41% cheaper), always-small 76.0%. Tuning run: NeuroRoute cost more than always-large, but scored 88.2% vs 78.9%.
 
 ### 9. Scale and close (4:30–4:50)
-- **Screen:** Deploy section / per-app API keys and rate limits; end card with the live link and GitHub repo.
+- **Screen:** End card with the live link and GitHub repo.
 - **Voiceover:**
   > A new app needs only its own API key, which comes with its own rate limit, and adding a model is one entry in a config file. The live demo, the code and every result are linked below. Thanks for watching.
 - **Caption:** Live: neuroroute-gateway.vercel.app · Code + results: github.com/omi3107/NeuroRoute
