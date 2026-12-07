@@ -58,3 +58,8 @@ eval/results/*.log
 
 # Label builder dry-run output (T-07.01)
 training/data/dry-run/
+video-build/*
+!video-build/*.py
+!video-build/*.mjs
+!video-build/package.json
+!video-build/package-lock.json

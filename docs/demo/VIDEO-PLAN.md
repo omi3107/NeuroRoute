@@ -1,6 +1,8 @@
 # Demo video plan (YouTube)
 
-Status: **noted, not started**. Start only when the user says so (after the final UI and deploy).
+Status: **first cut done (7 Dec)**: `video-build/NeuroRoute-demo.mp4` (gitignored), 4:08, 1080p30, AAC. Waiting for the user to watch it, then YouTube.
+
+Rebuild: `python video-build/tts.py [scene…]` (voiceover + word timings) → `node video-build/rec.mjs <name> <app> <auto|custom> "<question>"` (live take) / `scroll.mjs` / `cards.mjs` → `python video-build/edit.py`. Live takes use fresh questions: a question asked in the last 24 h replays from the semantic cache with no plan to show. Needs the ElevenLabs **Starter** plan (free accounts can't use library voices via the API).
 
 ## Requirements (user, 6 Dec 2026)
 - Length: **≤ 5 min**, for YouTube.
