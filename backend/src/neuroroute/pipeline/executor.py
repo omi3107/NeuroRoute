@@ -186,6 +186,15 @@ def _tool_note(output: Any) -> str | None:
 def _calculator_note(output: dict, result: Any) -> str | None:
     if output.get("input") is None:  # nothing to calculate: say nothing, don't mislead
         return None
+    if result and output.get("extracted_by") == "model":
+        # A model set up this expression from a word problem and may have set it up
+        # wrong (e.g. 31-6-23 for an age puzzle): advise, never force the number.
+        return (
+            f"A calculator tool computed {output['input']} = {result['text']}. The "
+            "expression was set up automatically from the question and may not match it. "
+            "Check step by step that it answers what was asked; use the number only if it "
+            "does, otherwise work it out yourself."
+        )
     if result:
         return (
             f"A calculator tool computed this exactly: {output['input']} = {result['text']}. "

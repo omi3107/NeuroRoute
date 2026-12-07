@@ -172,3 +172,15 @@ def test_irrelevant_lookup_adds_no_note_to_the_prompt():
     assert _tool_note(out) is None
     # a required retrieve that found nothing still tells the model
     assert "did not cover" in _tool_note({**out, "optional": False, "crag": None})
+
+
+def test_calculator_note_advises_when_a_model_set_up_the_expression():
+    """Live bug (7 Dec): the helper set up 31-6-23 for an age puzzle (right: 14) and the
+    note forced "do not recompute", so the answer was wrong. Model-made setups advise."""
+    from neuroroute.pipeline.executor import _tool_note
+
+    base = {"tool": "calculator", "input": "31-6-23", "result": {"text": "2"}}
+    by_model = _tool_note({**base, "extracted_by": "model"})
+    assert "may not match" in by_model and "do not recompute" not in by_model
+    by_rules = _tool_note({**base, "extracted_by": "rules"})
+    assert "do not recompute" in by_rules

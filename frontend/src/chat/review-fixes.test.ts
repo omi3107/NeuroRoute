@@ -3,7 +3,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { splitCitations } from "./citations";
 import { HISTORY_KEY, loadHistory } from "./history";
-import { inline, parseMarkdown } from "./markdown";
+import { inline, parseMarkdown, plainMath } from "./markdown";
 import { initialState, reducer, type Turn } from "./reducer";
 import { httpMessage, StallError, streamInfer } from "./sse";
 import type { Source } from "./types";
@@ -168,5 +168,29 @@ describe("saved history is repaired on load (old or damaged data never crashes t
     expect(loadHistory(store([chat({ id: 5 })]))).toEqual([]);
     expect(loadHistory(store([chat({ status: "streaming" })]))).toEqual([]);
     expect(HISTORY_KEY).toBe("nr.history.v1");
+  });
+});
+
+describe("plainMath (LaTeX in answers -> readable text)", () => {
+  it("turns display maths and spacing commands into plain text", () => {
+    // the live answer from 7 Dec (screenshot in T-09.05)
+    const src = String.raw`Using the calculator:
+
+\[
+31 \;-\; 6 \;-\; 23 \;=\; 2
+\]
+
+So **2 years**.`;
+    expect(plainMath(src)).toBe("Using the calculator:\n\n31 − 6 − 23 = 2\n\nSo **2 years**.");
+  });
+  it("handles inline maths, fractions, times and text", () => {
+    expect(plainMath(String.raw`Each costs \(\frac{3}{4} \times 8 = 6\) \text{dollars}`)).toBe(
+      "Each costs 3/4 × 8 = 6 dollars",
+    );
+  });
+  it("leaves normal text, paths and dates alone", () => {
+    for (const s of [String.raw`Open C:\Users\me on 2026-12-07`, "10 - 3 = 7", "plain answer"]) {
+      expect(plainMath(s)).toBe(s);
+    }
   });
 });

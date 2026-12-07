@@ -50,7 +50,46 @@ const UL = /^\s{0,3}[-*•]\s+(.*)$/;
 const OL = /^\s{0,3}(\d{1,3})[.)]\s+(.*)$/;
 const H = /^\s{0,3}#{1,6}\s+(.*?)\s*#*\s*$/;
 
+// Models sometimes answer in LaTeX ("\[ 31 \;-\; 6 \]"). We don't ship a maths renderer,
+// so turn the common commands into plain readable text: "31 − 6". Unknown commands keep
+// their name without the backslash.
+const TEX_SYMBOLS: Record<string, string> = {
+  times: "×", cdot: "·", div: "÷", pm: "±", le: "≤", leq: "≤", ge: "≥", geq: "≥",
+  neq: "≠", ne: "≠", approx: "≈", to: "→", rightarrow: "→", infty: "∞", pi: "π",
+  degree: "°", circ: "°", percent: "%",
+};
+
+export function plainMath(src: string): string {
+  // Only text that clearly holds LaTeX: a Windows path like C:\Users stays as it is.
+  if (!/\\[[(]|\$\$|\\(?:[dt]?frac|times|cdot|div|sqrt|text|boxed)\b/.test(src)) return src;
+  let s = src
+    .replace(/\\\[|\\\]|\$\$/g, "\n\n") // display maths -> its own paragraph
+    .replace(/\\\(|\\\)/g, "")
+    .replace(/\\[;,!: ]|\\q?quad\b/g, " ") // spacing commands
+    .replace(/\\(?:left|right|displaystyle)\b/g, "")
+    .replace(/\\%/g, "%")
+    .replace(/\\\$/g, "$");
+  for (let i = 0; i < 3; i++) {
+    // nested \frac / \sqrt / \text, innermost first
+    s = s
+      .replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, "($1)/($2)")
+      .replace(/\\sqrt\{([^{}]*)\}/g, "√($1)")
+      .replace(/\\(?:text|mathrm|mathbf|textbf|operatorname)\{([^{}]*)\}/g, "$1")
+      .replace(/\\boxed\{([^{}]*)\}/g, "$1");
+  }
+  s = s
+    .replace(/\\([a-zA-Z]+)/g, (_, name: string) => TEX_SYMBOLS[name] ?? name)
+    .replace(/\(([\w.]+)\)\/\(([\w.]+)\)/g, "$1/$2") // (3)/(4) -> 3/4
+    .replace(/\^\{([^{}]*)\}/g, "^$1")
+    .replace(/(\d) +- +(?=\d)/g, "$1 − ") // spaced minus only: dates like 2026-12-07 stay
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/[ \t]+\n|\n[ \t]+/g, "\n")
+    .replace(/\n{3,}/g, "\n\n");
+  return s.trim();
+}
+
 export function parseMarkdown(src: string): Block[] {
+  src = plainMath(src);
   const blocks: Block[] = [];
   let para: string[] = [];
   const flush = () => {
