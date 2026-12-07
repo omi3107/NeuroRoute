@@ -264,7 +264,7 @@ Every outside API, model, dataset and main library (hackathon rule). Used throug
 | Data | own eval items and KB docs for the 3 apps (`backend/kb/`, fictional company) | eval set, RAG | own work, CC BY 4.0 |
 | Data | CDC NIOSH "Heat-related Illnesses", FDA "Where and How to Dispose of Unused Medicines" (adapted) | KB pages | US government, public domain; per-file sources in `backend/kb/SOURCES.md` |
 | Hosting | Render (backend), Vercel (frontend), Neon (Postgres), GitHub (code + LFS + Actions keep-alive) | deploy | provider terms |
-| API | ElevenLabs Text to Speech (voice `oxFqodqN3UQDFjJc3bZe`) | demo video voiceover only, not part of the gateway | ElevenLabs terms |
+| API | ElevenLabs Text to Speech (voice `fgwwd077zIMIy22u7je1`) | demo video voiceover only, not part of the gateway | ElevenLabs terms |
 | Browser API | Web Speech API (Chrome/Edge) | live voice typing; audio goes to the browser vendor's service, not ours | browser terms |
 | Backend libs | FastAPI, Uvicorn, Pydantic, pydantic-settings, LangGraph, httpx, asyncpg, PyYAML, NumPy, ONNX Runtime, HF tokenizers, tiktoken, SymPy, tzdata, py3langid, Pillow (MIT-CMU), python-docx (MIT), PyMuPDF + PyMuPDF4LLM (AGPL-3.0) | gateway | open source |
 | Tools | FFmpeg (LGPL/GPL binary, separate program), Docker images `python:3.12-slim`, `pgvector/pgvector`, uv (build only) | audio conversion, images | open source |

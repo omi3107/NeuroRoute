@@ -7,7 +7,7 @@ Rebuild: `python video-build/tts.py [scene…]` (voiceover + word timings) → `
 ## Requirements (user, 6 Dec 2026)
 - Length: **≤ 5 min**, for YouTube.
 - Claude scripts, records, and edits it.
-- Voiceover: **ElevenLabs**, voice id `oxFqodqN3UQDFjJc3bZe` (https://elevenlabs.io/voices/oxFqodqN3UQDFjJc3bZe).
+- Voiceover: **ElevenLabs**, voice id `fgwwd077zIMIy22u7je1` (https://elevenlabs.io/voices/fgwwd077zIMIy22u7je1).
 - Captions on screen, synced to the voiceover.
 - Built as **scenes**. Each scene states: what is on screen, the voiceover line, and the caption. That way, every part can be checked without watching the video.
 

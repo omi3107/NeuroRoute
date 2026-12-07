@@ -1,7 +1,7 @@
 # NeuroRoute: demo video script (T-09.05)
 
 - **Length:** 4:50 max (SNH'26 limit: 5:00). Pace: ~140 spoken words/min.
-- **Voice:** ElevenLabs, voice `oxFqodqN3UQDFjJc3bZe` (see [VIDEO-PLAN.md](VIDEO-PLAN.md)). One audio file per scene.
+- **Voice:** ElevenLabs, voice `fgwwd077zIMIy22u7je1` (see [VIDEO-PLAN.md](VIDEO-PLAN.md)). One audio file per scene.
 - **Screen:** live app https://neuroroute-gateway.vercel.app, recorded from real calls (warm the backend up first: `python backend/scripts/warmup.py`).
 - **Numbers:** all from eval harness files. Main run: `test3` (held-out test split, 125 items): [eval/results/test3-report/report.md](../../eval/results/test3-report/report.md). Tuning run `train2`: [eval/results/train2.json](../../eval/results/train2.json). Estimator: [eval/results/estimator_compare.json](../../eval/results/estimator_compare.json). Same numbers as the README Results section.
 - **What SNH'26 asks the video to show** (official rules + PPT format): the problem and its users, the solution, key features, the tech used, a working demo, and the impact. Fabricated demos lead to disqualification, so everything on screen is a real recording.

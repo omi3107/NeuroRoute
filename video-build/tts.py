@@ -10,7 +10,7 @@ only = set(sys.argv[1:])
 for n, text in scenes:
     if only and n not in only: continue
     req = urllib.request.Request(
-        "https://api.elevenlabs.io/v1/text-to-speech/oxFqodqN3UQDFjJc3bZe/with-timestamps?output_format=mp3_44100_128",
+        "https://api.elevenlabs.io/v1/text-to-speech/fgwwd077zIMIy22u7je1/with-timestamps?output_format=mp3_44100_128",
         data=json.dumps({"text": text, "model_id": "eleven_multilingual_v2",
                          "voice_settings": {"stability": 0.5, "similarity_boost": 0.75}}).encode(),
         headers={"xi-api-key": key, "Content-Type": "application/json"})
