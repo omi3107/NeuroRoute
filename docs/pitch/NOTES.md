@@ -33,7 +33,7 @@ Isometric PNGs in `img/` (hero layers, fixed pipeline, model tiers, GPU chip, ro
 - Dark title/closing, light content slides; one idea per slide; headline states the conclusion; big stat callouts.
 
 ## Facts added for the checklist
-- Fine-tune (`training/models/estimator_v4/metrics.json`, training/README, D73/D76): ModernBERT-base, 5 heads, 459 train rows, fp16, batch 8, max len 256, 9 epochs / 522 steps (best 6), peak 3.8 GB on RTX 3060 Laptop 6 GB; ONNX int8 143 MB. Wall-clock training time was not logged.
+- Fine-tune (`training/models/estimator_v4/metrics.json`, training/README, D73/D76): ModernBERT-base, 5 heads, 459 train rows, fp16, batch 8, max len 256, 9 epochs / 522 steps (best 6), peak 3.8 GB on RTX 3060 Laptop 6 GB; ONNX int8 143 MB. Training time (not logged directly; from file timestamps of the v4 run, `nr_train.cv` writes `results/cv_v4.json` then trains + saves the final model): cv_v4.json first written 20:29:03, last 21:45:28; `models/estimator_v4/*` saved 21:47:09 (6 Dec). Final fit ≈1 min 41 s; whole run ≥78 min.
 - Embeddings 768 dims (`backend/config/neuroroute.yaml`); hybrid search + RRF, parent-child chunks (D38).
 
 ## Audit vs format + docs (7 Dec, 2nd pass)
@@ -43,4 +43,4 @@ Format page re-fetched: unchanged. All 10 AI checklist items labelled. Fixes fro
 - Slide 10: helper model, eval judge, Web Speech API rows; ElevenLabs (video voiceover) disclosed.
 - Slide 11: medium-tier training labels from Groq qwen3.8-27b (D77).
 - Slide 12: 67.3% → 96.5% (README 0.673 / 0.965). Slide 15: GitHub repo link.
-- Numbers stay test3 (D88/D89: not re-measured by decision). Training wall-clock still not logged (only epochs/steps/peak VRAM in metrics.json).
+- Numbers stay test3 (D88/D89: not re-measured by decision). Training time now on slide 11, derived from file timestamps (see Fine-tune facts).

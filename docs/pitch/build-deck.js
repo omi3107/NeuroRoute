@@ -270,14 +270,15 @@ T(s, [{ text: "Base: answerdotai/ModernBERT-base", options: { bullet: true, brea
 card(s, 9.3, 1.5, 3.4, 2.75, C.navy);
 label(s, "Training time", 9.55, 1.7, 3, true);
 pic(s, "chip", 9.75, 4.55, 1.55, "3D illustration of a GPU chip");
-T(s, [{ text: "9 epochs", options: { fontSize: 30, bold: true, fontFace: H, color: C.white, breakLine: true } },
-      { text: "522 steps; best epoch 6", options: { color: C.soft, breakLine: true } },
-      { text: " ", options: { fontSize: 8, breakLine: true } },
+T(s, [{ text: "~1.7 min", options: { fontSize: 30, bold: true, fontFace: H, color: C.white, breakLine: true } },
+      { text: "final fit: 9 epochs, 522 steps (best 6)", options: { color: C.soft, breakLine: true } },
+      { text: "~78 min incl. 5-fold cross-validation + config sweep", options: { color: C.soft, breakLine: true } },
+      { text: " ", options: { fontSize: 6, breakLine: true } },
       { text: "RTX 3060 Laptop (6 GB)", options: { bold: true, color: C.white, breakLine: true } },
-      { text: "Wall-clock time was not logged.", options: { color: C.soft, fontSize: 12 } }],
-  { x: 9.55, y: 2.05, w: 2.95, h: 2.1, fontSize: 14 });
+      { text: "From file timestamps (6 Dec run)", options: { color: C.mute, fontSize: 11 } }],
+  { x: 9.55, y: 2.05, w: 2.95, h: 2.15, fontSize: 13 });
 T(s, "The estimator's measured gain over keyword rules is on the next slide.", { x: 0.6, y: 6.25, w: 12, h: 0.35, fontSize: 13, italic: true, color: C.slate });
-s.addNotes("Datasets: a 300-item eval set from GSM8K, MMLU and our own items for the three apps; training rows for the estimator, labelled by running them on the model tiers; and a knowledge base of our own sample docs plus two public-domain pages. Fine-tuning: ModernBERT-base with five heads for task, difficulty, risk, needs-tool and needs-retrieval. The final model trained on 459 rows, fp16, batch 8, with early stopping, then exported to ONNX int8 for CPU. Training ran 9 epochs, 522 steps, best epoch 6, on a laptop RTX 3060. Wall-clock time wasn't logged.");
+s.addNotes("Datasets: a 300-item eval set from GSM8K, MMLU and our own items for the three apps; training rows for the estimator, labelled by running them on the model tiers; and a knowledge base of our own sample docs plus two public-domain pages. Fine-tuning: ModernBERT-base with five heads for task, difficulty, risk, needs-tool and needs-retrieval. The final model trained on 459 rows, fp16, batch 8, with early stopping, then exported to ONNX int8 for CPU. Training time: the final fit took about 1.7 minutes, 9 epochs and 522 steps, best epoch 6, on a laptop RTX 3060. The whole run, including five-fold cross-validation and the config sweep, took about 78 minutes. These times come from the file timestamps of that run.");
 
 s = content(S6, "Our fine-tuned estimator beats keyword rules", "Track checklist · AI · Fine-tuning details (result, held-out 113 items)");
 s.addChart(pres.charts.BAR, [
