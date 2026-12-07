@@ -184,3 +184,11 @@ def test_calculator_note_advises_when_a_model_set_up_the_expression():
     assert "may not match" in by_model and "do not recompute" not in by_model
     by_rules = _tool_note({**base, "extracted_by": "rules"})
     assert "do not recompute" in by_rules
+
+
+def test_backup_grader_is_another_family_and_not_the_failed_one(config):
+    from neuroroute.pipeline.executor import _backup_grader
+
+    pick = _backup_grader(config, "openai/gpt-oss-20b", "gemini-3.5-flash-lite")
+    assert pick is not None and pick != "gemini-3.5-flash-lite"
+    assert config.model(pick).family != config.model("openai/gpt-oss-20b").family

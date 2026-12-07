@@ -201,3 +201,9 @@ describe("live 7 Dec: gpt-oss citations and repeated doc sections", () => {
     expect(parts.map((p) => ("n" in p ? p.n : p.text))).toEqual(["first", 1, "."]);
   });
 });
+
+describe("indented bullets (live 7 Dec)", () => {
+  it("'    *   x' is a list item, not text", () => {
+    expect(parseMarkdown("1. Step\n\n    *   Age = 31 + 6 = 37").map((b) => b.t)).toEqual(["ol", "ul"]);
+  });
+});

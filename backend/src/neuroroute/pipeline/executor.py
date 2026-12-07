@@ -27,7 +27,7 @@ from neuroroute.db.pool import Database
 from neuroroute.pipeline.confidence import ConfidenceChecker
 from neuroroute.pipeline.document_input import CleanDocument, with_ocr_text
 from neuroroute.pipeline.grounding import rewrite_queries
-from neuroroute.pipeline.models import ModelCall, ask, other_family
+from neuroroute.pipeline.models import TIER_RANK, ModelCall, ask, other_family
 from neuroroute.pipeline.sources import numbered_sources, should_abstain
 from neuroroute.pipeline.types import (
     Confidence,
@@ -811,6 +811,19 @@ async def _extract_with_model(ctx: NodeContext) -> tuple[str | None, ModelCall]:
     return (expr.strip() or None) if isinstance(expr, str) else None, call
 
 
+def _backup_grader(config, answer_model: str, failed: str) -> str | None:
+    """Strongest general checker outside the answer's family, other than `failed`."""
+    family = config.model(answer_model).family
+    options = [
+        m
+        for m in config.models
+        if m.family != family and m.skill == "general" and m.checker and m.id != failed
+    ]
+    if not options:
+        return None
+    return max(options, key=lambda m: (TIER_RANK[m.tier], not m.fallback_only, m.id)).id
+
+
 async def verify_handler(node: PlanNode, ctx: NodeContext) -> NodeOutput:
     """A strong model from the other family grades the answer 0-10 (D8)."""
     answer = _latest_answer(ctx.outputs, node.deps)
@@ -822,17 +835,19 @@ async def verify_handler(node: PlanNode, ctx: NodeContext) -> NodeOutput:
         Message("user", f"Question: {ctx.request.text}\n\nAnswer: {answer}"),
     ]
     grader = other_family(ctx.config, gen.model_id, prefer="strongest")
+    # 600: reasoning graders (gpt-oss) think first; 200 gave empty answers (live 7 Dec)
     try:
         call = await ask(
-            ctx.config, ctx.registry, grader.id, messages, max_tokens=200, temperature=0.0
+            ctx.config, ctx.registry, grader.id, messages, max_tokens=600, temperature=0.0
         )
     except ProviderError:
-        # live 7 Dec: the grader hit 429; another model of that family can still grade
-        backup = other_family(ctx.config, gen.model_id, prefer="cheapest")
-        if backup.id == grader.id:
+        # live 7 Dec: the grader hit 429 and was the only other-family primary model;
+        # the strongest other-family backup model (fallback list) grades instead.
+        backup = _backup_grader(ctx.config, gen.model_id, grader.id)
+        if backup is None:
             raise
         call = await ask(
-            ctx.config, ctx.registry, backup.id, messages, max_tokens=200, temperature=0.0
+            ctx.config, ctx.registry, backup, messages, max_tokens=600, temperature=0.0
         )
     m = _SCORE.search(call.text)
     score = min(float(m.group(1)), 10.0) / 10 if m else None

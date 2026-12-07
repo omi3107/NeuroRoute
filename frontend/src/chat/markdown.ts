@@ -46,7 +46,8 @@ export function inline(s: string): Inline[] {
   return out;
 }
 
-const UL = /^\s{0,3}[-*•]\s+(.*)$/;
+// any indent: models nest "    *   step" under numbered items (live 7 Dec)
+const UL = /^\s*[-*•]\s+(.*)$/;
 const OL = /^\s{0,3}(\d{1,3})[.)]\s+(.*)$/;
 const H = /^\s{0,3}#{1,6}\s+(.*?)\s*#*\s*$/;
 
