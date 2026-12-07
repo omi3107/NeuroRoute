@@ -21,6 +21,8 @@ Isometric PNGs in `img/` (hero layers, fixed pipeline, model tiers, GPU chip, ro
 ## Sources of numbers
 - test3 (`eval/results/test3-report/report.md`): 88.8% / $0.000165; always-large 80.8% (fair $0.000279 at gpt-oss-120b price → 41% cheaper); always-small 76.0% / $0.000052; p50/p95 3.6/15.3 s.
 - Avg tokens in/out per item: computed from `eval/results/test3.json` (NeuroRoute 930/185, large 139/329, small 112/125).
+- Token scenarios (slide 13), NeuroRoute rows of `test3.json`: easy = tiers `[small]` and 0 escalations (95 items, 745/95, $0.000076, p50 2.7 s); high risk = `details.risk == high` (15, 1,248/236, $0.00024, p50 3.9 s); escalated = escalations > 0 (24, 1,709/459, $0.000361, p50 8.0 s).
+- Demo flow (slide 9): recorded runs in `docs/demo/VIDEO-SCRIPT.md` scenes 4–8 (7 Dec).
 - Estimator: `eval/results/estimator_compare.json` via README table. Scenario costs: README "Three example paths". RAM 347 MB: README (D80).
 
 ## Open
@@ -33,3 +35,12 @@ Isometric PNGs in `img/` (hero layers, fixed pipeline, model tiers, GPU chip, ro
 ## Facts added for the checklist
 - Fine-tune (`training/models/estimator_v4/metrics.json`, training/README, D73/D76): ModernBERT-base, 5 heads, 459 train rows, fp16, batch 8, max len 256, 9 epochs / 522 steps (best 6), peak 3.8 GB on RTX 3060 Laptop 6 GB; ONNX int8 143 MB. Wall-clock training time was not logged.
 - Embeddings 768 dims (`backend/config/neuroroute.yaml`); hybrid search + RRF, parent-child chunks (D38).
+
+## Audit vs format + docs (7 Dec, 2nd pass)
+Format page re-fetched: unchanged. All 10 AI checklist items labelled. Fixes from the docs:
+- Slide 9 demo flow now matches the recorded video (easy = change email, moderate = XR refund on gpt-oss-120b, high risk → grounding-failed escalation, how it's built, results).
+- Slide 13 token usage: per-scenario token counts measured on test3 (was cost only).
+- Slide 10: helper model, eval judge, Web Speech API rows; ElevenLabs (video voiceover) disclosed.
+- Slide 11: medium-tier training labels from Groq qwen3.8-27b (D77).
+- Slide 12: 67.3% → 96.5% (README 0.673 / 0.965). Slide 15: GitHub repo link.
+- Numbers stay test3 (D88/D89: not re-measured by decision). Training wall-clock still not logged (only epochs/steps/peak VRAM in metrics.json).

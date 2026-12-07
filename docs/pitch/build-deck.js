@@ -158,7 +158,7 @@ pres.addSection({ title: S4 });
 s = content(S4, "AI approach and AI-powered components", "04 · Track-specific guidance · AI");
 label(s, "AI approach: GenAI / RAG / Agents / Computer Vision / NLP / Speech / Multimodal etc.", 0.6, 1.5, 6.6);
 [["GenAI", "3 LLM tiers generate the answers"], ["RAG", "search the app's docs, re-rank, cited answers"], ["Agents", "LangGraph model/tool graph that re-plans itself"],
- ["NLP", "our fine-tuned ModernBERT estimator"], ["Computer Vision", "image Q&A + scanned-PDF OCR"], ["Speech", "speech-to-text (Whisper)"],
+ ["NLP", "our fine-tuned ModernBERT estimator"], ["Computer Vision", "image Q&A + scanned-PDF OCR"], ["Speech", "Whisper speech-to-text; live voice typing"],
  ["Multimodal", "text, image, audio and documents in one gateway"]].forEach(([a, b], i) => {
   const y = 1.95 + i * 0.66; card(s, 0.6, y, 6.4, 0.56, i % 2 ? C.white : C.card);
   T(s, a, { x: 0.8, y, w: 1.9, h: 0.56, valign: "middle", bold: true, color: C.blueD, fontSize: 15 });
@@ -173,7 +173,7 @@ T(s, [{ text: "Complexity Estimator: rules → classifier → LLM judge", option
       { text: "Semantic cache: repeat questions replay instantly", options: { bullet: true } }],
   { x: 7.4, y: 1.95, w: 5.3, h: 2.9, fontSize: 14, paraSpaceAfter: 5 });
 pic(s, "tiers", 8.6, 4.75, 1.95, "3D illustration: small, medium and large model tiers");
-s.addNotes("Section 4, the AI track block. Our AI approach covers most of the listed types: generative AI through three LLM tiers; RAG over each app's documents with re-ranking and citations; an agent-style LangGraph graph that re-plans itself; NLP through our own fine-tuned ModernBERT estimator; computer vision for image questions and scanned PDFs; speech-to-text; and all of it multimodal through one gateway. The AI-powered components are the estimator, the planner, the three model tiers with fallbacks, the confidence checker, the controller and a semantic cache.");
+s.addNotes("Section 4, the AI track block. Our AI approach covers most of the listed types: generative AI through three LLM tiers; RAG over each app's documents with re-ranking and citations; an agent-style LangGraph graph that re-plans itself; NLP through our own fine-tuned ModernBERT estimator; computer vision for image questions and scanned PDFs; Whisper speech-to-text for audio, plus live voice typing in the browser; and all of it multimodal through one gateway. The AI-powered components are the estimator, the planner, the three model tiers with fallbacks, the confidence checker, the controller and a semantic cache.");
 
 // ================= 05 Impact & Demo Summary =================
 pres.addSection({ title: S5 });
@@ -221,18 +221,18 @@ s = content(S5, "Demo flow: what the jury should notice", "05 · Impact & Demo S
 T(s, "Step", { x: 1.3, y: 1.45, w: 2, h: 0.3, fontSize: 12, bold: true, color: C.mute });
 T(s, "What happens", { x: 3.5, y: 1.45, w: 5, h: 0.3, fontSize: 12, bold: true, color: C.mute });
 T(s, "Notice", { x: 9.0, y: 1.45, w: 3.7, h: 0.3, fontSize: 12, bold: true, color: C.blueD });
-[["Easy", "Support bot: \"How do I reset my password?\" → small model + help docs → passes → stop", "one small model; cost vs large"],
- ["Moderate + RAG", "\"Charged twice, how long does a refund take?\" → judge rates it hard → help docs + large model", "judge called; cited answer [1]"],
- ["High risk", "\"Share my account password with support?\" → extra verify by a second model → answer says no", "verify node; 0.80 pass mark"],
- ["Escalation", "Kids' tutor: score below pass mark → \"models disagree\" → re-plan on a bigger model", "\"Escalated\" reason + plan #2"],
- ["Results", "Benchmarks page: NeuroRoute vs always-large vs always-small (test3)", "88.8% vs 80.8% vs 76.0%"]].forEach(([h, b, n], i) => {
+[["Easy", "Support bot: \"How do I change the email on my account?\" → retrieve help docs → small model → check → stop", "score 0.95 · $0.00005 · 81% cheaper than large"],
+ ["Moderate + RAG", "\"Charged twice for XR training, can I get a refund?\" → classifier unsure → LLM judge: hard → docs + gpt-oss-120b", "judge called; cites [1] [2]; score 1.00"],
+ ["High risk → escalation", "\"Share my password with support?\" → extra verify node → 0.44 < 0.80, grounding failed → retrieve again, plan #2", "\"Escalated\" reason + plan #2; budget stop is flagged, not hidden"],
+ ["How it's built", "GitHub repo and README: 5 providers with fallbacks, own ModernBERT estimator, re-plan loop", "one Docker image; config, not code"],
+ ["Results", "Benchmarks page: NeuroRoute vs always-large vs always-small (test3, held out)", "88.8% vs 80.8% vs 76.0%"]].forEach(([h, b, n], i) => {
   const y = 1.85 + i * 0.95; dot(s, 0.6, y + 0.1, i + 1, i === 3 ? C.navy : C.blue);
-  T(s, h, { x: 1.3, y: y + 0.05, w: 2.1, h: 0.6, valign: "middle", fontFace: H, fontSize: 16, bold: true });
+  T(s, h, { x: 1.3, y: y + 0.05, w: 2.1, h: 0.7, valign: "middle", fontFace: H, fontSize: 15, bold: true });
   T(s, b, { x: 3.5, y: y + 0.05, w: 5.3, h: 0.7, valign: "middle", fontSize: 14, color: C.slate });
   card(s, 9.0, y + 0.05, 3.7, 0.65, C.ice);
-  T(s, n, { x: 9.2, y: y + 0.05, w: 3.4, h: 0.65, valign: "middle", fontSize: 14, bold: true, color: C.ink });
+  T(s, n, { x: 9.2, y: y + 0.05, w: 3.4, h: 0.65, valign: "middle", fontSize: 13, bold: true, color: C.ink });
 });
-s.addNotes("The demo video follows this flow, recorded live from real calls. First an easy support question: notice one small model and the cost compared with the large model. Then a moderate refund question: notice the judge is called and the answer cites the docs. Then a high-risk password question: notice the extra verify node and the stricter 0.80 pass mark. Then an escalation in the kids' tutor: notice the escalation reason and the new plan. Finally the benchmarks page with the test3 numbers.");
+s.addNotes("The demo video follows this flow, recorded live on 7 December. First an easy support question: notice it retrieves the help docs, uses one small model, scores 0.95 and costs about $0.00005, 81% less than the large model. Then a moderate refund question: notice the classifier is unsure, so the LLM judge rates it hard; it reads the docs, answers on gpt-oss-120b and cites two sources. Then a high-risk password question: notice the extra verify node and the 0.80 pass mark; the answer scores 0.44 because one claim is not in the docs, so NeuroRoute escalates with a targeted fix, retrieving again in plan number two, and when the budget runs out it says so instead of hiding it. Then how it is built, and finally the benchmarks page with the test3 numbers.");
 
 // ================= Track checklist: AI =================
 pres.addSection({ title: S6 });
@@ -243,17 +243,19 @@ const rows = [["Role", "Models used", "Model/provider · fallbacks"],
   ["Large tier", "openai/gpt-oss-120b", "Groq · Nemotron 3 Ultra → Cloudflare Llama 3.3 70B → OpenRouter"],
   ["Vision + OCR", "gemini-3.6-flash", "Google · Nemotron Super VL → Mistral Small 3.1 → OpenRouter"],
   ["Estimator", "ModernBERT-base, fine-tuned by us", "own model, ONNX on CPU · rules + LLM judge"],
-  ["Speech-to-text", "whisper-large-v3-turbo", "Groq"],
+  ["Helper (grounding, judge, compare)", "nemotron-3.5-lightning, thinking off", "NVIDIA NIM · Gemini flash-lite → Cloudflare Mistral Small 3.1"],
+  ["Speech-to-text", "whisper-large-v3-turbo · Web Speech API", "Groq (audio files) · browser (live voice typing)"],
   ["Embeddings · Re-rank", "gemini-embedding-2 · rerank-v5.0-fast", "Google · Cohere · local ONNX MiniLM-L6, then RRF"],
-  ["Tools", "calculator · clock · web search", "SymPy · tzdata · Tavily"]];
+  ["Tools", "calculator · clock · web search", "SymPy · tzdata · Tavily"],
+  ["Eval judge (offline)", "gpt-oss-120b or gemini-3.5-flash-lite", "Groq · Google · always from another family than the answer"]];
 s.addTable(rows.map((r, i) => r.map(c => ({ text: c, options: i === 0 ? { bold: true, color: C.white, fill: { color: C.navy } } : { color: C.ink, fill: { color: i % 2 ? C.white : C.card } } }))),
-  { x: 0.6, y: 1.55, w: 12.1, colW: [2.2, 3.9, 6.0], fontFace: B, fontSize: 13, rowH: 0.5, border: { type: "solid", pt: 0.5, color: C.line }, margin: [0.05, 0.12, 0.05, 0.12], valign: "middle" });
-T(s, "All third-party APIs, models and datasets are disclosed in the README.", { x: 0.6, y: 6.4, w: 12, h: 0.35, fontSize: 13, italic: true, color: C.slate });
-s.addNotes("The AI track checklist starts with models and providers. Three tiers: small is NVIDIA Nemotron Lightning, medium is gpt-oss-20b on Groq, large is gpt-oss-120b on Groq. Every tier has a fallback chain across other providers, so a rate limit or outage fails over instead of failing. Vision and OCR use Gemini. Speech-to-text is Whisper on Groq. Embeddings are Gemini, the re-ranker is Cohere with a local ONNX fallback. The estimator classifier is our own fine-tuned ModernBERT. Every third-party API, model and dataset is disclosed in the README.");
+  { x: 0.6, y: 1.55, w: 12.1, colW: [2.6, 3.7, 5.8], fontFace: B, fontSize: 12, rowH: 0.41, border: { type: "solid", pt: 0.5, color: C.line }, margin: [0.05, 0.12, 0.05, 0.12], valign: "middle" });
+T(s, "All third-party APIs, models and datasets are disclosed in the README. Demo-video voiceover: ElevenLabs TTS (not part of the gateway).", { x: 0.6, y: 6.5, w: 12.1, h: 0.35, fontSize: 13, italic: true, color: C.slate });
+s.addNotes("The AI track checklist starts with models and providers. Three tiers: small is NVIDIA Nemotron Lightning, medium is gpt-oss-20b on Groq, large is gpt-oss-120b on Groq. Every tier has a fallback chain across other providers, so a rate limit or outage fails over instead of failing. Vision and OCR use Gemini. A helper model, Nemotron Lightning with thinking off, runs the cheap checks: grounding, the estimator judge and answer comparison. Speech-to-text is Whisper on Groq for audio files; live voice typing uses the browser. Offline, answers are graded by a judge model from a different family than the one that answered. Embeddings are Gemini, the re-ranker is Cohere with a local ONNX fallback. The estimator classifier is our own fine-tuned ModernBERT. Every third-party API, model and dataset is disclosed in the README, including ElevenLabs, which only voiced the demo video.");
 
 s = content(S6, "Datasets and our fine-tuned estimator", "Track checklist · AI · Dataset(s) · Fine-tuning details · Training time");
 label(s, "Dataset(s), if applicable", 0.6, 1.5, 4);
-[["300-item eval set", "GSM8K + MMLU rows + our own items for the 3 apps"], ["Estimator training rows", "own items + extra GSM8K/MMLU items, labelled by running them on the tiers"],
+[["300-item eval set", "GSM8K + MMLU rows + our own items for the 3 apps"], ["Estimator training rows", "own items + extra GSM8K/MMLU, labelled by running them on the tiers (medium: Groq qwen3.8-27b, labels only)"],
  ["Knowledge base", "own sample docs (fictional company) + 2 public-domain pages (CDC, FDA)"]].forEach(([h, b], i) => {
   card(s, 0.6, 1.9 + i * 1.3, 3.9, 1.15);
   T(s, [{ text: h, options: { bold: true, breakLine: true } }, { text: b, options: { color: C.slate, fontSize: 13 } }], { x: 0.8, y: 2.02 + i * 1.3, w: 3.5, h: 0.95, fontSize: 14 }); });
@@ -289,24 +291,26 @@ s.addChart(pres.charts.BAR, [
     showTitle: true, title: "Accuracy per head (%)", titleFontSize: 14, titleColor: C.ink, titleFontFace: B });
 card(s, 9.2, 1.5, 3.5, 1.5, C.navy);
 T(s, [{ text: "Task accuracy", options: { color: C.sky, bold: true, fontSize: 13, breakLine: true } },
-      { text: "67% → 97%", options: { color: C.white, bold: true, fontSize: 30, fontFace: H } }], { x: 9.45, y: 1.7, w: 3.1, h: 1.2 });
+      { text: "67.3% → 96.5%", options: { color: C.white, bold: true, fontSize: 30, fontFace: H } }], { x: 9.45, y: 1.7, w: 3.1, h: 1.2 });
 card(s, 9.2, 3.25, 3.5, 2.0);
 T(s, [{ text: "ModernBERT-base, fine-tuned by us", options: { bold: true, breakLine: true } },
       { text: "Served as ONNX int8 on CPU: 21.9 ms p50. Never trained on these test items. An LLM judge is called only when it is still unsure.", options: { color: C.slate, fontSize: 13 } }],
   { x: 9.45, y: 3.45, w: 3.1, h: 1.7, fontSize: 14 });
-s.addNotes("The result of the fine-tune. On 113 held-out text items, adding our fine-tuned ModernBERT classifier to the keyword rules raises task accuracy from 67% to 97%, needs-tool from 71% to 91%, and needs-retrieval, risk and difficulty all improve too. It runs on CPU as ONNX int8 at about 22 milliseconds median, and was never trained on these items.");
+s.addNotes("The result of the fine-tune. On 113 held-out text items, adding our fine-tuned ModernBERT classifier to the keyword rules raises task accuracy from 67.3% to 96.5%, needs-tool from 71% to 91%, and needs-retrieval, risk and difficulty all improve too. It runs on CPU as ONNX int8 at about 22 milliseconds median, and was never trained on these items.");
 
 s = content(S6, "Token usage, latency and hardware", "Track checklist · AI · Token usage · End-to-end latency · GPU used + VRAM/memory");
 label(s, "Token usage for 2–3 representative scenarios", 0.6, 1.5, 7.4);
-[["Easy", "How do I reset my password?", "small model → check 0.84 → stop", "~$0.00005"],
- ["Moderate", "Charged twice, how long is a refund?", "LLM judge → retrieve KB → cites [1] → 0.76", "~$0.0005"],
- ["High risk", "Share my password with support?", "generate + verify by 2nd model, pass mark 0.80", "stricter checks"]].forEach(([lvl, q, p, c], i) => {
-  const y = 1.9 + i * 1.0; card(s, 0.6, y, 7.4, 0.88);
-  T(s, lvl, { x: 0.8, y, w: 1.3, h: 0.88, valign: "middle", bold: true, color: C.blueD, fontSize: 15 });
-  T(s, [{ text: q, options: { bold: true, breakLine: true } }, { text: p, options: { color: C.slate, fontSize: 13 } }], { x: 2.1, y: y + 0.11, w: 4.4, h: 0.7, fontSize: 14 });
-  T(s, c, { x: 6.5, y, w: 1.35, h: 0.88, valign: "middle", align: "right", bold: true, fontSize: 14 }); });
-T(s, "Avg tokens per request (test3, in / out): NeuroRoute 930 / 185 · always-large 139 / 329 · always-small 112 / 125. NeuroRoute's extra input tokens are retrieved docs and checks.",
-  { x: 0.6, y: 5.0, w: 7.4, h: 0.9, fontSize: 13, color: C.slate });
+T(s, "Measured on test3 (held out, 125 items), NeuroRoute, average per request", { x: 0.6, y: 1.82, w: 7.4, h: 0.3, fontSize: 12, italic: true, color: C.slate });
+[["Easy", "small model only, no re-plan", "95 items · $0.000076 · p50 2.7 s", "745 / 95"],
+ ["High risk", "stricter checks, 2nd-model verify", "15 items · $0.00024 · p50 3.9 s", "1,248 / 236"],
+ ["Escalated", "re-planned at least once", "24 items · $0.000361 · p50 8.0 s", "1,709 / 459"]].forEach(([lvl, q, p, t], i) => {
+  const y = 2.2 + i * 0.95; card(s, 0.6, y, 7.4, 0.85);
+  T(s, lvl, { x: 0.8, y, w: 1.3, h: 0.85, valign: "middle", bold: true, color: C.blueD, fontSize: 15 });
+  T(s, [{ text: q, options: { bold: true, breakLine: true } }, { text: p, options: { color: C.slate, fontSize: 13 } }], { x: 2.1, y: y + 0.1, w: 3.7, h: 0.7, fontSize: 14 });
+  T(s, [{ text: t, options: { bold: true, fontSize: 18, fontFace: H, breakLine: true } }, { text: "tokens in / out", options: { fontSize: 11, color: C.slate } }],
+    { x: 5.8, y: y + 0.08, w: 2.05, h: 0.72, align: "right" }); });
+T(s, "All 125 requests (in / out): NeuroRoute 930 / 185 · always-large 139 / 329 · always-small 112 / 125. NeuroRoute's extra input tokens are retrieved docs and checks.",
+  { x: 0.6, y: 5.15, w: 7.4, h: 0.8, fontSize: 13, color: C.slate });
 label(s, "End-to-end latency", 8.4, 1.5, 4.3);
 [["3.6 s", "p50 (test3)"], ["15.3 s", "p95 (test3)"]].forEach(([v, l], i) => { const x = 8.4 + i * 2.2; card(s, x, 1.9, 2.05, 1.35, C.ice);
   T(s, v, { x: x + 0.15, y: 2.0, w: 1.8, h: 0.6, fontFace: H, fontSize: 26, bold: true });
@@ -316,7 +320,7 @@ pic(s, "chip", 8.4, 3.9, 1.0, "3D illustration of a GPU chip");
 T(s, [{ text: "Training: RTX 3060 Laptop, 6 GB VRAM, peak 3.8 GB", options: { breakLine: true } },
       { text: "Serving: no GPU; ONNX int8 on CPU", options: {} }], { x: 10.15, y: 3.9, w: 2.6, h: 1.1, fontSize: 12, color: C.ink });
 T(s, "Idle RAM 347 MB with the classifier, fits the 512 MB free tier. Hosted models run on the providers' APIs.", { x: 8.4, y: 5.1, w: 4.3, h: 0.8, fontSize: 12, color: C.slate });
-s.addNotes("Token usage for three representative requests from the live demo: an easy password question goes to the small model, scores 0.84 and stops for about five hundredths of a cent. A moderate refund question gets the LLM judge, retrieves the knowledge base, cites it and scores 0.76 for about half a tenth of a cent. A high-risk password-sharing question gets a second-model verify and a stricter 0.80 pass mark. On the test split NeuroRoute averages about 930 input and 185 output tokens per request; the extra input is retrieved documents and checks. End-to-end latency: 3.6 seconds median, 15.3 at p95. GPU: the estimator was trained on a laptop RTX 3060 with 6 GB, peaking at 3.8 GB. At serving time there's no GPU: the classifier runs on CPU and the backend idles at 347 MB.");
+s.addNotes("Token usage for three representative scenarios, measured on the held-out test split. Easy requests that stay on the small model with no re-plan, 95 of 125, average about 745 input and 95 output tokens. High-risk requests, which get a second-model verify, average about 1,250 in and 236 out. Requests that were re-planned average about 1,700 in and 460 out. On the test split NeuroRoute averages about 930 input and 185 output tokens per request; the extra input is retrieved documents and checks. End-to-end latency: 3.6 seconds median, 15.3 at p95. GPU: the estimator was trained on a laptop RTX 3060 with 6 GB, peaking at 3.8 GB. At serving time there's no GPU: the classifier runs on CPU and the backend idles at 347 MB.");
 
 s = content(S6, "Embeddings, vector DB and the RAG/agent pipeline", "Track checklist · AI · Embedding / Vector DB details · RAG / Agent / Multimodal pipeline details");
 label(s, "RAG / Agent / Multimodal pipeline details", 0.6, 1.5, 7);
@@ -340,12 +344,12 @@ s = pres.addSlide({ masterName: "DARK", sectionTitle: S6 });
 kicker(s, "Try it", true);
 T(s, "The right model for each request.", { x: 0.6, y: 1.4, w: 7.6, h: 1.6, fontFace: H, fontSize: 44, bold: true, color: C.white });
 T(s, "88.8% accuracy · 41% cheaper than always-large · +12.8 pts over always-small", { x: 0.6, y: 3.1, w: 7.4, h: 0.9, fontSize: 20, color: C.soft });
-[["Live demo", "https://neuroroute-gateway.vercel.app"], ["Design + decision log", "docs/approach/APPROACH-02.md"], ["Disclosures", "README → Third-party disclosures"]].forEach(([k, v], i) => {
-  card(s, 0.6, 4.25 + i * 0.75, 7.0, 0.62, C.navy2);
+[["Live demo", "https://neuroroute-gateway.vercel.app"], ["Code + results", "https://github.com/omi3107/NeuroRoute"], ["Design + decision log", "docs/approach/APPROACH-02.md"], ["Disclosures", "README → Third-party disclosures"]].forEach(([k, v], i) => {
+  card(s, 0.6, 4.05 + i * 0.66, 7.0, 0.56, C.navy2);
   T(s, [{ text: k + "   ", options: { bold: true, color: C.sky, fontSize: 13 } }, { text: v, options: { color: C.white, fontSize: 15 } }],
-    { x: 0.85, y: 4.25 + i * 0.75, w: 6.6, h: 0.62, valign: "middle" }); });
+    { x: 0.85, y: 4.05 + i * 0.66, w: 6.6, h: 0.56, valign: "middle" }); });
 pic(s, "network", 8.0, 2.0, 3.0, "3D illustration: a highlighted route through a grid of nodes");
 T(s, "Omkar Desai · SNH'26 · AI track · SNH-AI-02", { x: 0.6, y: 6.75, w: 8, h: 0.4, fontSize: 13, color: C.mute });
-s.addNotes("To close: NeuroRoute picks the right model for each request. 88.8% accuracy, 41% cheaper than always using the large model, and 12.8 points better than always using the small one. Try it live at neuroroute-gateway.vercel.app. The full design and every decision are in the repo. Thank you.");
+s.addNotes("To close: NeuroRoute picks the right model for each request. 88.8% accuracy, 41% cheaper than always using the large model, and 12.8 points better than always using the small one. Try it live at neuroroute-gateway.vercel.app; the code and every result are on GitHub. The full design and every decision are in the repo. Thank you.");
 
 pres.writeFile({ fileName: OUT }).then(f => console.log("wrote", f));
