@@ -279,7 +279,7 @@ Every outside API, model, dataset and main library (hackathon rule). Used throug
 | `frontend/` | React UI: streaming chat, live plan graph, metrics, benchmarks page |
 | `eval/` | 300-item eval set, results, reports ([eval/README.md](eval/README.md)) |
 | `training/` | estimator fine-tune: labels, ModernBERT multi-head, ONNX export ([training/README.md](training/README.md)) |
-| `docs/` | research, approach + decision log, specs, tickets, demo plan |
+| `docs/` | research, approach + decision log, specs, tickets, demo plan, SNH pitch deck ([docs/pitch/](docs/pitch/NOTES.md)) |
 
 ## Glossary
 - **Gateway:** one service all apps call instead of calling models directly.
