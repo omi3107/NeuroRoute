@@ -12,7 +12,7 @@
 ### 1. Hook (0:00–0:25)
 - **Screen:** The live Chat page, empty (no title card: the hook comes first).
 - **Voiceover:**
-  > Some requests are easy, like "how do I reset my password?" Others are hard, like explaining a medical report. Most AI apps send both to the same big model and pay the big-model price every time. NeuroRoute is a gateway that sends each request to the model it needs.
+  > Why should "how do I reset my password?" cost the same as explaining a medical report? In most AI apps, it does. Both go to the same big model, at the big-model price, every time. NeuroRoute is a gateway that sends each request to the model it actually needs.
 - **Caption:** One gateway. The right model for each request.
 
 ### 1b. Who and which problem (0:21–0:33)
