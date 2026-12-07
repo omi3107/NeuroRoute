@@ -5,7 +5,8 @@ import type { Source } from "./types";
 export type Part = { text: string } | { n: number; source: Source };
 
 // [1] / [1, 2] always; (1) / (1, 2) too, since some models cite that way (only when source n exists).
-const CITE = /\[(\d+(?:\s*,\s*\d+)*)\]|\((\d+(?:\s*,\s*\d+)*)\)/g;
+// 【1】 too: gpt-oss cites with these brackets (live 7 Dec).
+const CITE = /[[【](\d+(?:\s*,\s*\d+)*)[\]】]|\((\d+(?:\s*,\s*\d+)*)\)/g;
 
 /** "[1]", "[1][2]", "[1, 2]" and "(1)" become citation parts when source n exists; anything else stays text. */
 export function splitCitations(answer: string, sources: Source[]): Part[] {

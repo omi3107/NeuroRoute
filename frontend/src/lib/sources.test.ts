@@ -30,3 +30,14 @@ describe("shownSources", () => {
     expect(shownSources([{ cited: false }, {}])).toHaveLength(2);
   });
 });
+
+describe("shownSources: one row per document (live 7 Dec)", () => {
+  it("drops repeated sections of the same doc, keeps the first", () => {
+    const s = [
+      { n: 1, title: "Lesson 2", source: "l2.md" },
+      { n: 2, title: "Lesson 1", source: "l1.md" },
+      { n: 3, title: "Lesson 1", source: "l1.md" },
+    ];
+    expect(shownSources(s).map((x) => x.n)).toEqual([1, 2]);
+  });
+});

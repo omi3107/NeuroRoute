@@ -22,7 +22,18 @@ export function markLetter(host: string): string {
   return m ? m[0].toUpperCase() : "•";
 }
 
-/** Sources the answer cites; all of them when none is marked cited. */
-export function shownSources<T extends Pick<Source, "cited">>(sources: T[]): T[] {
-  return sources.some((s) => s.cited) ? sources.filter((s) => s.cited) : sources;
+/** Sources the answer cites (all when none is marked cited), one per document:
+ * retrieval returns several sections of the same doc (live 7 Dec: Lesson 1 ×3). */
+export function shownSources<T extends Pick<Source, "cited"> & Partial<Pick<Source, "title" | "url" | "source">>>(
+  sources: T[],
+): T[] {
+  const list = sources.some((s) => s.cited) ? sources.filter((s) => s.cited) : sources;
+  const seen = new Set<string>();
+  return list.filter((s) => {
+    if (!s.title) return true;
+    const key = `${s.url ?? s.source ?? ""}|${s.title}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }

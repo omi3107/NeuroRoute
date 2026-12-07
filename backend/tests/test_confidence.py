@@ -468,3 +468,18 @@ async def test_easy_skip_wins_over_exact_evidence(config):
     )
     assert calls == [] and conf.signals["prior"] == 0.9
     assert "easy" in conf.details["second_opinion"]
+
+
+async def test_verify_failed_never_passes_in_a_verify_every_answer_app(config):
+    """Live 7 Dec: verify hit 429, grounding alone gave 1.00 and the kids' answer passed."""
+    reg = fake_registry(config, {config.tiers["medium"]: ["4"]})
+    broken = StepResult(node_id="verify", type="verify", output=None, error="429")
+    conf, _ = await _check(config, reg, "4", [_gen_step(config.tiers["small"]), broken], KIDS_EASY)
+    assert not conf.passed and conf.failed_signal == "verify_failed"
+    assert conf.details["verify_error"] == "429"
+
+
+def test_fullwidth_citation_brackets_count():
+    from neuroroute.pipeline.confidence import cited_numbers
+
+    assert cited_numbers("first【1】 and [2, 3]") == {1, 2, 3}

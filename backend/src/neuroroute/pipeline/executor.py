@@ -817,18 +817,23 @@ async def verify_handler(node: PlanNode, ctx: NodeContext) -> NodeOutput:
     gen = next((s for s in reversed(ctx.steps) if s.type == "generate" and s.model_id), None)
     if answer is None or gen is None:
         raise ProviderError("no answer to verify")
+    messages = [
+        Message("system", VERIFY_PROMPT),
+        Message("user", f"Question: {ctx.request.text}\n\nAnswer: {answer}"),
+    ]
     grader = other_family(ctx.config, gen.model_id, prefer="strongest")
-    call = await ask(
-        ctx.config,
-        ctx.registry,
-        grader.id,
-        [
-            Message("system", VERIFY_PROMPT),
-            Message("user", f"Question: {ctx.request.text}\n\nAnswer: {answer}"),
-        ],
-        max_tokens=200,
-        temperature=0.0,
-    )
+    try:
+        call = await ask(
+            ctx.config, ctx.registry, grader.id, messages, max_tokens=200, temperature=0.0
+        )
+    except ProviderError:
+        # live 7 Dec: the grader hit 429; another model of that family can still grade
+        backup = other_family(ctx.config, gen.model_id, prefer="cheapest")
+        if backup.id == grader.id:
+            raise
+        call = await ask(
+            ctx.config, ctx.registry, backup.id, messages, max_tokens=200, temperature=0.0
+        )
     m = _SCORE.search(call.text)
     score = min(float(m.group(1)), 10.0) / 10 if m else None
     reason = call.text.split("REASON:", 1)[1].strip() if "REASON:" in call.text else ""

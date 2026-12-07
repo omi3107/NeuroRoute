@@ -194,3 +194,10 @@ So **2 years**.`;
     }
   });
 });
+
+describe("live 7 Dec: gpt-oss citations and repeated doc sections", () => {
+  it("【1】 links like [1]", () => {
+    const parts = splitCitations("first【1】.", [{ n: 1, kind: "doc", title: "A" }]);
+    expect(parts.map((p) => ("n" in p ? p.n : p.text))).toEqual(["first", 1, "."]);
+  });
+});

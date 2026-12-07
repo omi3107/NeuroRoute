@@ -3,6 +3,7 @@ import { Popover, PopoverTrigger } from "@/components/base/popover/popover";
 import { safeUrl, splitCitations } from "../chat/citations";
 import { parseMarkdown, type Inline } from "../chat/markdown";
 import type { Source } from "../chat/types";
+import { shownSources } from "../lib/sources";
 
 /** Body of a source: kind, title, section, quote, link. Shared by the [n] popover and the source cards. */
 function SourceDetail({ n, source }: { n: number; source: Source }) {
@@ -115,7 +116,7 @@ export function Answer({ text, sources }: { text: string; sources: Source[] }) {
 
 /** Source cards under an answer (only the ones the answer cites, else all). */
 export function SourceCards({ sources }: { sources: Source[] }) {
-  const shown = sources.some((s) => s.cited) ? sources.filter((s) => s.cited) : sources;
+  const shown = shownSources(sources);
   if (!shown.length) return null;
   return (
     <ul className="mt-3 flex flex-wrap gap-2" aria-label="Sources">

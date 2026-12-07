@@ -247,3 +247,26 @@ def test_no_answer_yet_still_stops_at_max_steps(config):
     d = ctrl.decide(_conf(failed="no_check"), PROFILE, config.apps["ar_assistant"], plan,
                     Usage(plans=4, ms=10**7), has_answer=False)  # fmt: skip
     assert isinstance(d, BudgetStop)
+
+
+# --- live 7 Dec: Raymond age problem (verifier said wrong, budget stopped it) --------
+
+CALC = TaskProfile(difficulty="easy", complexity_score=0.18, task="calc")
+
+
+def test_verifier_low_on_calc_goes_to_bigger_model_not_web_search(config):
+    d = _decide(config, _conf(0.81, "verifier_low"), available=ALL, profile=CALC)
+    assert isinstance(d, Replan) and "bigger model" in d.reason
+    assert "web_search" not in str(plan_rung(d.plan))
+
+
+def test_verifier_low_escalates_past_time_budget_but_not_cost(config):
+    ctrl, plan = _setup(config, ALL, CALC)
+    slow = Usage(cost_usd_est=0.0, ms=plan.budget.max_ms * 3, steps=4, plans=1)
+    d = ctrl.decide(_conf(0.81, "verifier_low"), CALC, config.apps["ar_assistant"], plan, slow)
+    assert isinstance(d, Replan) and "verifier says wrong" in d.reason
+    other = ctrl.decide(_conf(0.81, "disagreement"), CALC, config.apps["ar_assistant"], plan, slow)
+    assert isinstance(other, BudgetStop)
+    broke = Usage(cost_usd_est=plan.budget.max_cost_usd * 3, ms=slow.ms, steps=4, plans=1)
+    d = ctrl.decide(_conf(0.81, "verifier_low"), CALC, config.apps["ar_assistant"], plan, broke)
+    assert isinstance(d, BudgetStop)

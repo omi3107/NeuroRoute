@@ -125,13 +125,19 @@ class Controller:
                 reason=f"spent ${usage.cost_usd_est:.6f} of ${budget.max_cost_usd:g} budget"
                 f"{capped} → stop"
             )
-        if usage.ms >= budget.max_ms * time_cap:
+        # Live 7 Dec: the verifier graded a maths answer wrong (2, not 14) but the
+        # easy 3 s budget stopped the run. A wrong-answer verdict is the clearest
+        # failure we have: time doesn't stop that escalation (money still does).
+        verifier_says_wrong = confidence.failed_signal == "verifier_low"
+        if usage.ms >= budget.max_ms * time_cap and not verifier_says_wrong:
             return BudgetStop(
                 reason=f"took {usage.ms:.0f} ms of {budget.max_ms} ms budget "
                 f"({time_cap:g}× for an answer below its pass mark) → stop"
             )
         notes = []
-        if usage.ms >= budget.max_ms:
+        if usage.ms >= budget.max_ms * time_cap:
+            notes.append("verifier says wrong → over time budget allowed")
+        elif usage.ms >= budget.max_ms:
             notes.append(f"over time budget allowed (up to {time_cap:g}×)")
         if usage.cost_usd_est >= budget.max_cost_usd:
             notes.append(
@@ -157,7 +163,9 @@ class Controller:
         """Next plan: a targeted fix for the failed signal, else the next ladder rung."""
         low = f"{note}confidence {confidence.score:.2f} < {confidence.threshold:.2f}"
         current = plan_rung(plan)
-        targeted, fell_through = self._targeted(confidence.failed_signal, current, tried)
+        targeted, fell_through = self._targeted(
+            confidence.failed_signal, current, tried, self_contained=profile.task == "calc"
+        )
         if targeted is not None:
             tier, extras, fix = targeted
             reason = f"{low}; {fix}"
@@ -177,7 +185,11 @@ class Controller:
         )
 
     def _targeted(
-        self, failed: str | None, current: Rung, tried: frozenset[str] = frozenset()
+        self,
+        failed: str | None,
+        current: Rung,
+        tried: frozenset[str] = frozenset(),
+        self_contained: bool = False,
     ) -> tuple[tuple[Tier, set[Extra], str] | None, str]:
         """Rule table. Returns ((tier, extras, fix) or None, fall-through note)."""
         extras = set(current.extras)
@@ -216,6 +228,19 @@ class Controller:
             if can("tool"):
                 return (current.tier, extras, "tool result disagrees → rerun the tool"), ""
             return None, "tool disagrees but 'tool' not built yet"
+        if failed == "verifier_low" and self_contained:
+            # A maths word problem has all its facts in the question: web search
+            # only finds the dataset page (live 7 Dec). Reasoning needs a bigger model.
+            rank = TIER_RANK[current.tier]
+            if rank < len(TIERS) - 1:
+                bigger = TIERS[rank + 1]
+                return (
+                    bigger,
+                    extras,
+                    f"verifier says wrong on a self-contained problem → bigger model "
+                    f"{current.tier} → {bigger}",
+                ), ""
+            return None, "verifier unhappy but already on the large model"
         if failed == "verifier_low":
             if "web_search" in current.extras:
                 return None, "verifier still unhappy after web search"

@@ -179,7 +179,8 @@ def _tool_value(steps: list[StepResult], plan_index: int) -> float | None:
 
 
 # [1], [1][2], [1, 3]
-_CITATION = re.compile(r"\[(\d{1,3}(?:\s*,\s*\d{1,3})*)\]")
+# [1] and the 【1】 brackets gpt-oss uses (live 7 Dec)
+_CITATION = re.compile(r"[\[【](\d{1,3}(?:\s*,\s*\d{1,3})*)[\]】]")
 
 
 def cited_numbers(answer: str) -> set[int]:
@@ -250,6 +251,13 @@ class ConfidenceChecker:
         grade = verify.output.get("score") if verify and isinstance(verify.output, dict) else None
         if grade is not None and verify.error is None:
             signals["verifier"] = float(grade)
+        # The app wants every answer verified, but the verify call failed (live
+        # 7 Dec: 429): the answer must not pass on the other signals alone.
+        verify_missing = (
+            profile.needs_verification and verify is not None and "verifier" not in signals
+        )
+        if verify_missing:
+            details["verify_error"] = verify.error or "verifier gave no grade"
 
         # -- tool agreement: the calculator's exact value appears in the answer
         if gen is not None and (value := _tool_value(steps, gen.plan_index)) is not None:
@@ -319,6 +327,8 @@ class ConfidenceChecker:
             details["calibration"] = cal.fitted_on
             score = apply_calibration(cal.points, conf.score)
             conf = conf.model_copy(update={"score": score, "passed": score >= conf.threshold})
+        if verify_missing and conf.passed:
+            conf = conf.model_copy(update={"passed": False, "failed_signal": "verify_failed"})
         return conf.model_copy(update={"details": details}), calls
 
     @staticmethod
