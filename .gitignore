@@ -63,3 +63,6 @@ video-build/*
 !video-build/*.mjs
 !video-build/package.json
 !video-build/package-lock.json
+
+# Docs
+CLAUDE.md
